@@ -204,7 +204,7 @@ final class InertRedstoneWorld implements RedstoneWorld {
         onOwner(position, () -> {
             final BlockData state = blockAt(position);
             final RedstoneBehaviour behaviour = behaviourOf(state);
-            if (state == null || behaviour == null) {
+            if (state == null || behaviour == null || !RedstoneEvents.update(world, position, state, source)) {
                 return;
             }
             behaviour.neighborChanged(this, position, state, source);
