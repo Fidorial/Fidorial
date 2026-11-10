@@ -84,11 +84,11 @@ L'API est publiée sur [repo.euphyllia.moe](https://repo.euphyllia.moe) et fourn
 
 ```kotlin
 repositories {
-    maven("https://repo.euphyllia.moe/repository/maven-public/")
+  maven("https://repo.euphyllia.moe/repository/maven-public/")
 }
 
 dependencies {
-    compileOnly("fr.fidorial:fidorial-api:26.4-snapshot-7-build.+")
+  compileOnly("fr.fidorial:fidorial-api:26.4-snapshot-7-build.+")
 }
 ```
 

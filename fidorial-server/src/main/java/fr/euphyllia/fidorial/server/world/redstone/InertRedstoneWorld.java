@@ -231,6 +231,11 @@ final class InertRedstoneWorld implements RedstoneWorld {
         return false;
     }
 
+    @Override
+    public void blockEvent(final BlockPosition position, final TypedKey<BlockType> block, final int type, final int data) {
+        // only redstone blocks use block events
+    }
+
     private void followUp(final BlockPosition position, final BlockData previous, final BlockData current, final Update update) {
         final RedstoneBehaviour gone = behaviourOf(previous);
         if (gone != null && update == Update.NEIGHBORS && !previous.key().equals(current.key())) {
