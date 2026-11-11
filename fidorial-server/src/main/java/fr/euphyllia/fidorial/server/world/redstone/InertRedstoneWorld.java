@@ -9,6 +9,7 @@ import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockSupport;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
+import fr.euphyllia.fidorial.server.world.farming.Harvests;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
@@ -167,6 +168,7 @@ final class InertRedstoneWorld implements RedstoneWorld {
         if (state == null || state.isAir()) {
             return false;
         }
+        Harvests.drop(world, position);
         final boolean flooded = state instanceof final Waterlogged block && block.isWaterlogged();
         if (!setBlock(position, flooded ? water : air, Update.NEIGHBORS)) {
             return false;
