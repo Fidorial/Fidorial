@@ -15,6 +15,7 @@ import fr.euphyllia.fidorial.server.world.block.EnderChestBlock;
 import fr.euphyllia.fidorial.server.world.block.FidorialBlockRegistry;
 import fr.euphyllia.fidorial.server.world.block.IcicleBlock;
 import fr.euphyllia.fidorial.server.world.block.SpeleothemBlock;
+import fr.euphyllia.fidorial.server.world.block.farming.BuiltinFarming;
 import fr.euphyllia.fidorial.server.world.chunk.BlockStates;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.registry.DataFixersRegistry;
 import fr.fidorial.inventory.EquipmentSlot;
@@ -136,5 +137,6 @@ public final class GameBootstrap {
         registry.register(SpeleothemBlock.POINTED_DRIPSTONE);
         registry.register(SpeleothemBlock.SULFUR_SPIKE);
         registry.register(IcicleBlock.INSTANCE);
+        BuiltinFarming.blockBehaviours().forEach(registry::register);
     }
 }
