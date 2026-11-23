@@ -10,6 +10,8 @@ import fr.euphyllia.fidorial.server.world.block.BlockSupport;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.farming.Harvests;
+import fr.euphyllia.fidorial.server.world.fluid.FluidEngine;
+import fr.euphyllia.fidorial.server.world.fluid.FluidType;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
@@ -220,17 +222,17 @@ final class InertRedstoneWorld implements RedstoneWorld {
 
     @Override
     public void scheduleTick(final BlockPosition position, final TypedKey<BlockType> block, final int delay, final TickPriority priority) {
-        // nothing ticks without redstone
+        world.ticks().scheduleBlockTick(position, block, delay, priority);
     }
 
     @Override
     public boolean hasScheduledTick(final BlockPosition position, final TypedKey<BlockType> block) {
-        return false;
+        return world.ticks().hasBlockTick(position, block);
     }
 
     @Override
     public boolean willTickThisTick(final BlockPosition position, final TypedKey<BlockType> block) {
-        return false;
+        return world.ticks().willBlockTickThisTick(position, block);
     }
 
     @Override
@@ -262,6 +264,9 @@ final class InertRedstoneWorld implements RedstoneWorld {
         final BlockData neighbor = blockAt(position.relative(direction));
         if (state == null || neighbor == null) {
             return;
+        }
+        if (FluidEngine.holdsOwnWater(blockStates.toBlockState(state))) {
+            world.ticks().scheduleFluidTick(position, FluidType.WATER.fluidKey(), FluidEngine.tickDelay(world, FluidType.WATER));
         }
         final RedstoneBehaviour behaviour = behaviourOf(state);
         if (behaviour == null) {

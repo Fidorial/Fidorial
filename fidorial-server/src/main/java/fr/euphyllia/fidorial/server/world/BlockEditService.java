@@ -16,7 +16,6 @@ public final class BlockEditService {
 
     private final BlockStateRegistry blockRegistry;
     private final BlockChangeBroadcaster broadcaster;
-    private final FluidNotifier fluidNotifier;
     private final LightNotifier lightNotifier;
 
     private volatile @Nullable DebugGameEvents debugEvents;
@@ -31,12 +30,10 @@ public final class BlockEditService {
     public BlockEditService(
             final BlockStateRegistry blockRegistry,
             final BlockChangeBroadcaster broadcaster,
-            final FluidNotifier fluidNotifier,
             final LightNotifier lightNotifier
     ) {
         this.blockRegistry = blockRegistry;
         this.broadcaster = broadcaster;
-        this.fluidNotifier = fluidNotifier;
         this.lightNotifier = lightNotifier;
     }
 
@@ -66,8 +63,8 @@ public final class BlockEditService {
     }
 
     /**
-     * Changes a block, then tells the players that see it, the fluids, the light and, unless told
-     * not to, redstone.
+     * Changes a block, then tells the players that see it, the light and, unless told not to, the
+     * block updates, which wake the fluids around up.
      *
      * @param world          the world of the block
      * @param pos            where the block is
@@ -88,7 +85,6 @@ public final class BlockEditService {
             return false;
         }
         broadcaster.broadcast(world, pos, blockRegistry.networkId(state));
-        fluidNotifier.notifyBlockChanged(world.dimension().id(), pos.blockX(), pos.blockY(), pos.blockZ());
         lightNotifier.onBlockChanged(world.dimension().id(), pos.blockX(), pos.blockY(), pos.blockZ());
 
         final DebugGameEvents events = debugEvents;
@@ -107,11 +103,6 @@ public final class BlockEditService {
     @FunctionalInterface
     public interface BlockChangeBroadcaster {
         void broadcast(ServerWorld world, BlockPosition pos, int stateId);
-    }
-
-    @FunctionalInterface
-    public interface FluidNotifier {
-        void notifyBlockChanged(Key world, int x, int y, int z);
     }
 
     @FunctionalInterface
