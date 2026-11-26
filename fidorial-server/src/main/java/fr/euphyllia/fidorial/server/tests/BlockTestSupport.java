@@ -3,10 +3,14 @@ package fr.euphyllia.fidorial.server.tests;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.world.BlockStateRegistry;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.ServerBlockPlaceContext;
 import fr.fidorial.math.BlockPosition;
+import fr.fidorial.math.Location;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
+import fr.fidorial.world.block.BlockPlaceContext;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.block.Blocks;
 import fr.fidorial.world.redstone.RedstoneWorld;
@@ -48,6 +52,21 @@ final class BlockTestSupport {
     static void set(final World world, final BlockPosition position, final BlockData state) {
         final BlockStateRegistry states = server().registries().blockStates();
         server().worlds().blockEdits().set((ServerWorld) world, position, states.toBlockState(state), true);
+    }
+
+    /**
+     * Places a block the way a player clicking {@code clickedFace} of its neighbour does.
+     */
+    static BlockData place(final World world, final BlockPosition position, final TypedKey<BlockType> block,
+                           final BlockFace clickedFace, final float yaw, final float pitch) {
+        final BlockStateRegistry states = server().registries().blockStates();
+        final BlockPlaceContext context = new ServerBlockPlaceContext(position, clickedFace,
+                Location.of(world, position.blockX() + 0.5, position.blockY() + 1.6, position.blockZ() + 0.5, yaw, pitch),
+                states.view((ServerWorld) world), 0.5f, false);
+        final BlockData placed = server().registries().blocks().behaviour(block).orElseThrow().placementState(context);
+        Objects.requireNonNull(placed, () -> block + " cannot be placed at " + position);
+        set(world, position, placed);
+        return placed;
     }
 
     static BlockData at(final World world, final BlockPosition position) {
