@@ -28,8 +28,6 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Queue;
 
 /**
@@ -74,9 +72,8 @@ final class InertRedstoneWorld implements RedstoneWorld {
         this.blockStates = blockStates;
         this.registry = registry;
         this.blockEdits = blockEdits;
-        this.air = Objects.requireNonNull(blockStates.resolve(BlockState.withoutProperties(BlockTypeKeys.AIR)));
-        this.water = Objects.requireNonNull(
-                blockStates.resolve(BlockState.withProperties(BlockTypeKeys.WATER, Map.of("level", "0"))));
+        this.air = BlockState.defaultOf(BlockTypeKeys.AIR).data();
+        this.water = BlockState.defaultOf(BlockTypeKeys.WATER).data();
     }
 
     @Override
@@ -94,7 +91,7 @@ final class InertRedstoneWorld implements RedstoneWorld {
         if (column == null) {
             return null;
         }
-        return blockStates.resolve(column.getBlock(position.blockX() & 15, y, position.blockZ() & 15));
+        return column.getBlock(position.blockX() & 15, y, position.blockZ() & 15).data();
     }
 
     @Override
