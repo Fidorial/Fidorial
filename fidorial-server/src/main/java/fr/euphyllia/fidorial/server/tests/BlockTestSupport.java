@@ -7,6 +7,7 @@ import fr.euphyllia.fidorial.server.world.block.ServerBlockPlaceContext;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
@@ -16,6 +17,7 @@ import fr.fidorial.world.block.Blocks;
 import fr.fidorial.world.redstone.RedstoneWorld;
 
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 /**
  * What the tests handling blocks share: setting, placing and reading them.
@@ -78,5 +80,24 @@ final class BlockTestSupport {
      */
     static void load(final World world, final BlockPosition position) {
         world.blockStateId(position);
+    }
+
+    /**
+     * A wait counting the game ticks it took: its first try runs in the game tick of the step before.
+     */
+    static Runnable waitFor(final ScenarioTestHelper helper, final int[] tries, final BooleanSupplier condition,
+                            final String message) {
+        return () -> {
+            tries[0]++;
+            helper.assertTrue(condition.getAsBoolean(), message);
+        };
+    }
+
+    static Runnable tookTicks(final ScenarioTestHelper helper, final int[] tries, final int expected, final String what) {
+        return () -> {
+            final int ticks = tries[0] - 1;
+            tries[0] = 0;
+            helper.assertTrue(ticks == expected, what + " took " + ticks + " game ticks, vanilla takes " + expected);
+        };
     }
 }

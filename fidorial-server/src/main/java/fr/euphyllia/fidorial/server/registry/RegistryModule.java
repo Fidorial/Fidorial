@@ -18,6 +18,7 @@ import fr.euphyllia.fidorial.server.world.block.BarrelBlock;
 import fr.euphyllia.fidorial.server.world.block.FidorialBlockRegistry;
 import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
 import fr.euphyllia.fidorial.server.world.block.farming.BuiltinFarming;
+import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
 import fr.euphyllia.fidorial.server.world.farming.FidorialFarmingRegistry;
 import fr.euphyllia.fidorial.server.world.fluid.BubbleColumnBlock;
 import fr.euphyllia.fidorial.server.world.fluid.FluidBlock;
@@ -74,6 +75,7 @@ public final class RegistryModule implements ServerModule, GameRegistries {
         this.datapacksFolder = datapacksFolder;
         ChestBlocks.ALL.forEach(chest -> redstone.attachVanilla(chest.key(), chest));
         redstone.attachVanilla(BarrelBlock.KEY, BarrelBlock.INSTANCE);
+        redstone.attachVanilla(HopperBlock.KEY, HopperBlock.INSTANCE);
         redstone.attachVanilla(FluidBlock.WATER.key(), FluidBlock.WATER);
         redstone.attachVanilla(FluidBlock.LAVA.key(), FluidBlock.LAVA);
         redstone.attachVanilla(BubbleColumnBlock.KEY, BubbleColumnBlock.INSTANCE);
