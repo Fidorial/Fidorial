@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.world.structure.jigsaw;
 
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
+import fr.euphyllia.fidorial.server.world.structure.place.StructurePiece;
 import fr.euphyllia.fidorial.server.world.structure.pool.PoolElement;
 import fr.euphyllia.fidorial.server.world.structure.pool.Projection;
 import fr.fidorial.world.structure.StructureRotation;
@@ -13,7 +14,7 @@ public record PlacedPiece(
         StructureRotation rotation,
         Box box,
         int groundLevelDelta
-) {
+) implements StructurePiece {
 
     public Projection projection() {
         return element.projection();

@@ -10,6 +10,10 @@ public enum ResourceKind {
     TEMPLATE_POOL(".json", "worldgen/template_pool/"),
     PROCESSOR_LIST(".json", "worldgen/processor_list/"),
     /**
+     * A Fidorial table of block replacements, used by the processors that wear or swap the blocks of a structure.
+     */
+    BLOCK_REPLACEMENT(".json", "worldgen/block_replacement/"),
+    /**
      * A tag of any registry: the path starts with the registry, such as {@code worldgen/biome/is_ocean}.
      */
     TAG(".json", "tags/");

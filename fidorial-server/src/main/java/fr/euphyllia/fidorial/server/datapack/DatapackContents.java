@@ -14,11 +14,12 @@ public record DatapackContents(
         Map<Key, JsonElement> structureSets,
         Map<Key, JsonElement> templatePools,
         Map<Key, JsonElement> processorLists,
+        Map<Key, JsonElement> blockReplacements,
         Map<String, Map<Key, List<TagFile>>> tags
 ) {
 
     public static DatapackContents empty() {
-        return new DatapackContents(List.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
+        return new DatapackContents(List.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     /**

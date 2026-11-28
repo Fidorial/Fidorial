@@ -4,9 +4,9 @@ import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundDebugValuePacket;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.structure.gen.StructureChunkGenerator;
-import fr.euphyllia.fidorial.server.world.structure.jigsaw.PlacedPiece;
 import fr.euphyllia.fidorial.server.world.structure.jigsaw.StructureStart;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
+import fr.euphyllia.fidorial.server.world.structure.place.StructurePiece;
 import fr.fidorial.math.Position;
 import org.jspecify.annotations.Nullable;
 
@@ -42,7 +42,7 @@ public final class ChunkDebugValues {
         }
         final List<DebugValues.StructuresInfo.Structure> structures = new ArrayList<>(starts.size());
         for (final StructureStart start : starts) {
-            final List<PlacedPiece> pieces = start.pieces();
+            final List<StructurePiece> pieces = start.pieces();
             final List<DebugValues.StructuresInfo.Piece> debugPieces = new ArrayList<>(pieces.size());
             for (int i = 0; i < pieces.size(); i++) {
                 debugPieces.add(new DebugValues.StructuresInfo.Piece(bounds(pieces.get(i).box()), i == 0));

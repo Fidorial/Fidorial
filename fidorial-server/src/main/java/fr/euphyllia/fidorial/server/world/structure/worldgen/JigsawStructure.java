@@ -25,5 +25,5 @@ public record JigsawStructure(
         int paddingBottom,
         int paddingTop,
         List<PoolAliasBinding> aliases
-) {
+) implements StructureDefinition {
 }

@@ -307,6 +307,7 @@ public final class DatapackLoader {
                     frozen(json.getOrDefault(ResourceKind.STRUCTURE_SET, Map.of())),
                     frozen(json.getOrDefault(ResourceKind.TEMPLATE_POOL, Map.of())),
                     frozen(json.getOrDefault(ResourceKind.PROCESSOR_LIST, Map.of())),
+                    frozen(json.getOrDefault(ResourceKind.BLOCK_REPLACEMENT, Map.of())),
                     frozen(tags));
         }
 

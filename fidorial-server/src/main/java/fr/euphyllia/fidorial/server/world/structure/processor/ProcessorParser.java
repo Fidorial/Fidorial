@@ -27,12 +27,24 @@ import java.util.function.Function;
 public final class ProcessorParser {
 
     private final BlockValidator validator;
+    /**
+     * Salts of the per-block randomness of the processors backed by a replacement table.
+     */
+    private static final long BLOCK_AGE_SALT = 0x3D9F2A6C8E1B4705L;
+    private static final long BLACKSTONE_SALT = 0x6A1E5C2D9B3F7084L;
+
     private final Function<Key, Set<Key>> blockTags;
+    private final Function<Key, @Nullable BlockReplacementTable> replacementTables;
     private final DataProblems problems;
 
-    public ProcessorParser(final BlockValidator validator, final Function<Key, Set<Key>> blockTags, final DataProblems problems) {
+    /**
+     * @param replacementTables the tables of {@code worldgen/block_replacement} by key, {@code null} for a missing one
+     */
+    public ProcessorParser(final BlockValidator validator, final Function<Key, Set<Key>> blockTags,
+                           final Function<Key, @Nullable BlockReplacementTable> replacementTables, final DataProblems problems) {
         this.validator = validator;
         this.blockTags = blockTags;
+        this.replacementTables = replacementTables;
         this.problems = problems;
     }
 
@@ -73,6 +85,9 @@ public final class ProcessorParser {
                         parse(object.getAsJsonObject("delegate"), origin),
                         IntProvider.parse(object.get("limit")));
                 case "lava_submerged_block" -> Processors.lavaSubmerged(validator);
+                case "block_age" -> replacement(BlockReplacementTable.BLOCK_AGE,
+                        object.has("mossiness") ? object.get("mossiness").getAsFloat() : 0.0F, BLOCK_AGE_SALT);
+                case "blackstone_replace" -> replacement(BlockReplacementTable.BLACKSTONE, 0.0F, BLACKSTONE_SALT);
                 default -> {
                     problems.warn("Processor type minecraft:" + type + " (in " + origin + ") is not supported, it is ignored");
                     yield Processors.NOP;
@@ -203,6 +218,14 @@ public final class ProcessorParser {
             members.add(TypedKey.withRegistry(RegistryKey.BLOCK, member));
         }
         return members;
+    }
+
+    /**
+     * {@return a processor replacing blocks by a table of the data packs, one that changes nothing if it is missing}
+     */
+    private StructureProcessor replacement(final Key table, final float mossiness, final long salt) {
+        final BlockReplacementTable replacements = replacementTables.apply(table);
+        return replacements == null ? Processors.NOP : replacements.processor(validator, mossiness, salt);
     }
 
     private static TypedKey<BlockType> block(final String raw) {
