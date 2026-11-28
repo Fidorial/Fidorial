@@ -16,6 +16,8 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.LongPredicate;
+
 public class ServiceBackedChunkGenerator implements ChunkGenerator {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ServiceBackedChunkGenerator.class);
@@ -83,6 +85,15 @@ public class ServiceBackedChunkGenerator implements ChunkGenerator {
     public boolean generatesStructures() {
         final WorldGenerator custom = services.find(WorldGenerator.class).orElse(null);
         return custom == null ? fallback.generatesStructures() : custom.generatesStructures();
+    }
+
+    @Override
+    public void expireCaches(final long unusedSince, final LongPredicate near) {
+        fallback.expireCaches(unusedSince, near);
+        final NoiseChunkGenerator noise = noise();
+        if (noise != null && noise != fallback.noise()) {
+            noise.expireCaches(unusedSince, near);
+        }
     }
 
     @Override

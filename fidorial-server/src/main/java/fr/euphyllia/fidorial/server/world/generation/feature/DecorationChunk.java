@@ -32,6 +32,8 @@ public final class DecorationChunk {
     private final ReentrantLock lock = new ReentrantLock();
     private boolean handedOver;
     private boolean missesDecorations;
+    // when a decoration last asked for this chunk, by System.nanoTime()
+    private volatile long lastUse = System.nanoTime();
 
     /**
      * @param blocks the terrain, owned by this chunk from now on
@@ -72,6 +74,20 @@ public final class DecorationChunk {
 
     public GenChunk blocks() {
         return blocks;
+    }
+
+    /**
+     * Notes that a decoration is about to use this chunk.
+     */
+    void touch() {
+        lastUse = System.nanoTime();
+    }
+
+    /**
+     * {@return when a decoration last asked for this chunk, by {@link System#nanoTime()}}
+     */
+    long lastUse() {
+        return lastUse;
     }
 
     public ReentrantLock lock() {

@@ -554,6 +554,17 @@ public final class ServerWorldManager implements AutoCloseable {
         LOGGER.info("World saved ({} dimension(s))", worlds.size());
     }
 
+    /**
+     * Forgets, in every world, what generation keeps for chunks no player is near and none asked for since a time.
+     *
+     * @param unusedSince a {@link System#nanoTime()} value
+     */
+    public void expireGenerationCaches(final long unusedSince) {
+        for (final ServerWorld w : worlds.values()) {
+            w.expireGenerationCaches(unusedSince);
+        }
+    }
+
     public CompletableFuture<Integer> unloadUnusedChunks() {
         CompletableFuture<Integer> total = CompletableFuture.completedFuture(0);
         for (final ServerWorld w : worlds.values()) {

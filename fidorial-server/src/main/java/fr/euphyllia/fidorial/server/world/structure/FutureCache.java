@@ -1,46 +1,52 @@
 package fr.euphyllia.fidorial.server.world.structure;
 
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class FutureCache<K, V> {
 
     private final int capacity;
-    private final LinkedHashMap<K, CompletableFuture<V>> entries;
+    // in access order: the slot least recently asked for comes first
+    private final LinkedHashMap<K, Slot<V>> entries;
 
     public FutureCache(final int capacity) {
         this.capacity = capacity;
         this.entries = new LinkedHashMap<>(capacity, 0.75F, true) {
             @Override
-            protected boolean removeEldestEntry(final Map.Entry<K, CompletableFuture<V>> eldest) {
+            protected boolean removeEldestEntry(final Map.Entry<K, Slot<V>> eldest) {
                 return size() > FutureCache.this.capacity;
             }
         };
     }
 
     public V get(final K key, final Function<K, V> loader) {
-        final CompletableFuture<V> future;
+        final Slot<V> slot;
         final boolean owner;
         synchronized (entries) {
-            final CompletableFuture<V> existing = entries.get(key);
+            final long now = System.nanoTime();
+            final Slot<V> existing = entries.get(key);
             if (existing != null) {
-                future = existing;
+                existing.lastUse = now;
+                slot = existing;
                 owner = false;
             } else {
-                future = new CompletableFuture<>();
-                entries.put(key, future);
+                slot = new Slot<>(new CompletableFuture<>(), now);
+                entries.put(key, slot);
                 owner = true;
             }
         }
+        final CompletableFuture<V> future = slot.future;
         if (owner) {
             try {
                 future.complete(loader.apply(key));
             } catch (final Throwable failure) {
                 synchronized (entries) {
-                    entries.remove(key, future);
+                    entries.remove(key, slot);
                 }
                 future.completeExceptionally(failure);
             }
@@ -65,21 +71,21 @@ public final class FutureCache<K, V> {
      * @return whether this thread computed the value
      */
     public boolean prefetch(final K key, final Function<K, V> loader) {
-        final CompletableFuture<V> future;
+        final Slot<V> slot;
         synchronized (entries) {
             if (entries.containsKey(key)) {
                 return false;
             }
-            future = new CompletableFuture<>();
-            entries.put(key, future);
+            slot = new Slot<>(new CompletableFuture<>(), System.nanoTime());
+            entries.put(key, slot);
         }
         try {
-            future.complete(loader.apply(key));
+            slot.future.complete(loader.apply(key));
         } catch (final Throwable failure) {
             synchronized (entries) {
-                entries.remove(key, future);
+                entries.remove(key, slot);
             }
-            future.completeExceptionally(failure);
+            slot.future.completeExceptionally(failure);
             if (failure instanceof final Error error) {
                 throw error;
             }
@@ -90,13 +96,72 @@ public final class FutureCache<K, V> {
 
     public void put(final K key, final V value) {
         synchronized (entries) {
-            entries.putIfAbsent(key, CompletableFuture.completedFuture(value));
+            final long now = System.nanoTime();
+            // get moves an existing slot last, as its new use time asks
+            final Slot<V> existing = entries.get(key);
+            if (existing != null) {
+                existing.lastUse = now;
+            } else {
+                entries.put(key, new Slot<>(CompletableFuture.completedFuture(value), now));
+            }
         }
+    }
+
+    /**
+     * Forgets the values nobody asked for since a time; the values still being computed stay.
+     *
+     * @param unusedSince a {@link System#nanoTime()} value: the values last asked for before it go
+     * @return how many values were forgotten
+     */
+    public int expire(final long unusedSince) {
+        return expire(unusedSince, key -> false);
+    }
+
+    /**
+     * Forgets the values nobody asked for since a time, but those of the keys to keep; the values still being
+     * computed stay.
+     *
+     * @param unusedSince a {@link System#nanoTime()} value: the values last asked for before it go
+     * @param keep        the keys whose values stay, however old
+     * @return how many values were forgotten
+     */
+    public int expire(final long unusedSince, final Predicate<? super K> keep) {
+        int removed = 0;
+        synchronized (entries) {
+            final Iterator<Map.Entry<K, Slot<V>>> slots = entries.entrySet().iterator();
+            while (slots.hasNext()) {
+                final Map.Entry<K, Slot<V>> entry = slots.next();
+                final Slot<V> slot = entry.getValue();
+                if (slot.lastUse - unusedSince >= 0) {
+                    // in access order: every slot after this one was asked for later still
+                    break;
+                }
+                if (slot.future.isDone() && !keep.test(entry.getKey())) {
+                    slots.remove();
+                    removed++;
+                }
+            }
+        }
+        return removed;
     }
 
     public void clear() {
         synchronized (entries) {
             entries.clear();
+        }
+    }
+
+    /**
+     * A value, computed or being computed, and when it was last asked for, by {@link System#nanoTime()}. Guarded
+     * by the map.
+     */
+    private static final class Slot<V> {
+        final CompletableFuture<V> future;
+        long lastUse;
+
+        Slot(final CompletableFuture<V> future, final long lastUse) {
+            this.future = future;
+            this.lastUse = lastUse;
         }
     }
 }

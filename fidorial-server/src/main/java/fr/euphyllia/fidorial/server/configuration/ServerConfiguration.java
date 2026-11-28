@@ -146,8 +146,8 @@ public record ServerConfiguration(
                 .build();
     }
 
-    public record General(int viewDistance, int sendDistance, int autoSaveSeconds, Path pluginsPath) {
-        static final General DEFAULTS = new General(10, 10, 5, Path.of("plugins"));
+    public record General(int viewDistance, int sendDistance, int autoSaveSeconds, int generationCacheSeconds, Path pluginsPath) {
+        static final General DEFAULTS = new General(10, 10, 5, 60, Path.of("plugins"));
 
         static final Codec<General> CODEC = configRecord(General.class, DEFAULTS)
                 .field("view-distance", General::viewDistance, commented(CommonCodecs.POSITIVE_INT,
@@ -156,6 +156,11 @@ public record ServerConfiguration(
                         "The actual streaming radius. Must not exceed view-distance"))
                 .field("auto-save-seconds", General::autoSaveSeconds, commented(CommonCodecs.POSITIVE_INT,
                         "How often should auto-save happen. Declared in seconds"))
+                .field("generation-cache-seconds", General::generationCacheSeconds, commented(CommonCodecs.POSITIVE_INT, """
+                        How long world generation keeps what it prepared for chunks no player is near:
+                        their terrain, and the chunks whose decorations still wait for a neighbour.
+                        Checked at each auto-save. Lower uses less memory; a player coming back after
+                        that time has these chunks prepared again. Declared in seconds"""))
                 .field("plugins-path", General::pluginsPath, commented(ConfigurationCodecs.PATH,
                         "The path to the directory containing plugins"))
                 .validate(general -> general.sendDistance() <= general.viewDistance(),

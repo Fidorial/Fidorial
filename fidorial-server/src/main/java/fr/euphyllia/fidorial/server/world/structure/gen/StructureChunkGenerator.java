@@ -12,6 +12,7 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.LongPredicate;
 
 public final class StructureChunkGenerator implements ChunkGenerator {
 
@@ -88,6 +89,13 @@ public final class StructureChunkGenerator implements ChunkGenerator {
     @Override
     public boolean generatesStructures() {
         return base.generatesStructures();
+    }
+
+    @Override
+    public void expireCaches(final long unusedSince, final LongPredicate near) {
+        base.expireCaches(unusedSince, near);
+        probe.expire(unusedSince, near);
+        structures.expire(unusedSince);
     }
 
     @Override

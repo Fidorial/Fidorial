@@ -4,6 +4,8 @@ import fr.euphyllia.fidorial.server.world.generation.NoiseChunkGenerator;
 import fr.euphyllia.fidorial.server.world.generation.climate.BiomeInfo;
 import fr.euphyllia.fidorial.server.world.generation.random.XoroshiroRandom;
 import fr.euphyllia.fidorial.server.world.generation.terrain.GenChunk;
+import fr.fidorial.world.ChunkPos;
+import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -16,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongPredicate;
 
 /**
  * Decorates the chunks: every chunk runs the features of its biomes once, and they may write into the eight
@@ -62,7 +65,7 @@ public final class Decorator {
     }
 
     private static long key(final int chunkX, final int chunkZ) {
-        return (long) chunkX & 0xFFFFFFFFL | ((long) chunkZ & 0xFFFFFFFFL) << 32;
+        return HashCommon.mix((long) chunkX & 0xFFFFFFFFL | ((long) chunkZ & 0xFFFFFFFFL) << 32);
     }
 
     private boolean isDecorated(final long key) {
@@ -156,6 +159,7 @@ public final class Decorator {
         final long key = key(chunkX, chunkZ);
         final DecorationChunk known = waiting.get(key);
         if (known != null) {
+            known.touch();
             return known;
         }
         final GenChunk terrain = generator.terrain(chunkX, chunkZ);
@@ -170,6 +174,7 @@ public final class Decorator {
             }
             return chunk;
         });
+        created.touch();
         if (waiting.size() > MAX_WAITING) {
             trimWaiting(key);
         }
@@ -177,28 +182,63 @@ public final class Decorator {
     }
 
     /**
-     * Forgets the waiting chunks no decoration is using, but the one just made; they will be decorated again on
-     * their own if they are ever asked for.
+     * Forgets the waiting chunks no decoration is using, the ones asked for longest ago first, but the one just
+     * made; they will be decorated again on their own if they are ever asked for.
      */
     private void trimWaiting(final long keep) {
-        int excess = waiting.size() - MAX_WAITING / 2;
+        // the use times as they are now: other threads keep moving them, and a sort needs them to hold still
+        final List<Use> oldestFirst = new ArrayList<>(waiting.size());
         for (final Map.Entry<Long, DecorationChunk> entry : waiting.entrySet()) {
+            oldestFirst.add(new Use(entry.getKey(), entry.getValue(), entry.getValue().lastUse()));
+        }
+        oldestFirst.sort(Comparator.comparingLong(Use::lastUse));
+        int excess = waiting.size() - MAX_WAITING / 2;
+        for (final Use use : oldestFirst) {
             if (excess <= 0) {
                 return;
             }
-            if (entry.getKey() == keep) {
-                continue;
+            if (use.key() != keep && forget(use.key(), use.chunk())) {
+                excess--;
             }
+        }
+    }
+
+    private record Use(long key, DecorationChunk chunk, long lastUse) {
+    }
+
+    /**
+     * Forgets the waiting chunks no decoration asked for since a time: the edges of the areas players went
+     * through, which no player asked for, and would otherwise stay in memory until the next trim.
+     *
+     * <p>The chunks near a player stay: the decorations of the chunks the player is about to see write into them,
+     * and a chunk forgotten there would have its whole area rebuilt on its own as soon as the player moves.</p>
+     *
+     * @param unusedSince a {@link System#nanoTime()} value
+     * @param near        whether a chunk, by {@link ChunkPos#chunkKey}, is near a player
+     * @return how many chunks were forgotten
+     */
+    public int expire(final long unusedSince, final LongPredicate near) {
+        int removed = 0;
+        for (final Map.Entry<Long, DecorationChunk> entry : waiting.entrySet()) {
             final DecorationChunk chunk = entry.getValue();
-            if (chunk.lock().tryLock()) {
-                try {
-                    if (waiting.remove(entry.getKey(), chunk)) {
-                        excess--;
-                    }
-                } finally {
-                    chunk.lock().unlock();
-                }
+            if (chunk.lastUse() - unusedSince < 0
+                    && !near.test(ChunkPos.chunkKey(chunk.blocks().chunkX(), chunk.blocks().chunkZ()))
+                    && forget(entry.getKey(), chunk)) {
+                removed++;
             }
+        }
+        return removed;
+    }
+
+    private boolean forget(final long key, final DecorationChunk chunk) {
+        if (!chunk.lock().tryLock()) {
+            // a decoration is writing into it
+            return false;
+        }
+        try {
+            return waiting.remove(key, chunk);
+        } finally {
+            chunk.lock().unlock();
         }
     }
 
