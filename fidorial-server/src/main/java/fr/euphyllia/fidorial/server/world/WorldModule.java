@@ -71,6 +71,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -107,6 +108,7 @@ public final class WorldModule implements ServerModule, WorldManager {
     private final FidorialFarmingEngine farming;
     private final TickingBlockEntities tickingBlockEntities;
     private final AtomicBoolean unloadingChunks = new AtomicBoolean(false);
+    private final long generationCacheNanos;
 
     public WorldModule(
             final ServerConfiguration config, final EventBus events, final ServiceRegistry services,
@@ -114,6 +116,7 @@ public final class WorldModule implements ServerModule, WorldManager {
             final EntityModule entities, final DebugModule debug) throws IOException {
         this.services = services;
         this.registries = registries;
+        this.generationCacheNanos = TimeUnit.SECONDS.toNanos(config.general().generationCacheSeconds());
         this.online = players.connections();
 
         this.manager = ServerWorldManager.openOrCreate(
@@ -267,6 +270,7 @@ public final class WorldModule implements ServerModule, WorldManager {
             return;
         }
         try {
+            manager.expireGenerationCaches(System.nanoTime() - generationCacheNanos);
             manager.saveDirty();
             manager.unloadUnusedChunks().whenComplete((count, failure) -> {
                 if (failure != null) {

@@ -55,6 +55,16 @@ public final class StructureGenerator {
         return placer;
     }
 
+    /**
+     * Forgets the structure starts no chunk asked for since a time; a start is assembled again, the same, if a
+     * chunk it reaches is generated later.
+     *
+     * @param unusedSince a {@link System#nanoTime()} value
+     */
+    public void expire(final long unusedSince) {
+        starts.expire(unusedSince);
+    }
+
     public boolean hasWork() {
         return !registry.structureSets().isEmpty();
     }

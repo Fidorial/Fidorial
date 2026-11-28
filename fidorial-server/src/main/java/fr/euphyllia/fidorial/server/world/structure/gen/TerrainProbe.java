@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.LongPredicate;
 
 public final class TerrainProbe implements TerrainView {
 
@@ -83,6 +84,16 @@ public final class TerrainProbe implements TerrainView {
         synchronized (protoChunks) {
             return protoChunks.remove(ChunkPos.chunkKey(chunkX, chunkZ));
         }
+    }
+
+    /**
+     * Forgets the summaries no structure asked for since a time, but those of the chunks near a player.
+     *
+     * @param unusedSince a {@link System#nanoTime()} value
+     * @param near        whether a chunk, by {@link ChunkPos#chunkKey}, is near a player
+     */
+    public void expire(final long unusedSince, final LongPredicate near) {
+        summaries.expire(unusedSince, near::test);
     }
 
     public void clear() {

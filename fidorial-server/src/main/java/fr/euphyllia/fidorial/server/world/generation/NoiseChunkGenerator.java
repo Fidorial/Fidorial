@@ -69,6 +69,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.LongPredicate;
 
 /**
  * Generates a dimension from noise settings and a biome source: the terrain shaped by the density
@@ -474,6 +475,12 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
             column.setPendingTicks(new ChunkTicks(List.of(), fluids));
         }
         return column;
+    }
+
+    @Override
+    public void expireCaches(final long unusedSince, final LongPredicate near) {
+        terrainCache.expire(unusedSince, near::test);
+        decorator.expire(unusedSince, near);
     }
 
     /**

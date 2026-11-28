@@ -121,6 +121,9 @@ public final class ServerWorld implements World {
     private final WorldWeather weather;
     private volatile WorldConfiguration configuration;
     private final WorldPaths paths;
+    // how far past the chunks a player sees the generator keeps what it prepared: two chunks of decorations, and
+    // two more for the player to walk on
+    private static final int GENERATION_MARGIN = 4;
 
     private final ConcurrentChainedLong2ReferenceHashTable<@Nullable ChunkColumn> loaded =
             ConcurrentChainedLong2ReferenceHashTable.createWithExpected(1024);
@@ -855,6 +858,33 @@ public final class ServerWorld implements World {
 
     public void removeViewer(final ChunkViewSource viewer) {
         viewers.remove(viewer);
+    }
+
+    /**
+     * Forgets what the generator of this world keeps for chunks no player is near and no generation asked for
+     * since a time: the terrain and the half-decorated chunks around the areas players went through.
+     *
+     * @param unusedSince a {@link System#nanoTime()} value
+     */
+    public void expireGenerationCaches(final long unusedSince) {
+        final LongSet viewed = new LongOpenHashSet();
+        for (final ChunkViewSource viewer : viewers.getArray()) {
+            viewer.collectViewedChunks(viewed);
+        }
+        // the chunks a player sees, and those their decorations reach as the player walks on
+        final LongSet near = new LongOpenHashSet(viewed.size() * 2);
+        final LongIterator keys = viewed.iterator();
+        while (keys.hasNext()) {
+            final long key = keys.nextLong();
+            final int chunkX = (int) (key >> 32);
+            final int chunkZ = (int) key;
+            for (int dx = -GENERATION_MARGIN; dx <= GENERATION_MARGIN; dx++) {
+                for (int dz = -GENERATION_MARGIN; dz <= GENERATION_MARGIN; dz++) {
+                    near.add(ChunkPos.chunkKey(chunkX + dx, chunkZ + dz));
+                }
+            }
+        }
+        generator.expireCaches(unusedSince, near::contains);
     }
 
     public CompletableFuture<Integer> unloadUnusedChunks() {
