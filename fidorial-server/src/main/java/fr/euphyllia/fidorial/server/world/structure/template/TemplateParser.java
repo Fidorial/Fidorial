@@ -86,6 +86,7 @@ public final class TemplateParser {
         final int[] states = new int[count];
         final @Nullable CompoundBinaryTag[] nbt = new CompoundBinaryTag[count];
         final List<JigsawInfo> jigsaws = new ArrayList<>();
+        final List<DataMarker> markers = new ArrayList<>();
         final BlockState[] primary = palettes[0];
 
         int kept = 0;
@@ -124,6 +125,9 @@ public final class TemplateParser {
                 if (jigsaw != null) {
                     jigsaws.add(jigsaw);
                 }
+            } else if (state != null && state.name().equals(Keys.STRUCTURE_BLOCK) && data != null
+                    && "DATA".equalsIgnoreCase(data.getString("mode", ""))) {
+                markers.add(new DataMarker(xs[kept], ys[kept], zs[kept], data.getString("metadata", "")));
             }
             kept++;
         }
@@ -131,7 +135,7 @@ public final class TemplateParser {
         return new StructureTemplateImpl(
                 key, sizeX, sizeY, sizeZ, palettes,
                 trim(xs, kept), trim(ys, kept), trim(zs, kept), trim(states, kept),
-                java.util.Arrays.copyOf(nbt, kept), jigsaws);
+                java.util.Arrays.copyOf(nbt, kept), jigsaws, markers);
     }
 
     private static int[] trim(final int[] values, final int length) {

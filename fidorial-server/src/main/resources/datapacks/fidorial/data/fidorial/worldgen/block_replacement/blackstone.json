@@ -1,0 +1,108 @@
+{
+  "replacements": [
+    {
+      "input": "minecraft:cobblestone",
+      "output": "minecraft:blackstone"
+    },
+    {
+      "input": "minecraft:mossy_cobblestone",
+      "output": "minecraft:blackstone"
+    },
+    {
+      "input": "minecraft:stone",
+      "output": "minecraft:polished_blackstone"
+    },
+    {
+      "input": "minecraft:smooth_stone",
+      "output": "minecraft:polished_blackstone"
+    },
+    {
+      "input": "minecraft:stone_bricks",
+      "output": "minecraft:polished_blackstone_bricks"
+    },
+    {
+      "input": "minecraft:mossy_stone_bricks",
+      "output": "minecraft:polished_blackstone_bricks"
+    },
+    {
+      "input": "minecraft:cracked_stone_bricks",
+      "output": "minecraft:cracked_polished_blackstone_bricks"
+    },
+    {
+      "input": "minecraft:chiseled_stone_bricks",
+      "output": "minecraft:chiseled_polished_blackstone"
+    },
+    {
+      "input": "minecraft:cobblestone_stairs",
+      "output": "minecraft:blackstone_stairs"
+    },
+    {
+      "input": "minecraft:mossy_cobblestone_stairs",
+      "output": "minecraft:blackstone_stairs"
+    },
+    {
+      "input": "minecraft:stone_stairs",
+      "output": "minecraft:polished_blackstone_stairs"
+    },
+    {
+      "input": "minecraft:stone_brick_stairs",
+      "output": "minecraft:polished_blackstone_brick_stairs"
+    },
+    {
+      "input": "minecraft:mossy_stone_brick_stairs",
+      "output": "minecraft:polished_blackstone_brick_stairs"
+    },
+    {
+      "input": "minecraft:cobblestone_slab",
+      "output": "minecraft:blackstone_slab"
+    },
+    {
+      "input": "minecraft:mossy_cobblestone_slab",
+      "output": "minecraft:blackstone_slab"
+    },
+    {
+      "input": "minecraft:stone_slab",
+      "output": "minecraft:polished_blackstone_slab"
+    },
+    {
+      "input": "minecraft:smooth_stone_slab",
+      "output": "minecraft:polished_blackstone_slab"
+    },
+    {
+      "input": "minecraft:stone_brick_slab",
+      "output": "minecraft:polished_blackstone_brick_slab"
+    },
+    {
+      "input": "minecraft:mossy_stone_brick_slab",
+      "output": "minecraft:polished_blackstone_brick_slab"
+    },
+    {
+      "input": "minecraft:cobblestone_wall",
+      "output": "minecraft:blackstone_wall"
+    },
+    {
+      "input": "minecraft:mossy_cobblestone_wall",
+      "output": "minecraft:blackstone_wall"
+    },
+    {
+      "input": "minecraft:stone_brick_wall",
+      "output": "minecraft:polished_blackstone_brick_wall"
+    },
+    {
+      "input": "minecraft:mossy_stone_brick_wall",
+      "output": "minecraft:polished_blackstone_brick_wall"
+    },
+    {
+      "input": "minecraft:stone_button",
+      "output": "minecraft:polished_blackstone_button"
+    },
+    {
+      "input": "minecraft:stone_pressure_plate",
+      "output": "minecraft:polished_blackstone_pressure_plate"
+    },
+    {
+      "input": "minecraft:iron_bars",
+      "output": "minecraft:iron_chain"
+    }
+  ]
+}

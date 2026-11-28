@@ -5,12 +5,17 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.euphyllia.fidorial.server.datapack.DatapackContents;
 import fr.euphyllia.fidorial.server.datapack.TagFile;
+import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
+import fr.euphyllia.fidorial.server.world.structure.layout.LayoutParser;
+import fr.euphyllia.fidorial.server.world.structure.layout.StructureLayout;
+import fr.euphyllia.fidorial.server.world.structure.layout.TemplateStructure;
 import fr.euphyllia.fidorial.server.world.structure.pool.PoolElement;
 import fr.euphyllia.fidorial.server.world.structure.pool.ProcessorRef;
 import fr.euphyllia.fidorial.server.world.structure.pool.Projection;
 import fr.euphyllia.fidorial.server.world.structure.pool.TemplatePool;
 import fr.euphyllia.fidorial.server.world.structure.pool.TemplateSource;
+import fr.euphyllia.fidorial.server.world.structure.processor.BlockReplacementTable;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorParser;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
@@ -18,12 +23,15 @@ import fr.euphyllia.fidorial.server.world.structure.template.TemplateParser;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.HeightProvider;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.JigsawStructure;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.PoolAliasBinding;
+import fr.euphyllia.fidorial.server.world.structure.worldgen.StructureDefinition;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.StructurePlacement;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.StructureSet;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainAdaptation;
 import fr.fidorial.registry.RegistryKey;
+import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.biome.BiomeDefinition;
+import fr.fidorial.world.block.BlockType;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +49,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 public final class StructureRegistry implements TemplateSource {
 
@@ -53,8 +62,10 @@ public final class StructureRegistry implements TemplateSource {
     private final Map<Key, Set<Key>> blockTags = new ConcurrentHashMap<>();
     private final Map<Key, Optional<StructureTemplateImpl>> templates = new ConcurrentHashMap<>();
     private final Map<Key, ProcessorList> processorLists = new LinkedHashMap<>();
+    private final Map<Key, BlockReplacementTable> replacementTables = new LinkedHashMap<>();
+    private final Set<Key> missingReplacementTables = ConcurrentHashMap.newKeySet();
     private final Map<Key, TemplatePool> pools = new LinkedHashMap<>();
-    private final Map<Key, JigsawStructure> structures = new LinkedHashMap<>();
+    private final Map<Key, StructureDefinition> structures = new LinkedHashMap<>();
     private final List<StructureSet> sets = new ArrayList<>();
     private final Map<Key, StructureSet> setsById = new LinkedHashMap<>();
     private final ProcessorParser processorParser;
@@ -63,7 +74,7 @@ public final class StructureRegistry implements TemplateSource {
         this.contents = contents;
         this.validator = validator;
         this.problems = problems;
-        this.processorParser = new ProcessorParser(validator, this::blockTag, problems);
+        this.processorParser = new ProcessorParser(validator, this::blockTag, this::blockReplacement, problems);
     }
 
     public static StructureRegistry empty(final BlockValidator validator) {
@@ -77,6 +88,14 @@ public final class StructureRegistry implements TemplateSource {
     }
 
     private void parseAll() {
+        for (final Map.Entry<Key, JsonElement> entry : contents.blockReplacements().entrySet()) {
+            try {
+                replacementTables.put(entry.getKey(), BlockReplacementTable.parse(entry.getValue(), this::blockMatcher));
+            } catch (final RuntimeException invalid) {
+                problems.warn("Block replacement table " + entry.getKey().asString() + " is invalid: " + invalid.getMessage());
+            }
+        }
+
         processorLists.put(Keys.EMPTY, ProcessorList.EMPTY);
         for (final Map.Entry<Key, JsonElement> entry : contents.processorLists().entrySet()) {
             processorLists.put(entry.getKey(), processorParser.parseList(entry.getValue(), entry.getKey().asString()));
@@ -96,17 +115,24 @@ public final class StructureRegistry implements TemplateSource {
             try {
                 final JsonObject object = entry.getValue().getAsJsonObject();
                 final String type = string(object, "type", "").replace("minecraft:", "");
-                if (!type.equals("jigsaw")) {
+                if (type.equals("jigsaw")) {
+                    structures.put(entry.getKey(), parseStructure(entry.getKey(), object));
+                    continue;
+                }
+                final StructureLayout layout = LayoutParser.parse(type, object);
+                if (layout == null) {
                     unsupported.add(entry.getKey().asString() + " (minecraft:" + type + ")");
                     continue;
                 }
-                structures.put(entry.getKey(), parseStructure(entry.getKey(), object));
+                structures.put(entry.getKey(), new TemplateStructure(entry.getKey(), biomeSet(object.get("biomes")),
+                        TerrainAdaptation.byName(string(object, "terrain_adaptation", "none")), layout));
             } catch (final RuntimeException invalid) {
                 problems.warn("Structure " + entry.getKey().asString() + " is invalid: " + invalid.getMessage());
             }
         }
         if (!unsupported.isEmpty()) {
-            LOGGER.warn("[datapacks] Only jigsaw structures are generated; skipped: {}", String.join(", ", unsupported));
+            LOGGER.warn("[datapacks] Structure types without a layout in Fidorial (jigsaw and {} are generated); skipped: {}",
+                    String.join(", ", new TreeSet<>(LayoutParser.TYPES)), String.join(", ", unsupported));
         }
 
         final List<Map.Entry<Key, JsonElement>> setEntries = new ArrayList<>(contents.structureSets().entrySet());
@@ -115,9 +141,9 @@ public final class StructureRegistry implements TemplateSource {
             try {
                 final StructureSet set = parseSet(entry.getKey(), entry.getValue().getAsJsonObject());
                 setsById.put(set.id(), set);
-                if (!(set.placement() instanceof StructurePlacement.RandomSpread)) {
+                if (set.placement() instanceof final StructurePlacement.Unsupported placement) {
                     problems.warn("Structure set " + set.id().asString() + " uses an unsupported placement ("
-                            + ((StructurePlacement.Unsupported) set.placement()).type() + "), it is not generated");
+                            + placement.type() + "), it is not generated");
                     continue;
                 }
                 final List<StructureSet.Entry> usable = new ArrayList<>();
@@ -331,6 +357,13 @@ public final class StructureRegistry implements TemplateSource {
                     placement.has("frequency") ? placement.get("frequency").getAsFloat() : 1.0F,
                     exclusionSet,
                     exclusionChunks);
+        } else if (type.equals("concentric_rings")) {
+            parsed = new StructurePlacement.ConcentricRings(
+                    placement.get("distance").getAsInt(),
+                    placement.get("spread").getAsInt(),
+                    placement.get("count").getAsInt(),
+                    biomeSet(placement.get("preferred_biomes")),
+                    placement.has("salt") ? placement.get("salt").getAsInt() : 0);
         } else {
             parsed = new StructurePlacement.Unsupported("minecraft:" + type);
         }
@@ -366,6 +399,42 @@ public final class StructureRegistry implements TemplateSource {
 
     public Set<Key> biomeTag(final Key tag) {
         return resolveTag(contents.tags("worldgen/biome"), biomeTags, tag, new HashSet<>(), "biome");
+    }
+
+    /**
+     * {@return a table of {@code worldgen/block_replacement}, {@code null} after a warning when no data pack has it}
+     */
+    public @Nullable BlockReplacementTable blockReplacement(final Key key) {
+        final BlockReplacementTable table = replacementTables.get(key);
+        if (table == null && missingReplacementTables.add(key)) {
+            problems.warn("The block replacement table " + key.asString() + " is not provided by any datapack;"
+                    + " the blocks it would replace are kept");
+        }
+        return table;
+    }
+
+    /**
+     * {@return what a block, or a {@code #tag} of blocks, matches}: the tag as the data packs define it, or as the
+     * server knows it when no data pack does
+     */
+    public Predicate<BlockState> blockMatcher(final String raw) {
+        if (raw.startsWith("#")) {
+            final Key tag = Keys.parse(raw.substring(1));
+            if (tag == null) {
+                throw new IllegalArgumentException("'" + raw + "' is not a block tag");
+            }
+            if (!contents.tags("block").containsKey(tag)) {
+                final TagKey<BlockType> builtIn = TagKey.withRegistry(RegistryKey.BLOCK, tag);
+                return state -> state.isTagged(builtIn);
+            }
+            final Set<Key> members = blockTag(tag);
+            return state -> members.contains(state.name().key());
+        }
+        final Key block = Keys.parse(raw);
+        if (block == null) {
+            throw new IllegalArgumentException("'" + raw + "' is not a block");
+        }
+        return state -> state.name().key().equals(block);
     }
 
     public Set<Key> blockTag(final Key tag) {
@@ -467,11 +536,18 @@ public final class StructureRegistry implements TemplateSource {
         return pools.get(key);
     }
 
-    public @Nullable JigsawStructure structure(final Key key) {
+    public @Nullable StructureDefinition structure(final Key key) {
         return structures.get(key);
     }
 
-    public Map<Key, JigsawStructure> structures() {
+    /**
+     * {@return the jigsaw structure with this key, {@code null} if there is none or it is of another type}
+     */
+    public @Nullable JigsawStructure jigsaw(final Key key) {
+        return structures.get(key) instanceof final JigsawStructure jigsaw ? jigsaw : null;
+    }
+
+    public Map<Key, StructureDefinition> structures() {
         return Collections.unmodifiableMap(structures);
     }
 

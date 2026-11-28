@@ -21,6 +21,7 @@ public final class StructureTemplateImpl implements StructureTemplate {
     private final int[] states;
     private final @Nullable CompoundBinaryTag[] nbt;
     private final List<JigsawInfo> jigsaws;
+    private final List<DataMarker> markers;
 
     StructureTemplateImpl(
             final Key key,
@@ -33,7 +34,8 @@ public final class StructureTemplateImpl implements StructureTemplate {
             final int[] zs,
             final int[] states,
             final @Nullable CompoundBinaryTag[] nbt,
-            final List<JigsawInfo> jigsaws
+            final List<JigsawInfo> jigsaws,
+            final List<DataMarker> markers
     ) {
         this.key = key;
         this.sizeX = sizeX;
@@ -46,6 +48,7 @@ public final class StructureTemplateImpl implements StructureTemplate {
         this.states = states;
         this.nbt = nbt;
         this.jigsaws = List.copyOf(jigsaws);
+        this.markers = List.copyOf(markers);
     }
 
     @Override
@@ -108,6 +111,13 @@ public final class StructureTemplateImpl implements StructureTemplate {
 
     public List<JigsawInfo> jigsaws() {
         return jigsaws;
+    }
+
+    /**
+     * {@return the structure blocks in {@code DATA} mode of this template}
+     */
+    public List<DataMarker> markers() {
+        return markers;
     }
 
     @Override

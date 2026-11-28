@@ -12,13 +12,14 @@ import fr.euphyllia.fidorial.server.world.generation.random.Seeds;
 import fr.euphyllia.fidorial.server.world.structure.gen.ColumnTarget;
 import fr.euphyllia.fidorial.server.world.structure.gen.StructureChunkGenerator;
 import fr.euphyllia.fidorial.server.world.structure.jigsaw.JigsawAssembler;
-import fr.euphyllia.fidorial.server.world.structure.jigsaw.PlacedPiece;
 import fr.euphyllia.fidorial.server.world.structure.jigsaw.StructureStart;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
+import fr.euphyllia.fidorial.server.world.structure.place.StructurePiece;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.JigsawStructure;
+import fr.euphyllia.fidorial.server.world.structure.worldgen.StructureDefinition;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainAdaptation;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Position;
@@ -81,7 +82,7 @@ public final class StructureService implements StructureManager {
         for (final StructureChunkGenerator generator : generators.values()) {
             generator.reload(loaded);
         }
-        LOGGER.info("[datapacks] {} pack(s) in {}: {} template(s), {} jigsaw structure(s), {} structure set(s) generated ({} ms)",
+        LOGGER.info("[datapacks] {} pack(s) in {}: {} template(s), {} structure(s), {} structure set(s) generated ({} ms)",
                 contents.packs().size(), folder, contents.templates().size(), loaded.structures().size(),
                 loaded.structureSets().size(), (System.nanoTime() - start) / 1_000_000L);
     }
@@ -156,13 +157,13 @@ public final class StructureService implements StructureManager {
     @Override
     public CompletableFuture<Integer> placeStructure(final World world, final Position position, final Key key) {
         final StructureChunkGenerator generator = generator(world);
-        final JigsawStructure structure = registry.structure(key);
+        final StructureDefinition structure = registry.structure(key);
         if (generator == null || structure == null) {
             return CompletableFuture.failedFuture(new IllegalArgumentException("Unknown structure " + key.asString()));
         }
         final StructureGenerator structures = generator.structures();
         return CompletableFuture
-                .supplyAsync(() -> structures.assembler().generate(structure, position.chunkX(), position.chunkZ(), false), worker)
+                .supplyAsync(() -> structures.generate(structure, position.chunkX(), position.chunkZ()), worker)
                 .thenCompose(start -> placeStart((ServerWorld) world, structures, start));
     }
 
@@ -205,7 +206,7 @@ public final class StructureService implements StructureManager {
         }
         return forEachChunk(world, start.bounds(), target -> {
             int written = 0;
-            for (final PlacedPiece piece : start.pieces()) {
+            for (final StructurePiece piece : start.pieces()) {
                 final int before = target.written();
                 structures.placer().place(piece, start.structure(), target);
                 written += target.written() - before;

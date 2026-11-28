@@ -1,0 +1,65 @@
+{
+  "replacements": [
+    {
+      "input": [
+        "minecraft:stone",
+        "minecraft:stone_bricks",
+        "minecraft:chiseled_stone_bricks"
+      ],
+      "probability": 0.5,
+      "output": [
+        "minecraft:cracked_stone_bricks",
+        {
+          "block": "minecraft:stone_brick_stairs",
+          "random_properties": [
+            "facing",
+            "half"
+          ]
+        }
+      ],
+      "mossy_output": [
+        "minecraft:mossy_stone_bricks",
+        {
+          "block": "minecraft:mossy_stone_brick_stairs",
+          "random_properties": [
+            "facing",
+            "half"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "#minecraft:stairs",
+      "probability": 0.5,
+      "output": [
+        "minecraft:stone_slab",
+        "minecraft:stone_brick_slab"
+      ],
+      "mossy_output": [
+        "minecraft:mossy_stone_brick_stairs",
+        "minecraft:mossy_stone_brick_slab"
+      ]
+    },
+    {
+      "input": "#minecraft:slabs",
+      "output": [],
+      "mossy_output": [
+        "minecraft:mossy_stone_brick_slab"
+      ]
+    },
+    {
+      "input": "#minecraft:walls",
+      "output": [],
+      "mossy_output": [
+        "minecraft:mossy_stone_brick_wall"
+      ]
+    },
+    {
+      "input": "minecraft:obsidian",
+      "probability": 0.15,
+      "output": [
+        "minecraft:crying_obsidian"
+      ]
+    }
+  ]
+}
