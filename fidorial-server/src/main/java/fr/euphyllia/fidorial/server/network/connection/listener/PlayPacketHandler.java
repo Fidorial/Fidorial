@@ -738,43 +738,97 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
                 return;
             }
-            final ItemStack held = acting.inventory().get(slot);
-            final FarmingRegistry farmingItems = server.registries().farming();
-            final TypedKey<BlockType> plant = held.isEmpty() ? null : farmingItems.plant(held.id()).orElse(null);
-            // a hoe or a fertilizer that found nothing to do is no block to place
-            final boolean farmingTool = !held.isEmpty() && plant == null
-                    && (farmingItems.isHoe(held.id()) || farmingItems.isFertilizer(held.id()));
-            final BlockPosition target = held.isEmpty() || farmingTool
-                    ? null : placementTarget(world, clicked, clickedFace, plant != null ? plant : BlockItems.block(held.id()));
-            final BlockState state = target == null
-                    ? null : blockToPlace(held, plant, farming, target, clickedFace, packet.cursorY());
-            final SwingAnimation interactAnimation = held.getOrDefault(DataComponentTypes.INTERACT_ANIMATION, SwingAnimation.DEFAULT);
-            final boolean survival = acting.gameMode() != GameMode.CREATIVE;
-            // the client takes the item out of the stack as soon as it expects a block to be placed
-            final boolean expectsPlacement = !held.isEmpty() && !farmingTool
-                    && (plant != null || server.registries().blockStates().blockForItem(held.id()) != null);
-
-            boolean placed = false;
-            if (target != null && state != null) {
-                final BlockPlaceEvent event = server.events()
-                        .post(new BlockPlaceEvent(acting, target, server.registries().blockStates().networkId(state)));
-                if (!event.isCancelled()) {
-                    server.worlds().blockEdits().set(world, target, state, true);
-                    // a chest or a barrel placed from a renamed item takes its name
-                    ContainerBlocks.nameFromItem(world, target, held);
-                    server.debug().gameEvents().emit(world, GameEventKeys.BLOCK_PLACE, target);
-                    acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), packet.hand() == 0, interactAnimation));
-                    placed = true;
+            final TypedKey<BlockType> placing = blockPlacedBy(acting.inventory().get(slot));
+            final BlockPosition target = placing == null ? null : placementTarget(world, clicked, clickedFace, placing);
+            final ChunkPos targetChunk = target == null ? null : target.chunk();
+            if (targetChunk != null && !world.scheduler().isOwnedByCurrentThread(world.key(), targetChunk)) {
+                // the clicked face is on the edge of the region: the block goes in front of it, into the
+                // next region, which only the thread ticking that region may write
+                final boolean scheduled = world.scheduler().execute(world.key(), targetChunk,
+                        () -> placeHeld(packet, acting, world, slot, clickedFace, target));
+                if (!scheduled) {
+                    placeHeld(packet, acting, world, slot, clickedFace, null);
                 }
+                return;
             }
-            if (placed && survival) {
-                useUpPlaced(acting, slot, held);
-            } else if (!placed && survival && expectsPlacement) {
-                // gives the client back what it took out of the stack for nothing
-                acting.updateInventory();
-            }
-            connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
+            placeHeld(packet, acting, world, slot, clickedFace, target);
         });
+    }
+
+    /**
+     * {@return the block the item in hand would place, {@code null} for an empty hand, and for a hoe
+     * or a fertilizer, which place nothing}
+     *
+     * @param held what the hand holds
+     */
+    private @Nullable TypedKey<BlockType> blockPlacedBy(final ItemStack held) {
+        if (held.isEmpty()) {
+            return null;
+        }
+        final FarmingRegistry farmingItems = server.registries().farming();
+        final TypedKey<BlockType> plant = farmingItems.plant(held.id()).orElse(null);
+        if (plant != null) {
+            return plant;
+        }
+        // a hoe or a fertilizer that found nothing to do is no block to place
+        if (farmingItems.isHoe(held.id()) || farmingItems.isFertilizer(held.id())) {
+            return null;
+        }
+        return BlockItems.block(held.id());
+    }
+
+    /**
+     * Places the block the item in hand places, then acknowledges the click. Runs on the thread
+     * owning {@code target}, which is not always the one owning the clicked block: a block placed
+     * against a face on the edge of a region goes into the next region.
+     *
+     * @param slot        the slot of the hand placing the block
+     * @param clickedFace the face clicked
+     * @param target      where the block goes, {@code null} when it goes nowhere: the click is then
+     *                    only acknowledged, and the client given back what it took out of the stack
+     */
+    private void placeHeld(final ServerboundUseItemOnPacket packet, final ServerPlayer acting, final ServerWorld world,
+                           final int slot, final BlockFace clickedFace, final @Nullable BlockPosition target) {
+        final ItemStack held = acting.inventory().get(slot);
+        final FarmingWorld farming = server.worlds().farming().world(world);
+        final FarmingRegistry farmingItems = server.registries().farming();
+        final TypedKey<BlockType> plant = held.isEmpty() ? null : farmingItems.plant(held.id()).orElse(null);
+        // a hoe or a fertilizer that found nothing to do is no block to place
+        final boolean farmingTool = !held.isEmpty() && plant == null
+                && (farmingItems.isHoe(held.id()) || farmingItems.isFertilizer(held.id()));
+        final TypedKey<BlockType> placing = blockPlacedBy(held);
+        // handed over to the next region, the placement comes a little later: the block in front, or
+        // the item in hand, may have changed in between
+        final BlockPosition into = target != null && placing != null && canBeReplaced(blockAt(world, target), placing)
+                ? target : null;
+        final BlockState state = into == null
+                ? null : blockToPlace(held, plant, farming, into, clickedFace, packet.cursorY());
+        final SwingAnimation interactAnimation = held.getOrDefault(DataComponentTypes.INTERACT_ANIMATION, SwingAnimation.DEFAULT);
+        final boolean survival = acting.gameMode() != GameMode.CREATIVE;
+        // the client takes the item out of the stack as soon as it expects a block to be placed
+        final boolean expectsPlacement = !held.isEmpty() && !farmingTool
+                && (plant != null || server.registries().blockStates().blockForItem(held.id()) != null);
+
+        boolean placed = false;
+        if (into != null && state != null) {
+            final BlockPlaceEvent event = server.events()
+                    .post(new BlockPlaceEvent(acting, into, server.registries().blockStates().networkId(state)));
+            if (!event.isCancelled()) {
+                server.worlds().blockEdits().set(world, into, state, true);
+                // a chest or a barrel placed from a renamed item takes its name
+                ContainerBlocks.nameFromItem(world, into, held);
+                server.debug().gameEvents().emit(world, GameEventKeys.BLOCK_PLACE, into);
+                acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), packet.hand() == 0, interactAnimation));
+                placed = true;
+            }
+        }
+        if (placed && survival) {
+            useUpPlaced(acting, slot, held);
+        } else if (!placed && survival && expectsPlacement) {
+            // gives the client back what it took out of the stack for nothing
+            acting.updateInventory();
+        }
+        connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
     }
 
     /**
