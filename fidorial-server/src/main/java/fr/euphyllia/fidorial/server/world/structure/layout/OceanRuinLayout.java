@@ -24,9 +24,9 @@ import java.util.Map;
 
 /**
  * {@code minecraft:ocean_ruin}: a ruin on the sea floor, sometimes a large one surrounded by a cluster of small ones.
- * <p>
- * A cold ruin is the same building drawn three times, in stone bricks, mossy and cracked stone bricks, each copy
- * keeping fewer blocks than the one before so that the materials end up mixed.
+ *
+ * <p>A cold ruin is the same building drawn three times, in stone bricks, mossy and cracked stone bricks, each copy
+ * keeping fewer blocks than the one before so that the materials end up mixed.</p>
  *
  * @param warm               whether it is a sandstone ruin of the warm oceans
  * @param largeProbability   the chance for the ruin to be a large one

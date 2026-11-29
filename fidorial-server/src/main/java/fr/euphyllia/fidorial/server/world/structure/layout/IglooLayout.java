@@ -17,9 +17,9 @@ import java.util.Map;
 
 /**
  * {@code minecraft:igloo}: the igloo on the surface and, one time in two, a ladder shaft down to a basement.
- * <p>
- * The three templates share one vertical axis, the column of the trapdoor of the igloo, of the ladder of the shaft and
- * of the ladder of the basement, so they turn together around it.
+ *
+ * <p>The three templates share one vertical axis, the column of the trapdoor of the igloo, of the ladder of the shaft
+ * and of the ladder of the basement, so they turn together around it.</p>
  */
 public final class IglooLayout implements StructureLayout {
 

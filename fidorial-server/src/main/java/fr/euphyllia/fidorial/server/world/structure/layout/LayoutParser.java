@@ -17,7 +17,8 @@ public final class LayoutParser {
     /**
      * The types {@link #parse} understands, without their namespace.
      */
-    public static final Set<String> TYPES = Set.of("igloo", "shipwreck", "ocean_ruin", "nether_fossil", "ruined_portal");
+    public static final Set<String> TYPES = Set.of("igloo", "shipwreck", "ocean_ruin", "nether_fossil", "ruined_portal",
+            "woodland_mansion", "end_city");
 
     private LayoutParser() {
     }
@@ -40,6 +41,8 @@ public final class LayoutParser {
                     ? HeightProvider.parse(object.get("height"))
                     : (random, minY, height) -> random.nextIntBetweenInclusive(32, minY + height - 3));
             case "ruined_portal" -> new RuinedPortalLayout(setups(object));
+            case "woodland_mansion" -> new MansionLayout();
+            case "end_city" -> new EndCityLayout();
             default -> null;
         };
     }
