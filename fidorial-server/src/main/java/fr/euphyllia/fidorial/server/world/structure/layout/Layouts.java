@@ -18,10 +18,6 @@ final class Layouts {
     private Layouts() {
     }
 
-    static Key template(final String path) {
-        return Key.key(path);
-    }
-
     static StructureRotation rotation(final LegacyRandom random) {
         return StructureRotation.values()[random.nextInt(4)];
     }

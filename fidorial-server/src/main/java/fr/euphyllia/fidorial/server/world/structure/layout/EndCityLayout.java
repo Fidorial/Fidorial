@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.world.structure.StructureRotation;
+import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -25,7 +26,6 @@ import java.util.Map;
  */
 public final class EndCityLayout implements StructureLayout {
 
-    private static final String FOLDER = "end_city/";
     /**
      * How many sections deep the city grows at most, counted from the first tower.
      */
@@ -40,8 +40,27 @@ public final class EndCityLayout implements StructureLayout {
     private static final int BRIDGE_WIDTH = 5;
     private static final int TOWER_WIDTH = 7;
     private static final int FAT_TOWER_WIDTH = 13;
+    private static final Key BASE_FLOOR = Key.key("end_city/base_floor");
+    private static final Key BASE_ROOF = Key.key("end_city/base_roof");
+    private static final Key SECOND_FLOOR_1 = Key.key("end_city/second_floor_1");
+    private static final Key SECOND_FLOOR_2 = Key.key("end_city/second_floor_2");
+    private static final Key SECOND_ROOF = Key.key("end_city/second_roof");
+    private static final Key THIRD_FLOOR_1 = Key.key("end_city/third_floor_1");
+    private static final Key THIRD_FLOOR_2 = Key.key("end_city/third_floor_2");
+    private static final Key THIRD_ROOF = Key.key("end_city/third_roof");
+    private static final Key TOWER_BASE = Key.key("end_city/tower_base");
+    private static final Key TOWER_PIECE = Key.key("end_city/tower_piece");
+    private static final Key TOWER_TOP = Key.key("end_city/tower_top");
+    private static final Key FAT_TOWER_BASE = Key.key("end_city/fat_tower_base");
+    private static final Key FAT_TOWER_MIDDLE = Key.key("end_city/fat_tower_middle");
+    private static final Key FAT_TOWER_TOP = Key.key("end_city/fat_tower_top");
+    private static final Key BRIDGE_PIECE = Key.key("end_city/bridge_piece");
+    private static final Key BRIDGE_STEEP_STAIRS = Key.key("end_city/bridge_steep_stairs");
+    private static final Key BRIDGE_GENTLE_STAIRS = Key.key("end_city/bridge_gentle_stairs");
+    private static final Key BRIDGE_END = Key.key("end_city/bridge_end");
+    private static final Key SHIP = Key.key("end_city/ship");
     private static final TemplatePiece.MarkerHandler MARKERS =
-            Markers.lootBelow(Map.of("Chest", Markers.loot("chests/end_city_treasure")));
+            Markers.lootBelow(Map.of("Chest", Key.key("chests/end_city_treasure")));
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {
@@ -124,20 +143,20 @@ public final class EndCityLayout implements StructureLayout {
 
         List<Part> build(final int x, final int y, final int z, final StructureRotation rotation) {
             final List<Part> parts = new ArrayList<>();
-            final StructureTemplateImpl floor = template("base_floor");
+            final StructureTemplateImpl floor = template(BASE_FLOOR);
             if (floor == null) {
                 return parts;
             }
             Part base = add(parts, new Part(floor, x, y, z, rotation, true));
-            base = add(parts, next(base, -1, 0, -1, "second_floor_1", rotation, false));
-            base = add(parts, next(base, -1, 4, -1, "third_floor_1", rotation, false));
-            base = add(parts, next(base, -1, 8, -1, "third_roof", rotation, true));
+            base = add(parts, next(base, -1, 0, -1, SECOND_FLOOR_1, rotation, false));
+            base = add(parts, next(base, -1, 4, -1, THIRD_FLOOR_1, rotation, false));
+            base = add(parts, next(base, -1, 8, -1, THIRD_ROOF, rotation, true));
             grow(Section.TOWER, 1, base, null, parts);
             return parts;
         }
 
-        private @Nullable StructureTemplateImpl template(final String name) {
-            final StructureTemplateImpl template = context.template(Layouts.template(FOLDER + name));
+        private @Nullable StructureTemplateImpl template(final Key name) {
+            final StructureTemplateImpl template = context.template(name);
             missing |= template == null;
             return template;
         }
@@ -146,7 +165,7 @@ public final class EndCityLayout implements StructureLayout {
          * {@return a piece hanging on {@code parent}, its corner moved by the offset turned as the parent is}
          */
         private @Nullable Part next(final @Nullable Part parent, final int ox, final int oy, final int oz,
-                                    final String name, final StructureRotation rotation, final boolean overwrite) {
+                                    final Key name, final StructureRotation rotation, final boolean overwrite) {
             final StructureTemplateImpl template = template(name);
             if (parent == null || template == null) {
                 return null;
@@ -206,18 +225,18 @@ public final class EndCityLayout implements StructureLayout {
                 return false;
             }
             final StructureRotation rotation = parent.rotation;
-            Part base = add(parts, next(parent, offset[0], offset[1], offset[2], "base_floor", rotation, true));
+            Part base = add(parts, next(parent, offset[0], offset[1], offset[2], BASE_FLOOR, rotation, true));
             switch (random.nextInt(3)) {
-                case 0 -> add(parts, next(base, -1, 4, -1, "base_roof", rotation, true));
+                case 0 -> add(parts, next(base, -1, 4, -1, BASE_ROOF, rotation, true));
                 case 1 -> {
-                    base = add(parts, next(base, -1, 0, -1, "second_floor_2", rotation, false));
-                    base = add(parts, next(base, -1, 8, -1, "second_roof", rotation, false));
+                    base = add(parts, next(base, -1, 0, -1, SECOND_FLOOR_2, rotation, false));
+                    base = add(parts, next(base, -1, 8, -1, SECOND_ROOF, rotation, false));
                     grow(Section.TOWER, depth + 1, base, null, parts);
                 }
                 default -> {
-                    base = add(parts, next(base, -1, 0, -1, "second_floor_2", rotation, false));
-                    base = add(parts, next(base, -1, 4, -1, "third_floor_2", rotation, false));
-                    base = add(parts, next(base, -1, 8, -1, "third_roof", rotation, true));
+                    base = add(parts, next(base, -1, 0, -1, SECOND_FLOOR_2, rotation, false));
+                    base = add(parts, next(base, -1, 4, -1, THIRD_FLOOR_2, rotation, false));
+                    base = add(parts, next(base, -1, 8, -1, THIRD_ROOF, rotation, true));
                     grow(Section.TOWER, depth + 1, base, null, parts);
                 }
             }
@@ -228,39 +247,39 @@ public final class EndCityLayout implements StructureLayout {
             final StructureRotation rotation = parent.rotation;
             final int ox = 3 + random.nextInt(2);
             final int oz = 3 + random.nextInt(2);
-            Part base = add(parts, next(parent, ox, -3, oz, "tower_base", rotation, true));
-            base = add(parts, next(base, 0, 7, 0, "tower_piece", rotation, true));
+            Part base = add(parts, next(parent, ox, -3, oz, TOWER_BASE, rotation, true));
+            base = add(parts, next(base, 0, 7, 0, TOWER_PIECE, rotation, true));
             Part landing = random.nextInt(3) == 0 ? base : null;
             final int height = 1 + random.nextInt(3);
             for (int i = 0; i < height; i++) {
-                base = add(parts, next(base, 0, 4, 0, "tower_piece", rotation, true));
+                base = add(parts, next(base, 0, 4, 0, TOWER_PIECE, rotation, true));
                 if (i < height - 1 && random.nextBoolean()) {
                     landing = base;
                 }
             }
             if (landing != null) {
                 bridges(depth, landing, TOWER_WIDTH, parts);
-                add(parts, next(base, -1, 4, -1, "tower_top", rotation, true));
+                add(parts, next(base, -1, 4, -1, TOWER_TOP, rotation, true));
                 return true;
             }
             if (depth != MAX_DEPTH - 1) {
                 return grow(Section.FAT_TOWER, depth + 1, base, null, parts);
             }
-            add(parts, next(base, -1, 4, -1, "tower_top", rotation, true));
+            add(parts, next(base, -1, 4, -1, TOWER_TOP, rotation, true));
             return true;
         }
 
         private boolean fatTower(final int depth, final Part parent, final List<Part> parts) {
             final StructureRotation rotation = parent.rotation;
-            Part base = add(parts, next(parent, -3, 4, -3, "fat_tower_base", rotation, true));
-            base = add(parts, next(base, 0, 4, 0, "fat_tower_middle", rotation, true));
+            Part base = add(parts, next(parent, -3, 4, -3, FAT_TOWER_BASE, rotation, true));
+            base = add(parts, next(base, 0, 4, 0, FAT_TOWER_MIDDLE, rotation, true));
             for (int i = 0; i < 2 && random.nextInt(3) != 0; i++) {
-                base = add(parts, next(base, 0, 8, 0, "fat_tower_middle", rotation, true));
+                base = add(parts, next(base, 0, 8, 0, FAT_TOWER_MIDDLE, rotation, true));
                 if (base != null) {
                     bridges(depth, base, FAT_TOWER_WIDTH, parts);
                 }
             }
-            add(parts, next(base, -2, 8, -2, "fat_tower_top", rotation, true));
+            add(parts, next(base, -2, 8, -2, FAT_TOWER_TOP, rotation, true));
             return true;
         }
 
@@ -275,7 +294,7 @@ public final class EndCityLayout implements StructureLayout {
             for (int face = 0; face < 4; face++) {
                 if (random.nextBoolean()) {
                     final StructureRotation turned = floor.rotation.then(StructureRotation.ofQuarterTurns(face));
-                    final Part end = add(parts, next(floor, offsets[face][0], -1, offsets[face][1], "bridge_end",
+                    final Part end = add(parts, next(floor, offsets[face][0], -1, offsets[face][1], BRIDGE_END,
                             turned, true));
                     grow(Section.BRIDGE, depth + 1, end, null, parts);
                 }
@@ -288,17 +307,17 @@ public final class EndCityLayout implements StructureLayout {
          */
         private boolean bridge(final int depth, final Part parent, final List<Part> parts) {
             final StructureRotation rotation = parent.rotation;
-            Part base = add(parts, next(parent, 0, 0, -4, "bridge_piece", rotation, true));
+            Part base = add(parts, next(parent, 0, 0, -4, BRIDGE_PIECE, rotation, true));
             int rise = 0;
             final int length = random.nextInt(4) + 1;
             for (int i = 0; i < length; i++) {
                 if (random.nextBoolean()) {
-                    base = add(parts, next(base, 0, rise, -4, "bridge_piece", rotation, true));
+                    base = add(parts, next(base, 0, rise, -4, BRIDGE_PIECE, rotation, true));
                     rise = 0;
                 } else {
                     base = random.nextBoolean()
-                            ? add(parts, next(base, 0, rise, -4, "bridge_steep_stairs", rotation, true))
-                            : add(parts, next(base, 0, rise, -8, "bridge_gentle_stairs", rotation, true));
+                            ? add(parts, next(base, 0, rise, -4, BRIDGE_STEEP_STAIRS, rotation, true))
+                            : add(parts, next(base, 0, rise, -8, BRIDGE_GENTLE_STAIRS, rotation, true));
                     rise = 4;
                 }
             }
@@ -306,12 +325,12 @@ public final class EndCityLayout implements StructureLayout {
                 return false;
             }
             if (!ship && random.nextInt(10 - depth) == 0) {
-                add(parts, next(base, -8 + random.nextInt(8), rise, -70 + random.nextInt(10), "ship", rotation, true));
+                add(parts, next(base, -8 + random.nextInt(8), rise, -70 + random.nextInt(10), SHIP, rotation, true));
                 ship = true;
             } else if (!grow(Section.HOUSE, depth + 1, base, new int[]{-3, rise + 1, -11}, parts)) {
                 return false;
             }
-            add(parts, next(base, 4, rise, 0, "bridge_end", rotation.then(StructureRotation.CLOCKWISE_180), true));
+            add(parts, next(base, 4, rise, 0, BRIDGE_END, rotation.then(StructureRotation.CLOCKWISE_180), true));
             return true;
         }
     }

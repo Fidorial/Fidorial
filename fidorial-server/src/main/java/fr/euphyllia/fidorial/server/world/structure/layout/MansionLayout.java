@@ -17,6 +17,7 @@ import fr.euphyllia.fidorial.server.world.structure.place.StructurePiece;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
+import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.structure.StructureRotation;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
@@ -37,7 +38,6 @@ import java.util.Map;
  */
 public final class MansionLayout implements StructureLayout {
 
-    private static final String FOLDER = "woodland_mansion/";
     private static final int CELL = 8;
     private static final int[] FLOOR_Y = {0, 8, 19};
     /**
@@ -53,8 +53,46 @@ public final class MansionLayout implements StructureLayout {
      * How deep the cobblestone under the ground floor goes at most to meet the terrain.
      */
     private static final int FOUNDATION_DEPTH = 64;
-    private static final Key LOOT = Markers.loot("chests/woodland_mansion");
+    private static final Key LOOT = Key.key("chests/woodland_mansion");
     private static final String CHEST_MARKER = "Chest";
+    private static final Key ENTRANCE = Key.key("woodland_mansion/entrance");
+    private static final Key WALL_FLAT = Key.key("woodland_mansion/wall_flat");
+    private static final Key WALL_WINDOW = Key.key("woodland_mansion/wall_window");
+    private static final Key WALL_CORNER = Key.key("woodland_mansion/wall_corner");
+    private static final Key ROOF = Key.key("woodland_mansion/roof");
+    private static final Key ROOF_FRONT = Key.key("woodland_mansion/roof_front");
+    private static final Key ROOF_CORNER = Key.key("woodland_mansion/roof_corner");
+    private static final Key ROOF_INNER_CORNER = Key.key("woodland_mansion/roof_inner_corner");
+    private static final Key SMALL_WALL = Key.key("woodland_mansion/small_wall");
+    private static final Key SMALL_WALL_CORNER = Key.key("woodland_mansion/small_wall_corner");
+    private static final Key CORRIDOR_FLOOR = Key.key("woodland_mansion/corridor_floor");
+    private static final Key CARPET_NORTH = Key.key("woodland_mansion/carpet_north");
+    private static final Key CARPET_EAST = Key.key("woodland_mansion/carpet_east");
+    private static final Key CARPET_SOUTH_1 = Key.key("woodland_mansion/carpet_south_1");
+    private static final Key CARPET_SOUTH_2 = Key.key("woodland_mansion/carpet_south_2");
+    private static final Key CARPET_WEST_1 = Key.key("woodland_mansion/carpet_west_1");
+    private static final Key CARPET_WEST_2 = Key.key("woodland_mansion/carpet_west_2");
+    private static final Key INDOORS_WALL_1 = Key.key("woodland_mansion/indoors_wall_1");
+    private static final Key INDOORS_WALL_2 = Key.key("woodland_mansion/indoors_wall_2");
+    private static final Key INDOORS_DOOR_1 = Key.key("woodland_mansion/indoors_door_1");
+    private static final Key INDOORS_DOOR_2 = Key.key("woodland_mansion/indoors_door_2");
+    private static final Key STAIRS_1X2_C = Key.key("woodland_mansion/1x2_c_stairs");
+    private static final Key STAIRS_1X2_D = Key.key("woodland_mansion/1x2_d_stairs");
+    /**
+     * The rooms, each drawn in several numbered templates: {@code 1x1_a} stands for {@code 1x1_a1}, {@code 1x1_a2}...
+     */
+    private static final Key ROOM_1X1_A = Key.key("woodland_mansion/1x1_a");
+    private static final Key ROOM_1X1_B = Key.key("woodland_mansion/1x1_b");
+    private static final Key SECRET_1X1 = Key.key("woodland_mansion/1x1_as");
+    private static final Key ROOM_1X2_A = Key.key("woodland_mansion/1x2_a");
+    private static final Key ROOM_1X2_B = Key.key("woodland_mansion/1x2_b");
+    private static final Key ROOM_1X2_C = Key.key("woodland_mansion/1x2_c");
+    private static final Key ROOM_1X2_D = Key.key("woodland_mansion/1x2_d");
+    private static final Key SECRET_1X2 = Key.key("woodland_mansion/1x2_s");
+    private static final Key SECRET_1X2_UPPER = Key.key("woodland_mansion/1x2_se");
+    private static final Key ROOM_2X2_A = Key.key("woodland_mansion/2x2_a");
+    private static final Key ROOM_2X2_B = Key.key("woodland_mansion/2x2_b");
+    private static final Key SECRET_2X2 = Key.key("woodland_mansion/2x2_s");
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {
@@ -96,7 +134,7 @@ public final class MansionLayout implements StructureLayout {
             final Direction facing = Direction.byName(name);
             final Direction turnedFacing = (facing == null || !facing.isHorizontal() ? Direction.NORTH : facing)
                     .rotate(turned);
-            final BlockState chest = StructureBlocks.resolve(validator, "chest",
+            final BlockState chest = StructureBlocks.resolve(validator, BlockTypeKeys.CHEST,
                     Map.of("facing", turnedFacing.serializedName()));
             if (chest != null) {
                 target.set(x, y, z, chest, Markers.lootData(LOOT, random));
@@ -116,7 +154,7 @@ public final class MansionLayout implements StructureLayout {
         private final int startY;
         private final int startZ;
         private final List<StructurePiece> pieces = new ArrayList<>();
-        private final Map<String, List<StructureTemplateImpl>> variants = new HashMap<>();
+        private final Map<Key, List<StructureTemplateImpl>> variants = new HashMap<>();
         private @Nullable Box footprint;
         private boolean missing;
 
@@ -142,15 +180,15 @@ public final class MansionLayout implements StructureLayout {
             final Floor ground = floors.getFirst();
             final Floor top = floors.size() > 2 ? floors.get(2) : null;
 
-            place("entrance", -9, 0, 0, StructureRotation.NONE);
+            place(ENTRANCE, -9, 0, 0, StructureRotation.NONE);
             roof(ground, top, LOWER_ROOF_Y);
             if (top != null) {
                 roof(top, null, TOP_ROOF_Y);
             }
-            outerWalls(ground, FLOOR_Y[0], "wall_flat", true);
-            outerWalls(ground, FLOOR_Y[1], "wall_window", true);
+            outerWalls(ground, FLOOR_Y[0], WALL_FLAT, true);
+            outerWalls(ground, FLOOR_Y[1], WALL_WINDOW, true);
             if (top != null) {
-                outerWalls(top, FLOOR_Y[2], "wall_window", false);
+                outerWalls(top, FLOOR_Y[2], WALL_WINDOW, false);
             }
             for (int index = 0; index < floors.size(); index++) {
                 corridors(floors.get(index), index);
@@ -168,22 +206,21 @@ public final class MansionLayout implements StructureLayout {
             return (cell.z() - MansionPlan.HALL.z()) * CELL;
         }
 
-        private @Nullable StructureTemplateImpl template(final String name) {
-            final StructureTemplateImpl template = context.template(Layouts.template(FOLDER + name));
+        private @Nullable StructureTemplateImpl template(final Key name) {
+            final StructureTemplateImpl template = context.template(name);
             missing |= template == null;
             return template;
         }
 
         /**
-         * {@return one of the numbered templates of a prefix the data packs provide, {@code 1x1_a1}, {@code 1x1_a2}...
+         * {@return one of the numbered templates of a room the data packs provide, {@code 1x1_a1}, {@code 1x1_a2}...
          * for {@code 1x1_a}; the first one, reported as missing, if none does}
          */
-        private @Nullable StructureTemplateImpl variant(final String prefix) {
-            final List<StructureTemplateImpl> found = variants.computeIfAbsent(prefix, key -> {
+        private @Nullable StructureTemplateImpl variant(final Key room) {
+            final List<StructureTemplateImpl> found = variants.computeIfAbsent(room, key -> {
                 final List<StructureTemplateImpl> list = new ArrayList<>();
                 for (int i = 1; ; i++) {
-                    final StructureTemplateImpl template = context.registry()
-                            .templateIfProvided(Layouts.template(FOLDER + key + i));
+                    final StructureTemplateImpl template = context.registry().templateIfProvided(numbered(key, i));
                     if (template == null) {
                         break;
                     }
@@ -192,12 +229,16 @@ public final class MansionLayout implements StructureLayout {
                 return list;
             });
             if (found.isEmpty()) {
-                return template(prefix + 1);
+                return template(numbered(room, 1));
             }
             return found.get(random.nextInt(found.size()));
         }
 
-        private void place(final String name, final int x, final int y, final int z, final StructureRotation local) {
+        private static Key numbered(final Key room, final int number) {
+            return Key.key(room.namespace(), room.value() + number);
+        }
+
+        private void place(final Key name, final int x, final int y, final int z, final StructureRotation local) {
             final StructureTemplateImpl template = template(name);
             if (template != null) {
                 add(template, x, y, z, local, false);
@@ -246,9 +287,9 @@ public final class MansionLayout implements StructureLayout {
          *
          * @param skipHall whether the sides of the hall are left to the entrance, which has its own front
          */
-        private void outerWalls(final Floor floor, final int y, final String wall, final boolean skipHall) {
+        private void outerWalls(final Floor floor, final int y, final Key wall, final boolean skipHall) {
             final StructureTemplateImpl flat = template(wall);
-            final StructureTemplateImpl corner = template("wall_corner");
+            final StructureTemplateImpl corner = template(WALL_CORNER);
             // the walk starts on the north side of the first cell found that has one outside
             Cell start = null;
             for (int x = 0; x < MansionPlan.SIZE && start == null; x++) {
@@ -326,10 +367,10 @@ public final class MansionLayout implements StructureLayout {
          * @param y     where the slopes begin, the flat roof is 3 blocks above
          */
         private void roof(final Floor floor, final @Nullable Floor above, final int y) {
-            final StructureTemplateImpl flat = template("roof");
-            final StructureTemplateImpl front = template("roof_front");
-            final StructureTemplateImpl outer = template("roof_corner");
-            final StructureTemplateImpl inner = template("roof_inner_corner");
+            final StructureTemplateImpl flat = template(ROOF);
+            final StructureTemplateImpl front = template(ROOF_FRONT);
+            final StructureTemplateImpl outer = template(ROOF_CORNER);
+            final StructureTemplateImpl inner = template(ROOF_INNER_CORNER);
             if (flat == null || front == null || outer == null || inner == null) {
                 return;
             }
@@ -422,8 +463,8 @@ public final class MansionLayout implements StructureLayout {
          * up to where the top floor walls begin.
          */
         private void shortWalls(final Floor floor, final Floor above, final int y) {
-            final StructureTemplateImpl wall = template("small_wall");
-            final StructureTemplateImpl post = template("small_wall_corner");
+            final StructureTemplateImpl wall = template(SMALL_WALL);
+            final StructureTemplateImpl post = template(SMALL_WALL_CORNER);
             if (wall == null || post == null) {
                 return;
             }
@@ -450,11 +491,11 @@ public final class MansionLayout implements StructureLayout {
         }
 
         private void corridors(final Floor floor, final int index) {
-            final StructureTemplateImpl ground = template("corridor_floor");
-            final StructureTemplateImpl north = template("carpet_north");
-            final StructureTemplateImpl east = template("carpet_east");
-            final StructureTemplateImpl south = template(index == 0 ? "carpet_south_1" : "carpet_south_2");
-            final StructureTemplateImpl west = template(index == 0 ? "carpet_west_1" : "carpet_west_2");
+            final StructureTemplateImpl ground = template(CORRIDOR_FLOOR);
+            final StructureTemplateImpl north = template(CARPET_NORTH);
+            final StructureTemplateImpl east = template(CARPET_EAST);
+            final StructureTemplateImpl south = template(index == 0 ? CARPET_SOUTH_1 : CARPET_SOUTH_2);
+            final StructureTemplateImpl west = template(index == 0 ? CARPET_WEST_1 : CARPET_WEST_2);
             if (ground == null || north == null || east == null || south == null || west == null) {
                 return;
             }
@@ -495,8 +536,8 @@ public final class MansionLayout implements StructureLayout {
         }
 
         private void rooms(final Floor floor, final int index) {
-            final String wall = index == 0 ? "indoors_wall_1" : "indoors_wall_2";
-            final String door = index == 0 ? "indoors_door_1" : "indoors_door_2";
+            final Key wall = index == 0 ? INDOORS_WALL_1 : INDOORS_WALL_2;
+            final Key door = index == 0 ? INDOORS_DOOR_1 : INDOORS_DOOR_2;
             final int y = FLOOR_Y[index];
             for (final Room room : floor.rooms()) {
                 final Door entry = room.door();
@@ -520,7 +561,7 @@ public final class MansionLayout implements StructureLayout {
             }
         }
 
-        private void indoorWall(final String name, final Cell cell, final Direction side, final int y) {
+        private void indoorWall(final Key name, final Cell cell, final Direction side, final int y) {
             final int ox = cellX(cell);
             final int oz = cellZ(cell);
             switch (side) {
@@ -547,34 +588,34 @@ public final class MansionLayout implements StructureLayout {
                 }
                 case ONE_BY_ONE -> {
                     if (door == null) {
-                        addAt(variant("1x1_as"), minX, y, minZ, StructureRotation.NONE, true);
+                        addAt(variant(SECRET_1X1), minX, y, minZ, StructureRotation.NONE, true);
                     } else {
-                        addAt(variant(ground ? "1x1_a" : "1x1_b"), minX, y, minZ,
+                        addAt(variant(ground ? ROOM_1X1_A : ROOM_1X1_B), minX, y, minZ,
                                 turn(Direction.EAST, door.facing()), true);
                     }
                 }
                 case ONE_BY_TWO -> {
                     if (door == null) {
                         final boolean alongX = room.cells().get(0).z() == room.cells().get(1).z();
-                        addAt(variant(ground ? "1x2_s" : "1x2_se"), minX, y, minZ,
+                        addAt(variant(ground ? SECRET_1X2 : SECRET_1X2_UPPER), minX, y, minZ,
                                 alongX ? StructureRotation.CLOCKWISE_90 : StructureRotation.NONE, true);
                     } else if (door.front()) {
                         final StructureTemplateImpl template = room.stairs()
-                                ? template("1x2_d_stairs")
-                                : variant(ground ? "1x2_b" : "1x2_d");
+                                ? template(STAIRS_1X2_D)
+                                : variant(ground ? ROOM_1X2_B : ROOM_1X2_D);
                         addAt(template, minX, y, minZ, turn(Direction.SOUTH, door.facing()), true);
                     } else {
                         final StructureTemplateImpl template = room.stairs()
-                                ? template("1x2_c_stairs")
-                                : variant(ground ? "1x2_a" : "1x2_c");
+                                ? template(STAIRS_1X2_C)
+                                : variant(ground ? ROOM_1X2_A : ROOM_1X2_C);
                         addAt(template, minX, y, minZ, turn(Direction.EAST, door.facing()), true);
                     }
                 }
                 case TWO_BY_TWO -> {
                     if (door == null) {
-                        addAt(variant("2x2_s"), minX, y, minZ, StructureRotation.NONE, true);
+                        addAt(variant(SECRET_2X2), minX, y, minZ, StructureRotation.NONE, true);
                     } else {
-                        addAt(variant(ground ? "2x2_a" : "2x2_b"), minX, y, minZ,
+                        addAt(variant(ground ? ROOM_2X2_A : ROOM_2X2_B), minX, y, minZ,
                                 turn(Direction.EAST, door.facing()), true);
                     }
                 }
@@ -586,7 +627,8 @@ public final class MansionLayout implements StructureLayout {
          */
         private void foundation() {
             final Box box = footprint;
-            final BlockState cobblestone = StructureBlocks.resolve(context.validator(), "cobblestone", Map.of());
+            final BlockState cobblestone = StructureBlocks.resolve(context.validator(), BlockTypeKeys.COBBLESTONE,
+                    Map.of());
             if (box == null || cobblestone == null) {
                 return;
             }

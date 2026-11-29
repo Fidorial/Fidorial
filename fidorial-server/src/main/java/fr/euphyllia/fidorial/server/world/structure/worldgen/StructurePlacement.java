@@ -11,12 +11,19 @@ import java.util.Set;
 
 public sealed interface StructurePlacement {
 
+    /**
+     * Structures in a grid of cells of {@code spacing} chunks, one candidate chunk in each.
+     *
+     * @param frequency          the share of the candidates kept, picked as {@code frequencyReduction} says
+     * @param frequencyReduction how the candidates kept are picked
+     */
     record RandomSpread(
             int spacing,
             int separation,
             boolean triangular,
             int salt,
             float frequency,
+            FrequencyReduction frequencyReduction,
             @Nullable Key exclusionSet,
             int exclusionChunks
     ) implements StructurePlacement {
@@ -41,8 +48,57 @@ public sealed interface StructurePlacement {
                 return true;
             }
             final LegacyRandom random = new LegacyRandom(0L);
-            random.setLargeFeatureWithSalt(seed, salt, chunkX, chunkZ);
-            return random.nextFloat() < frequency;
+            return switch (frequencyReduction) {
+                case DEFAULT -> {
+                    random.setLargeFeatureWithSalt(seed, salt, chunkX, chunkZ);
+                    yield random.nextFloat() < frequency;
+                }
+                case LEGACY_TYPE_1 -> {
+                    // one draw per region of 16 by 16 chunks, its first output skipped
+                    final int regionX = chunkX >> 4;
+                    final int regionZ = chunkZ >> 4;
+                    random.setSeed((long) (regionX ^ (regionZ << 4)) ^ seed);
+                    random.nextInt();
+                    yield random.nextInt((int) (1.0F / frequency)) == 0;
+                }
+                case LEGACY_TYPE_2 -> {
+                    random.setLargeFeatureWithSalt(seed, chunkX, chunkZ, FrequencyReduction.LEGACY_SALT);
+                    yield random.nextFloat() < frequency;
+                }
+                case LEGACY_TYPE_3 -> {
+                    random.setLargeFeatureSeed(seed, chunkX, chunkZ);
+                    yield random.nextDouble() < frequency;
+                }
+            };
+        }
+    }
+
+    /**
+     * How a set whose {@code frequency} is below 1 keeps some of its candidate chunks, its
+     * {@code frequency_reduction_method}. The legacy ones keep the chunks older versions of the game kept: those of
+     * the pillager outposts, of the buried treasures and of the mineshafts.
+     */
+    enum FrequencyReduction {
+        DEFAULT,
+        LEGACY_TYPE_1,
+        LEGACY_TYPE_2,
+        LEGACY_TYPE_3;
+
+        /**
+         * The salt {@link #LEGACY_TYPE_2} seeds its draws with, whatever the salt of the set.
+         */
+        static final int LEGACY_SALT = 10387320;
+
+        /**
+         * {@return the method of a name, without its namespace; {@link #DEFAULT} for an unknown one}
+         */
+        public static FrequencyReduction byName(final String name) {
+            for (final FrequencyReduction method : values()) {
+                if (method.name().equalsIgnoreCase(name)) {
+                    return method;
+                }
+            }
+            return DEFAULT;
         }
     }
 
@@ -140,6 +196,6 @@ public sealed interface StructurePlacement {
         TypedKey<BiomeDefinition> biome(int x, int y, int z);
     }
 
-    record Unsupported(String type) implements StructurePlacement {
+    record Unsupported(Key type) implements StructurePlacement {
     }
 }

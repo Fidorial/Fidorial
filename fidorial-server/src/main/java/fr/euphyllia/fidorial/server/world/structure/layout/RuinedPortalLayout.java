@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.world.structure.StructureBlocks;
 import fr.euphyllia.fidorial.server.world.structure.StructureRegistry;
 import fr.euphyllia.fidorial.server.world.structure.gen.TerrainClassifier;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
+import fr.euphyllia.fidorial.server.world.structure.math.Direction;
 import fr.euphyllia.fidorial.server.world.structure.place.BlockTarget;
 import fr.euphyllia.fidorial.server.world.structure.processor.BlockEntityModifier;
 import fr.euphyllia.fidorial.server.world.structure.processor.BlockReplacementTable;
@@ -23,10 +24,11 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.structure.StructureRotation;
+import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -65,7 +67,7 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
         IN_NETHER;
 
         public static Placement byName(final String name) {
-            return valueOf(name.replace("minecraft:", "").strip().toUpperCase(Locale.ROOT));
+            return valueOf(name.strip().toUpperCase(Locale.ROOT));
         }
 
         boolean onSurface() {
@@ -96,10 +98,10 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
         final LegacyRandom random = context.random();
         final Setup setup = pickSetup(random);
         final boolean airPocket = random.nextFloat() < setup.airPocketProbability();
-        final String name = random.nextFloat() < GIANT_CHANCE
-                ? "giant_portal_" + (random.nextInt(GIANT_PORTALS) + 1)
-                : "portal_" + (random.nextInt(PORTALS) + 1);
-        final StructureTemplateImpl template = Layouts.load(context, Layouts.template("ruined_portal/" + name));
+        final Key name = random.nextFloat() < GIANT_CHANCE
+                ? Key.key("ruined_portal/giant_portal_" + (random.nextInt(GIANT_PORTALS) + 1))
+                : Key.key("ruined_portal/portal_" + (random.nextInt(PORTALS) + 1));
+        final StructureTemplateImpl template = Layouts.load(context, name);
         if (template == null) {
             return null;
         }
@@ -203,16 +205,16 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
     private static ProcessorList processors(final StructureRegistry registry, final Setup setup, final boolean cold) {
         final BlockValidator validator = registry.validator();
         final List<Processors.Rule> rules = new ArrayList<>();
-        replace(validator, rules, BlockTypeKeys.GOLD_BLOCK, 0.3F, "air");
+        replace(validator, rules, BlockTypeKeys.GOLD_BLOCK, 0.3F, BlockTypeKeys.AIR);
         if (setup.placement() == Placement.ON_OCEAN_FLOOR) {
-            replace(validator, rules, BlockTypeKeys.LAVA, 1.0F, "magma_block");
+            replace(validator, rules, BlockTypeKeys.LAVA, 1.0F, BlockTypeKeys.MAGMA_BLOCK);
         } else if (cold) {
-            replace(validator, rules, BlockTypeKeys.LAVA, 1.0F, "netherrack");
+            replace(validator, rules, BlockTypeKeys.LAVA, 1.0F, BlockTypeKeys.NETHERRACK);
         } else {
-            replace(validator, rules, BlockTypeKeys.LAVA, 0.2F, "magma_block");
+            replace(validator, rules, BlockTypeKeys.LAVA, 0.2F, BlockTypeKeys.MAGMA_BLOCK);
         }
         if (!cold) {
-            replace(validator, rules, BlockTypeKeys.NETHERRACK, 0.07F, "magma_block");
+            replace(validator, rules, BlockTypeKeys.NETHERRACK, 0.07F, BlockTypeKeys.MAGMA_BLOCK);
         }
         final List<StructureProcessor> processors = new ArrayList<>();
         processors.add(Processors.rule(rules));
@@ -233,7 +235,7 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
 
     private static void replace(final BlockValidator validator, final List<Processors.Rule> rules,
                                 final TypedKey<BlockType> input,
-                                final float probability, final String output) {
+                                final float probability, final TypedKey<BlockType> output) {
         final BlockState state = StructureBlocks.resolve(validator, output, Map.of());
         if (state == null) {
             return;
@@ -257,7 +259,7 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
         private final @Nullable BlockState netherrack;
         private final @Nullable BlockState magma;
         private final @Nullable BlockState leaves;
-        private final Map<String, BlockState> vines;
+        private final Map<Direction, BlockState> vines;
 
         Surroundings(final BlockValidator validator, final Box built, final Placement placement, final Setup setup,
                      final boolean cold, final long seed) {
@@ -268,12 +270,13 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
             this.seed = seed;
             final int radius = ((built.maxX() - built.minX() + 1) + (built.maxZ() - built.minZ() + 1)) / 2;
             this.spreadOffset = new LegacyRandom(seed).nextInt(Math.max(1, 8 - radius / 2));
-            this.netherrack = StructureBlocks.resolve(validator, "netherrack", Map.of());
-            this.magma = StructureBlocks.resolve(validator, "magma_block", Map.of());
-            this.leaves = StructureBlocks.resolve(validator, "jungle_leaves", Map.of("persistent", "true"));
-            final Map<String, BlockState> faces = new HashMap<>();
-            for (final String face : List.of("north", "east", "south", "west")) {
-                final BlockState vine = StructureBlocks.resolve(validator, "vine", Map.of(face, "true"));
+            this.netherrack = StructureBlocks.resolve(validator, BlockTypeKeys.NETHERRACK, Map.of());
+            this.magma = StructureBlocks.resolve(validator, BlockTypeKeys.MAGMA_BLOCK, Map.of());
+            this.leaves = StructureBlocks.resolve(validator, BlockTypeKeys.JUNGLE_LEAVES, Map.of("persistent", "true"));
+            final Map<Direction, BlockState> faces = new EnumMap<>(Direction.class);
+            for (final Direction face : Direction.HORIZONTAL) {
+                final BlockState vine = StructureBlocks.resolve(validator, BlockTypeKeys.VINE,
+                        Map.of(face.serializedName(), "true"));
                 if (vine != null) {
                     faces.put(face, vine);
                 }
@@ -413,11 +416,11 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
                 return;
             }
             // the vine hangs on the face of the block it grows from, the side opposite to where it is
-            final String face = switch (side) {
-                case 0 -> "south";
-                case 1 -> "west";
-                case 2 -> "north";
-                default -> "east";
+            final Direction face = switch (side) {
+                case 0 -> Direction.SOUTH;
+                case 1 -> Direction.WEST;
+                case 2 -> Direction.NORTH;
+                default -> Direction.EAST;
             };
             final BlockState vine = vines.get(face);
             if (vine != null) {
