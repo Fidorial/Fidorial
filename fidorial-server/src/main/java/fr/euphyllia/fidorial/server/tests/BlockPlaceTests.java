@@ -7,6 +7,7 @@ import fr.fidorial.event.Subscription;
 import fr.fidorial.event.block.BlockPlaceEvent;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
+import fr.fidorial.math.Position;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
@@ -19,6 +20,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.SETTLE_TICKS;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.TARGET;
+import static fr.euphyllia.fidorial.server.tests.BlockDropTests.Y;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.player;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.server;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.set;
@@ -43,6 +45,7 @@ public final class BlockPlaceTests {
      */
     private static final int MAIN_HAND = 0;
     private static final int FACE_UP = 1;
+    private static final int FACE_WEST = 4;
 
     private BlockPlaceTests() {
     }
@@ -150,6 +153,34 @@ public final class BlockPlaceTests {
                 .execute(() -> {
                     helper.assertBlockAt(TARGET, BlockTypeKeys.AIR);
                     helper.assertTrue(held(player.get()).count() == 2, "Wheat is no seed and stays, left " + held(player.get()));
+                })
+                .build();
+    }
+
+    /**
+     * A block placed against a face on the edge of a region goes into the next region: the thread of
+     * the clicked block hands the placement over to the thread of that region.
+     */
+    @ScenarioTest
+    public static void placingIntoTheNextRegionPlacesTheBlock(final ScenarioTestHelper helper) {
+        final World world = helper.world();
+        // x = 0 is the first block of the region the test runs in, x = -1 the last of the region west of it
+        final BlockPosition clicked = Position.block(0, Y, 8);
+        final BlockPosition beyond = clicked.relative(BlockFace.WEST);
+        final AtomicReference<ServerPlayer> player = new AtomicReference<>();
+        helper.sequence()
+                .execute(() -> {
+                    // loads the chunk on the other side of the border, a placement going nowhere otherwise
+                    world.blockStateId(beyond);
+                    set(world, clicked, "minecraft:cobblestone");
+                    player.set(player(helper, "place_border", GameMode.SURVIVAL, ItemStack.of(ItemKeys.COBBLESTONE, 5)));
+                    player.get().connection().mockReceive(
+                            new ServerboundUseItemOnPacket(MAIN_HAND, clicked, FACE_WEST, 0.0f, 0.5f, 0.5f, false, 0));
+                })
+                .waitUntil(() -> {
+                    helper.assertBlockAt(beyond, BlockTypeKeys.COBBLESTONE);
+                    helper.assertTrue(held(player.get()).count() == 4,
+                            "Placing into the next region should take one block out of the stack, left " + held(player.get()));
                 })
                 .build();
     }
