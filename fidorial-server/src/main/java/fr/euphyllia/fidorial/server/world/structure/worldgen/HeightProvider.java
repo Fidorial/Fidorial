@@ -3,6 +3,8 @@ package fr.euphyllia.fidorial.server.world.structure.worldgen;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
+import fr.euphyllia.fidorial.server.world.structure.Keys;
+import net.kyori.adventure.key.Key;
 
 public interface HeightProvider {
 
@@ -34,14 +36,16 @@ public interface HeightProvider {
         if (!object.has("type")) {
             return (random, minY, height) -> anchor(object, minY, height);
         }
-        final String type = object.get("type").getAsString().replace("minecraft:", "");
-        return switch (type) {
-            case "uniform" -> (random, minY, height) -> {
+        final Key type = Keys.type(object.get("type").getAsString(), null);
+        if (type.equals(ProviderTypes.UNIFORM)) {
+            return (random, minY, height) -> {
                 final int min = anchor(object.get("min_inclusive"), minY, height);
                 final int max = anchor(object.get("max_inclusive"), minY, height);
                 return min > max ? min : random.nextIntBetweenInclusive(min, max);
             };
-            case "biased_to_bottom" -> (random, minY, height) -> {
+        }
+        if (type.equals(ProviderTypes.BIASED_TO_BOTTOM)) {
+            return (random, minY, height) -> {
                 final int min = anchor(object.get("min_inclusive"), minY, height);
                 final int max = anchor(object.get("max_inclusive"), minY, height);
                 final int inner = object.has("inner") ? object.get("inner").getAsInt() : 1;
@@ -51,7 +55,9 @@ public interface HeightProvider {
                 final int k = random.nextInt(max - min - inner + 1);
                 return random.nextInt(k + inner) + min;
             };
-            case "very_biased_to_bottom" -> (random, minY, height) -> {
+        }
+        if (type.equals(ProviderTypes.VERY_BIASED_TO_BOTTOM)) {
+            return (random, minY, height) -> {
                 final int min = anchor(object.get("min_inclusive"), minY, height);
                 final int max = anchor(object.get("max_inclusive"), minY, height);
                 final int inner = object.has("inner") ? object.get("inner").getAsInt() : 1;
@@ -62,7 +68,9 @@ public interface HeightProvider {
                 final int l = random.nextIntBetweenInclusive(min, k - 1);
                 return random.nextIntBetweenInclusive(min, l - 1 + inner);
             };
-            case "trapezoid" -> (random, minY, height) -> {
+        }
+        if (type.equals(ProviderTypes.TRAPEZOID)) {
+            return (random, minY, height) -> {
                 final int min = anchor(object.get("min_inclusive"), minY, height);
                 final int max = anchor(object.get("max_inclusive"), minY, height);
                 final int plateau = object.has("plateau") ? object.get("plateau").getAsInt() : 0;
@@ -73,7 +81,7 @@ public interface HeightProvider {
                 final int side = (span - plateau) / 2;
                 return min + random.nextIntBetweenInclusive(0, span - side) + random.nextIntBetweenInclusive(0, side);
             };
-            default -> (random, minY, height) -> anchor(object.has("value") ? object.get("value") : object, minY, height);
-        };
+        }
+        return (random, minY, height) -> anchor(object.has("value") ? object.get("value") : object, minY, height);
     }
 }

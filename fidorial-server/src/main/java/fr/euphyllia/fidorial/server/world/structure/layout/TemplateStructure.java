@@ -10,7 +10,9 @@ import java.util.Set;
 
 /**
  * A structure whose type, rather than a jigsaw pool, says how its templates are put together: igloos, shipwrecks,
- * ocean ruins, nether fossils and ruined portals. The templates themselves come from the data packs.
+ * ocean ruins, nether fossils, ruined portals, mansions, End cities, and the buildings no data pack provides. The
+ * templates come from the data packs, or for these buildings are drawn in code: desert pyramids, jungle temples,
+ * swamp huts and buried treasures.
  *
  * @param id         the structure, {@code minecraft:igloo} for example
  * @param biomes     where it may start

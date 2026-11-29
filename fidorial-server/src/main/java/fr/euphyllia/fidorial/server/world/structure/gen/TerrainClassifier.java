@@ -2,8 +2,15 @@ package fr.euphyllia.fidorial.server.world.structure.gen;
 
 import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.fidorial.registry.TagKey;
+import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.keys.BlockTypeKeys;
+import fr.fidorial.registry.keys.BlockTypeTagKeys;
+import fr.fidorial.world.block.BlockType;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class TerrainClassifier {
@@ -11,6 +18,31 @@ public final class TerrainClassifier {
     public static final byte IGNORED = 0;
     public static final byte FLUID = 1;
     public static final byte GROUND = 2;
+
+    /**
+     * The fluids, what lives in them and the ice they freeze into, which count as water: a structure does not stand
+     * on them. The corals count dead or alive.
+     */
+    private static final Set<TypedKey<BlockType>> FLUIDS = Set.of(BlockTypeKeys.WATER, BlockTypeKeys.LAVA,
+            BlockTypeKeys.BUBBLE_COLUMN, BlockTypeKeys.KELP, BlockTypeKeys.KELP_PLANT, BlockTypeKeys.SEAGRASS,
+            BlockTypeKeys.TALL_SEAGRASS, BlockTypeKeys.SEA_PICKLE, BlockTypeKeys.ICE, BlockTypeKeys.PACKED_ICE,
+            BlockTypeKeys.BLUE_ICE, BlockTypeKeys.FROSTED_ICE, BlockTypeKeys.DEAD_TUBE_CORAL_BLOCK,
+            BlockTypeKeys.DEAD_BRAIN_CORAL_BLOCK, BlockTypeKeys.DEAD_BUBBLE_CORAL_BLOCK,
+            BlockTypeKeys.DEAD_FIRE_CORAL_BLOCK, BlockTypeKeys.DEAD_HORN_CORAL_BLOCK);
+    private static final List<TagKey<BlockType>> FLUID_TAGS = List.of(BlockTypeTagKeys.CORAL_BLOCKS,
+            BlockTypeTagKeys.CORALS, BlockTypeTagKeys.WALL_CORALS);
+    /**
+     * Blocks lower than a full block that are ground all the same.
+     */
+    private static final Set<TypedKey<BlockType>> SOFT_GROUND = Set.of(BlockTypeKeys.DIRT_PATH, BlockTypeKeys.FARMLAND,
+            BlockTypeKeys.MUD, BlockTypeKeys.SOUL_SAND);
+    /**
+     * Blocks that grow on the ground rather than being part of it, with the logs of the trees.
+     */
+    private static final Set<TypedKey<BlockType>> PLANTS = Set.of(BlockTypeKeys.MUSHROOM_STEM,
+            BlockTypeKeys.BROWN_MUSHROOM_BLOCK, BlockTypeKeys.RED_MUSHROOM_BLOCK, BlockTypeKeys.PUMPKIN,
+            BlockTypeKeys.CARVED_PUMPKIN, BlockTypeKeys.JACK_O_LANTERN, BlockTypeKeys.MELON, BlockTypeKeys.BEE_NEST,
+            BlockTypeKeys.MANGROVE_ROOTS, BlockTypeKeys.MUDDY_MANGROVE_ROOTS);
 
     private static final Map<BlockState, Byte> CACHE = new ConcurrentHashMap<>();
 
@@ -35,25 +67,28 @@ public final class TerrainClassifier {
     }
 
     private static byte compute(final BlockState state) {
-        final String name = state.name().key().value();
-        if (name.equals("water") || name.equals("lava") || name.equals("bubble_column")
-                || name.contains("kelp") || name.contains("seagrass") || name.equals("sea_pickle")
-                || name.contains("coral") || name.equals("ice") || name.equals("packed_ice")
-                || name.equals("blue_ice") || name.equals("frosted_ice")) {
+        final TypedKey<BlockType> block = state.name();
+        if (FLUIDS.contains(block) || isTagged(state, FLUID_TAGS)) {
             return FLUID;
         }
-        if (name.equals("dirt_path") || name.equals("farmland") || name.equals("mud") || name.equals("soul_sand")) {
+        if (SOFT_GROUND.contains(block)) {
             return GROUND;
         }
-        if (name.endsWith("_log") || name.endsWith("_wood") || name.endsWith("_stem") || name.endsWith("_hyphae")
-                || name.endsWith("mushroom_block") || name.equals("pumpkin") || name.equals("melon")
-                || name.equals("bee_nest") || name.equals("carved_pumpkin") || name.equals("jack_o_lantern")
-                || name.equals("mangrove_roots") || name.equals("muddy_mangrove_roots")) {
+        if (PLANTS.contains(block) || state.isTagged(BlockTypeTagKeys.LOGS)) {
             return IGNORED;
         }
-        if (BlockStateLightProperties.opacity(state.name()) < 15) {
+        if (BlockStateLightProperties.opacity(block) < 15) {
             return state.isWaterlogged() ? FLUID : IGNORED;
         }
         return GROUND;
+    }
+
+    private static boolean isTagged(final BlockState state, final List<TagKey<BlockType>> tags) {
+        for (final TagKey<BlockType> tag : tags) {
+            if (state.isTagged(tag)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

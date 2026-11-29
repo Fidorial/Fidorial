@@ -1,11 +1,9 @@
 package fr.euphyllia.fidorial.server.world.structure;
 
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
-import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.block.PropertyValue;
-import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -30,14 +28,6 @@ public final class StructureBlocks {
             properties.put(value.property().name(), value.valueName());
         }
         return properties;
-    }
-
-    /**
-     * {@return a block of the {@code minecraft} namespace, see {@link #resolve(BlockValidator, TypedKey, Map)}}
-     */
-    public static @Nullable BlockState resolve(final BlockValidator validator, final String name,
-                                               final Map<String, String> properties) {
-        return resolve(validator, TypedKey.withRegistry(RegistryKey.BLOCK, Key.key(name)), properties);
     }
 
     /**

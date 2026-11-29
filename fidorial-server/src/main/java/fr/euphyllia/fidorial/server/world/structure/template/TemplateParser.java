@@ -155,9 +155,9 @@ public final class TemplateParser {
             return null;
         }
         final CompoundBinaryTag nbt = data == null ? CompoundBinaryTag.empty() : data;
-        final Key name = Keys.parseOr(nbt.getString("name", "minecraft:empty"), Keys.EMPTY);
-        final Key target = Keys.parseOr(nbt.getString("target", "minecraft:empty"), Keys.EMPTY);
-        final Key pool = Keys.parseOr(nbt.getString("pool", "minecraft:empty"), Keys.EMPTY);
+        final Key name = Keys.parseOr(nbt.getString("name", ""), Keys.EMPTY);
+        final Key target = Keys.parseOr(nbt.getString("target", ""), Keys.EMPTY);
+        final Key pool = Keys.parseOr(nbt.getString("pool", ""), Keys.EMPTY);
         final String joint = nbt.getString("joint", "");
         final boolean rollable = switch (joint) {
             case "rollable" -> true;

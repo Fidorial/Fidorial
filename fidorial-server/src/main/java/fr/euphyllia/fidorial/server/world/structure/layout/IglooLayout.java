@@ -23,15 +23,15 @@ import java.util.Map;
  */
 public final class IglooLayout implements StructureLayout {
 
-    private static final Key IGLOO = Layouts.template("igloo/top");
-    private static final Key SHAFT = Layouts.template("igloo/middle");
-    private static final Key BASEMENT = Layouts.template("igloo/bottom");
+    private static final Key IGLOO = Key.key("igloo/top");
+    private static final Key SHAFT = Key.key("igloo/middle");
+    private static final Key BASEMENT = Key.key("igloo/bottom");
     private static final int[] IGLOO_AXIS = {3, 5};
     private static final int[] SHAFT_AXIS = {1, 1};
     private static final int[] BASEMENT_AXIS = {3, 7};
     private static final int SHAFT_HEIGHT = 3;
     private static final TemplatePiece.MarkerHandler MARKERS =
-            Markers.lootBelow(Map.of("chest", Markers.loot("chests/igloo_chest")));
+            Markers.lootBelow(Map.of("chest", Key.key("chests/igloo_chest")));
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {
@@ -73,7 +73,7 @@ public final class IglooLayout implements StructureLayout {
         final int[] origin = Layouts.originAroundAxis(rotation, axisX, axisZ, IGLOO_AXIS[0], IGLOO_AXIS[1]);
         TemplatePiece top = new TemplatePiece(igloo, origin[0], floorY, origin[1], rotation, ProcessorList.EMPTY, true, null);
         if (pieces.isEmpty()) {
-            final BlockState snow = StructureBlocks.resolve(context.validator(), "snow_block", Map.of());
+            final BlockState snow = StructureBlocks.resolve(context.validator(), BlockTypeKeys.SNOW_BLOCK, Map.of());
             if (snow != null) {
                 top = top.withDecorator(top.box(), (target, terrain) -> {
                     // without a basement, the trapdoor of the floor would open on the ground

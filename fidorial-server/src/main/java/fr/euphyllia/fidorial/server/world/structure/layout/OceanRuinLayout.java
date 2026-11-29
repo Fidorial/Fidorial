@@ -16,6 +16,7 @@ import fr.euphyllia.fidorial.server.world.structure.worldgen.IntProvider;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.structure.StructureRotation;
+import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -34,8 +35,13 @@ import java.util.Map;
  */
 public record OceanRuinLayout(boolean warm, float largeProbability, float clusterProbability) implements StructureLayout {
 
+    private static final String FOLDER = "underwater_ruin/";
     private static final List<Integer> LARGE_COLD = List.of(1, 2, 3, 8);
     private static final int ARCHAEOLOGY_LIMIT = 5;
+    private static final Key BIG_LOOT = Key.key("chests/underwater_ruin_big");
+    private static final Key SMALL_LOOT = Key.key("chests/underwater_ruin_small");
+    private static final Key WARM_ARCHAEOLOGY = Key.key("archaeology/ocean_ruin_warm");
+    private static final Key COLD_ARCHAEOLOGY = Key.key("archaeology/ocean_ruin_cold");
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {
@@ -103,24 +109,25 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
     private @Nullable Box addRuin(final LayoutContext context, final LegacyRandom random, final int minX, final int minZ,
                                   final StructureRotation rotation, final boolean large, final float integrity,
                                   final boolean main, final List<StructurePiece> pieces) {
-        final List<String> layers = new ArrayList<>(3);
+        final List<Key> layers = new ArrayList<>(3);
         final List<Float> integrities = new ArrayList<>(3);
         if (warm) {
-            layers.add(large ? "big_warm_" + (random.nextInt(4) + 4) : "warm_" + (random.nextInt(8) + 1));
+            final String warmRuin = large ? "big_warm_" + (random.nextInt(4) + 4) : "warm_" + (random.nextInt(8) + 1);
+            layers.add(Key.key(FOLDER + warmRuin));
             integrities.add(integrity);
         } else {
             final int index = large ? Layouts.pick(random, LARGE_COLD) : random.nextInt(8) + 1;
-            final String prefix = large ? "big_" : "";
-            layers.add(prefix + "brick_" + index);
-            layers.add(prefix + "mossy_" + index);
-            layers.add(prefix + "cracked_" + index);
+            final String prefix = FOLDER + (large ? "big_" : "");
+            layers.add(Key.key(prefix + "brick_" + index));
+            layers.add(Key.key(prefix + "mossy_" + index));
+            layers.add(Key.key(prefix + "cracked_" + index));
             integrities.add(integrity);
             integrities.add(0.7F);
             integrities.add(0.5F);
         }
         final List<StructureTemplateImpl> templates = new ArrayList<>(layers.size());
-        for (final String layer : layers) {
-            final StructureTemplateImpl template = Layouts.load(context, Layouts.template("underwater_ruin/" + layer));
+        for (final Key layer : layers) {
+            final StructureTemplateImpl template = Layouts.load(context, layer);
             if (template == null) {
                 return null;
             }
@@ -136,7 +143,7 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
         final int y = floor(context.terrain(), footprint);
         final StructureProcessor archaeology = archaeology(context);
         final TemplatePiece.MarkerHandler markers = Markers.chestHere(context.validator(),
-                Markers.loot(large ? "chests/underwater_ruin_big" : "chests/underwater_ruin_small"));
+                large ? BIG_LOOT : SMALL_LOOT);
         Box box = null;
         for (int i = 0; i < templates.size(); i++) {
             final boolean last = i == templates.size() - 1;
@@ -158,7 +165,7 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
      */
     private @Nullable StructureProcessor archaeology(final LayoutContext context) {
         final BlockState suspicious = StructureBlocks.resolve(context.validator(),
-                warm ? "suspicious_sand" : "suspicious_gravel", Map.of());
+                warm ? BlockTypeKeys.SUSPICIOUS_SAND : BlockTypeKeys.SUSPICIOUS_GRAVEL, Map.of());
         if (suspicious == null) {
             return null;
         }
@@ -167,7 +174,7 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
                 RuleTest.ALWAYS_TRUE,
                 PosRuleTest.ALWAYS_TRUE,
                 suspicious,
-                BlockEntityModifier.appendLoot(Markers.loot(warm ? "archaeology/ocean_ruin_warm" : "archaeology/ocean_ruin_cold")));
+                BlockEntityModifier.appendLoot(warm ? WARM_ARCHAEOLOGY : COLD_ARCHAEOLOGY));
         return Processors.capped(Processors.rule(List.of(rule)), IntProvider.constant(ARCHAEOLOGY_LIMIT));
     }
 

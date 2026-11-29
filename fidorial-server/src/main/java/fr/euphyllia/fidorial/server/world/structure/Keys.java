@@ -44,6 +44,28 @@ public final class Keys {
         return key == null ? fallback : key;
     }
 
+    /**
+     * {@return the type a definition of the data packs names, {@code minecraft:igloo} for {@code igloo} or
+     * {@code minecraft:igloo}}: a type of another namespace stays in it, so it is none of the vanilla ones
+     *
+     * @param raw      the type as written, empty when the definition names none
+     * @param fallback the type of a definition that names none, {@code null} if it must name one
+     * @throws IllegalArgumentException if the type is missing without a fallback, or is not a key
+     */
+    public static Key type(final String raw, final @Nullable Key fallback) {
+        if (raw.isBlank()) {
+            if (fallback == null) {
+                throw new IllegalArgumentException("missing type");
+            }
+            return fallback;
+        }
+        final Key key = parse(raw);
+        if (key == null) {
+            throw new IllegalArgumentException("invalid type " + raw);
+        }
+        return key;
+    }
+
     public static boolean isAir(final TypedKey<BlockType> key) {
         return key.equals(AIR) || key.equals(CAVE_AIR) || key.equals(VOID_AIR);
     }

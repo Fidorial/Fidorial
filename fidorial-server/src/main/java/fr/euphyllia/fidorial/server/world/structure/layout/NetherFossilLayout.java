@@ -9,6 +9,7 @@ import fr.euphyllia.fidorial.server.world.structure.worldgen.HeightProvider;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.structure.StructureRotation;
+import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -50,7 +51,7 @@ public record NetherFossilLayout(HeightProvider height) implements StructureLayo
         }
         final StructureRotation rotation = Layouts.rotation(random);
         final StructureTemplateImpl template = Layouts.load(context,
-                Layouts.template("nether_fossils/fossil_" + (random.nextInt(FOSSILS) + 1)));
+                Key.key("nether_fossils/fossil_" + (random.nextInt(FOSSILS) + 1)));
         if (template == null) {
             return null;
         }

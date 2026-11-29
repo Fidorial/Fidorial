@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.BlockValidator;
 import fr.euphyllia.fidorial.server.world.structure.StructureBlocks;
+import fr.fidorial.registry.keys.BlockTypeKeys;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 
@@ -15,10 +16,6 @@ import java.util.Map;
 final class Markers {
 
     private Markers() {
-    }
-
-    static Key loot(final String path) {
-        return Key.key(path);
     }
 
     static CompoundBinaryTag lootData(final Key lootTable, final LegacyRandom random) {
@@ -53,7 +50,8 @@ final class Markers {
                 return;
             }
             final boolean water = target.get(x, y, z).isWater();
-            final BlockState chest = StructureBlocks.resolve(validator, "chest", Map.of("waterlogged", Boolean.toString(water)));
+            final BlockState chest = StructureBlocks.resolve(validator, BlockTypeKeys.CHEST,
+                    Map.of("waterlogged", Boolean.toString(water)));
             if (chest != null) {
                 target.set(x, y, z, chest, lootData(table, random));
             }
