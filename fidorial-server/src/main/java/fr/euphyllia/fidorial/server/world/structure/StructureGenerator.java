@@ -363,7 +363,9 @@ public final class StructureGenerator {
                 case final StructurePlacement.RandomSpread spread -> {
                     final int centerCellX = Math.floorDiv(originChunkX, spread.spacing());
                     final int centerCellZ = Math.floorDiv(originChunkZ, spread.spacing());
-                    for (int ring = 0; ring <= radiusCells && found.isEmpty(); ring++) {
+                    // the first start found in a ring, x before z, wins even over a closer one later in the ring
+                    rings:
+                    for (int ring = 0; ring <= radiusCells; ring++) {
                         for (int dx = -ring; dx <= ring; dx++) {
                             for (int dz = -ring; dz <= ring; dz++) {
                                 if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) {
@@ -374,6 +376,7 @@ public final class StructureGenerator {
                                     final long[] position = locateIn(set, structureId, chunk[0], chunk[1]);
                                     if (position != null) {
                                         found.add(position);
+                                        break rings;
                                     }
                                 }
                             }

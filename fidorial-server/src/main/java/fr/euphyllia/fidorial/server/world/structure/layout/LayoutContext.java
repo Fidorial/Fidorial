@@ -39,10 +39,11 @@ public record LayoutContext(
     }
 
     /**
-     * {@return whether the structure may stand at a block, going by its biomes}
+     * {@return whether the structure may stand at a block, going by its biomes}: the biome of the cell of the biome
+     * noise holding the block, without the jitter that gives the blocks near a border the biome of a neighbouring cell
      */
     public boolean accepts(final int x, final int y, final int z) {
-        return !checkBiome || structure.biomes().contains(terrain.biome(x, y, z));
+        return !checkBiome || structure.biomes().contains(terrain.noiseBiome(x, y, z));
     }
 
     /**
@@ -54,7 +55,7 @@ public record LayoutContext(
             return true;
         }
         for (int y = terrain.minY(); y <= terrain.maxY(); y += COLUMN_STEP) {
-            if (structure.biomes().contains(terrain.sourceBiome(x, y, z))) {
+            if (structure.biomes().contains(terrain.noiseBiome(x, y, z))) {
                 return true;
             }
         }

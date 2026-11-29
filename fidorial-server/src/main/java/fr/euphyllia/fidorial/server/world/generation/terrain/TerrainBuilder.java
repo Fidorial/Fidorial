@@ -145,6 +145,7 @@ public final class TerrainBuilder {
                     }
                 }
                 columnTops[x + (z << 4)] = top;
+                chunk.setNoiseSurface(x, z, minY + top + 1);
             }
         }
 
