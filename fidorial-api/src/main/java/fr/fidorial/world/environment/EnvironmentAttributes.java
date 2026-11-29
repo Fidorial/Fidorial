@@ -1,6 +1,7 @@
 package fr.fidorial.world.environment;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.util.TriState;
 import org.jetbrains.annotations.Contract;
@@ -64,6 +65,7 @@ import java.util.List;
  * @param backgroundMusic                  music tracks — {@code minecraft:audio/background_music}
  * @since 0.1.0
  */
+@MinecraftData
 public record EnvironmentAttributes(
         @Nullable Attribute<Integer> fogColor,
         @Nullable Attribute<Float> fogStartDistance,

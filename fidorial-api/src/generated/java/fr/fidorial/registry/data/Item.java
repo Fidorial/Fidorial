@@ -1,5 +1,6 @@
 package fr.fidorial.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.key.Keyed;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -10,6 +11,7 @@ import org.jetbrains.annotations.ApiStatus;
  *
  * <p>Calling {@link net.kyori.adventure.key.Keyed#key()} returns the entry's registry key.</p>
  */
+@MinecraftData
 @ApiStatus.NonExtendable
 public interface Item extends Keyed {
 }

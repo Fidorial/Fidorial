@@ -1,5 +1,6 @@
 package fr.fidorial.registry;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.chat.ChatTypeDefinition;
 import fr.fidorial.dialog.DialogDefinition;
 import fr.fidorial.entity.EntityType;
@@ -70,6 +71,7 @@ import org.jspecify.annotations.Nullable;
  * @param <T> marker type for entries contained by the registry
  * @param key namespaced registry identifier
  */
+@MinecraftData
 public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:attribute}.

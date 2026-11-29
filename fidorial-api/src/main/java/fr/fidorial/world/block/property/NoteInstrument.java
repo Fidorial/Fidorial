@@ -1,8 +1,11 @@
 package fr.fidorial.world.block.property;
 
+import fr.fidorial.annotation.MinecraftData;
+
 /// The sound a note block plays.
 ///
 /// @since 0.1.0
+@MinecraftData
 public enum NoteInstrument {
     HARP,
     BASEDRUM,

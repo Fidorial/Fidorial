@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.block.BlockType;
@@ -10,6 +11,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
  *
  * <p>Generated from Prismarine's blocks report; do not edit.</p>
  */
+@MinecraftData
 public final class BlockStateLightProperties {
     private static final Object2IntOpenHashMap<TypedKey<BlockType>> EMISSION = new Object2IntOpenHashMap<>(1311);
 

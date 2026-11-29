@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.BlockEntityType;
 import fr.fidorial.registry.keys.BlockEntityTypeKeys;
@@ -14,6 +15,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Joined from Mojang's registry report and PrismarineJS's
  * {@code minecraft-data} block entities report; do not edit.</p>
  */
+@MinecraftData
 public final class BlockEntityTypeBlocks {
     private static final Object2ObjectOpenHashMap<TypedKey<BlockType>, TypedKey<BlockEntityType>> BLOCK_ENTITY_TYPE = new Object2ObjectOpenHashMap<>(191);
 

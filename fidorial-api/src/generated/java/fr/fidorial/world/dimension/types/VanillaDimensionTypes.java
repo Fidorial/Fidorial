@@ -1,22 +1,19 @@
 package fr.fidorial.world.dimension.types;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.keys.DimensionTypeKeys;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
 
 /**
  * Provides the built-in Minecraft dimension type definitions.
- *
- * <p>These definitions correspond to the vanilla dimension types registered
+ * <p>
+ * These definitions correspond to the vanilla dimension types registered
  * by Minecraft and can be used when constructing or referencing vanilla
- * dimensions.</p>
- *
- * @apiNote The dimension types provided by this class mirror those registered
- * by vanilla and are not guaranteed to remain stable. New dimension types may
- * be added and existing dimension types may be removed in future Minecraft
- * versions without notice.
+ * dimensions.
  *
  * @since 0.1.0
  */
+@MinecraftData
 public final class VanillaDimensionTypes {
     /**
      * The {@code minecraft:overworld} dimension type.

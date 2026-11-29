@@ -1,5 +1,6 @@
 package fr.fidorial.world.block;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.data.Bisected;
 import fr.fidorial.world.block.data.FaceAttachable;
@@ -33,10 +34,9 @@ import fr.fidorial.world.block.property.WallHeight;
 /**
  * The properties of the vanilla blocks.
  *
- * <p>Generated from Mojang's block report; do not edit.</p>
- *
  * @since 0.1.0
  */
+@MinecraftData
 public final class BlockProperties {
     public static final BlockProperty.Range AGE_0_1 = new BlockProperty.Range(Names.AGE, 0, 1);
 

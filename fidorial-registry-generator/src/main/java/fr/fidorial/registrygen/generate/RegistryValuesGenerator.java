@@ -72,6 +72,7 @@ public final class RegistryValuesGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Values of the registries without a bound API type, each carrying only its key.\n\n")
                 .addJavadoc("<p>Generated from {@code SupportedRegistries}; do not edit.</p>\n")
                 .addField(FieldSpec.builder(factoriesType, "FACTORIES", Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
