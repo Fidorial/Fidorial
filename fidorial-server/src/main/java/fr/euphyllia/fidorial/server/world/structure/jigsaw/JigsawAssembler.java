@@ -130,7 +130,7 @@ public final class JigsawAssembler {
                 return null;
             }
         }
-        if (checkBiome && !structure.biomes().contains(terrain.biome(centerX, centerY, centerZ))) {
+        if (checkBiome && !structure.biomes().contains(terrain.noiseBiome(centerX, centerY, centerZ))) {
             return null;
         }
         return new Stub(structure, start, centerX, centerY, centerZ, aliases, random);

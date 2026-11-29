@@ -17,6 +17,15 @@ public interface TerrainView {
 
     int oceanFloor(int x, int z);
 
+    /**
+     * {@return the height above the highest block the noise made solid or filled with a fluid}: the surface before
+     * the material rules extend it, as the pillars of the eroded badlands, and before the carvers dig it. The
+     * {@linkplain #worldSurface world surface} where the terrain does not come from a noise.
+     */
+    default int noiseSurface(final int x, final int z) {
+        return worldSurface(x, z);
+    }
+
     TypedKey<BiomeDefinition> biome(int x, int y, int z);
 
     /**
@@ -29,6 +38,14 @@ public interface TerrainView {
      */
     default TypedKey<BiomeDefinition> sourceBiome(final int x, final int y, final int z) {
         return biome(x, y, z);
+    }
+
+    /**
+     * {@return the biome of the cell of the biome noise holding a block}: without the jitter that gives the blocks
+     * near a border the biome of a neighbouring cell. It is the biome a structure starts in.
+     */
+    default TypedKey<BiomeDefinition> noiseBiome(final int x, final int y, final int z) {
+        return sourceBiome(x, y, z);
     }
 
     /**

@@ -37,7 +37,9 @@ public final class LayoutParser {
             layout("buried_treasure", object -> new BuriedTreasureLayout()),
             layout("swamp_hut", object -> new SwampHutLayout()),
             layout("desert_pyramid", object -> new DesertPyramidLayout()),
-            layout("jungle_temple", object -> new JungleTempleLayout()));
+            layout("jungle_temple", object -> new JungleTempleLayout()),
+            layout("mineshaft", object -> new MineshaftLayout(
+                    MineshaftLayout.Kind.byName(string(object, "mineshaft_type", "normal")))));
 
     /**
      * The types {@link #parse} understands.

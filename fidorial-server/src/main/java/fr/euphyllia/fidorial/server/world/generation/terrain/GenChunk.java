@@ -27,6 +27,7 @@ public final class GenChunk {
     private final char[] uniform;
     private final NoiseBiomeGrid biomes;
     private final BitSet fluidUpdates;
+    private final short[] noiseSurface;
 
     /**
      * @param fill the state every block starts as
@@ -43,6 +44,8 @@ public final class GenChunk {
         Arrays.fill(uniform, palette.id(fill));
         this.biomes = biomes;
         this.fluidUpdates = new BitSet();
+        this.noiseSurface = new short[256];
+        Arrays.fill(noiseSurface, (short) minY);
     }
 
     private GenChunk(final GenChunk source) {
@@ -58,6 +61,7 @@ public final class GenChunk {
         this.uniform = source.uniform.clone();
         this.biomes = source.biomes;
         this.fluidUpdates = (BitSet) source.fluidUpdates.clone();
+        this.noiseSurface = source.noiseSurface.clone();
     }
 
     /**
@@ -193,6 +197,22 @@ public final class GenChunk {
      */
     public char uniformId(final int section) {
         return uniform[section];
+    }
+
+    /**
+     * {@return the height of the highest block of a column the noise made solid or filled with a fluid, plus one}:
+     * the surface the terrain had before the material rules extended it and the carvers dug it, {@code minY} for a
+     * column of air
+     *
+     * @param x the column, local to the chunk
+     * @param z the same
+     */
+    public int noiseSurface(final int x, final int z) {
+        return noiseSurface[z << 4 | x];
+    }
+
+    public void setNoiseSurface(final int x, final int z, final int surface) {
+        noiseSurface[z << 4 | x] = (short) surface;
     }
 
     /**

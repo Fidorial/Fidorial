@@ -138,6 +138,12 @@ public final class TerrainProbe implements TerrainView {
     }
 
     @Override
+    public TypedKey<BiomeDefinition> noiseBiome(final int x, final int y, final int z) {
+        final NoiseChunkGenerator noise = base.noise();
+        return noise == null ? biome(x, y, z) : noise.biomes().get(noise.noiseBiome(x >> 2, y >> 2, z >> 2)).key();
+    }
+
+    @Override
     public float temperature(final int x, final int y, final int z) {
         final NoiseChunkGenerator noise = base.noise();
         return noise == null ? 0.8F : noise.biomeAt(x, y, z).temperature();
@@ -208,6 +214,11 @@ public final class TerrainProbe implements TerrainView {
     @Override
     public int oceanFloor(final int x, final int z) {
         return summary(x >> 4, z >> 4).oceanFloor(x & 15, z & 15);
+    }
+
+    @Override
+    public int noiseSurface(final int x, final int z) {
+        return summary(x >> 4, z >> 4).noiseSurface(x & 15, z & 15);
     }
 
     @Override

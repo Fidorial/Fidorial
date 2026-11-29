@@ -25,6 +25,7 @@ public final class ChunkSummary {
     private final int minY;
     private final short[] surface = new short[256];
     private final short[] floor = new short[256];
+    private final short[] base = new short[256];
     private final short[] biomes;
     private final int cellsY;
 
@@ -67,6 +68,7 @@ public final class ChunkSummary {
                 }
                 summary.surface[z << 4 | x] = (short) surface;
                 summary.floor[z << 4 | x] = (short) floor;
+                summary.base[z << 4 | x] = (short) surface;
             }
         }
         for (int cellY = 0; cellY < summary.cellsY; cellY++) {
@@ -122,6 +124,7 @@ public final class ChunkSummary {
                 }
                 summary.surface[z << 4 | x] = (short) surface;
                 summary.floor[z << 4 | x] = (short) floor;
+                summary.base[z << 4 | x] = (short) chunk.noiseSurface(x, z);
             }
         }
         final NoiseBiomeGrid grid = chunk.biomes();
@@ -162,6 +165,14 @@ public final class ChunkSummary {
 
     public int oceanFloor(final int localX, final int localZ) {
         return floor[(localZ & 15) << 4 | (localX & 15)];
+    }
+
+    /**
+     * {@return the surface of a column as the noise shaped it, see {@link GenChunk#noiseSurface}}: the world surface
+     * for a chunk that does not come from the noise generator
+     */
+    public int noiseSurface(final int localX, final int localZ) {
+        return base[(localZ & 15) << 4 | (localX & 15)];
     }
 
     public TypedKey<BiomeDefinition> biome(final int localX, final int y, final int localZ) {
