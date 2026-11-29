@@ -5,12 +5,12 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.euphyllia.fidorial.server.FidorialServer;
-import fr.euphyllia.fidorial.server.command.ConsoleSender;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.gamerule.FidorialGameRules;
 import fr.euphyllia.fidorial.server.world.gamerule.VanillaGameRules;
 import fr.fidorial.command.CommandSender;
 import fr.fidorial.command.CommandSource;
+import fr.fidorial.command.ConsoleCommandSender;
 import fr.fidorial.event.server.GameRuleChangeEvent;
 import fr.fidorial.gamerule.GameRuleDefinition;
 import fr.fidorial.math.Location;
@@ -125,7 +125,7 @@ public final class GameRuleCommand {
                     Component.text(rule.id()),
                     Component.text(rule.format(applied))));
         }
-        if (outcome == FidorialGameRules.Result.CHANGED && !(sender instanceof ConsoleSender)) {
+        if (outcome == FidorialGameRules.Result.CHANGED && !(sender instanceof ConsoleCommandSender)) {
             FidorialServer.LOGGER.info("{} set game rule {} to {} in {}", sender.name(), rule.id(), rule.format(applied),
                     overridden != null ? overridden.key().asString() : "every world without an override");
         }

@@ -216,7 +216,7 @@ public final class SparkService implements SparkPlugin {
     @Override
     public Stream<SparkCommandSender> getCommandSenders() {
         final Stream<? extends CommandSender> players = this.server.players().online().stream();
-        return Stream.concat(players, Stream.of(this.server.commands().console())).map(SparkCommandSender::new);
+        return Stream.concat(players, Stream.of(this.server.console())).map(SparkCommandSender::new);
     }
 
     @Override
