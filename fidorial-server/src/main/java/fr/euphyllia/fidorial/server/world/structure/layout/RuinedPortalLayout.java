@@ -18,12 +18,15 @@ import fr.euphyllia.fidorial.server.world.structure.processor.RuleTest;
 import fr.euphyllia.fidorial.server.world.structure.processor.StructureProcessor;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
+import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.structure.StructureRotation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -229,7 +232,7 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
     }
 
     private static void replace(final BlockValidator validator, final List<Processors.Rule> rules,
-                                final fr.fidorial.registry.TypedKey<fr.fidorial.world.block.BlockType> input,
+                                final TypedKey<BlockType> input,
                                 final float probability, final String output) {
         final BlockState state = StructureBlocks.resolve(validator, output, Map.of());
         if (state == null) {
@@ -268,7 +271,7 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
             this.netherrack = StructureBlocks.resolve(validator, "netherrack", Map.of());
             this.magma = StructureBlocks.resolve(validator, "magma_block", Map.of());
             this.leaves = StructureBlocks.resolve(validator, "jungle_leaves", Map.of("persistent", "true"));
-            final Map<String, BlockState> faces = new java.util.HashMap<>();
+            final Map<String, BlockState> faces = new HashMap<>();
             for (final String face : List.of("north", "east", "south", "west")) {
                 final BlockState vine = StructureBlocks.resolve(validator, "vine", Map.of(face, "true"));
                 if (vine != null) {

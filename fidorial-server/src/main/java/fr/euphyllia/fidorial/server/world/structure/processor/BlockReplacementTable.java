@@ -37,15 +37,15 @@ import java.util.function.Predicate;
  *   ]
  * }
  * }</pre>
- * <p>
- * The first replacement whose {@code input} (blocks, or tags with {@code #}) matches a block applies to it. The block
- * is replaced with the chance {@code probability} (1 by default), by an {@code output} picked at random; with the
- * mossiness of the processor, by a {@code mossy_output} instead when there are some. An empty list leaves the block
- * as it is. The new block keeps the properties of the old one that it has too, and takes a random value for those
- * listed in {@code random_properties}.
- * <p>
- * Fidorial ships {@link #BLACKSTONE} and {@link #BLOCK_AGE} in its bundled data pack; a data pack overrides them by
- * providing the same files.
+ *
+ * <p>The first replacement whose {@code input} (blocks, or tags with {@code #}) matches a block applies to it. The
+ * block is replaced with the chance {@code probability} (1 by default), by an {@code output} picked at random; with the
+ * mossiness of the processor, by a {@code mossy_output} instead when there are some. An empty list leaves the block as
+ * it is. The new block keeps the properties of the old one that it has too, and takes a random value for those listed
+ * in {@code random_properties}.</p>
+ *
+ * <p>Fidorial ships {@link #BLACKSTONE} and {@link #BLOCK_AGE} in its bundled data pack; a data pack overrides them by
+ * providing the same files.</p>
  *
  * @param replacements in the order they are tried
  */

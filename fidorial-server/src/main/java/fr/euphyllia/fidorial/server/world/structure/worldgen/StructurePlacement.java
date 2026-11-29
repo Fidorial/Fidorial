@@ -2,6 +2,7 @@ package fr.euphyllia.fidorial.server.world.structure.worldgen;
 
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.biome.BiomeDefinition;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
@@ -72,7 +73,7 @@ public sealed interface StructurePlacement {
         }
 
         /**
-         * {@return the start chunks of the structures, packed as by {@link fr.fidorial.world.ChunkPos#chunkKey}}
+         * {@return the start chunks of the structures, packed as by {@link ChunkPos#chunkKey}}
          *
          * @param biomes the biome of a block as the generator would make it
          */
@@ -97,7 +98,7 @@ public sealed interface StructurePlacement {
                     chunkX = snapped[0] >> 4;
                     chunkZ = snapped[1] >> 4;
                 }
-                positions[i] = fr.fidorial.world.ChunkPos.chunkKey(chunkX, chunkZ);
+                positions[i] = ChunkPos.chunkKey(chunkX, chunkZ);
                 angle += Math.PI * 2.0 / perRing;
                 onRing++;
                 if (onRing == perRing) {

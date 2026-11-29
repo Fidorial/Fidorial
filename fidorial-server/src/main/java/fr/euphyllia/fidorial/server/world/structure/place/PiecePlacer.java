@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.StateTransforms;
 import fr.euphyllia.fidorial.server.world.structure.StructureRegistry;
 import fr.euphyllia.fidorial.server.world.structure.jigsaw.PlacedPiece;
+import fr.euphyllia.fidorial.server.world.structure.layout.DecorationPiece;
 import fr.euphyllia.fidorial.server.world.structure.layout.TemplatePiece;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
@@ -61,6 +62,7 @@ public final class PiecePlacer {
         switch (piece) {
             case final PlacedPiece placed -> placeJigsawPiece(placed, structure, target);
             case final TemplatePiece template -> placeTemplatePiece(template, structure, target);
+            case final DecorationPiece decoration -> decoration.decorator().decorate(target, terrain);
             default -> throw new IllegalArgumentException("Unknown structure piece " + piece);
         }
     }
@@ -95,7 +97,7 @@ public final class PiecePlacer {
         placeTemplate(piece.template(), piece.x(), piece.y(), piece.z(), piece.rotation(), new ProcessorList(processors),
                 target, waterlog);
         final TemplatePiece.MarkerHandler markers = piece.markers();
-        if (markers != null) {
+        if (markers != null || piece.placeAir()) {
             for (final DataMarker marker : piece.template().markers()) {
                 final int x = piece.x() + Rotations.x(piece.rotation(), marker.x(), marker.z());
                 final int y = piece.y() + marker.y();
@@ -103,8 +105,15 @@ public final class PiecePlacer {
                 if (x < target.minX() || x > target.maxX() || z < target.minZ() || z > target.maxZ()) {
                     continue;
                 }
-                final LegacyRandom random = new LegacyRandom(terrain.seed() ^ Seeds.ofPosition(x, y, z));
-                markers.handle(marker, x, y, z, target, random);
+                if (piece.placeAir() && target.contains(x, y, z)) {
+                    // the structure block is left out of the template: where the piece clears the ground, so
+                    // does its marker, rather than leaving a block of terrain floating in the room
+                    target.set(x, y, z, air, null);
+                }
+                if (markers != null) {
+                    final LegacyRandom random = new LegacyRandom(terrain.seed() ^ Seeds.ofPosition(x, y, z));
+                    markers.handle(marker, x, y, z, target, random);
+                }
             }
         }
         if (beard) {

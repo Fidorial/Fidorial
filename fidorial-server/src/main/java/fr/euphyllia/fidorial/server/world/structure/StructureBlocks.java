@@ -37,7 +37,7 @@ public final class StructureBlocks {
      */
     public static @Nullable BlockState resolve(final BlockValidator validator, final String name,
                                                final Map<String, String> properties) {
-        return resolve(validator, TypedKey.withRegistry(RegistryKey.BLOCK, Key.key(Key.MINECRAFT_NAMESPACE, name)), properties);
+        return resolve(validator, TypedKey.withRegistry(RegistryKey.BLOCK, Key.key(name)), properties);
     }
 
     /**
