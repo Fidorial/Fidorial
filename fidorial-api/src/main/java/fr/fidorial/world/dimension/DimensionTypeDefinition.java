@@ -1,6 +1,7 @@
 package fr.fidorial.world.dimension;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.WorldClock;
@@ -41,6 +42,7 @@ import java.util.List;
  * @param timelines                   the timelines active in this dimension, possibly empty
  * @since 0.1.0
  */
+@MinecraftData
 public record DimensionTypeDefinition(
         TypedKey<DimensionTypeDefinition> key,
         double coordinateScale,

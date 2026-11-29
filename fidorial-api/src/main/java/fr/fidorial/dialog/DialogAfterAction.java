@@ -1,5 +1,6 @@
 package fr.fidorial.dialog;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.annotation.SinceMinecraft;
 
 /**
@@ -8,6 +9,7 @@ import fr.fidorial.annotation.SinceMinecraft;
  * @since 0.1.0
  * @since 0.1.0
  */
+@MinecraftData
 @SinceMinecraft("1.21.6")
 public enum DialogAfterAction {
 

@@ -1,6 +1,7 @@
 package fr.fidorial.dialog;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.annotation.SinceMinecraft;
 
 /**
@@ -11,6 +12,7 @@ import fr.fidorial.annotation.SinceMinecraft;
  * @param no   the button for the negative outcome
  * @since 0.1.0
  */
+@MinecraftData
 @SinceMinecraft("1.21.6")
 public record ConfirmationDialog(DialogBase base, DialogActionButton yes, DialogActionButton no)
         implements DialogDefinition {

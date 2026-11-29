@@ -1,6 +1,7 @@
 package fr.fidorial.world.biome;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
@@ -14,6 +15,7 @@ import org.jspecify.annotations.Nullable;
  * @param grassColorModifier post-processing applied on top of the grass color
  * @since 0.1.0
  */
+@MinecraftData
 public record BiomeEffects(
         int waterColor,
         @Nullable Integer foliageColor,
