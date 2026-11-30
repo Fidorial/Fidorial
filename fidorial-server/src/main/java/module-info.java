@@ -1,3 +1,6 @@
+import fr.euphyllia.fidorial.server.adventure.providers.AdventurePropertiesDefaultOverrideProviderImpl;
+import fr.euphyllia.fidorial.server.adventure.providers.ClickCallbackProviderImpl;
+import fr.euphyllia.fidorial.server.adventure.providers.ComponentLoggerProviderImpl;
 import fr.euphyllia.fidorial.server.adventure.providers.DataComponentValueConverterProviderImpl;
 import fr.euphyllia.fidorial.server.command.brigadier.MessageComponentSerializerImpl;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.FidorialArguments;
@@ -23,6 +26,7 @@ module fr.fidorial.server {
     requires io.netty.transport.unix.common;
     requires io.netty.transport;
     requires java.management;
+    requires java.sql;
     requires net.kyori.adventure.api;
     requires net.kyori.adventure.key;
     requires net.kyori.adventure.text.logger.slf4j;
@@ -45,14 +49,22 @@ module fr.fidorial.server {
     requires org.lz4.java;
     requires com.github.luben.zstd_jni;
     requires fr.fidorial.bootstrap;
-    requires com.github.spotbugs.annotations;
+
+    requires static com.github.spotbugs.annotations;
 
     opens fr.euphyllia.fidorial.server.tests to fr.fidorial;
     opens fr.euphyllia.fidorial.server.tests.lighting to fr.fidorial;
+    opens fr.euphyllia.fidorial.server.console to ch.qos.logback.core;
+    opens fr.euphyllia.fidorial.server.permission to com.google.gson;
+    opens fr.euphyllia.fidorial.server.moderation to com.google.gson;
 
     provides fr.fidorial.command.argument.Arguments with FidorialArguments;
     provides fr.fidorial.command.serializers.MessageComponentSerializer with MessageComponentSerializerImpl;
     provides fr.fidorial.recipe.RecipeFactory with FidorialRecipeFactory;
     provides net.kyori.adventure.text.event.DataComponentValueConverterRegistry.Provider
             with DataComponentValueConverterProviderImpl;
+    provides net.kyori.adventure.text.event.ClickCallback.Provider with ClickCallbackProviderImpl;
+    provides net.kyori.adventure.text.logger.slf4j.ComponentLoggerProvider with ComponentLoggerProviderImpl;
+    provides net.kyori.adventure.internal.properties.AdventureProperties.DefaultOverrideProvider
+            with AdventurePropertiesDefaultOverrideProviderImpl;
 }

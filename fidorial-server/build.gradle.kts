@@ -67,6 +67,7 @@ dependencies {
     implementation(libs.bundles.leafpile)
 
     compileOnly(libs.spotbugs.annotations)
+    runtimeOnly(libs.jetbrains.annotations)
 
     for (platform in listOf("linux-x86_64", "linux-aarch_64")) {
         runtimeOnly(variantOf(libs.netty.epoll) { classifier(platform) })
@@ -227,16 +228,18 @@ tasks.assemble {
 tasks.register<JavaExec>("run") {
     description = "Spin up a test server without assembling a jar"
     standardInput = System.`in`
-    classpath(sourceSets.main.map { it.runtimeClasspath })
+    classpath(tasks.jar, configurations.runtimeClasspath)
+    mainModule.set("fr.fidorial.server")
     mainClass.set("fr.euphyllia.fidorial.server.Main")
     workingDir = project.file("run")
-    jvmArgs =
-        listOf(
-            "--enable-native-access=ALL-UNNAMED",
-            "-DFidorial.logLevel=TRACE",
-            "-XX:+UnlockDiagnosticVMOptions",
-            "-XX:+DebugNonSafepoints",
-        )
+    jvmArgs(
+        "--add-modules",
+        "ALL-MODULE-PATH",
+        "--enable-native-access=ALL-UNNAMED",
+        "-DFidorial.logLevel=TRACE",
+        "-XX:+UnlockDiagnosticVMOptions",
+        "-XX:+DebugNonSafepoints",
+    )
     dependsOn(":fidorial-test-plugin:deployToRun")
     doFirst {
         workingDir.mkdirs()
@@ -273,6 +276,33 @@ val testScenarios =
 tasks.test {
     dependsOn(testScenarios)
 }
+
+val verifyRegistryDataset =
+    tasks.register("verifyRegistryDataset") {
+        group = "verification"
+        description = "Fails if the generated registry dataset is missing from the packaged resources."
+
+        dependsOn(tasks.processResources)
+
+        val datasetDirectory =
+            sourceSets.main
+                .get()
+                .output.resourcesDir!!
+                .resolve("fidorial-data")
+        val expected = listOf("registries_dynamic.json")
+
+        doLast {
+            val missing = expected.filter { datasetDirectory.resolve(it).length() <= 2 }
+            if (missing.isNotEmpty()) {
+                throw GradleException(
+                    "Registry dataset missing or empty: ${missing.joinToString()}. " +
+                        "Run ':fidorial-api:generateRegistries'.",
+                )
+            }
+        }
+    }
+
+tasks.named("check") { dependsOn(verifyRegistryDataset) }
 
 tasks.withType<GenerateBlockStatesTask>().configureEach {
     blockPackage.set("fr.fidorial.world.block")
