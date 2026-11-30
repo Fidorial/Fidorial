@@ -12,6 +12,14 @@ import fr.euphyllia.fidorial.server.lifecycle.ServerModule;
  */
 public final class WorkerModule implements ServerModule {
 
+    /**
+     * Overrides {@code threading.region-section-shift}, so that the scenario tests can run with
+     * regions of a single chunk ({@code ./gradlew testScenarios -PregionSectionShift=0}): every chunk
+     * border is then the border of a region, where the work handed over between threads goes wrong
+     * if it does.
+     */
+    private static final String SECTION_SHIFT_PROPERTY = "Fidorial.regionSectionShift";
+
     private final ThreadedChunkWorker chunkWorker;
     private final ThreadedRegionRegionizer regionizer;
     private final AiWorker aiWorker;
@@ -19,7 +27,8 @@ public final class WorkerModule implements ServerModule {
     public WorkerModule(final ServerConfiguration config) {
         final ServerConfiguration.Threading threading = config.threading();
         this.chunkWorker = new ThreadedChunkWorker(threading.chunkWorkers());
-        this.regionizer = new ThreadedRegionRegionizer(threading.regionWorkers(), threading.regionSectionShift());
+        final int sectionShift = Integer.getInteger(SECTION_SHIFT_PROPERTY, threading.regionSectionShift());
+        this.regionizer = new ThreadedRegionRegionizer(threading.regionWorkers(), sectionShift);
         this.aiWorker = new AiWorker(threading.aiWorkers());
     }
 
