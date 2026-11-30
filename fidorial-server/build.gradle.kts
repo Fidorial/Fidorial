@@ -6,7 +6,6 @@ import fr.euphyllia.fidorial.gradle.libraries.PrepareBootstrapPayloadTask
 import fr.fidorial.registrygen.task.GenerateBlockEntityTypeBlocksTask
 import fr.fidorial.registrygen.task.GenerateBlockStatesTask
 import fr.fidorial.registrygen.task.GenerateItemPropertiesTask
-import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
     idea
@@ -406,7 +405,7 @@ dependencyPatcher {
 // dependency patcher creates additional source sets
 tasks.withType<JavaCompile>().configureEach {
     if (name.contains("Workspace") || name.contains("Patch")) {
-        options.errorprone.enabled = false
+        options.isWarnings = false
     }
 }
 
