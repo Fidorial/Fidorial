@@ -622,7 +622,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 ? message.unsignedContent()
                 : Component.text(message.message());
         final Component formatted = Component.text("<" + player.name() + "> ").append(content);
-        server.commands().console().sendMessage(formatted);
+        server.console().sendMessage(formatted);
     }
 
     private void broadcastUnsigned(final Component message) {

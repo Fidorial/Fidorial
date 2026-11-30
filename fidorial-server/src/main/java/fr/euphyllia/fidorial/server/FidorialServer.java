@@ -25,6 +25,7 @@ import fr.euphyllia.fidorial.server.service.SimpleServiceRegistry;
 import fr.euphyllia.fidorial.server.status.FidorialServerListing;
 import fr.euphyllia.fidorial.server.world.WorldModule;
 import fr.fidorial.Server;
+import fr.fidorial.command.ConsoleCommandSender;
 import fr.fidorial.event.EventBus;
 import fr.fidorial.event.server.ServerStartedEvent;
 import fr.fidorial.event.server.ServerStoppingEvent;
@@ -274,6 +275,11 @@ public final class FidorialServer implements Server {
         return registries.translations().translator();
     }
 
+    @Override
+    public ConsoleCommandSender console() {
+        return commands.console();
+    }
+
     public WorkerModule workers() {
         return workers;
     }
@@ -312,7 +318,7 @@ public final class FidorialServer implements Server {
     public Iterable<? extends Audience> audiences() {
         Iterable<? extends Audience> cached = this.audiences;
         if (cached == null) {
-            cached = Iterables.concat(Collections.singleton(commands.console()), players.online());
+            cached = Iterables.concat(Collections.singleton(console()), players.online());
             this.audiences = cached;
         }
         return cached;

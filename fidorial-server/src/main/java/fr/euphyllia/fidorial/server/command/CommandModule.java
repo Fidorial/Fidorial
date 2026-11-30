@@ -13,6 +13,7 @@ import fr.euphyllia.fidorial.server.lifecycle.ServiceRegistrar;
 import fr.euphyllia.fidorial.server.registry.RegistryModule;
 import fr.fidorial.command.CommandRegistry;
 import fr.fidorial.command.CommandSource;
+import fr.fidorial.command.ConsoleCommandSender;
 import fr.fidorial.service.ServiceRegistry;
 
 import java.util.Locale;
@@ -30,7 +31,7 @@ public final class CommandModule implements ServerModule, CommandRegistry {
     private final FidorialServer server;
     private final CommandManager manager = new CommandManager();
     private final ClickCallbackManager clickCallbacks = new ClickCallbackManager();
-    private final ConsoleSender console;
+    private final ConsoleCommandSenderImpl console;
     private final TpsBarManager tpsBars;
 
     /**
@@ -41,7 +42,7 @@ public final class CommandModule implements ServerModule, CommandRegistry {
             final RegistryModule registries, final ServiceRegistry services) {
         this.server = server;
         this.headless = headless;
-        this.console = new ConsoleSender(server, registries.permissions(), services);
+        this.console = new ConsoleCommandSenderImpl(server, registries.permissions(), services);
         this.tpsBars = new TpsBarManager(server);
     }
 
@@ -54,7 +55,7 @@ public final class CommandModule implements ServerModule, CommandRegistry {
     public void start() {
         if (!headless) {
             console.setLocale(Locale.getDefault());
-            new ConsoleCommandReader(manager, server::isRunning, () -> server.state() == ServerState.RUNNING).start();
+            new ConsoleCommandReader(server, manager, server::isRunning, () -> server.state() == ServerState.RUNNING).start();
         }
     }
 
@@ -69,7 +70,7 @@ public final class CommandModule implements ServerModule, CommandRegistry {
         return manager;
     }
 
-    public ConsoleSender console() {
+    public ConsoleCommandSender console() {
         return console;
     }
 

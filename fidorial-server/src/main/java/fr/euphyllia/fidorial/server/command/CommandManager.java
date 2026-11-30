@@ -49,6 +49,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common.ClientboundCommandsPacket;
 import fr.fidorial.command.CommandRegistry;
 import fr.fidorial.command.CommandSource;
+import fr.fidorial.command.ConsoleCommandSender;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -387,7 +388,7 @@ public final class CommandManager implements CommandRegistry {
         }
 
         final CommandSyntaxException exception = getParseException(parse);
-        final boolean isConsole = source.sender() instanceof ConsoleSender;
+        final boolean isConsole = source.sender() instanceof ConsoleCommandSender;
 
         if (exception != null) {
             source.sendMessage(convert(exception.getRawMessage(), isConsole).color(NamedTextColor.RED));

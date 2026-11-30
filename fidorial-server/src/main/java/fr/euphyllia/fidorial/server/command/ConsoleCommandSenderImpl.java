@@ -2,8 +2,8 @@ package fr.euphyllia.fidorial.server.command;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.network.serialization.util.nbt.ComponentResolver;
-import fr.fidorial.command.CommandSender;
 import fr.fidorial.command.CommandSource;
+import fr.fidorial.command.ConsoleCommandSender;
 import fr.fidorial.permission.PermissionRegistry;
 import fr.fidorial.permission.PermissionResolver;
 import fr.fidorial.permission.PermissionState;
@@ -20,12 +20,12 @@ import net.kyori.adventure.translation.GlobalTranslator;
 import java.util.List;
 import java.util.Locale;
 
-public final class ConsoleSender implements CommandSender, PermissionStateHolder {
+public final class ConsoleCommandSenderImpl implements ConsoleCommandSender, PermissionStateHolder {
 
     public static final ComponentLogger LOGGER = ComponentLogger.logger("Console");
-    private static final PointersSupplier<ConsoleSender> pointers = PointersSupplier.<ConsoleSender>builder()
-            .resolving(Identity.NAME, ConsoleSender::name)
-            .resolving(Identity.LOCALE, ConsoleSender::locale)
+    private static final PointersSupplier<ConsoleCommandSenderImpl> pointers = PointersSupplier.<ConsoleCommandSenderImpl>builder()
+            .resolving(Identity.NAME, ConsoleCommandSenderImpl::name)
+            .resolving(Identity.LOCALE, ConsoleCommandSenderImpl::locale)
             .resolving(PermissionChecker.POINTER, sender -> sender::permissionState)
             .build();
 
@@ -38,8 +38,7 @@ public final class ConsoleSender implements CommandSender, PermissionStateHolder
      * @param permissionRegistry the known permissions
      * @param services           where to look for plugin permission resolvers
      */
-    public ConsoleSender(
-            final FidorialServer server, final PermissionRegistry permissionRegistry, final ServiceRegistry services) {
+    public ConsoleCommandSenderImpl(final FidorialServer server, final PermissionRegistry permissionRegistry, final ServiceRegistry services) {
         this.server = server;
         this.permissions = new PermissionState(
                 this,
