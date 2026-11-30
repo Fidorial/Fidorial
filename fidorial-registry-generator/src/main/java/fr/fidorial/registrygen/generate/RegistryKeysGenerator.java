@@ -38,7 +38,8 @@ public final class RegistryKeysGenerator {
      *
      * @param registryType    configured Java type information
      * @param registry        parsed Mojang registry definition
-     * @param registryPackage package holding {@code RegistryKey}/{@code TypedKey}
+     * @param registryKey        class holding the {@code RegistryKey} constants
+     * @param apiRegistryPackage package of the API's {@code TypedKey}
      * @param valueType       fully qualified type of the registry values
      * @param keysPackage     package this class is written to (already resolved, including
      *                        the registry type's own subpackage if any)
@@ -47,14 +48,16 @@ public final class RegistryKeysGenerator {
      */
     public void generate(final RegistryTypeDefinition registryType,
                          final RegistryDefinition registry,
-                         final String registryPackage,
+                         final ClassName registryKey,
+                         final String apiRegistryPackage,
                          final String valueType,
                          final String keysPackage,
                          final Path outputDirectory) throws IOException {
 
         Objects.requireNonNull(registryType, "registryType");
         Objects.requireNonNull(registry, "registry");
-        Objects.requireNonNull(registryPackage, "registryPackage");
+        Objects.requireNonNull(registryKey, "registryKey");
+        Objects.requireNonNull(apiRegistryPackage, "apiRegistryPackage");
         Objects.requireNonNull(valueType, "valueType");
         Objects.requireNonNull(keysPackage, "keysPackage");
         Objects.requireNonNull(outputDirectory, "outputDirectory");
@@ -63,8 +66,7 @@ public final class RegistryKeysGenerator {
             throw new IllegalArgumentException("Registry type identifier '" + registryType.identifier() + "' does not match parsed registry identifier '" + registry.identifier() + "'.");
         }
 
-        final ClassName registryKey = ClassName.get(registryPackage, "RegistryKey");
-        final ClassName typedKey = ClassName.get(registryPackage, "TypedKey");
+        final ClassName typedKey = ClassName.get(apiRegistryPackage, "TypedKey");
         final TypeName markerType = GenerationUtils.typeName(valueType);
 
         final ParameterizedTypeName typedKeyType = ParameterizedTypeName.get(typedKey, markerType);

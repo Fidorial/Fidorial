@@ -1,9 +1,14 @@
 package fr.euphyllia.fidorial.server.world.generation.feature;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import fr.euphyllia.fidorial.server.world.generation.data.RuleTestDefinition;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
-import fr.euphyllia.fidorial.server.world.generation.value.Values;
+import fr.fidorial.registry.TagKey;
+import fr.fidorial.registry.TypedKey;
+import fr.fidorial.world.block.BlockData;
+import fr.fidorial.world.block.BlockType;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * A test of the block a feature is about to replace, such as "any stone an ore can replace": the state, its
@@ -12,68 +17,72 @@ import fr.euphyllia.fidorial.server.world.generation.value.Values;
 @FunctionalInterface
 public interface TargetTest {
 
+    TargetTest ALWAYS = (_, _, _) -> true;
+
+    TargetTest NEVER = (_, _, _) -> false;
+
     boolean test(char state, int y, BitRandom random);
 
-    /**
-     * Reads a test written in the data, by its {@code predicate_type}.
-     */
-    static TargetTest parse(final FeatureLibrary library, final JsonElement element) {
-        final JsonObject object = element.getAsJsonObject();
+    static TargetTest of(final RuleTestDefinition definition, final FeatureLibrary library) {
         final StateFlags states = library.context().states();
-        final String type = Values.typeName(object.get("predicate_type").getAsString());
-        return switch (type) {
-            case "always_true" -> (state, y, random) -> true;
-            case "tag_match" -> {
-                final StateFlags.Membership tag = states.membership(states.blocks().tag(object.get("tag").getAsString()));
-                yield (state, y, random) -> tag.test(state);
+        return switch (definition) {
+            case RuleTestDefinition.AlwaysTrue() -> ALWAYS;
+            case RuleTestDefinition.BlockMatch(final TypedKey<BlockType> block) -> {
+                final StateFlags.Membership members = states.membership(Set.of(block));
+                yield (state, _, _) -> members.test(state);
             }
-            case "block_match" -> {
-                final StateFlags.Membership block = library.blockSet(object.get("block"));
-                yield (state, y, random) -> block.test(state);
+            case RuleTestDefinition.BlockstateMatch(final BlockData blockState) -> {
+                final char expected = library.state(blockState);
+                yield (state, _, _) -> state == expected;
             }
-            case "blockstate_match" -> {
-                final char expected = library.state(object.get("block_state"));
-                yield (state, y, random) -> state == expected;
+            case RuleTestDefinition.TagMatch(final TagKey<BlockType> tag) -> {
+                final StateFlags.Membership members = states.membership(tag);
+                yield (state, _, _) -> members.test(state);
             }
-            case "random_block_match" -> {
-                final StateFlags.Membership block = library.blockSet(object.get("block"));
-                final float probability = object.get("probability").getAsFloat();
-                yield (state, y, random) -> block.test(state) && random.nextFloat() < probability;
+            case RuleTestDefinition.RandomBlockMatch(final TypedKey<BlockType> block, final float probability) -> {
+                final StateFlags.Membership members = states.membership(Set.of(block));
+                yield (state, _, random) -> members.test(state) && random.nextFloat() < probability;
             }
-            case "random_blockstate_match" -> {
-                final char expected = library.state(object.get("block_state"));
-                final float probability = object.get("probability").getAsFloat();
-                yield (state, y, random) -> state == expected && random.nextFloat() < probability;
+            case RuleTestDefinition.RandomBlockstateMatch(final BlockData blockState, final float probability) -> {
+                final char expected = library.state(blockState);
+                yield (state, _, random) -> state == expected && random.nextFloat() < probability;
             }
-            case "height_match" -> {
-                final int low = object.get("min_inclusive").getAsInt();
-                final int high = object.get("max_inclusive").getAsInt();
-                yield (state, y, random) -> low <= y && y <= high;
-            }
-            case "all_of", "any_of" -> {
-                final var rules = object.getAsJsonArray("rules");
-                final TargetTest[] parts = new TargetTest[rules.size()];
-                for (int i = 0; i < parts.length; i++) {
-                    parts[i] = parse(library, rules.get(i));
-                }
-                final boolean all = type.equals("all_of");
+            case RuleTestDefinition.HeightMatch(final int minInclusive, final int maxInclusive) ->
+                    (_, y, _) -> minInclusive <= y && y <= maxInclusive;
+            case RuleTestDefinition.AllOf(final List<RuleTestDefinition> rules) -> {
+                final TargetTest[] parts = ofAll(rules, library);
                 yield (state, y, random) -> {
                     for (final TargetTest part : parts) {
-                        if (part.test(state, y, random) != all) {
-                            return !all;
+                        if (!part.test(state, y, random)) {
+                            return false;
                         }
                     }
-                    return all;
+                    return true;
                 };
             }
-            case "not" -> {
-                final TargetTest inner = parse(library, object.has("rule") ? object.get("rule") : object.get("predicate"));
+            case RuleTestDefinition.AnyOf(final List<RuleTestDefinition> rules) -> {
+                final TargetTest[] parts = ofAll(rules, library);
+                yield (state, y, random) -> {
+                    for (final TargetTest part : parts) {
+                        if (part.test(state, y, random)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                };
+            }
+            case RuleTestDefinition.Not(final RuleTestDefinition rule) -> {
+                final TargetTest inner = of(rule, library);
                 yield (state, y, random) -> !inner.test(state, y, random);
             }
-            default -> {
-                library.unsupported("rule test", type);
-                yield (state, y, random) -> false;
-            }
         };
+    }
+
+    private static TargetTest[] ofAll(final List<RuleTestDefinition> definitions, final FeatureLibrary library) {
+        final TargetTest[] tests = new TargetTest[definitions.size()];
+        for (int i = 0; i < tests.length; i++) {
+            tests[i] = of(definitions.get(i), library);
+        }
+        return tests;
     }
 }

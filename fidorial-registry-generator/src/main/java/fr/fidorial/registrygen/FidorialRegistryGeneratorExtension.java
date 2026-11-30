@@ -163,6 +163,20 @@ public abstract class FidorialRegistryGeneratorExtension {
     public abstract Property<Boolean> getGenerateRegistryKey();
 
     /**
+     * Fully qualified name of the generated registry key class. Defaults to
+     * {@code <generatedPackage>.RegistryKey}, the API's own record; any other name generates a
+     * class holding {@code RegistryKey} constants instead, such as the server's
+     * {@code ServerRegistryKey}.
+     */
+    public abstract Property<String> getRegistryKeyClass();
+
+    /**
+     * Whether to also generate the keys of the {@linkplain fr.fidorial.registrygen.model.SupportedRegistries#SERVER_ONLY
+     * server-only registries}. Defaults to {@code false}.
+     */
+    public abstract Property<Boolean> getServerOnlyRegistries();
+
+    /**
      * Optional PrismarineJS {@code minecraft-data} version directory (e.g. {@code "26.1"}),
      * used to source data that Mojang's own reports don't expose.
      *

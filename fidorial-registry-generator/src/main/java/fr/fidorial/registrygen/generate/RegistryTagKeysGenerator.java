@@ -35,7 +35,8 @@ public final class RegistryTagKeysGenerator {
      *
      * @param registryType    configured Java type information
      * @param tags            the vanilla tags of the registry
-     * @param registryPackage package holding {@code RegistryKey}/{@code TagKey}
+     * @param registryKey        class holding the {@code RegistryKey} constants
+     * @param apiRegistryPackage package of the API's {@code TagKey}
      * @param valueType       fully qualified type of the registry values
      * @param keysPackage     package this class is written to
      * @param outputDirectory generated Java source root
@@ -43,20 +44,21 @@ public final class RegistryTagKeysGenerator {
      */
     public void generate(final RegistryTypeDefinition registryType,
                          final List<RegistryTagDefinition> tags,
-                         final String registryPackage,
+                         final ClassName registryKey,
+                         final String apiRegistryPackage,
                          final String valueType,
                          final String keysPackage,
                          final Path outputDirectory) throws IOException {
 
         Objects.requireNonNull(registryType, "registryType");
         Objects.requireNonNull(tags, "tags");
-        Objects.requireNonNull(registryPackage, "registryPackage");
+        Objects.requireNonNull(registryKey, "registryKey");
+        Objects.requireNonNull(apiRegistryPackage, "apiRegistryPackage");
         Objects.requireNonNull(valueType, "valueType");
         Objects.requireNonNull(keysPackage, "keysPackage");
         Objects.requireNonNull(outputDirectory, "outputDirectory");
 
-        final ClassName registryKey = ClassName.get(registryPackage, "RegistryKey");
-        final ClassName tagKey = ClassName.get(registryPackage, "TagKey");
+        final ClassName tagKey = ClassName.get(apiRegistryPackage, "TagKey");
         final ParameterizedTypeName tagKeyType = ParameterizedTypeName.get(tagKey, GenerationUtils.typeName(valueType));
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(registryType.tagKeysClassName())

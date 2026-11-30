@@ -23,7 +23,6 @@ final class Facing {
     static final int[] DX = {0, 0, 0, 0, -1, 1};
     static final int[] DY = {-1, 1, 0, 0, 0, 0};
     static final int[] DZ = {0, 0, -1, 1, 0, 0};
-    static final String[] NAMES = {"down", "up", "north", "south", "west", "east"};
     static final BlockFace[] FACES = {BlockFace.DOWN, BlockFace.UP, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST};
     static final BlockProperty.Flag[] FLAGS = {BlockProperties.DOWN, BlockProperties.UP, BlockProperties.NORTH, BlockProperties.SOUTH,
             BlockProperties.WEST, BlockProperties.EAST};
@@ -76,15 +75,6 @@ final class Facing {
             }
         }
         throw new IllegalArgumentException("Unknown direction " + face);
-    }
-
-    static int byName(final String name) {
-        for (int i = 0; i < NAMES.length; i++) {
-            if (NAMES[i].equals(name)) {
-                return i;
-            }
-        }
-        throw new IllegalArgumentException("Unknown direction " + name);
     }
 
     /**

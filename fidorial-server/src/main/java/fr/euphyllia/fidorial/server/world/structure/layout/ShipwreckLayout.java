@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
@@ -32,9 +33,9 @@ public record ShipwreckLayout(boolean beached) implements StructureLayout {
             Key.key("shipwreck/upsidedown_full_degraded"), Key.key("shipwreck/upsidedown_fronthalf_degraded"),
             Key.key("shipwreck/upsidedown_backhalf_degraded"));
     private static final TemplatePiece.MarkerHandler MARKERS = Markers.lootBelow(Map.of(
-            "map_chest", Key.key("chests/shipwreck_map"),
-            "supply_chest", Key.key("chests/shipwreck_supply"),
-            "treasure_chest", Key.key("chests/shipwreck_treasure")));
+            "map_chest", LootTableKeys.CHESTS_SHIPWRECK_MAP,
+            "supply_chest", LootTableKeys.CHESTS_SHIPWRECK_SUPPLY,
+            "treasure_chest", LootTableKeys.CHESTS_SHIPWRECK_TREASURE));
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {

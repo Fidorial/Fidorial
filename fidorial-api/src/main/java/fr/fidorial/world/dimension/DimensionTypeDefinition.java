@@ -64,6 +64,20 @@ public record DimensionTypeDefinition(
         List<TimelineReference> timelines
 ) {
 
+    /**
+     * The lowest block height of any dimension type.
+     *
+     * @since 0.1.0
+     */
+    public static final int LOWEST_Y = -2032;
+
+    /**
+     * The highest block height of any dimension type.
+     *
+     * @since 0.1.0
+     */
+    public static final int HIGHEST_Y = 2031;
+
     public DimensionTypeDefinition {
         Preconditions.checkArgument(key != null, "The key of a dimension type definition must not be null");
         Preconditions.checkArgument(monsterSpawnLightLevel != null, "The monster spawn light level of a dimension type definition must not be null");
@@ -73,28 +87,18 @@ public record DimensionTypeDefinition(
         Preconditions.checkArgument(attributes != null, "The attributes of a dimension type definition must not be null");
         timelines = List.copyOf(timelines);
 
-        if (coordinateScale < 0.00001D || coordinateScale > 30_000_000.0D) {
-            throw new IllegalArgumentException(
-                    "coordinateScale must be within [0.00001, 30000000.0], got " + coordinateScale);
-        }
-        if (monsterSpawnBlockLightLimit < 0 || monsterSpawnBlockLightLimit > 15) {
-            throw new IllegalArgumentException(
-                    "monsterSpawnBlockLightLimit must be within [0, 15], got " + monsterSpawnBlockLightLimit);
-        }
-        if (minY < -2032 || minY > 2031 || minY % 16 != 0) {
-            throw new IllegalArgumentException("The minimum Y of a dimension type must be a multiple of 16 within [-2032, 2031], got " + minY);
-        }
-        if (height < 16 || height > 4064 || height % 16 != 0) {
-            throw new IllegalArgumentException("The height of a dimension type must be a multiple of 16 within [16, 4064], got " + height);
-        }
-        if (minY + height - 1 > 2031) {
-            throw new IllegalArgumentException(
-                    "minY + height - 1 must not exceed 2031, got " + (minY + height - 1));
-        }
-        if (logicalHeight > height) {
-            throw new IllegalArgumentException(
-                    "logicalHeight (" + logicalHeight + ") must not exceed height (" + height + ")");
-        }
+        Preconditions.checkArgument((coordinateScale >= 0.00001D && coordinateScale <= 30_000_000.0D),
+                "coordinateScale must be within [0.00001, 30000000.0], got %s", coordinateScale);
+        Preconditions.checkArgument((monsterSpawnBlockLightLimit >= 0 && monsterSpawnBlockLightLimit <= 15),
+                "monsterSpawnBlockLightLimit must be within [0, 15], got %s", monsterSpawnBlockLightLimit);
+        Preconditions.checkArgument(minY >= LOWEST_Y && minY <= HIGHEST_Y && minY % 16 == 0,
+                "The minimum Y of a dimension type must be a multiple of 16 within [%s, %s], got %s", LOWEST_Y, HIGHEST_Y, minY);
+        Preconditions.checkArgument(height >= 16 && height <= HIGHEST_Y - LOWEST_Y + 1 && height % 16 == 0,
+                "The height of a dimension type must be a multiple of 16 within [16, %s], got %s", HIGHEST_Y - LOWEST_Y + 1, height);
+        Preconditions.checkArgument(minY + height - 1 <= HIGHEST_Y,
+                "minY + height - 1 must not exceed %s, got %s", HIGHEST_Y, minY + height - 1);
+        Preconditions.checkArgument(logicalHeight <= height,
+                "logicalHeight (%s) must not exceed height (%s)", logicalHeight, height);
     }
 
     /**

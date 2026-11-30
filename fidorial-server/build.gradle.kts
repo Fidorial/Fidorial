@@ -366,7 +366,9 @@ fidorialRegistryGenerator {
 
     registryValuesPackage.set("fr.euphyllia.fidorial.server.registry.data")
 
-    generateRegistryKey = false
+    registryKeyClass.set("fr.euphyllia.fidorial.server.registry.ServerRegistryKey")
+    serverOnlyRegistries = true
+    generateRegistryKey = true
     generatePacketCatalogs = true
     generateBlockStates = true
 }

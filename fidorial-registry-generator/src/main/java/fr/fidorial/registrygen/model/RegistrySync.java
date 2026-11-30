@@ -26,5 +26,11 @@ public enum RegistrySync {
     /**
      * Sent during the configuration phase through the registry data packets.
      */
-    DYNAMIC
+    DYNAMIC,
+
+    /**
+     * Not sent to the client and kept out of the API: the registry exists only to give the
+     * server typed keys, generated into the server module.
+     */
+    SERVER_ONLY
 }

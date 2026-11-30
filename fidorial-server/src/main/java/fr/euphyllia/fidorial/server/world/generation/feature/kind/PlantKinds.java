@@ -1,26 +1,40 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
+import fr.euphyllia.fidorial.server.codecs.api.world.IntProviderCodecs;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
 import fr.euphyllia.fidorial.server.world.generation.feature.BlockTest;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
 import fr.euphyllia.fidorial.server.world.generation.feature.PlacedFeature;
+import fr.euphyllia.fidorial.server.world.generation.feature.PlacedReference;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateFlags;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateSource;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
+import fr.fidorial.registry.KeySet;
+import fr.fidorial.registry.RegistryKey;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockProperties;
+import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.block.property.BambooFoliage;
+import fr.fidorial.world.dimension.IntProvider;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -32,14 +46,122 @@ final class PlantKinds {
     private PlantKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("vegetation_patch", (library, data) -> new Patch(library, data, false));
-        parsers.put("waterlogged_vegetation_patch", (library, data) -> new Patch(library, data, true));
-        parsers.put("root_system", PlantKinds::rootSystem);
-        parsers.put("bamboo", PlantKinds::bamboo);
-        parsers.put("vines", (library, data) -> PlantKinds::vines);
-        parsers.put("multiface_growth", PlantKinds::multifaceGrowth);
+    enum Surface {
+        FLOOR, CEILING;
+
+        static final Codec<Surface> CODEC = CommonCodecs.byId(values(), surface -> surface.name().toLowerCase(Locale.ROOT), "surface");
     }
+
+    /**
+     * A vegetation patch, as the data describes it, either kind.
+     */
+    record PatchConfig(KeySet<BlockType> replaceable, StateSource.Definition groundState, PlacedReference vegetationFeature, Surface surface,
+                       IntProvider depth, float extraBottomBlockChance, int verticalRange, float vegetationChance, IntProvider xzRadius,
+                       float extraEdgeColumnChance, boolean waterlogged) implements Feature.Definition {
+        static final MapCodec<PatchConfig> DRY = codec(false);
+        static final MapCodec<PatchConfig> WATERLOGGED = codec(true);
+
+        private static MapCodec<PatchConfig> codec(final boolean waterlogged) {
+            return RecordCodec.builder(PatchConfig.class)
+                    .required("replaceable", PatchConfig::replaceable, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                    .required("ground_state", PatchConfig::groundState, StateSource.Definition.CODEC)
+                    .required("vegetation_feature", PatchConfig::vegetationFeature, FeatureKinds.PLACED)
+                    .required("surface", PatchConfig::surface, Surface.CODEC)
+                    .required("depth", PatchConfig::depth, IntSource.codec(1, 128))
+                    .required("extra_bottom_block_chance", PatchConfig::extraBottomBlockChance, Codec.floatRange(0.0F, 1.0F))
+                    .required("vertical_range", PatchConfig::verticalRange, Codec.intRange(1, 256))
+                    .required("vegetation_chance", PatchConfig::vegetationChance, Codec.floatRange(0.0F, 1.0F))
+                    .required("xz_radius", PatchConfig::xzRadius, IntProviderCodecs.INT_PROVIDER)
+                    .required("extra_edge_column_chance", PatchConfig::extraEdgeColumnChance, Codec.floatRange(0.0F, 1.0F))
+                    .given(waterlogged)
+                    .buildMap();
+        }
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return new Patch(library, this);
+        }
+    }
+
+    /**
+     * A root system, as the data describes it.
+     */
+    record RootSystemConfig(PlacedReference feature, int requiredVerticalSpaceForTree, int levelTestDistance, int maxLevelDeviation,
+                            int rootRadius, KeySet<BlockType> rootReplaceable, StateSource.Definition rootStateProvider, int rootPlacementAttempts,
+                            int rootColumnMaxHeight, int hangingRootRadius, int hangingRootsVerticalSpan, StateSource.Definition hangingRootStateProvider,
+                            int hangingRootPlacementAttempts, int allowedVerticalWaterForTree, BlockTest.Definition allowedTreePosition)
+            implements Feature.Definition {
+        static final MapCodec<RootSystemConfig> CODEC = RecordCodec.builder(RootSystemConfig.class)
+                .required("feature", RootSystemConfig::feature, FeatureKinds.PLACED)
+                .required("required_vertical_space_for_tree", RootSystemConfig::requiredVerticalSpaceForTree, Codec.intRange(1, 64))
+                .required("level_test_distance", RootSystemConfig::levelTestDistance, Codec.intRange(0, 16))
+                .required("max_level_deviation", RootSystemConfig::maxLevelDeviation, Codec.intRange(0, 64))
+                .required("root_radius", RootSystemConfig::rootRadius, Codec.intRange(1, 64))
+                .required("root_replaceable", RootSystemConfig::rootReplaceable, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                .required("root_state_provider", RootSystemConfig::rootStateProvider, StateSource.Definition.CODEC)
+                .required("root_placement_attempts", RootSystemConfig::rootPlacementAttempts, Codec.intRange(1, 256))
+                .required("root_column_max_height", RootSystemConfig::rootColumnMaxHeight, Codec.intRange(1, 4096))
+                .required("hanging_root_radius", RootSystemConfig::hangingRootRadius, Codec.intRange(1, 64))
+                .required("hanging_roots_vertical_span", RootSystemConfig::hangingRootsVerticalSpan, Codec.intRange(1, 16))
+                .required("hanging_root_state_provider", RootSystemConfig::hangingRootStateProvider, StateSource.Definition.CODEC)
+                .required("hanging_root_placement_attempts", RootSystemConfig::hangingRootPlacementAttempts, Codec.intRange(1, 256))
+                .required("allowed_vertical_water_for_tree", RootSystemConfig::allowedVerticalWaterForTree, Codec.intRange(1, 64))
+                .required("allowed_tree_position", RootSystemConfig::allowedTreePosition, BlockTest.Definition.CODEC)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return rootSystem(library, this);
+        }
+    }
+
+    record BambooConfig(float probability) implements Feature.Definition {
+        static final MapCodec<BambooConfig> CODEC = RecordCodec.builder(BambooConfig.class)
+                .required("probability", BambooConfig::probability, Codec.floatRange(0.0F, 1.0F))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return bamboo(probability);
+        }
+    }
+
+    record VinesConfig() implements Feature.Definition {
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return PlantKinds::vines;
+        }
+    }
+
+    /**
+     * A multiface growth, as the data describes it.
+     */
+    record MultifaceConfig(TypedKey<BlockType> block, int searchRange, boolean canPlaceOnFloor, boolean canPlaceOnCeiling,
+                           boolean canPlaceOnWall, float chanceOfSpreading, KeySet<BlockType> canBePlacedOn) implements Feature.Definition {
+        static final MapCodec<MultifaceConfig> CODEC = RecordCodec.builder(MultifaceConfig.class)
+                .required("block", MultifaceConfig::block, ReferenceCodecs.key(RegistryKey.BLOCK))
+                .field("search_range", MultifaceConfig::searchRange, Codec.intRange(1, 64), 10)
+                .field("can_place_on_floor", MultifaceConfig::canPlaceOnFloor, Codec.BOOL, false)
+                .field("can_place_on_ceiling", MultifaceConfig::canPlaceOnCeiling, Codec.BOOL, false)
+                .field("can_place_on_wall", MultifaceConfig::canPlaceOnWall, Codec.BOOL, false)
+                .field("chance_of_spreading", MultifaceConfig::chanceOfSpreading, Codec.floatRange(0.0F, 1.0F), 0.5F)
+                .required("can_be_placed_on", MultifaceConfig::canBePlacedOn, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return multifaceGrowth(library, this);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.VEGETATION_PATCH, PatchConfig.class, config -> !config.waterlogged(), PatchConfig.DRY),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.WATERLOGGED_VEGETATION_PATCH, PatchConfig.class, PatchConfig::waterlogged,
+                    PatchConfig.WATERLOGGED),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.ROOT_SYSTEM, RootSystemConfig.class, RootSystemConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.BAMBOO, BambooConfig.class, BambooConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.VINES, VinesConfig.class, MapCodec.unit(VinesConfig::new)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.MULTIFACE_GROWTH, MultifaceConfig.class, MultifaceConfig.CODEC));
 
     /**
      * A block position whose hash spreads positions the same way across a hash set as the rest of the
@@ -76,18 +198,18 @@ final class PlantKinds {
         private final float extraEdgeChance;
         private final boolean waterlogged;
 
-        Patch(final FeatureLibrary library, final JsonObject data, final boolean waterlogged) {
-            this.replaceable = library.blockSet(data.get("replaceable"));
-            this.ground = library.source(data.get("ground_state"));
-            this.vegetation = library.placedFeature(data.get("vegetation_feature"));
-            this.ceiling = "ceiling".equals(data.get("surface").getAsString());
-            this.depth = IntSource.parse(data.get("depth"));
-            this.extraBottomChance = data.get("extra_bottom_block_chance").getAsFloat();
-            this.verticalRange = data.get("vertical_range").getAsInt();
-            this.vegetationChance = data.get("vegetation_chance").getAsFloat();
-            this.radius = IntSource.parse(data.get("xz_radius"));
-            this.extraEdgeChance = data.get("extra_edge_column_chance").getAsFloat();
-            this.waterlogged = waterlogged;
+        Patch(final FeatureLibrary library, final PatchConfig config) {
+            this.replaceable = library.blockSet(config.replaceable());
+            this.ground = config.groundState().compile(library);
+            this.vegetation = library.placed(config.vegetationFeature());
+            this.ceiling = config.surface() == Surface.CEILING;
+            this.depth = IntSource.of(config.depth());
+            this.extraBottomChance = config.extraBottomBlockChance();
+            this.verticalRange = config.verticalRange();
+            this.vegetationChance = config.vegetationChance();
+            this.radius = IntSource.of(config.xzRadius());
+            this.extraEdgeChance = config.extraEdgeColumnChance();
+            this.waterlogged = config.waterlogged();
         }
 
         @Override
@@ -213,22 +335,22 @@ final class PlantKinds {
         };
     }
 
-    private static Feature rootSystem(final FeatureLibrary library, final JsonObject data) {
-        final PlacedFeature tree = library.placedFeature(data.get("feature"));
-        final int space = data.get("required_vertical_space_for_tree").getAsInt();
-        final int levelDistance = data.get("level_test_distance").getAsInt();
-        final int levelDeviation = data.get("max_level_deviation").getAsInt();
-        final int rootRadius = data.get("root_radius").getAsInt();
-        final StateFlags.Membership rootReplaceable = library.blockSet(data.get("root_replaceable"));
-        final StateSource rootState = library.source(data.get("root_state_provider"));
-        final int rootAttempts = data.get("root_placement_attempts").getAsInt();
-        final int columnMax = data.get("root_column_max_height").getAsInt();
-        final int hangingRadius = data.get("hanging_root_radius").getAsInt();
-        final int hangingSpan = data.get("hanging_roots_vertical_span").getAsInt();
-        final StateSource hangingState = library.source(data.get("hanging_root_state_provider"));
-        final int hangingAttempts = data.get("hanging_root_placement_attempts").getAsInt();
-        final int waterAllowed = data.get("allowed_vertical_water_for_tree").getAsInt();
-        final BlockTest treeAllowed = library.test(data.get("allowed_tree_position"));
+    private static Feature rootSystem(final FeatureLibrary library, final RootSystemConfig config) {
+        final PlacedFeature tree = library.placed(config.feature());
+        final int space = config.requiredVerticalSpaceForTree();
+        final int levelDistance = config.levelTestDistance();
+        final int levelDeviation = config.maxLevelDeviation();
+        final int rootRadius = config.rootRadius();
+        final StateFlags.Membership rootReplaceable = library.blockSet(config.rootReplaceable());
+        final StateSource rootState = config.rootStateProvider().compile(library);
+        final int rootAttempts = config.rootPlacementAttempts();
+        final int columnMax = config.rootColumnMaxHeight();
+        final int hangingRadius = config.hangingRootRadius();
+        final int hangingSpan = config.hangingRootsVerticalSpan();
+        final StateSource hangingState = config.hangingRootStateProvider().compile(library);
+        final int hangingAttempts = config.hangingRootPlacementAttempts();
+        final int waterAllowed = config.allowedVerticalWaterForTree();
+        final BlockTest treeAllowed = config.allowedTreePosition().compile(library);
         return (region, random, x, y, z) -> {
             if (!region.isAir(x, y, z)) {
                 return false;
@@ -300,8 +422,7 @@ final class PlantKinds {
         return true;
     }
 
-    private static Feature bamboo(final FeatureLibrary library, final JsonObject data) {
-        final float probability = data.get("probability").getAsFloat();
+    private static Feature bamboo(final float probability) {
         return (region, random, x, y, z) -> {
             final StateFlags states = region.states();
             if (!region.isAir(x, y, z)) {
@@ -362,14 +483,14 @@ final class PlantKinds {
         return false;
     }
 
-    private static Feature multifaceGrowth(final FeatureLibrary library, final JsonObject data) {
-        final char block = library.state(data.get("block"));
-        final int searchRange = data.has("search_range") ? data.get("search_range").getAsInt() : 10;
-        final boolean floor = data.has("can_place_on_floor") && data.get("can_place_on_floor").getAsBoolean();
-        final boolean ceiling = data.has("can_place_on_ceiling") && data.get("can_place_on_ceiling").getAsBoolean();
-        final boolean wall = data.has("can_place_on_wall") && data.get("can_place_on_wall").getAsBoolean();
-        final float spreadChance = data.has("chance_of_spreading") ? data.get("chance_of_spreading").getAsFloat() : 0.5F;
-        final StateFlags.Membership placedOn = library.blockSet(data.get("can_be_placed_on"));
+    private static Feature multifaceGrowth(final FeatureLibrary library, final MultifaceConfig config) {
+        final char block = library.state(config.block());
+        final int searchRange = config.searchRange();
+        final boolean floor = config.canPlaceOnFloor();
+        final boolean ceiling = config.canPlaceOnCeiling();
+        final boolean wall = config.canPlaceOnWall();
+        final float spreadChance = config.chanceOfSpreading();
+        final StateFlags.Membership placedOn = library.blockSet(config.canBePlacedOn());
         final List<Integer> valid = new ArrayList<>();
         if (ceiling) {
             valid.add(Facing.UP);

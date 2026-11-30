@@ -4,6 +4,10 @@ import com.google.common.base.Preconditions;
 import com.mojang.serialization.Codec;
 import fr.euphyllia.fidorial.server.VersionConstants;
 import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.ChunkGeneratorType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.BiomeSourceTypeKeys;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.ChunkGeneratorTypeKeys;
 import fr.euphyllia.fidorial.server.world.ChunkGeneratorConfig;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
@@ -12,6 +16,7 @@ import fr.euphyllia.fidorial.server.world.generation.climate.EndBiomes;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.DataFixerType;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.registry.DataFixersRegistry;
 import fr.euphyllia.fidorial.server.world.weather.WeatherState;
+import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.biome.BiomeDefinition;
 import net.kyori.adventure.bossbar.BossBar;
@@ -47,8 +52,6 @@ import static fr.euphyllia.fidorial.server.world.storage.util.BinaryTags.writeLi
 public final class LevelData {
 
     private static final String DIMENSIONS = "dimensions";
-    // the biome source of the End, which takes no parameter list
-    private static final Key END_BIOME_SOURCE = Key.key("the_end");
     private static final String WORLD_CLOCKS = "WorldClocks";
     private static final List<String> DIFFICULTIES = List.of("peaceful", "easy", "normal", "hard");
 
@@ -408,13 +411,13 @@ public final class LevelData {
     }
 
     /**
-     * {@return the generator {@code type} saved for a dimension, e.g. {@code minecraft:debug}, or an empty string}
+     * {@return the generator type saved for a dimension, or {@code null} when none is saved}
      */
-    public String savedGeneratorType(final Key dimension) {
-        return worldGenSettings.getCompound(DIMENSIONS)
+    public @Nullable TypedKey<ChunkGeneratorType> savedGeneratorType(final Key dimension) {
+        return savedKey(ServerRegistryKey.CHUNK_GENERATOR, worldGenSettings.getCompound(DIMENSIONS)
                 .getCompound(dimension.asString())
                 .getCompound("generator")
-                .getString("type");
+                .getString("type"));
     }
 
     /**
@@ -437,7 +440,7 @@ public final class LevelData {
                 .getCompound(dimension.asString())
                 .getCompound("generator")
                 .getCompound("biome_source");
-        if (END_BIOME_SOURCE.equals(savedKey(source.getString("type")))) {
+        if (BiomeSourceTypeKeys.THE_END.equals(savedKey(ServerRegistryKey.BIOME_SOURCE, source.getString("type")))) {
             return EndBiomes.PRESET;
         }
         return savedKey(source.getString("preset"));
@@ -445,6 +448,11 @@ public final class LevelData {
 
     private static @Nullable Key savedKey(final String id) {
         return id.isEmpty() || !Key.parseable(id) ? null : Key.key(id);
+    }
+
+    private static <T> @Nullable TypedKey<T> savedKey(final RegistryKey<T> registry, final String id) {
+        final Key key = savedKey(id);
+        return key == null ? null : TypedKey.withRegistry(registry, key);
     }
 
     private CompoundBinaryTag buildWorldGenSettings() {
@@ -487,17 +495,17 @@ public final class LevelData {
                         .put("structure_overrides", ListBinaryTag.empty())
                         .build();
                 yield CompoundBinaryTag.builder()
-                        .putString("type", "minecraft:flat")
+                        .putString("type", ChunkGeneratorTypeKeys.FLAT.key().asString())
                         .put("settings", settings)
                         .build();
             }
 
             case ChunkGeneratorConfig.Debug _ -> CompoundBinaryTag.builder()
-                    .putString("type", "minecraft:debug")
+                    .putString("type", ChunkGeneratorTypeKeys.DEBUG.key().asString())
                     .build();
 
             case ChunkGeneratorConfig.Noise(final Key settings, final Key biomeSourcePreset) -> CompoundBinaryTag.builder()
-                    .putString("type", "minecraft:noise")
+                    .putString("type", ChunkGeneratorTypeKeys.NOISE.key().asString())
                     .putString("settings", settings.asString())
                     .put("biome_source", biomeSource(biomeSourcePreset))
                     .build();
@@ -512,11 +520,11 @@ public final class LevelData {
     private static CompoundBinaryTag biomeSource(final Key preset) {
         if (EndBiomes.PRESET.equals(preset)) {
             return CompoundBinaryTag.builder()
-                    .putString("type", END_BIOME_SOURCE.asString())
+                    .putString("type", BiomeSourceTypeKeys.THE_END.key().asString())
                     .build();
         }
         return CompoundBinaryTag.builder()
-                .putString("type", "minecraft:multi_noise")
+                .putString("type", BiomeSourceTypeKeys.MULTI_NOISE.key().asString())
                 .putString("preset", preset.asString())
                 .build();
     }

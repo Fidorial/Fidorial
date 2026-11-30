@@ -1,8 +1,6 @@
 package fr.euphyllia.fidorial.server.world.generation.density;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.NoiseKeys;
 import fr.euphyllia.fidorial.server.world.generation.data.HeightContext;
 import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.euphyllia.fidorial.server.world.generation.noise.BlendedTerrainNoise;
@@ -12,13 +10,14 @@ import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.PositionalRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.Values;
+import fr.fidorial.math.BlockPosition;
+import fr.fidorial.registry.TypedKey;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
-import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,21 +34,16 @@ import java.util.Set;
  */
 public final class DensityProgram {
 
-    private static final ComponentLogger LOGGER = ComponentLogger.logger(DensityProgram.class);
     private static final Key TERRAIN_SEED = Key.key("terrain");
-    // the climate noises of the nether are built from a stream of the world seed itself, one after the other
-    private static final Key NETHER_TEMPERATURE_NOISE = Key.key("nether/temperature");
-    private static final Key NETHER_VEGETATION_NOISE = Key.key("nether/vegetation");
 
     private final WorldgenData data;
     private final HeightContext heights;
     private final PositionalRandom random;
     private final long seed;
-    private final Map<String, Density> named = new HashMap<>();
-    private final Set<String> compiling = new HashSet<>();
-    private final Map<Key, NoiseField> noises = new HashMap<>();
+    private final Map<TypedKey<DensityFunctionDefinition>, Density> named = new HashMap<>();
+    private final Set<TypedKey<DensityFunctionDefinition>> compiling = new HashSet<>();
+    private final Map<TypedKey<NoiseDefinition>, NoiseField> noises = new HashMap<>();
     private final Map<Density, Density> columnCaches = new IdentityHashMap<>();
-    private final Set<String> warned = new HashSet<>();
     private final ThreadLocal<DensityContext> contexts = ThreadLocal.withInitial(this::newContext);
     private int cacheSlots;
     private int gridSlots;
@@ -88,19 +82,20 @@ public final class DensityProgram {
     /**
      * {@return the noise of an identifier, built once from the world seed}
      */
-    public synchronized NoiseField noise(final Key id) {
+    public synchronized NoiseField noise(final TypedKey<NoiseDefinition> id) {
         final NoiseField known = noises.get(id);
         if (known != null) {
             return known;
         }
-        final NoiseDefinition definition = NoiseDefinition.parse(data.get(WorldgenData.Section.NOISE, id.asString()));
+        final NoiseDefinition definition = NoiseDefinition.parse(data.get(id));
         final NoiseField created;
-        if (id.equals(NETHER_TEMPERATURE_NOISE)) {
+        // the climate noises of the nether are built from a stream of the world seed itself, one after the other
+        if (id.equals(NoiseKeys.NETHER_TEMPERATURE)) {
             created = definition.createSequential(new LegacyRandom(seed));
-        } else if (id.equals(NETHER_VEGETATION_NOISE)) {
+        } else if (id.equals(NoiseKeys.NETHER_VEGETATION)) {
             created = definition.createSequential(new LegacyRandom(seed + 1L));
         } else {
-            created = definition.create(random.named(id));
+            created = definition.create(random.named(id.key()));
         }
         noises.put(id, created);
         return created;
@@ -114,36 +109,22 @@ public final class DensityProgram {
     }
 
     /**
-     * {@return a function: a number, the identifier of a named function, or an inline definition}
-     */
-    public synchronized Density compile(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            if (element.getAsJsonPrimitive().isNumber()) {
-                return constant(element.getAsFloat());
-            }
-            return named(element.getAsString());
-        }
-        return inline(element.getAsJsonObject());
-    }
-
-    /**
      * {@return a named function, compiled on first use}
      */
-    public synchronized Density named(final String id) {
-        final String key = WorldgenData.normalize(id);
-        final Density known = named.get(key);
+    public synchronized Density named(final TypedKey<DensityFunctionDefinition> id) {
+        final Density known = named.get(id);
         if (known != null) {
             return known;
         }
-        if (!compiling.add(key)) {
-            throw new IllegalStateException("The density function " + key + " refers to itself");
+        if (!compiling.add(id)) {
+            throw new IllegalStateException("The density function " + id.key().asString() + " refers to itself");
         }
         try {
-            final Density compiled = compile(data.get(WorldgenData.Section.DENSITY_FUNCTION, key));
-            named.put(key, compiled);
+            final Density compiled = compile(Values.decode(DensityFunctionDefinition.CODEC, data.get(id)));
+            named.put(id, compiled);
             return compiled;
         } finally {
-            compiling.remove(key);
+            compiling.remove(id);
         }
     }
 
@@ -159,12 +140,6 @@ public final class DensityProgram {
         return ((DensityNodes.Constant) function).value;
     }
 
-    private void warnOnce(final String what) {
-        if (warned.add(what)) {
-            LOGGER.warn("[worldgen] {}", what);
-        }
-    }
-
     /**
      * {@return the child, cached by column when it is worth it: it does not depend on the height but what uses it
      * does, and it does more than read a constant}
@@ -177,132 +152,109 @@ public final class DensityProgram {
         return columnCaches.computeIfAbsent(child, value -> new DensityNodes.Cache(value, cacheSlots++));
     }
 
-    private Density field(final JsonObject object, final String name) {
-        return compile(object.get(name));
-    }
-
-    private Density optional(final JsonObject object, final String name) {
-        return object.has(name) ? compile(object.get(name)) : constant(0.0F);
-    }
-
-    private Density inline(final JsonObject object) {
-        final String type = Values.type(object);
-        return switch (type) {
-            case "constant" -> constant(object.get("value").getAsFloat());
-            case "add", "sub", "mul", "div", "min", "max" ->
-                    binary(type, field(object, "left"), field(object, "right"));
-            case "abs", "square", "cube", "sqrt", "half_negative", "quarter_negative", "reciprocal", "negate",
-                 "squeeze", "log", "sign" ->
-                    unary(DensityNodes.UnaryKind.valueOf(type.toUpperCase(Locale.ROOT)), field(object, "input"));
-            case "floor", "round", "ceil", "truncate" -> {
-                final int multiple = object.has("multiple") ? object.get("multiple").getAsInt() : 1;
-                final Density input = field(object, "input");
-                final DensityNodes.RoundKind kind = DensityNodes.RoundKind.valueOf(type.toUpperCase(Locale.ROOT));
-                yield input.isConstant() ? constant(kind.apply(valueOf(input), multiple)) : new DensityNodes.Round(kind, multiple, input);
+    /**
+     * {@return a function: a number, the identifier of a named function, or an inline definition}
+     */
+    public synchronized Density compile(final DensityFunctionDefinition definition) {
+        return switch (definition) {
+            case DensityFunctionDefinition.Named(final TypedKey<DensityFunctionDefinition> id) -> named(id);
+            case DensityFunctionDefinition.Constant(final float value) -> constant(value);
+            case DensityFunctionDefinition.Binary(final DensityFunctionDefinition.Binary.Operation operation,
+                                                  final DensityFunctionDefinition left, final DensityFunctionDefinition right) ->
+                    binary(operation, compile(left), compile(right));
+            case DensityFunctionDefinition.Unary(final DensityFunctionDefinition.Unary.Operation operation, final DensityFunctionDefinition input) ->
+                    unary(unaryKind(operation), compile(input));
+            case DensityFunctionDefinition.Round(final DensityFunctionDefinition.Round.Operation operation,
+                                                 final DensityFunctionDefinition input, final DensityFunctionDefinition multiple) ->
+                    round(roundKind(operation), compile(input), compile(multiple));
+            case DensityFunctionDefinition.Pow(final DensityFunctionDefinition base, final DensityFunctionDefinition exponent) ->
+                    pow(compile(base), compile(exponent));
+            case DensityFunctionDefinition.Clamp(final DensityFunctionDefinition input, final float min, final float max) -> {
+                final Density compiled = compile(input);
+                yield compiled.isConstant() ? constant(Math.clamp(valueOf(compiled), min, max)) : new DensityNodes.Clamp(compiled, min, max);
             }
-            case "pow" -> {
-                final Density base = field(object, "base");
-                final Density exponent = field(object, "exponent");
-                if (exponent.isConstant()) {
-                    final float power = valueOf(exponent);
-                    if (power == 0.5F) {
-                        yield unary(DensityNodes.UnaryKind.SQRT, base);
-                    }
-                    if (power == 2.0F) {
-                        yield unary(DensityNodes.UnaryKind.SQUARE, base);
-                    }
-                    if (power == 3.0F) {
-                        yield unary(DensityNodes.UnaryKind.CUBE, base);
-                    }
-                }
-                final int axes = base.axes() | exponent.axes();
-                yield new DensityNodes.Pow(adopt(base, axes), adopt(exponent, axes));
-            }
-            case "clamp" -> {
-                final Density input = field(object, "input");
-                final float low = object.get("min").getAsFloat();
-                final float high = object.get("max").getAsFloat();
-                yield input.isConstant() ? constant(Math.clamp(valueOf(input), low, high)) : new DensityNodes.Clamp(input, low, high);
-            }
-            case "lerp" -> lerp(field(object, "alpha"), field(object, "first"), field(object, "second"));
-            case "range_choice" -> {
-                final Density input = field(object, "input");
-                final Density inRange = field(object, "when_in_range");
-                final Density outOfRange = field(object, "when_out_of_range");
-                final int axes = input.axes() | inRange.axes() | outOfRange.axes();
-                yield new DensityNodes.RangeChoice(adopt(input, axes), object.get("min_inclusive").getAsFloat(),
-                        object.get("max_exclusive").getAsFloat(), adopt(inRange, axes), adopt(outOfRange, axes));
-            }
-            case "interval_select" -> intervalSelect(object);
-            case "spline" -> {
-                final SplineDensity.Curve curve = curve(object.get("spline"));
+            case DensityFunctionDefinition.Lerp(final DensityFunctionDefinition alpha, final DensityFunctionDefinition first,
+                                                final DensityFunctionDefinition second) -> lerp(compile(alpha), compile(first), compile(second));
+            case final DensityFunctionDefinition.RangeChoice choice -> rangeChoice(choice);
+            case final DensityFunctionDefinition.IntervalSelect select -> intervalSelect(select);
+            case DensityFunctionDefinition.Spline(final DensityFunctionDefinition.Spline.Curve spline) -> {
+                final SplineDensity.Curve curve = curve(spline);
                 yield curve instanceof SplineDensity.Flat(final float value) ? constant(value) : new SplineDensity(curve);
             }
-            case "gradient" -> gradient(object);
-            case "slice" -> {
-                final int axis = axis(object.get("axis").getAsString());
-                yield new DensityNodes.Slice(field(object, "input"), axis, object.get("coordinate").getAsInt());
+            case final DensityFunctionDefinition.Gradient gradient -> gradient(gradient);
+            case DensityFunctionDefinition.Slice(final DensityFunctionDefinition.Axis axis, final int coordinate, final DensityFunctionDefinition input) ->
+                    new DensityNodes.Slice(compile(input), axis(axis), coordinate);
+            case DensityFunctionDefinition.DistanceToPoint(final BlockPosition point, final DensityFunctionDefinition.DistanceToPoint.Metric metric) ->
+                    new DensityNodes.DistanceToPoint(metric(metric), point.blockX(), point.blockY(), point.blockZ());
+            case DensityFunctionDefinition.DomainWarp(final DensityFunctionDefinition input, final DensityFunctionDefinition offsetX,
+                                                      final DensityFunctionDefinition offsetY, final DensityFunctionDefinition offsetZ) ->
+                    new DensityNodes.DomainWarp(compile(input), compile(offsetX), compile(offsetY), compile(offsetZ));
+            case final DensityFunctionDefinition.Noise noise -> noise(noise);
+            case DensityFunctionDefinition.Shift(final DensityFunctionDefinition.Shift.Kind kind, final TypedKey<NoiseDefinition> noise) ->
+                    new DensityNodes.Shift(noise(noise), shiftKind(kind));
+            case final DensityFunctionDefinition.OldBlendedNoise blended -> new DensityNodes.Blended(new BlendedTerrainNoise(terrainRandom(),
+                    blended.xzScale(), blended.yScale(), blended.xzFactor(), blended.yFactor(), blended.smearScaleMultiplier()));
+            case DensityFunctionDefinition.EndOuterIslands() -> new OuterIslands(seed);
+            case DensityFunctionDefinition.Cache(final DensityFunctionDefinition input) -> {
+                final Density compiled = compile(input);
+                yield compiled.isConstant() || compiled instanceof DensityNodes.Cache ? compiled : new DensityNodes.Cache(compiled, cacheSlots++);
             }
-            case "distance_to_point" -> {
-                final JsonArray point = object.getAsJsonArray("point");
-                final String metric = object.has("metric") ? object.get("metric").getAsString() : "euclidean";
-                yield new DensityNodes.DistanceToPoint(DensityNodes.DistanceToPoint.Metric.valueOf(metric.toUpperCase(Locale.ROOT)),
-                        point.get(0).getAsInt(), point.get(1).getAsInt(), point.get(2).getAsInt());
-            }
-            case "domain_warp" -> {
-                final Density input = field(object, "input");
-                yield new DensityNodes.DomainWarp(input, optional(object, "offset_x"), optional(object, "offset_y"), optional(object, "offset_z"));
-            }
-            case "noise" -> {
-                final Density shiftX = optional(object, "shift_x");
-                final Density shiftY = optional(object, "shift_y");
-                final Density shiftZ = optional(object, "shift_z");
-                final double xzScale = object.get("xz_scale").getAsDouble();
-                final double yScale = object.get("y_scale").getAsDouble();
-                final DensityNodes.Noise noise = new DensityNodes.Noise(noise(Key.key(object.get("noise").getAsString())), xzScale,
-                        yScale, shiftX, shiftY, shiftZ);
-                final int axes = noise.axes();
-                yield new DensityNodes.Noise(noise.noise, xzScale, yScale, adopt(shiftX, axes), adopt(shiftY, axes), adopt(shiftZ, axes));
-            }
-            case "shift_a" ->
-                    new DensityNodes.Shift(noise(Key.key(object.get("noise").getAsString())), DensityNodes.Shift.Kind.A);
-            case "shift_b" ->
-                    new DensityNodes.Shift(noise(Key.key(object.get("noise").getAsString())), DensityNodes.Shift.Kind.B);
-            case "shift" ->
-                    new DensityNodes.Shift(noise(Key.key(object.get("noise").getAsString())), DensityNodes.Shift.Kind.ALL);
-            case "old_blended_noise" -> new DensityNodes.Blended(new BlendedTerrainNoise(terrainRandom(),
-                    object.get("xz_scale").getAsDouble(), object.get("y_scale").getAsDouble(),
-                    object.get("xz_factor").getAsDouble(), object.get("y_factor").getAsDouble(),
-                    object.get("smear_scale_multiplier").getAsDouble()));
-            case "end_outer_islands" -> new OuterIslands(seed);
-            case "cache", "cache_once", "flat_cache", "cache_2d", "cache_all_in_cell", "interpolated" -> {
-                final Density input = field(object, "input");
-                if ("interpolated".equals(type)) {
-                    final int xz = object.has("cell_size_xz") ? object.get("cell_size_xz").getAsInt() : 4;
-                    final int y = object.has("cell_size_y") ? object.get("cell_size_y").getAsInt() : 8;
-                    yield upscale(input, new UpscaleDensity.Axis(UpscaleDensity.Mode.INTERPOLATE_LINEAR, xz),
-                            new UpscaleDensity.Axis(UpscaleDensity.Mode.INTERPOLATE_LINEAR, y),
-                            new UpscaleDensity.Axis(UpscaleDensity.Mode.INTERPOLATE_LINEAR, xz));
-                }
-                yield input.isConstant() || input instanceof DensityNodes.Cache ? input : new DensityNodes.Cache(input, cacheSlots++);
-            }
-            case "upscale" -> upscale(field(object, "input"), upscaleAxis(object.getAsJsonObject("x")),
-                    upscaleAxis(object.getAsJsonObject("y")), upscaleAxis(object.getAsJsonObject("z")));
-            case "find_top_surface" -> {
-                final Density density = field(object, "density");
-                final Density upper = field(object, "upper_bound");
-                yield new DensityNodes.FindTopSurface(density, adopt(upper, Density.XYZ),
-                        object.get("lower_bound").getAsInt(), object.get("cell_height").getAsInt());
-            }
+            case DensityFunctionDefinition.Upscale(final DensityFunctionDefinition input, final DensityFunctionDefinition.Upscale.Grid x,
+                                                   final DensityFunctionDefinition.Upscale.Grid y, final DensityFunctionDefinition.Upscale.Grid z) ->
+                    upscale(compile(input), grid(x), grid(y), grid(z));
+            case DensityFunctionDefinition.FindTopSurface(final DensityFunctionDefinition density, final DensityFunctionDefinition upperBound,
+                                                          final int lowerBound, final int cellHeight) ->
+                    new DensityNodes.FindTopSurface(compile(density), adopt(compile(upperBound), Density.XYZ), lowerBound, cellHeight);
             // nothing is blended with older terrain and no structure adapts it: these keep their neutral value
-            case "blend_alpha" -> constant(1.0F);
-            case "blend_offset", "beardifier" -> constant(0.0F);
-            case "blend_density" -> field(object, "input");
-            default -> {
-                warnOnce("The density function type " + type + " is not supported, it is read as zero");
-                yield constant(0.0F);
-            }
+            case DensityFunctionDefinition.BlendAlpha() -> constant(1.0F);
+            case DensityFunctionDefinition.BlendOffset(), DensityFunctionDefinition.Beardifier() -> constant(0.0F);
+            case DensityFunctionDefinition.BlendDensity(final DensityFunctionDefinition input) -> compile(input);
         };
+    }
+
+    private Density pow(final Density base, final Density exponent) {
+        if (exponent.isConstant()) {
+            final float power = valueOf(exponent);
+            if (power == 0.5F) {
+                return unary(DensityNodes.UnaryKind.SQRT, base);
+            }
+            if (power == 2.0F) {
+                return unary(DensityNodes.UnaryKind.SQUARE, base);
+            }
+            if (power == 3.0F) {
+                return unary(DensityNodes.UnaryKind.CUBE, base);
+            }
+        }
+        final int axes = base.axes() | exponent.axes();
+        return new DensityNodes.Pow(adopt(base, axes), adopt(exponent, axes));
+    }
+
+    private Density round(final DensityNodes.RoundKind kind, final Density input, final Density multiple) {
+        if (input.isConstant() && multiple.isConstant()) {
+            return constant(kind.apply(valueOf(input), valueOf(multiple)));
+        }
+        final int axes = input.axes() | multiple.axes();
+        return new DensityNodes.Round(kind, adopt(input, axes), adopt(multiple, axes));
+    }
+
+    private Density rangeChoice(final DensityFunctionDefinition.RangeChoice choice) {
+        final Density input = compile(choice.input());
+        final Density inRange = compile(choice.whenInRange());
+        final Density outOfRange = compile(choice.whenOutOfRange());
+        final int axes = input.axes() | inRange.axes() | outOfRange.axes();
+        return new DensityNodes.RangeChoice(adopt(input, axes), choice.minInclusive(), choice.maxExclusive(), adopt(inRange, axes),
+                adopt(outOfRange, axes));
+    }
+
+    private Density noise(final DensityFunctionDefinition.Noise definition) {
+        final Density shiftX = compile(definition.shiftX());
+        final Density shiftY = compile(definition.shiftY());
+        final Density shiftZ = compile(definition.shiftZ());
+        final DensityNodes.Noise noise = new DensityNodes.Noise(noise(definition.noise()), definition.xzScale(), definition.yScale(),
+                shiftX, shiftY, shiftZ);
+        final int axes = noise.axes();
+        return new DensityNodes.Noise(noise.noise, definition.xzScale(), definition.yScale(), adopt(shiftX, axes), adopt(shiftY, axes),
+                adopt(shiftZ, axes));
     }
 
     private Density upscale(final Density input, final UpscaleDensity.Axis x, final UpscaleDensity.Axis y, final UpscaleDensity.Axis z) {
@@ -312,31 +264,75 @@ public final class DensityProgram {
         return new UpscaleDensity(input, gridSlots++, x, y, z);
     }
 
-    private static UpscaleDensity.Axis upscaleAxis(final JsonObject axis) {
-        final UpscaleDensity.Mode mode = UpscaleDensity.Mode.valueOf(axis.get("mode").getAsString().toUpperCase(Locale.ROOT));
-        return new UpscaleDensity.Axis(mode, axis.get("cell_size").getAsInt());
+    private static UpscaleDensity.Axis grid(final DensityFunctionDefinition.Upscale.Grid grid) {
+        final UpscaleDensity.Mode mode = switch (grid.mode()) {
+            case NEAREST_NEIGHBOR -> UpscaleDensity.Mode.NEAREST_NEIGHBOR;
+            case INTERPOLATE_LINEAR -> UpscaleDensity.Mode.INTERPOLATE_LINEAR;
+            case INTERPOLATE_COSINE -> UpscaleDensity.Mode.INTERPOLATE_COSINE;
+            case INTERPOLATE_CUBIC -> UpscaleDensity.Mode.INTERPOLATE_CUBIC;
+            case B_SPLINE_CUBIC -> UpscaleDensity.Mode.B_SPLINE_CUBIC;
+        };
+        return new UpscaleDensity.Axis(mode, grid.cellSize());
     }
 
-    private static int axis(final String name) {
-        return switch (name) {
-            case "x" -> Density.X;
-            case "y" -> Density.Y;
-            case "z" -> Density.Z;
-            default -> throw new IllegalArgumentException("Not an axis: " + name);
+    private static int axis(final DensityFunctionDefinition.Axis axis) {
+        return switch (axis) {
+            case X -> Density.X;
+            case Y -> Density.Y;
+            case Z -> Density.Z;
         };
     }
 
-    private Density gradient(final JsonObject object) {
-        final int axis = axis(object.has("axis") ? object.get("axis").getAsString() : "y");
-        final String tilingName = object.has("tiling") ? object.get("tiling").getAsString() : "clamp_to_edge";
-        final DensityNodes.Gradient.Tiling tiling = switch (tilingName) {
-            case "repeat" -> DensityNodes.Gradient.Tiling.REPEAT;
-            case "mirrored_repeat" -> DensityNodes.Gradient.Tiling.MIRROR;
-            default -> DensityNodes.Gradient.Tiling.CLAMP;
+    private static DensityNodes.DistanceToPoint.Metric metric(final DensityFunctionDefinition.DistanceToPoint.Metric metric) {
+        return switch (metric) {
+            case EUCLIDEAN -> DensityNodes.DistanceToPoint.Metric.EUCLIDEAN;
+            case EUCLIDEAN_SQUARED -> DensityNodes.DistanceToPoint.Metric.EUCLIDEAN_SQUARED;
+            case MANHATTAN -> DensityNodes.DistanceToPoint.Metric.MANHATTAN;
+            case CHEBYSHEV -> DensityNodes.DistanceToPoint.Metric.CHEBYSHEV;
         };
-        final int from = heights.resolve(object.get("from_coordinate"));
-        final int to = heights.resolve(object.get("to_coordinate"));
-        return new DensityNodes.Gradient(axis, tiling, from, to, object.get("from_value").getAsFloat(), object.get("to_value").getAsFloat());
+    }
+
+    private static DensityNodes.Shift.Kind shiftKind(final DensityFunctionDefinition.Shift.Kind kind) {
+        return switch (kind) {
+            case SHIFT_A -> DensityNodes.Shift.Kind.A;
+            case SHIFT_B -> DensityNodes.Shift.Kind.B;
+            case SHIFT -> DensityNodes.Shift.Kind.ALL;
+        };
+    }
+
+    private static DensityNodes.UnaryKind unaryKind(final DensityFunctionDefinition.Unary.Operation operation) {
+        return switch (operation) {
+            case ABS -> DensityNodes.UnaryKind.ABS;
+            case SQUARE -> DensityNodes.UnaryKind.SQUARE;
+            case CUBE -> DensityNodes.UnaryKind.CUBE;
+            case SQRT -> DensityNodes.UnaryKind.SQRT;
+            case HALF_NEGATIVE -> DensityNodes.UnaryKind.HALF_NEGATIVE;
+            case QUARTER_NEGATIVE -> DensityNodes.UnaryKind.QUARTER_NEGATIVE;
+            case RECIPROCAL -> DensityNodes.UnaryKind.RECIPROCAL;
+            case NEGATE -> DensityNodes.UnaryKind.NEGATE;
+            case SQUEEZE -> DensityNodes.UnaryKind.SQUEEZE;
+            case LOG -> DensityNodes.UnaryKind.LOG;
+            case SIGN -> DensityNodes.UnaryKind.SIGN;
+        };
+    }
+
+    private static DensityNodes.RoundKind roundKind(final DensityFunctionDefinition.Round.Operation operation) {
+        return switch (operation) {
+            case FLOOR -> DensityNodes.RoundKind.FLOOR;
+            case ROUND -> DensityNodes.RoundKind.ROUND;
+            case CEIL -> DensityNodes.RoundKind.CEIL;
+            case TRUNCATE -> DensityNodes.RoundKind.TRUNCATE;
+        };
+    }
+
+    private Density gradient(final DensityFunctionDefinition.Gradient gradient) {
+        final DensityNodes.Gradient.Tiling tiling = switch (gradient.tiling()) {
+            case CLAMP_TO_EDGE -> DensityNodes.Gradient.Tiling.CLAMP;
+            case REPEAT -> DensityNodes.Gradient.Tiling.REPEAT;
+            case MIRRORED_REPEAT -> DensityNodes.Gradient.Tiling.MIRROR;
+        };
+        return new DensityNodes.Gradient(axis(gradient.axis()), tiling, gradient.fromCoordinate().resolve(heights),
+                gradient.toCoordinate().resolve(heights), gradient.fromValue(), gradient.toValue());
     }
 
     private Density lerp(final Density alpha, final Density first, final Density second) {
@@ -353,21 +349,16 @@ public final class DensityProgram {
         return new DensityNodes.Lerp(adopt(alpha, axes), adopt(first, axes), adopt(second, axes));
     }
 
-    private Density intervalSelect(final JsonObject object) {
-        final Density input = field(object, "input");
-        final JsonArray thresholdArray = object.getAsJsonArray("thresholds");
-        final JsonArray functionArray = object.getAsJsonArray("functions");
-        if (functionArray.size() != thresholdArray.size() + 1) {
-            throw new IllegalArgumentException("An interval_select needs one threshold fewer than functions");
-        }
-        final float[] thresholds = new float[thresholdArray.size()];
+    private Density intervalSelect(final DensityFunctionDefinition.IntervalSelect select) {
+        final Density input = compile(select.input());
+        final float[] thresholds = new float[select.thresholds().size()];
         for (int i = 0; i < thresholds.length; i++) {
-            thresholds[i] = thresholdArray.get(i).getAsFloat();
+            thresholds[i] = select.thresholds().get(i);
         }
-        final Density[] functions = new Density[functionArray.size()];
+        final Density[] functions = new Density[select.functions().size()];
         int axes = input.axes();
         for (int i = 0; i < functions.length; i++) {
-            functions[i] = compile(functionArray.get(i));
+            functions[i] = compile(select.functions().get(i));
             axes |= functions[i].axes();
         }
         for (int i = 0; i < functions.length; i++) {
@@ -376,23 +367,23 @@ public final class DensityProgram {
         return new DensityNodes.IntervalSelect(adopt(input, axes), thresholds, functions);
     }
 
-    private SplineDensity.Curve curve(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            return new SplineDensity.Flat(element.getAsFloat());
-        }
-        final JsonObject object = element.getAsJsonObject();
-        final Density coordinate = compile(object.get("coordinate"));
-        final JsonArray points = object.getAsJsonArray("points");
-        final float[] locations = new float[points.size()];
-        final float[] slopes = new float[points.size()];
-        final SplineDensity.Curve[] values = new SplineDensity.Curve[points.size()];
-        for (int i = 0; i < points.size(); i++) {
-            final JsonObject point = points.get(i).getAsJsonObject();
-            locations[i] = point.get("location").getAsFloat();
-            slopes[i] = point.has("derivative") ? point.get("derivative").getAsFloat() : 0.0F;
-            values[i] = curve(point.get("value"));
-        }
-        return new SplineDensity.Multipoint(coordinate, locations, values, slopes);
+    private SplineDensity.Curve curve(final DensityFunctionDefinition.Spline.Curve curve) {
+        return switch (curve) {
+            case DensityFunctionDefinition.Spline.Flat(final float value) -> new SplineDensity.Flat(value);
+            case DensityFunctionDefinition.Spline.Multipoint(final DensityFunctionDefinition coordinate,
+                                                             final List<DensityFunctionDefinition.Spline.Point> points) -> {
+                final float[] locations = new float[points.size()];
+                final float[] slopes = new float[points.size()];
+                final SplineDensity.Curve[] values = new SplineDensity.Curve[points.size()];
+                for (int i = 0; i < locations.length; i++) {
+                    final DensityFunctionDefinition.Spline.Point point = points.get(i);
+                    locations[i] = point.location();
+                    slopes[i] = point.derivative();
+                    values[i] = curve(point.value());
+                }
+                yield new SplineDensity.Multipoint(compile(coordinate), locations, values, slopes);
+            }
+        };
     }
 
     private static Density unary(final DensityNodes.UnaryKind kind, final Density input) {
@@ -402,25 +393,25 @@ public final class DensityProgram {
         return new DensityNodes.Unary(kind, input, kind.range(input.min(), input.max()));
     }
 
-    private Density binary(final String type, final Density left, final Density right) {
+    private Density binary(final DensityFunctionDefinition.Binary.Operation operation, final Density left, final Density right) {
         if (left.isConstant() && right.isConstant()) {
             final float a = valueOf(left);
             final float b = valueOf(right);
-            return constant(switch (type) {
-                case "add" -> a + b;
-                case "sub" -> a - b;
-                case "mul" -> a * b;
+            return constant(switch (operation) {
+                case ADD -> a + b;
+                case SUB -> a - b;
+                case MUL -> a * b;
                 // dividing by a constant multiplies by its reciprocal
-                case "div" -> a * (1.0F / b);
-                case "min" -> Math.min(a, b);
-                default -> Math.max(a, b);
+                case DIV -> a * (1.0F / b);
+                case MIN -> Math.min(a, b);
+                case MAX -> Math.max(a, b);
             });
         }
         final int axes = left.axes() | right.axes();
         final Density l = adopt(left, axes);
         final Density r = adopt(right, axes);
-        return switch (type) {
-            case "add" -> {
+        return switch (operation) {
+            case ADD -> {
                 if (left.isConstant()) {
                     yield isConstant(left, 0.0F) ? right : new DensityNodes.AddConstant(r, valueOf(left));
                 }
@@ -429,7 +420,7 @@ public final class DensityProgram {
                 }
                 yield new DensityNodes.Add(l, r);
             }
-            case "sub" -> {
+            case SUB -> {
                 if (left.isConstant()) {
                     yield new DensityNodes.ConstantMinus(valueOf(left), r);
                 }
@@ -438,7 +429,7 @@ public final class DensityProgram {
                 }
                 yield new DensityNodes.Sub(l, r);
             }
-            case "mul" -> {
+            case MUL -> {
                 if (left.isConstant()) {
                     yield new DensityNodes.MulConstant(r, valueOf(left));
                 }
@@ -447,7 +438,7 @@ public final class DensityProgram {
                 }
                 yield new DensityNodes.Mul(l, r, DensityNodes.productRange(left.min(), left.max(), right.min(), right.max()));
             }
-            case "div" -> {
+            case DIV -> {
                 if (right.isConstant()) {
                     yield new DensityNodes.MulConstant(l, 1.0F / valueOf(right));
                 }
@@ -458,7 +449,7 @@ public final class DensityProgram {
                 }
                 yield new DensityNodes.Div(l, r, range[0], range[1]);
             }
-            case "min" -> {
+            case MIN -> {
                 if (left.max() < right.min()) {
                     yield left;
                 }
@@ -473,7 +464,7 @@ public final class DensityProgram {
                 }
                 yield new DensityNodes.Min(l, r);
             }
-            default -> {
+            case MAX -> {
                 if (left.min() > right.max()) {
                     yield left;
                 }

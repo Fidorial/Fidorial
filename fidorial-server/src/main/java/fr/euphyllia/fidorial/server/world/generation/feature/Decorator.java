@@ -1,12 +1,15 @@
 package fr.euphyllia.fidorial.server.world.generation.feature;
 
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
 import fr.euphyllia.fidorial.server.world.generation.NoiseChunkGenerator;
 import fr.euphyllia.fidorial.server.world.generation.climate.BiomeInfo;
 import fr.euphyllia.fidorial.server.world.generation.random.XoroshiroRandom;
 import fr.euphyllia.fidorial.server.world.generation.terrain.GenChunk;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.ChunkPos;
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
@@ -341,7 +344,7 @@ public final class Decorator {
                 final String id = features.get(index);
                 random.setFeatureSeed(decorationSeed, index, step);
                 try {
-                    final PlacedFeature placed = context.library().placed(id);
+                    final PlacedFeature placed = context.library().placed(TypedKey.withRegistry(ServerRegistryKey.PLACED_FEATURE, Key.key(id)));
                     placed.place(region, random, originX, region.minY(), originZ, true);
                 } catch (final RuntimeException exception) {
                     if (failing.putIfAbsent(id, Boolean.TRUE) == null) {

@@ -1,22 +1,21 @@
 package fr.euphyllia.fidorial.server.world.generation.feature;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
-import fr.euphyllia.fidorial.server.world.generation.block.BlockLookup;
-import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.euphyllia.fidorial.server.world.generation.feature.kind.FeatureKinds;
 import fr.euphyllia.fidorial.server.world.generation.value.Values;
+import fr.fidorial.registry.KeySet;
+import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.BlockStateProvider;
+import fr.fidorial.world.biome.BiomeDefinition;
+import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -30,24 +29,14 @@ public final class FeatureLibrary {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(FeatureLibrary.class);
 
-    /**
-     * Builds a feature of one type from its data.
-     */
-    @FunctionalInterface
-    public interface Parser {
-        Feature parse(FeatureLibrary library, JsonObject data);
-    }
-
     private final DecorationContext context;
-    private final Map<String, Parser> parsers;
-    private final Map<String, PlacedFeature> placed = new ConcurrentHashMap<>();
-    private final Map<Key, Feature> configured = new ConcurrentHashMap<>();
-    private final Map<String, StateSource> namedSources = new ConcurrentHashMap<>();
+    private final Map<TypedKey<PlacedFeature>, PlacedFeature> placed = new ConcurrentHashMap<>();
+    private final Map<TypedKey<Feature>, Feature> configured = new ConcurrentHashMap<>();
+    private final Map<TypedKey<BlockStateProvider>, StateSource> namedSources = new ConcurrentHashMap<>();
     private final Set<String> reported = ConcurrentHashMap.newKeySet();
 
     FeatureLibrary(final DecorationContext context) {
         this.context = context;
-        this.parsers = FeatureKinds.parsers();
     }
 
     public DecorationContext context() {
@@ -64,171 +53,136 @@ public final class FeatureLibrary {
     }
 
     /**
-     * {@return a placed feature of the data, by identifier}
+     * Warns once that a definition cannot be read; what it stands for then does nothing.
      */
-    public PlacedFeature placed(final String id) {
-        final String key = WorldgenData.normalize(id);
-        final PlacedFeature known = placed.get(key);
-        return known != null ? known : buildPlaced(key);
+    public void invalid(final String what, final String message) {
+        if (reported.add(what + ' ' + message)) {
+            LOGGER.warn("Invalid {}: it is left out: {}", what, message);
+        }
     }
 
-    private synchronized PlacedFeature buildPlaced(final String key) {
-        final PlacedFeature known = placed.get(key);
+    /**
+     * {@return a placed feature of the data, built once}
+     */
+    public PlacedFeature placed(final TypedKey<PlacedFeature> id) {
+        final PlacedFeature known = placed.get(id);
+        return known != null ? known : buildPlaced(id);
+    }
+
+    private synchronized PlacedFeature buildPlaced(final TypedKey<PlacedFeature> id) {
+        final PlacedFeature known = placed.get(id);
         if (known != null) {
             return known;
         }
         PlacedFeature built;
         try {
-            final JsonObject data = context.data().get(WorldgenData.Section.PLACED_FEATURE, key).getAsJsonObject();
-            built = new PlacedFeature(key, feature(data.get("feature")), Placements.parseAll(this, data.get("placement")));
+            final PlacedReference.Inline definition = Values.decode(FeatureKinds.PLACED_DEFINITION, context.data().get(id));
+            built = new PlacedFeature(id.key().asString(), feature(definition.feature()), compile(definition.placement()));
         } catch (final RuntimeException exception) {
-            LOGGER.warn("The placed feature {} cannot be read: it is left out", key, exception);
-            built = new PlacedFeature(key, Feature.NOTHING, List.of());
+            LOGGER.warn("The placed feature {} cannot be read: it is left out", id.key().asString(), exception);
+            built = new PlacedFeature(id.key().asString(), Feature.NOTHING, List.of());
         }
-        placed.put(key, built);
+        placed.put(id, built);
         return built;
     }
 
-    /**
-     * {@return a placed feature written inline, or named}
-     */
-    public PlacedFeature placedFeature(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            return placed(element.getAsString());
-        }
-        final JsonObject data = element.getAsJsonObject();
-        return new PlacedFeature("", feature(data.get("feature")), Placements.parseAll(this, data.get("placement")));
+    private List<Placement> compile(final List<Placement.Definition> placements) {
+        return placements.stream().map(definition -> definition.compile(this)).toList();
     }
 
-    /**
-     * {@return a feature written inline, or named}
-     */
-    public synchronized Feature feature(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            return feature(Key.key(element.getAsString()));
-        }
-        final JsonObject data = element.getAsJsonObject();
-        final String type = Values.type(data);
-        final Parser parser = parsers.get(type);
-        if (parser == null) {
-            unsupported("feature", type);
-            return Feature.NOTHING;
-        }
-        final JsonObject config = data.has("config") && data.get("config").isJsonObject() ? data.getAsJsonObject("config") : data;
-        return parser.parse(this, config);
+    public Feature feature(final FeatureReference reference) {
+        return switch (reference) {
+            case FeatureReference.Named(final TypedKey<Feature> id) -> feature(id);
+            case FeatureReference.Inline(final Feature.Definition definition) -> definition.compile(this);
+        };
+    }
+
+    public List<PlacedFeature> placed(final PlacedSet set) {
+        return switch (set) {
+            case PlacedSet.Tagged(final TagKey<PlacedFeature> tag) ->
+                    context.data().tag(tag).stream().map(this::placed).toList();
+            case PlacedSet.Listed(final List<PlacedReference> entries) -> entries.stream().map(this::placed).toList();
+        };
+    }
+
+    public PlacedFeature placed(final PlacedReference reference) {
+        return switch (reference) {
+            case PlacedReference.Named(final TypedKey<PlacedFeature> id) -> placed(id);
+            case PlacedReference.Inline(final FeatureReference feature, final List<Placement.Definition> placement) ->
+                    new PlacedFeature("", feature(feature), compile(placement));
+        };
     }
 
     /**
      * {@return a configured feature named in the data, built once}
      */
-    public synchronized Feature feature(final Key id) {
+    public synchronized Feature feature(final TypedKey<Feature> id) {
         final Feature known = configured.get(id);
         if (known != null) {
             return known;
         }
-        final Feature built = feature(context.data().get(WorldgenData.Section.FEATURE, id.asString()));
+        Feature built;
+        try {
+            built = Values.decode(FeatureKinds.CODEC, context.data().get(id)).compile(this);
+        } catch (final IllegalArgumentException failure) {
+            invalid("feature " + id.key().asString(), String.valueOf(failure.getMessage()));
+            built = Feature.NOTHING;
+        }
         configured.put(id, built);
         return built;
     }
 
-    public List<Placement> placements(final JsonElement element) {
-        return Placements.parseAll(this, element);
-    }
-
-    public BlockTest test(final JsonElement element) {
-        return element == null ? BlockTest.ALWAYS : BlockTests.parse(this, element);
-    }
-
-    /**
-     * {@return a state source written inline, named in the providers of the data, or a bare state}
-     */
-    public StateSource source(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            final String key = WorldgenData.normalize(element.getAsString());
-            final JsonElement named = context.data().find(WorldgenData.Section.BLOCK_STATE_PROVIDER, key);
-            if (named != null) {
-                StateSource known = namedSources.get(key);
-                if (known == null) {
-                    known = StateSources.parse(this, named);
-                    namedSources.put(key, known);
-                }
-                return known;
-            }
+    private StateSource source(final JsonElement element) {
+        try {
+            return Values.decode(StateSource.Definition.CODEC, element).compile(this);
+        } catch (final IllegalArgumentException failure) {
+            invalid("state source", String.valueOf(failure.getMessage()));
+            return (_, _, _, _, _) -> StateSource.NONE;
         }
-        return StateSources.parse(this, element);
+    }
+
+    public synchronized StateSource source(final TypedKey<BlockStateProvider> id) {
+        final StateSource known = namedSources.get(id);
+        if (known != null) {
+            return known;
+        }
+        final StateSource built = source(context.data().get(id));
+        namedSources.put(id, built);
+        return built;
+    }
+
+    public char state(final BlockData state) {
+        return context.states().palette().id(BlockState.of(state));
     }
 
     /**
-     * {@return the number of a state written in the data}
+     * {@return the number of the default state of a block}
      */
-    public char state(final JsonElement element) {
-        final BlockState state = context.blocks().parse(element);
-        return context.states().palette().id(state);
+    public char state(final TypedKey<BlockType> block) {
+        return context.states().palette().id(context.blocks().state(block));
+    }
+
+    public StateFlags.Membership blockSet(final KeySet<BlockType> blocks) {
+        final Optional<TagKey<BlockType>> tag = blocks.tag();
+        return tag.isPresent() ? context.states().membership(tag.get()) : context.states().membership(blocks.keys());
     }
 
     /**
-     * {@return a test of the blocks of a set written in the data: one block, a list, or a tag}
+     * {@return the default states of the blocks of a set, in the order it lists them}
      */
-    public StateFlags.Membership blockSet(final JsonElement element) {
-        if (element.isJsonPrimitive() && element.getAsString().startsWith("#")) {
-            return context.states().membership(context.blocks().tag(element.getAsString()));
-        }
-        final Set<TypedKey<BlockType>> ids = new HashSet<>();
-        if (element.isJsonArray()) {
-            for (final JsonElement entry : element.getAsJsonArray()) {
-                ids.add(BlockLookup.key(entry.getAsString()));
-            }
-        } else {
-            ids.add(BlockLookup.key(element.getAsString()));
-        }
-        return context.states().membership(ids);
-    }
-
-    /**
-     * {@return the default states of the blocks of a set written in the data, in the order it lists them}
-     */
-    public char[] blockList(final JsonElement element) {
-        final List<String> ids = new ArrayList<>();
-        if (element.isJsonArray()) {
-            for (final JsonElement entry : element.getAsJsonArray()) {
-                ids.addAll(blockIds(entry.getAsString()));
-            }
-        } else {
-            ids.addAll(blockIds(element.getAsString()));
-        }
-        final char[] states = new char[ids.size()];
-        for (int i = 0; i < states.length; i++) {
-            states[i] = context.states().palette().id(context.blocks().state(ids.get(i)));
-        }
-        return states;
-    }
-
-    private List<String> blockIds(final String entry) {
-        if (entry.startsWith("#")) {
-            return context.data().tag(WorldgenData.Section.BLOCK_TAG, entry.substring(1));
-        }
-        return List.of(WorldgenData.normalize(entry));
-    }
-
-    /**
-     * {@return the biomes of a set written in the data: one biome, a list, or a tag}
-     */
-    public Set<String> biomeSet(final JsonElement element) {
-        final Set<String> ids = new LinkedHashSet<>();
-        final List<JsonElement> entries = new ArrayList<>();
-        if (element.isJsonArray()) {
-            element.getAsJsonArray().forEach(entries::add);
-        } else {
-            entries.add(element);
-        }
-        for (final JsonElement entry : entries) {
-            final String id = entry.getAsString();
-            if (id.startsWith("#")) {
-                ids.addAll(context.data().tag(WorldgenData.Section.BIOME_TAG, id.substring(1)));
-            } else {
-                ids.add(WorldgenData.normalize(id));
-            }
+    public char[] blockList(final KeySet<BlockType> blocks) {
+        final List<TypedKey<BlockType>> keys = context.data().keys(blocks);
+        final char[] ids = new char[keys.size()];
+        for (int i = 0; i < ids.length; i++) {
+            ids[i] = context.states().palette().id(context.blocks().state(keys.get(i)));
         }
         return ids;
+    }
+
+    /**
+     * {@return the biomes of a set: one biome, a list, or a tag}
+     */
+    public Set<TypedKey<BiomeDefinition>> biomes(final KeySet<BiomeDefinition> biomes) {
+        return Set.copyOf(context.data().keys(biomes));
     }
 }

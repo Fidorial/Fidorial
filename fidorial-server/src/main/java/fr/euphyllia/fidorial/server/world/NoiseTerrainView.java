@@ -1,9 +1,11 @@
 package fr.euphyllia.fidorial.server.world.generation;
 
+import com.google.common.base.Preconditions;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.fluid.FluidType;
-import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.euphyllia.fidorial.server.world.generation.density.Density;
+import fr.euphyllia.fidorial.server.world.generation.density.DensityFunctionDefinition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.generation.NoiseTerrain;
@@ -41,12 +43,12 @@ final class NoiseTerrainView implements NoiseTerrain {
 
     @Override
     public int minY() {
-        return generator.settings().minY();
+        return generator.heights().minY();
     }
 
     @Override
     public int height() {
-        return generator.settings().height();
+        return generator.heights().height();
     }
 
     @Override
@@ -66,10 +68,8 @@ final class NoiseTerrainView implements NoiseTerrain {
 
     @Override
     public double density(final Key function, final int x, final int y, final int z) {
-        final String id = function.asString();
-        if (!generator.environment().data().ids(WorldgenData.Section.DENSITY_FUNCTION).contains(id)) {
-            throw new IllegalArgumentException("Unknown density function " + id);
-        }
+        final TypedKey<DensityFunctionDefinition> id = TypedKey.withRegistry(ServerRegistryKey.DENSITY_FUNCTION, function);
+        Preconditions.checkArgument(generator.environment().data().find(id) != null, "Unknown density function %s", function.asString());
         final Density compiled = generator.program().named(id);
         return generator.sample(compiled, x, y, z);
     }

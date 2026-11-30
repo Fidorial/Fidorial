@@ -1,5 +1,6 @@
 package fr.fidorial.registrygen.generate;
 
+import com.palantir.javapoet.ClassName;
 import fr.fidorial.registrygen.model.BlockPropertyCatalog;
 import fr.fidorial.registrygen.model.BlockReportDefinition;
 import fr.fidorial.registrygen.model.PacketCatalogs;
@@ -150,10 +151,12 @@ public final class RegistryGenerator {
      * @param datasetDirectory     directory receiving {@code registries_dynamic.json}, or {@code null} to skip it
      * @param registryTypes        the registries to generate
      * @param protocolIdRegistries identifiers of the registries emitted as raw protocol ID constants
-     * @param registryPackage      the package for generated registries
+     * @param registryKeyClass     fully qualified name of the class holding the registry keys: the
+     *                             API's {@code RegistryKey} itself, or a holder of its constants
+     * @param apiRegistryPackage   package of the API's {@code RegistryKey}, {@code TypedKey} and {@code TagKey}
      * @param dataPackage          the subpackage for generated registry marker interfaces
      * @param keysPackage          the subpackage for generated registry keys
-     * @param generateRegistryKey  whether to generate the {@code RegistryKey} class
+     * @param generateRegistryKey  whether to generate the registry key class
      * @throws IOException if parsing or source generation fails
      */
     public void generate(final Path registriesJson,
@@ -162,7 +165,8 @@ public final class RegistryGenerator {
                          final Path datasetDirectory,
                          final List<RegistryTypeDefinition> registryTypes,
                          final Set<String> protocolIdRegistries,
-                         final String registryPackage,
+                         final String registryKeyClass,
+                         final String apiRegistryPackage,
                          final String dataPackage,
                          final String keysPackage,
                          final boolean generateRegistryKey) throws IOException {
@@ -171,7 +175,8 @@ public final class RegistryGenerator {
         Objects.requireNonNull(outputDirectory, "outputDirectory");
         Objects.requireNonNull(registryTypes, "registryTypes");
         Objects.requireNonNull(protocolIdRegistries, "protocolIdRegistries");
-        Objects.requireNonNull(registryPackage, "registryPackage");
+        Objects.requireNonNull(registryKeyClass, "registryKeyClass");
+        Objects.requireNonNull(apiRegistryPackage, "apiRegistryPackage");
         Objects.requireNonNull(dataPackage, "dataPackage");
         Objects.requireNonNull(keysPackage, "keysPackage");
 
@@ -180,6 +185,8 @@ public final class RegistryGenerator {
         Files.createDirectories(outputDirectory);
 
         final RegistriesHolder registries = parser.parse(registriesJson);
+        final ClassName apiRegistryKey = ClassName.get(apiRegistryPackage, "RegistryKey");
+        final ClassName registryKey = ClassName.bestGuess(registryKeyClass);
 
         final Map<String, RegistryDefinition> generatedRegistries = new LinkedHashMap<>();
         final Map<String, List<RegistryTagDefinition>> resolvedTags = new LinkedHashMap<>();
@@ -223,11 +230,11 @@ public final class RegistryGenerator {
             }
             keysGenerator.generate(
                     registryType, registryDefinition.get(),
-                    registryPackage, valueType,
+                    registryKey, apiRegistryPackage, valueType,
                     registryType.keysPackage(keysPackage), outputDirectory
             );
             if (!tags.isEmpty()) {
-                tagKeysGenerator.generate(registryType, tags, registryPackage, valueType,
+                tagKeysGenerator.generate(registryType, tags, registryKey, apiRegistryPackage, valueType,
                         registryType.keysPackage(keysPackage), outputDirectory);
             }
 
@@ -250,7 +257,11 @@ public final class RegistryGenerator {
         }
 
         // Only the registries generated above: the others have no value type to point at.
-        registryKeyGenerator.generate(keyedRegistryTypes, registryPackage, dataPackage, outputDirectory);
+        if (registryKey.equals(apiRegistryKey)) {
+            registryKeyGenerator.generate(keyedRegistryTypes, registryKey.packageName(), dataPackage, outputDirectory);
+        } else {
+            registryKeyGenerator.generateHolder(keyedRegistryTypes, registryKey, apiRegistryKey, dataPackage, outputDirectory);
+        }
     }
 
     /**
