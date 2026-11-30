@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.RecipeBookCategory;
@@ -10,6 +11,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Typed keys for entries in the {@code minecraft:recipe_book_category} registry.
  */
+@MinecraftData
 public final class RecipeBookCategoryKeys {
     /**
      * Key for {@code minecraft:blast_furnace_blocks}.

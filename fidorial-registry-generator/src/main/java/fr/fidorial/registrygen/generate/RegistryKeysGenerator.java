@@ -71,6 +71,7 @@ public final class RegistryKeysGenerator {
 
         final TypeSpec.Builder keysClass = TypeSpec.classBuilder(registryType.keysClassName())
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Typed keys for entries in the " + "{@code $L} registry.\n", registryType.identifier());
 
         final List<String> fieldNames = addEntryFields(keysClass, registry, typedKeyType);

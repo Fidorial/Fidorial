@@ -115,6 +115,7 @@ public final class BlockStateGenerator {
 
         final TypeSpec.Builder protocolIds = TypeSpec.classBuilder(PROTOCOL_IDS_CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Registers every block type and its full network state table.\n\n")
                 .addJavadoc("<p>Generated from Mojang's registry report; do not edit.</p>\n")
                 .addMethod(createPrivateConstructor(PROTOCOL_IDS_CLASS_NAME));
@@ -251,6 +252,7 @@ public final class BlockStateGenerator {
 
         final TypeSpec.Builder lightProperties = TypeSpec.classBuilder(LIGHT_PROPERTIES_CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Per-block light emission/opacity, sourced from PrismarineJS's {@code minecraft-data}.\n\n")
                 .addJavadoc("<p>Generated from Prismarine's blocks report; do not edit.</p>\n")
                 .addField(createLightMapField("EMISSION", pkgs, blocks.size()))

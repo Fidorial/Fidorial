@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.data.GameEvent;
@@ -8,6 +9,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Keys of the vanilla tags of the {@code minecraft:game_event} registry.
  */
+@MinecraftData
 public final class GameEventTagKeys {
     /**
      * Tag {@code #minecraft:allay_can_listen}.

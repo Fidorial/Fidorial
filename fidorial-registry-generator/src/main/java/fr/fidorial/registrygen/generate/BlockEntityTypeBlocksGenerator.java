@@ -90,6 +90,7 @@ public final class BlockEntityTypeBlocksGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addMethod(MethodSpec.methodBuilder("blockEntityType")
                         .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
                         .returns(BLOCK_ENTITY_TYPE_KEY.annotated(AnnotationSpec.builder(NULLABLE).build()))

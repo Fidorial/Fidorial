@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.entity;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.entity.EntityType;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  * category, edit {@code EntityCategories} in the registry generator and
  * regenerate.</p>
  */
+@MinecraftData
 public final class EntityTypes {
     private static final Map<TypedKey<EntityType>, EntityType> BY_KEY = new ConcurrentHashMap<>(163);
 

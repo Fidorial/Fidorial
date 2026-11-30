@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +16,7 @@ import net.kyori.adventure.key.Key;
  * <p>Every list is indexed by network ID. An ID Mojang leaves unused is
  * padded with a {@code fidorial:unused_<id>} placeholder so the indices stay aligned.</p>
  */
+@MinecraftData
 public final class FrozenRegistries {
     private static final Map<Key, List<Key>> ENTRIES = Map.ofEntries(
         Map.entry(Key.key("attribute"), attribute()),

@@ -1,4 +1,5 @@
 plugins {
+    idea
     `maven-publish`
     id("fidorial-spotless")
     id("fidorial-build-conventions")
@@ -25,12 +26,20 @@ fidorialBuild {
     readUnnamedModules = setOf("fr.fidorial")
 }
 
+val generatedSources = layout.projectDirectory.dir("src/generated/java")
+
 java {
     withJavadocJar()
     withSourcesJar()
     sourceSets.main {
-        java.srcDirs(layout.projectDirectory.dir("src/generated/java"))
+        java.srcDirs(generatedSources)
         resources.srcDirs(layout.projectDirectory.dir("src/generated/resources"))
+    }
+}
+
+idea {
+    module {
+        generatedSourceDirs.add(generatedSources.asFile)
     }
 }
 

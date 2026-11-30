@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DecoratedPotPattern;
@@ -10,6 +11,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Typed keys for entries in the {@code minecraft:decorated_pot_pattern} registry.
  */
+@MinecraftData
 public final class DecoratedPotPatternKeys {
     /**
      * Key for {@code minecraft:angler}.

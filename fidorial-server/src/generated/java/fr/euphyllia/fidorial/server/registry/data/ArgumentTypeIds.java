@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.kyori.adventure.key.Key;
@@ -9,6 +10,7 @@ import net.kyori.adventure.key.Key;
  *
  * <p>Generated from Mojang's registry report; do not edit.</p>
  */
+@MinecraftData
 public interface ArgumentTypeIds {
     /**
      * Returned by {@link #id(Key)} when the identifier is unknown.

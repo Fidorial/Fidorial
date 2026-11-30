@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.item.data.DataComponentType;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
@@ -10,6 +11,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Typed keys for entries in the {@code minecraft:data_component_type} registry.
  */
+@MinecraftData
 public final class DataComponentTypeKeys {
     /**
      * Key for {@code minecraft:additional_trade_cost}.

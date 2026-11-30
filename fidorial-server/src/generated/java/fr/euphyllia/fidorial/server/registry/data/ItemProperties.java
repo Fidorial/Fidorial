@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.keys.ItemKeys;
@@ -19,6 +20,7 @@ import org.jspecify.annotations.Nullable;
  * {@code ItemStack#maxStackSize()} rather than this class when you have
  * a stack in hand.</p>
  */
+@MinecraftData
 public final class ItemProperties {
     private static final Object2IntOpenHashMap<TypedKey<Item>> STACK_SIZE = new Object2IntOpenHashMap<>(1686);
 

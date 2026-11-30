@@ -66,6 +66,7 @@ public final class RegistryKeyGenerator {
                 .recordBuilder("RegistryKey")
                 .recordConstructor(constructor)
                 .addModifiers(Modifier.PUBLIC)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addTypeVariable(typeVariable)
                 .addJavadoc("Identifies a Minecraft registry.\n\n")
                 .addJavadoc("@param <T> marker type for entries contained by the registry\n")

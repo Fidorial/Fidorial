@@ -1,5 +1,6 @@
 package fr.fidorial.item.enchantment;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.registry.RegistryKey;
@@ -31,6 +32,7 @@ import java.util.Set;
  *
  * @since 0.1.0
  */
+@MinecraftData
 @ApiStatus.NonExtendable
 public interface EnchantmentDefinition extends Keyed {
 

@@ -21,17 +21,13 @@ public final class DimensionTypesGenerator {
     public void generate(final RegistryTypeDefinition registryType, final RegistryDefinition registry, final String registryKeysPackage, final Path outputDirectory) throws IOException {
         final TypeSpec.Builder type = TypeSpec.classBuilder("VanillaDimensionTypes")
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("""
                         Provides the built-in Minecraft dimension type definitions.
-
-                        <p>These definitions correspond to the vanilla dimension types registered
+                        <p>
+                        These definitions correspond to the vanilla dimension types registered
                         by Minecraft and can be used when constructing or referencing vanilla
-                        dimensions.</p>
-
-                        @apiNote The dimension types provided by this class mirror those registered
-                        by vanilla and are not guaranteed to remain stable. New dimension types may
-                        be added and existing dimension types may be removed in future Minecraft
-                        versions without notice.
+                        dimensions.
 
                         @since 0.1.0
                         """);

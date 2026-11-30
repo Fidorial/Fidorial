@@ -1,6 +1,7 @@
 package fr.fidorial.item.data;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.item.component.ItemEnchantments;
 import fr.fidorial.item.component.ItemLore;
 import fr.fidorial.item.component.MapItemDecorations;
@@ -25,6 +26,7 @@ import java.util.Map;
  *
  * @since 0.1.0
  */
+@MinecraftData
 public class DataComponentTypes {
 
     private static final Map<TypedKey<DataComponentType<?>>, DataComponentType<?>> BY_KEY = new LinkedHashMap<>();

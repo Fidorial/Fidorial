@@ -1,5 +1,6 @@
 package fr.fidorial.map;
 
+import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.util.RGBLike;
 import org.jetbrains.annotations.Range;
 
@@ -13,6 +14,7 @@ import org.jetbrains.annotations.Range;
  *
  * @since 0.1.0
  */
+@MinecraftData
 public enum MapColor implements RGBLike {
 
     NONE(0x000000),

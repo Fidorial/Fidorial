@@ -1,6 +1,7 @@
 package fr.fidorial.chat;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.text.format.Style;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
@@ -17,6 +18,7 @@ import java.util.List;
  * @apiNote the translation key is resolved purely client-side using language files from resource packs; fallbacks to plaintext with resolved placeholders when it can't be found.
  * @since 0.1.0
  */
+@MinecraftData
 public record ChatTypeDecoration(String translationKey, List<String> parameters, @Nullable Style style) {
 
     public ChatTypeDecoration {

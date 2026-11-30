@@ -1,6 +1,7 @@
 package fr.fidorial.chat;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.TypedKey;
 import net.kyori.adventure.chat.ChatType;
 import net.kyori.adventure.key.Key;
@@ -14,6 +15,7 @@ import org.jetbrains.annotations.Contract;
  * @param narration how the message is read out for narration/accessibility
  * @since 0.1.0
  */
+@MinecraftData
 public record ChatTypeDefinition(
         TypedKey<ChatTypeDefinition> typedKey,
         ChatTypeDecoration chat,

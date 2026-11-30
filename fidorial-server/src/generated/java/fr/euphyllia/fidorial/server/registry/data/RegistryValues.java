@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.data.Attribute;
 import fr.fidorial.registry.data.BannerPattern;
@@ -64,6 +65,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Generated from {@code SupportedRegistries}; do not edit.</p>
  */
+@MinecraftData
 public final class RegistryValues {
     private static final Map<Key, Function<Key, ?>> FACTORIES = factories();
 

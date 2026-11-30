@@ -1,5 +1,6 @@
 package fr.fidorial.registrygen;
 
+import com.palantir.javapoet.AnnotationSpec;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
@@ -13,6 +14,11 @@ import java.util.Locale;
  * * @since 0.1.0
  */
 public final class GenerationUtils {
+
+    /**
+     * The annotation of a generated type holding Minecraft data.
+     */
+    public static final AnnotationSpec MINECRAFT_DATA = AnnotationSpec.builder(ClassName.get("fr.fidorial.annotation", "MinecraftData")).build();
 
     private GenerationUtils() {
         throw new UnsupportedOperationException();

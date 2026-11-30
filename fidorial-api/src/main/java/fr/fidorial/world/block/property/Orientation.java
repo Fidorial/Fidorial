@@ -1,8 +1,11 @@
 package fr.fidorial.world.block.property;
 
+import fr.fidorial.annotation.MinecraftData;
+
 /// A facing and the side its top points to.
 ///
 /// @since 0.1.0
+@MinecraftData
 public enum Orientation {
     DOWN_EAST,
     DOWN_NORTH,

@@ -105,6 +105,7 @@ public final class FrozenRegistriesGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Entries and tags of the registries whose network IDs the client hard-codes,\n")
                 .addJavadoc("in {@code protocol_id} order.\n\n")
                 .addJavadoc("<p>Generated from Mojang's registry report and tag files; do not edit.</p>\n\n")

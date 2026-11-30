@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.dialog.DialogDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
@@ -8,6 +9,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Keys of the vanilla tags of the {@code minecraft:dialog} registry.
  */
+@MinecraftData
 public final class DialogTagKeys {
     /**
      * Tag {@code #minecraft:pause_screen_additions}.

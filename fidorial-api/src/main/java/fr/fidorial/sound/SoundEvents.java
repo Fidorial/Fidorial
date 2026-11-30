@@ -1,5 +1,6 @@
 package fr.fidorial.sound;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.annotation.SinceMinecraft;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.KeyPattern;
@@ -12,6 +13,7 @@ import net.kyori.adventure.sound.Sound;
  *
  * @since 0.1.0
  */
+@MinecraftData
 public final class SoundEvents {
 
     // --- Creeper ---

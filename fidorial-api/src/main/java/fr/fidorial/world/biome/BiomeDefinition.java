@@ -1,6 +1,7 @@
 package fr.fidorial.world.biome;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.environment.EnvironmentAttributes;
 import org.jetbrains.annotations.Contract;
@@ -18,6 +19,7 @@ import org.jetbrains.annotations.Contract;
  * @param attributes          the environment attributes this biome sets, possibly empty
  * @since 0.1.0
  */
+@MinecraftData
 public record BiomeDefinition(
         TypedKey<BiomeDefinition> key,
         boolean hasPrecipitation,
