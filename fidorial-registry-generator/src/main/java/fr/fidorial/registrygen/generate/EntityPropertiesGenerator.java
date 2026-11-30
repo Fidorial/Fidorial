@@ -74,6 +74,7 @@ public final class EntityPropertiesGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Per-entity hitbox dimensions.\n\n")
                 .addJavadoc("<p>Joined from Mojang's entity registry report and PrismarineJS's\n")
                 .addJavadoc("{@code minecraft-data} entities report; do not edit.</p>\n\n")

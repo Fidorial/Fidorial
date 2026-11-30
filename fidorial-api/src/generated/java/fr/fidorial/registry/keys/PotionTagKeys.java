@@ -1,5 +1,6 @@
 package fr.fidorial.registry.keys;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.data.Potion;
@@ -8,6 +9,7 @@ import net.kyori.adventure.key.KeyPattern;
 /**
  * Keys of the vanilla tags of the {@code minecraft:potion} registry.
  */
+@MinecraftData
 public final class PotionTagKeys {
     /**
      * Tag {@code #minecraft:douses_fire}.

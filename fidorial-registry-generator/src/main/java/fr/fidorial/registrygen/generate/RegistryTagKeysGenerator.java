@@ -61,6 +61,7 @@ public final class RegistryTagKeysGenerator {
 
         final TypeSpec.Builder type = TypeSpec.classBuilder(registryType.tagKeysClassName())
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Keys of the vanilla tags of the {@code $L} registry.\n", registryType.identifier());
 
         final Set<String> fieldNames = new HashSet<>();

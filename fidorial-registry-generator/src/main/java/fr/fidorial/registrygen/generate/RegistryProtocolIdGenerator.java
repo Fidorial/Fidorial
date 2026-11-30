@@ -78,6 +78,7 @@ public final class RegistryProtocolIdGenerator {
                 ? TypeSpec.interfaceBuilder(target.className())
                 : TypeSpec.classBuilder(target.className()).addModifiers(Modifier.FINAL))
                 .addModifiers(Modifier.PUBLIC)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc(target.classJavadoc())
                 .addJavadoc("\n<p>$L</p>\n", target.registryDescription());
 

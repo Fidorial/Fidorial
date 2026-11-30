@@ -9,6 +9,7 @@ import fr.fidorial.registrygen.task.GenerateItemPropertiesTask
 import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
+    idea
     alias(libs.plugins.blossom)
     id("fidorial-spotless")
     id("fidorial-build-conventions")
@@ -136,10 +137,18 @@ sourceSets.main {
     }
 }
 
+val generatedSources = layout.projectDirectory.dir("src/generated/java")
+
 java {
     sourceSets.main {
-        java.srcDirs(layout.projectDirectory.dir("src/generated/java"))
+        java.srcDirs(generatedSources)
         resources.srcDirs(layout.projectDirectory.dir("src/generated/resources"))
+    }
+}
+
+idea {
+    module {
+        generatedSourceDirs.add(generatedSources.asFile)
     }
 }
 

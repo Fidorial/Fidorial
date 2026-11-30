@@ -1,5 +1,6 @@
 package fr.fidorial.item.enchantment;
 
+import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.key.Key;
 
 /**
@@ -11,6 +12,7 @@ import net.kyori.adventure.key.Key;
  * @see EnchantmentDefinition#hasEffect(Key)
  * @since 0.1.0
  */
+@MinecraftData
 public interface EnchantmentEffects {
 
     /**

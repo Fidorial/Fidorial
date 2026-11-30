@@ -1,6 +1,7 @@
 package fr.fidorial.dialog;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.annotation.SinceMinecraft;
 import fr.fidorial.item.ItemStack;
 import net.kyori.adventure.text.Component;
@@ -16,6 +17,7 @@ import org.jspecify.annotations.Nullable;
  * @see DialogBase#body()
  * @since 0.1.0
  */
+@MinecraftData
 @SinceMinecraft("1.21.6")
 public sealed interface DialogBody permits DialogBody.PlainMessage, DialogBody.Item {
 

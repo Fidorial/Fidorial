@@ -3,6 +3,7 @@ package fr.fidorial.registrygen.generate;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.JavaFile;
 import com.palantir.javapoet.TypeSpec;
+import fr.fidorial.registrygen.GenerationUtils;
 import fr.fidorial.registrygen.model.RegistryTypeDefinition;
 import net.kyori.adventure.key.Keyed;
 
@@ -49,6 +50,7 @@ public final class RegistryDataGenerator {
         final TypeSpec markerInterface = TypeSpec
                 .interfaceBuilder(registryType.typeName())
                 .addModifiers(Modifier.PUBLIC)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addSuperinterface(Keyed.class)
                 .addAnnotation(apiStatus)
                 .addJavadoc("Marker type for entries in the {@code $L} registry.\n", registryType.identifier())

@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import net.kyori.adventure.key.Key;
 
@@ -13,6 +14,7 @@ import net.kyori.adventure.key.Key;
  * scale them (a baby, a slime's size, a sitting pose), so read the
  * entity's own dimensions when you have one in hand.</p>
  */
+@MinecraftData
 public final class EntityProperties {
     private static final Object2FloatOpenHashMap<Key> WIDTH = new Object2FloatOpenHashMap<>(163);
 

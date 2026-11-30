@@ -1,6 +1,7 @@
 package fr.fidorial.world.dimension;
 
 import com.google.common.base.Preconditions;
+import fr.fidorial.annotation.MinecraftData;
 import org.jetbrains.annotations.Contract;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
  *
  * @since 0.1.0
  */
+@MinecraftData
 public sealed interface IntProvider
         permits IntProvider.Constant, IntProvider.Uniform, IntProvider.BiasedToBottom,
         IntProvider.Clamped, IntProvider.ClampedNormal, IntProvider.WeightedList {

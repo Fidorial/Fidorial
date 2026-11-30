@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.BlockRegistry;
@@ -13,6 +14,7 @@ import java.util.stream.Stream;
  *
  * <p>Generated from Mojang's registry report; do not edit.</p>
  */
+@MinecraftData
 public final class BlockStateIds {
     /**
      * Total number of block states.

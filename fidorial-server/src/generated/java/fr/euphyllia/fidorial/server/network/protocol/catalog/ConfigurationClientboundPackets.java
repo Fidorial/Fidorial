@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.network.protocol.catalog;
 
+import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.key.Key;
 
 /**
@@ -7,6 +8,7 @@ import net.kyori.adventure.key.Key;
  *
  * <p>Generated from Mojang's packets report; do not edit.</p>
  */
+@MinecraftData
 public final class ConfigurationClientboundPackets {
     /**
      * {@code minecraft:clear_dialog}

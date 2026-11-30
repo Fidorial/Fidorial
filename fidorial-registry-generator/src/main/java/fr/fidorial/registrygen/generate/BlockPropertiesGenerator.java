@@ -8,6 +8,7 @@ import com.palantir.javapoet.MethodSpec;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
+import fr.fidorial.registrygen.GenerationUtils;
 import fr.fidorial.registrygen.model.BlockPropertyCatalog;
 
 import java.io.IOException;
@@ -30,8 +31,8 @@ public final class BlockPropertiesGenerator {
         final ClassName names = ClassName.get(blockPackage, CLASS_NAME, NAMES);
         final TypeSpec.Builder type = TypeSpec.classBuilder(CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("The properties of the vanilla blocks.\n\n")
-                .addJavadoc("<p>Generated from Mojang's block report; do not edit.</p>\n\n")
                 .addJavadoc("@since 0.1.0\n")
                 .addMethod(MethodSpec.constructorBuilder().addModifiers(Modifier.PRIVATE).build());
 
