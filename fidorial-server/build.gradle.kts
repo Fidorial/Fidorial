@@ -253,7 +253,13 @@ val testScenarios =
         standardInput = System.`in`
         classpath(sourceSets.main.map { it.runtimeClasspath })
         workingDir = layout.projectDirectory.file("build/tmp/scenario-tests").asFile
-        jvmArgs = listOf("--enable-native-access=ALL-UNNAMED", "-DFidorial.logLevel=DEBUG")
+        jvmArgs =
+            listOfNotNull(
+                "--enable-native-access=ALL-UNNAMED",
+                "-DFidorial.logLevel=DEBUG",
+                // -PregionSectionShift=0: regions of a single chunk, so that every chunk border is a region border
+                providers.gradleProperty("regionSectionShift").orNull?.let { "-DFidorial.regionSectionShift=$it" },
+            )
         mainClass = "fr.euphyllia.fidorial.server.testing.ScenarioTestMain"
         args = listOf("fr.euphyllia.fidorial.server.tests", "fr.euphyllia.fidorial.testplugin.tests")
         dependsOn(":fidorial-test-plugin:deployToRun")

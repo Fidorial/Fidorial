@@ -1,12 +1,14 @@
 package fr.euphyllia.fidorial.server.tests;
 
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundSetCarriedItemPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundUseItemOnPacket;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.event.Subscription;
 import fr.fidorial.event.block.BlockPlaceEvent;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
+import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.ItemKeys;
@@ -181,6 +183,40 @@ public final class BlockPlaceTests {
                     helper.assertBlockAt(beyond, BlockTypeKeys.COBBLESTONE);
                     helper.assertTrue(held(player.get()).count() == 4,
                             "Placing into the next region should take one block out of the stack, left " + held(player.get()));
+                })
+                .build();
+    }
+
+    /**
+     * A client changes the slot it holds, then clicks a block across the border of the region the
+     * player stands in: the block placed comes from the new slot. Both packets are read on the thread
+     * of the player, in the order the client sent them, though the block belongs to another thread.
+     */
+    @ScenarioTest
+    public static void slotChangedBeforeAClickAcrossARegionBorderIsSeenByTheClick(final ScenarioTestHelper helper) {
+        final World world = helper.world();
+        // the player stands in the region starting at x = 0, the block clicked is the last of the region west of it
+        final BlockPosition clicked = Position.block(-1, Y - 1, 8);
+        final BlockPosition placed = clicked.relative(BlockFace.UP);
+        final AtomicReference<ServerPlayer> player = new AtomicReference<>();
+        helper.sequence()
+                .execute(() -> {
+                    // loads the chunk on the other side of the border, a placement going nowhere otherwise
+                    world.blockStateId(placed);
+                    final ServerPlayer summoned = (ServerPlayer) helper.summonPlayer("place_after_slot",
+                            Location.of(world, 0.5, Y, 8.5, 90f, 45f), GameMode.SURVIVAL);
+                    final int first = summoned.selectedSlot();
+                    final int second = (first + 1) % 9;
+                    summoned.inventory().set(first, ItemStack.of(ItemKeys.COBBLESTONE, 5));
+                    summoned.inventory().set(second, ItemStack.of(ItemKeys.STONE, 5));
+                    player.set(summoned);
+                    summoned.connection().mockReceive(new ServerboundSetCarriedItemPacket(second));
+                    placeOnTopOf(summoned, clicked);
+                })
+                .waitUntil(() -> {
+                    helper.assertBlockAt(placed, BlockTypeKeys.STONE);
+                    helper.assertTrue(held(player.get()).count() == 4,
+                            "The block should come from the slot chosen before the click, left " + held(player.get()));
                 })
                 .build();
     }

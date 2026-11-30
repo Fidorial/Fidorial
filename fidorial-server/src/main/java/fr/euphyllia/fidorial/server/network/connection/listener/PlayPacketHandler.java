@@ -81,6 +81,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.Ser
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundUseItemPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
+import fr.euphyllia.fidorial.server.util.threading.Handoff;
 import fr.euphyllia.fidorial.server.world.BlockStateRegistry;
 import fr.euphyllia.fidorial.server.world.ChunkGeneratorConfig;
 import fr.euphyllia.fidorial.server.world.ChunkNetworkSerializer;
@@ -166,7 +167,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
 
 public final class PlayPacketHandler implements PlayPacketListener {
@@ -212,13 +212,15 @@ public final class PlayPacketHandler implements PlayPacketListener {
     private long teleportIgnoredSince;
 
     /**
-     * The block the player is mining, from the moment the server read that they started.
+     * The block the player is mining, from the moment the server read that they started. Only
+     * touched on the thread of the player, which reads their packets in order.
      */
-    private final AtomicReference<@Nullable Mining> mining = new AtomicReference<>();
+    private @Nullable Mining mining;
     /**
      * The block the client said it had mined a little too soon, waiting for the player to have.
+     * Only touched on the thread of the player.
      */
-    private final AtomicReference<@Nullable Mining> delayed = new AtomicReference<>();
+    private @Nullable Mining delayed;
 
     public PlayPacketHandler(final ClientConnection connection) {
         this.connection = connection;
@@ -683,76 +685,296 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final ServerPlayer acting = playerOrThrow();
         final boolean offHand = packet.isOffHand();
 
+        // acknowledged once the use is done, as vanilla does, and not as soon as the packet is read
         acting.execute(() -> {
-            final ItemStack held = acting.inventory().get(offHand ? PlayerInventory.OFF_HAND : acting.selectedSlot());
-            final PlayerUseItemEvent event = server.events().post(new PlayerUseItemEvent(acting,
-                    offHand ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND, held));
-            if (event.isCancelled()) {
-                acting.updateInventory();
-                return;
+            try {
+                useItem(acting, offHand);
+            } finally {
+                connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
             }
-            if (server.entities().combat().items().use(acting, offHand ? EquipmentSlot.OFF_HAND : EquipmentSlot.MAIN_HAND)) {
-                return;
-            }
-            server.maps().useEmptyMap(acting, offHand);
         });
-        connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
     }
 
+    private void useItem(final ServerPlayer acting, final boolean offHand) {
+        final ItemStack held = acting.inventory().get(offHand ? PlayerInventory.OFF_HAND : acting.selectedSlot());
+        final PlayerUseItemEvent event = server.events().post(new PlayerUseItemEvent(acting,
+                offHand ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND, held));
+        if (event.isCancelled()) {
+            acting.updateInventory();
+            return;
+        }
+        if (server.entities().combat().items().use(acting, offHand ? EquipmentSlot.OFF_HAND : EquipmentSlot.MAIN_HAND)) {
+            return;
+        }
+        server.maps().useEmptyMap(acting, offHand);
+    }
+
+    /**
+     * A click on a block with what the player held, read on the thread of the player in the order
+     * of their packets: after the slot change, the swap or the move the client sent before it. The
+     * steps run on the threads of the blocks read the player from here, not from the player, who
+     * belongs to another thread when the block is in another region.
+     *
+     * @param world           the world of the player
+     * @param slot            the slot of the hand clicking
+     * @param held            what that hand held
+     * @param handsFull       whether either hand held something
+     * @param sneaking        whether the player was sneaking
+     * @param survival        whether placing a block takes it from the stack: in every game mode but creative
+     * @param buildingAllowed whether the player may change blocks
+     * @param standing        where the player stood
+     */
+    private record BlockClick(ServerboundUseItemOnPacket packet, ServerWorld world, int slot, ItemStack held,
+                              boolean handsFull, boolean sneaking, boolean survival, boolean buildingAllowed,
+                              Location standing) {
+
+        /**
+         * Reads a click. Only called on the thread of the player.
+         */
+        static BlockClick of(final ServerPlayer player, final ServerboundUseItemOnPacket packet) {
+            final PlayerInventory inventory = player.inventory();
+            final int slot = packet.hand() == 0 ? player.selectedSlot() : PlayerInventory.OFF_HAND;
+            final boolean handsFull = !inventory.get(player.selectedSlot()).isEmpty()
+                    || !inventory.get(PlayerInventory.OFF_HAND).isEmpty();
+            return new BlockClick(packet, (ServerWorld) player.world(), slot, inventory.get(slot), handsFull,
+                    player.isSneaking(), player.gameMode() != GameMode.CREATIVE, player.buildingAllowed(),
+                    player.location());
+        }
+
+        BlockPosition clicked() {
+            return packet.target();
+        }
+
+        BlockFace face() {
+            return BlockFace.byId(packet.face());
+        }
+
+        boolean mainHand() {
+            return packet.hand() == 0;
+        }
+    }
+
+    /**
+     * Clicks a block, in up to five steps, each on the thread owning what it changes (see
+     * {@link Handoff}):
+     * <ol>
+     *     <li>the player's: reads the click;</li>
+     *     <li>the clicked block's: the block, a map or farming may take the click, otherwise the
+     *     block the held item places is worked out;</li>
+     *     <li>the player's: the item is taken out of the stack, before the block is placed, so that
+     *     it can be neither thrown away nor placed a second time meanwhile;</li>
+     *     <li>the target's, which is not the clicked block's when the block goes in front of a face
+     *     on the edge of a region: the block is placed if it still can be;</li>
+     *     <li>the player's: the item is given back if the block was not placed.</li>
+     * </ol>
+     * Away from the edges of regions, all of it runs at once on the thread of the player.
+     */
     @Override
     public void handleUseItemOn(final ServerboundUseItemOnPacket packet) {
-        final ServerPlayer player = playerOrThrow();
-        if (player.gameMode() == GameMode.SPECTATOR) {
+        final ServerPlayer acting = playerOrThrow();
+        acting.execute(() -> clickBlock(acting, packet));
+    }
+
+    /**
+     * Thread of the player: reads the click, then hands it to the thread of the clicked block.
+     */
+    private void clickBlock(final ServerPlayer acting, final ServerboundUseItemOnPacket packet) {
+        if (acting.gameMode() == GameMode.SPECTATOR) {
             connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
             return;
         }
+        final BlockClick click = BlockClick.of(acting, packet);
+        if (!Handoff.toBlock(click.world(), click.clicked(), () -> useOnBlock(acting, click))) {
+            acknowledge(click);
+        }
+    }
 
-        final ServerPlayer acting = player;
-        final ServerWorld world = serverWorld();
-        final BlockPosition clicked = packet.target();
-        final ChunkPos chunkPos = clicked.chunk();
+    /**
+     * Thread of the clicked block: the block, a map or farming may take the click; otherwise works
+     * out where the held block would go, and hands the placement back to the player, whose stack it
+     * takes from.
+     *
+     * <p>The block, maps and farming still get the player itself, and change it from here: a window
+     * opened, a hoe worn. Handing those changes back to the thread of the player is left to do.</p>
+     */
+    private void useOnBlock(final ServerPlayer acting, final BlockClick click) {
+        final BlockPosition clicked = click.clicked();
+        if (interactWithBlock(acting, click)
+                || (click.mainHand() && server.maps().useMapOn(acting, clicked))
+                || !click.buildingAllowed()) {
+            acknowledge(click);
+            return;
+        }
+        final FarmingWorld farming = server.worlds().farming().world(click.world());
+        if (farming.useItem(acting, click.slot(), clicked, click.face())) {
+            // a hoe tilled or a fertilizer took: the item is worn or used up
+            acting.updateInventory();
+            acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), click.mainHand(), SwingAnimation.DEFAULT));
+            acknowledge(click);
+            return;
+        }
+        final TypedKey<BlockType> placing = blockPlacedBy(click.held());
+        final BlockPosition target = placing == null ? null : placementTarget(click.world(), clicked, click.face(), placing);
+        // only a first look when the target is in another region: it is looked at again before placing
+        final BlockPosition into = target != null && blockToPlace(click, target) != null ? target : null;
+        Handoff.toEntity(acting, () -> reserveAndPlace(acting, click, into), () -> { });
+    }
 
-        world.scheduler().execute(world.key(), chunkPos, () -> {
-            if (interactWithBlock(clicked)) {
-                connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
+    /**
+     * Thread of the player: takes the item out of the stack, then hands the placement to the thread
+     * of the target.
+     *
+     * @param target where the block goes, {@code null} when it goes nowhere
+     */
+    private void reserveAndPlace(final ServerPlayer acting, final BlockClick click, final @Nullable BlockPosition target) {
+        if (target == null) {
+            endClick(acting, click, null, false);
+            return;
+        }
+        ItemStack reserved = null;
+        if (click.survival()) {
+            reserved = takeOne(acting.inventory(), click.slot(), click.held());
+            if (reserved == null) {
+                // the stack left the slot since the click: moved, or thrown away
+                endClick(acting, click, null, false);
                 return;
             }
+        }
+        final ItemStack taken = reserved;
+        if (!Handoff.toBlock(click.world(), target, () -> placeAt(acting, click, target, taken))) {
+            endClick(acting, click, taken, false);
+        }
+    }
 
-            if (packet.hand() == 0 && server.maps().useMapOn(acting, clicked)) {
-                connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
-                return;
-            }
+    /**
+     * {@return one item taken out of a slot, {@code null} when the slot no longer holds what the
+     * player clicked with}
+     */
+    private static @Nullable ItemStack takeOne(final PlayerInventory inventory, final int slot, final ItemStack clickedWith) {
+        final ItemStack inSlot = inventory.get(slot);
+        if (inSlot.isEmpty() || !inSlot.isSimilar(clickedWith)) {
+            return null;
+        }
+        PlayerInventories.takeOne(inventory, slot);
+        return inSlot.withCount(1);
+    }
 
-            if (!acting.buildingAllowed()) {
-                connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
-                return;
-            }
-
-            final BlockFace clickedFace = BlockFace.byId(packet.face());
-            final int slot = packet.hand() == 0 ? acting.selectedSlot() : PlayerInventory.OFF_HAND;
-            final FarmingWorld farming = server.worlds().farming().world(world);
-            if (farming.useItem(acting, slot, clicked, clickedFace)) {
-                // a hoe tilled or a fertilizer took: the item is worn or used up
-                acting.updateInventory();
-                acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), packet.hand() == 0, SwingAnimation.DEFAULT));
-                connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
-                return;
-            }
-            final TypedKey<BlockType> placing = blockPlacedBy(acting.inventory().get(slot));
-            final BlockPosition target = placing == null ? null : placementTarget(world, clicked, clickedFace, placing);
-            final ChunkPos targetChunk = target == null ? null : target.chunk();
-            if (targetChunk != null && !world.scheduler().isOwnedByCurrentThread(world.key(), targetChunk)) {
-                // the clicked face is on the edge of the region: the block goes in front of it, into the
-                // next region, which only the thread ticking that region may write
-                final boolean scheduled = world.scheduler().execute(world.key(), targetChunk,
-                        () -> placeHeld(packet, acting, world, slot, clickedFace, target));
-                if (!scheduled) {
-                    placeHeld(packet, acting, world, slot, clickedFace, null);
+    /**
+     * Thread of the target: places the block, then hands the end of the click back to the player,
+     * even when placing failed, so that what was taken out of their stack is never lost.
+     *
+     * @param reserved what was taken out of the stack, {@code null} in creative mode
+     */
+    private void placeAt(final ServerPlayer acting, final BlockClick click, final BlockPosition target,
+                         final @Nullable ItemStack reserved) {
+        boolean placed = false;
+        try {
+            placed = place(acting, click, target);
+        } finally {
+            final boolean done = placed;
+            Handoff.toEntity(acting, () -> endClick(acting, click, reserved, done), () -> {
+                if (!done && reserved != null) {
+                    // the player left meanwhile: what was taken for nothing stays where they clicked
+                    server.entities().dropNaturally(click.world(),
+                            target.blockX() + 0.5, target.blockY() + 0.5, target.blockZ() + 0.5, reserved);
                 }
-                return;
+            });
+        }
+    }
+
+    /**
+     * Thread of the target: places the block the held item places, when it still can go there.
+     *
+     * @return {@code true} if the block was placed
+     */
+    private boolean place(final ServerPlayer acting, final BlockClick click, final BlockPosition target) {
+        final TypedKey<BlockType> placing = blockPlacedBy(click.held());
+        // read from the thread of the clicked block, the target may have changed since
+        if (placing == null || !canBeReplaced(blockAt(click.world(), target), placing)) {
+            return false;
+        }
+        final BlockState state = blockToPlace(click, target);
+        if (state == null) {
+            return false;
+        }
+        final BlockPlaceEvent event = server.events()
+                .post(new BlockPlaceEvent(acting, target, server.registries().blockStates().networkId(state)));
+        if (event.isCancelled()) {
+            return false;
+        }
+        server.worlds().blockEdits().set(click.world(), target, state, true);
+        // a chest or a barrel placed from a renamed item takes its name
+        ContainerBlocks.nameFromItem(click.world(), target, click.held());
+        server.debug().gameEvents().emit(click.world(), GameEventKeys.BLOCK_PLACE, target);
+        final SwingAnimation animation = click.held().getOrDefault(DataComponentTypes.INTERACT_ANIMATION, SwingAnimation.DEFAULT);
+        acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), click.mainHand(), animation));
+        return true;
+    }
+
+    /**
+     * Thread of the player: ends a click, gives back what was taken out of the stack for a block
+     * that was not placed, then acknowledges the click.
+     *
+     * @param reserved what was taken out of the stack, {@code null} for nothing
+     * @param placed   whether the block was placed
+     */
+    private void endClick(final ServerPlayer acting, final BlockClick click, final @Nullable ItemStack reserved,
+                          final boolean placed) {
+        if (placed && reserved != null && isFilledBucket(reserved)) {
+            // the fluid was used up, the bucket stays; the client does not empty it by itself
+            putBack(acting, click.slot(), ItemStack.of(ItemKeys.BUCKET));
+            acting.updateInventory();
+        } else if (!placed) {
+            if (reserved != null) {
+                putBack(acting, click.slot(), reserved);
             }
-            placeHeld(packet, acting, world, slot, clickedFace, target);
-        });
+            if (click.survival() && expectsPlacement(click.held())) {
+                // gives the client back what it took out of the stack for nothing
+                acting.updateInventory();
+            }
+        }
+        acknowledge(click);
+    }
+
+    private static boolean isFilledBucket(final ItemStack stack) {
+        return stack.id().equals(ItemKeys.WATER_BUCKET) || stack.id().equals(ItemKeys.LAVA_BUCKET);
+    }
+
+    /**
+     * Thread of the player: puts a stack back into a slot, otherwise wherever it fits, otherwise at
+     * the feet of the player.
+     */
+    private void putBack(final ServerPlayer player, final int slot, final ItemStack stack) {
+        final PlayerInventory inventory = player.inventory();
+        final ItemStack left;
+        if (inventory.get(slot).isEmpty()) {
+            inventory.set(slot, stack);
+            left = ItemStack.EMPTY;
+        } else {
+            left = PlayerInventories.add(inventory, slot, stack);
+        }
+        if (!left.isEmpty()) {
+            server.entities().dropFromPlayer(player, left);
+        }
+    }
+
+    /**
+     * {@return whether the client takes an item out of the stack as soon as it clicks a block with
+     * it}, as it expects a block to be placed
+     */
+    private boolean expectsPlacement(final ItemStack held) {
+        if (held.isEmpty()) {
+            return false;
+        }
+        final FarmingRegistry farmingItems = server.registries().farming();
+        final boolean plant = farmingItems.plant(held.id()).isPresent();
+        // a hoe or a fertilizer that found nothing to do is no block to place
+        final boolean farmingTool = !plant && (farmingItems.isHoe(held.id()) || farmingItems.isFertilizer(held.id()));
+        return !farmingTool && (plant || server.registries().blockStates().blockForItem(held.id()) != null);
+    }
+
+    private void acknowledge(final BlockClick click) {
+        connection.send(new ClientboundBlockChangedAckPacket(click.packet().sequence()));
     }
 
     /**
@@ -778,86 +1000,17 @@ public final class PlayPacketHandler implements PlayPacketListener {
     }
 
     /**
-     * Places the block the item in hand places, then acknowledges the click. Runs on the thread
-     * owning {@code target}, which is not always the one owning the clicked block: a block placed
-     * against a face on the edge of a region goes into the next region.
-     *
-     * @param slot        the slot of the hand placing the block
-     * @param clickedFace the face clicked
-     * @param target      where the block goes, {@code null} when it goes nowhere: the click is then
-     *                    only acknowledged, and the client given back what it took out of the stack
+     * Works out the block the held item of a click places at {@code target}, {@code null} for none.
+     * Reads the world only: called on the thread of the clicked block for a first look, then again
+     * on the thread of the target right before placing.
      */
-    private void placeHeld(final ServerboundUseItemOnPacket packet, final ServerPlayer acting, final ServerWorld world,
-                           final int slot, final BlockFace clickedFace, final @Nullable BlockPosition target) {
-        final ItemStack held = acting.inventory().get(slot);
-        final FarmingWorld farming = server.worlds().farming().world(world);
-        final FarmingRegistry farmingItems = server.registries().farming();
-        final TypedKey<BlockType> plant = held.isEmpty() ? null : farmingItems.plant(held.id()).orElse(null);
-        // a hoe or a fertilizer that found nothing to do is no block to place
-        final boolean farmingTool = !held.isEmpty() && plant == null
-                && (farmingItems.isHoe(held.id()) || farmingItems.isFertilizer(held.id()));
-        final TypedKey<BlockType> placing = blockPlacedBy(held);
-        // handed over to the next region, the placement comes a little later: the block in front, or
-        // the item in hand, may have changed in between
-        final BlockPosition into = target != null && placing != null && canBeReplaced(blockAt(world, target), placing)
-                ? target : null;
-        final BlockState state = into == null
-                ? null : blockToPlace(held, plant, farming, into, clickedFace, packet.cursorY());
-        final SwingAnimation interactAnimation = held.getOrDefault(DataComponentTypes.INTERACT_ANIMATION, SwingAnimation.DEFAULT);
-        final boolean survival = acting.gameMode() != GameMode.CREATIVE;
-        // the client takes the item out of the stack as soon as it expects a block to be placed
-        final boolean expectsPlacement = !held.isEmpty() && !farmingTool
-                && (plant != null || server.registries().blockStates().blockForItem(held.id()) != null);
-
-        boolean placed = false;
-        if (into != null && state != null) {
-            final BlockPlaceEvent event = server.events()
-                    .post(new BlockPlaceEvent(acting, into, server.registries().blockStates().networkId(state)));
-            if (!event.isCancelled()) {
-                server.worlds().blockEdits().set(world, into, state, true);
-                // a chest or a barrel placed from a renamed item takes its name
-                ContainerBlocks.nameFromItem(world, into, held);
-                server.debug().gameEvents().emit(world, GameEventKeys.BLOCK_PLACE, into);
-                acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), packet.hand() == 0, interactAnimation));
-                placed = true;
-            }
+    private @Nullable BlockState blockToPlace(final BlockClick click, final BlockPosition target) {
+        final ItemStack held = click.held();
+        if (held.isEmpty()) {
+            return null;
         }
-        if (placed && survival) {
-            useUpPlaced(acting, slot, held);
-        } else if (!placed && survival && expectsPlacement) {
-            // gives the client back what it took out of the stack for nothing
-            acting.updateInventory();
-        }
-        connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
-    }
-
-    /**
-     * Takes out of the stack a block was placed from what placing it used up: one item, or the
-     * fluid of a bucket, which leaves the bucket empty.
-     *
-     * @param slot the slot of the hand the block was placed with
-     * @param held what that hand held
-     */
-    private static void useUpPlaced(final ServerPlayer player, final int slot, final ItemStack held) {
-        if (held.id().equals(ItemKeys.WATER_BUCKET) || held.id().equals(ItemKeys.LAVA_BUCKET)) {
-            player.inventory().set(slot, ItemStack.of(ItemKeys.BUCKET));
-            // the client does not empty the bucket by itself
-            player.updateInventory();
-            return;
-        }
-        PlayerInventories.takeOne(player.inventory(), slot);
-    }
-
-    /**
-     * Works out the block an item places, {@code null} for none.
-     *
-     * @param plant   the block the item plants when it is a seed, {@code null} for any other item
-     * @param farming the farming of the world, asked whether what is placed can stand there
-     */
-    private @Nullable BlockState blockToPlace(
-            final ItemStack held, final @Nullable TypedKey<BlockType> plant, final FarmingWorld farming,
-            final BlockPosition target, final BlockFace clickedFace, final float cursorY) {
-        final ServerPlayer player = playerOrThrow();
+        final FarmingWorld farming = server.worlds().farming().world(click.world());
+        final TypedKey<BlockType> plant = server.registries().farming().plant(held.id()).orElse(null);
         final BlockStateRegistry blockStates = server.registries().blockStates();
         final BlockState state = plant != null ? BlockStates.defaultStateOf(plant) : blockStates.blockForItem(held.id());
         if (state == null) {
@@ -870,9 +1023,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 return null;
             }
         }
-        final ServerWorld world = serverWorld();
-        final BlockPlaceContext context = new ServerBlockPlaceContext(
-                target, clickedFace, player.location(), blockStates.view(world), cursorY, player.isSneaking());
+        final BlockPlaceContext context = new ServerBlockPlaceContext(target, click.face(), click.standing(),
+                blockStates.view(click.world()), click.packet().cursorY(), click.sneaking());
         final BlockState placed = blockStates.placementState(state, context);
         if (placed == null) {
             return null;
@@ -923,16 +1075,19 @@ public final class PlayPacketHandler implements PlayPacketListener {
         return existing.isFluid() || !existing.name().equals(placing);
     }
 
-    private boolean interactWithBlock(final BlockPosition pos) {
-        final ServerPlayer player = playerOrThrow();
-        if (player.isSneaking() && (!player.inventory().get(player.selectedSlot()).isEmpty()
-                || !player.inventory().get(PlayerInventory.OFF_HAND).isEmpty())) {
+    /**
+     * Thread of the clicked block: lets the block take the click, a chest opening or a lever
+     * switching. Reads the player from the click, not from the player.
+     */
+    private boolean interactWithBlock(final ServerPlayer player, final BlockClick click) {
+        if (click.sneaking() && click.handsFull()) {
             // Like vanilla: sneaking with something in hand uses the item rather than the block.
             return false;
         }
+        final BlockPosition pos = click.clicked();
         final BlockState state;
         try {
-            state = serverWorld().getBlock(pos.blockX(), pos.blockY(), pos.blockZ());
+            state = click.world().getBlock(pos.blockX(), pos.blockY(), pos.blockZ());
         } catch (final IOException e) {
             LOGGER.debug("Lecture du bloc {} impossible", pos, e);
             return false;
@@ -1039,7 +1194,9 @@ public final class PlayPacketHandler implements PlayPacketListener {
         if (status == ServerboundPlayerActionPacket.START_DESTROY_BLOCK
                 || status == ServerboundPlayerActionPacket.ABORT_DESTROY_BLOCK
                 || status == ServerboundPlayerActionPacket.FINISH_DESTROY_BLOCK) {
-            handleMining(acting, packet);
+            // when the server read it, to count how long the player spent mining
+            final long readAt = System.nanoTime();
+            acting.execute(() -> mine(acting, packet, readAt));
             return;
         }
         connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
@@ -1050,133 +1207,170 @@ public final class PlayPacketHandler implements PlayPacketListener {
      * reach; in creative mode as soon as they start, in survival mode once they have been at the
      * very block long enough, with what they hold, to get through it.
      *
-     * <p>The block a player starts mining is noted here, on the thread reading their packets, so
-     * that the start, the abort and the end of their mining are seen in the order the client sent
-     * them, wherever the blocks are. The block itself is then read and broken on the thread of the
-     * region owning it.</p>
+     * <p>Runs on the thread of the player, with their other packets: the start, the abort and the
+     * end of their mining are seen in the order the client sent them, after the moves and the slot
+     * changes sent before them, and the reach, the game mode and the tool are those of the player at
+     * that point. Only the breaking itself is handed to the thread of the region holding the block,
+     * which looks at the block again (see {@link #breakBlock}).</p>
      *
      * <p>A client and the server do not start counting at the same moment, so that a client may say
      * it is done a little before the server would: like vanilla, the block breaks at once when the
      * player has mined most of it, and otherwise once they have mined all of it, a little later.</p>
+     *
+     * @param readAt when the server read the packet, on {@link System#nanoTime()}
      */
-    private void handleMining(final ServerPlayer acting, final ServerboundPlayerActionPacket packet) {
-        final int status = packet.status();
+    private void mine(final ServerPlayer acting, final ServerboundPlayerActionPacket packet, final long readAt) {
+        final ServerWorld world = (ServerWorld) acting.world();
         final BlockPosition position = packet.position();
-        final long now = System.nanoTime();
-        final Mining session;
+        // the client takes back what it predicted, unless the block was broken meanwhile
+        final Runnable acknowledge = () -> connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
+        final int status = packet.status();
         if (status == ServerboundPlayerActionPacket.START_DESTROY_BLOCK) {
-            session = new Mining(position, now);
-            mining.set(session);
+            startMining(acting, world, new Mining(position, readAt), acknowledge);
         } else if (status == ServerboundPlayerActionPacket.ABORT_DESTROY_BLOCK) {
-            mining.getAndUpdate(current -> current != null && current.position().equals(position) ? null : current);
-            connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
-            return;
+            if (mining != null && mining.position().equals(position)) {
+                mining = null;
+            }
+            acknowledge.run();
         } else {
-            final Mining started = mining.getAndSet(null);
-            if (started == null || !started.position().equals(position)) {
-                LOGGER.debug("{} said they mined the block at {} without having started it", acting.name(), position);
-                connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
-                return;
-            }
-            session = started;
+            finishMining(acting, world, position, readAt, acknowledge);
         }
-
-        final ServerWorld world = serverWorld();
-        world.scheduler().execute(world.key(), position.chunk(), () -> {
-            if (status == ServerboundPlayerActionPacket.START_DESTROY_BLOCK) {
-                startMining(acting, world, session);
-            } else {
-                finishMining(acting, world, session, now);
-            }
-            // the client takes back what it predicted, unless the block was broken meanwhile
-            connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
-        });
     }
 
     /**
-     * Starts mining a block: breaks it at once in creative mode, and in survival mode when the
-     * player gets through it in a single tick.
+     * Thread of the player: starts mining a block, broken at once in creative mode, and in survival
+     * mode when the player gets through it in a single tick.
      */
-    private void startMining(final ServerPlayer acting, final ServerWorld world, final Mining session) {
+    private void startMining(final ServerPlayer acting, final ServerWorld world, final Mining session,
+                             final Runnable acknowledge) {
+        mining = session;
         final BlockPosition position = session.position();
         if (!inMiningReach(acting, world, position)) {
             LOGGER.debug("{} started mining the block at {}, out of their reach", acting.name(), position);
-            mining.compareAndSet(session, null);
+            mining = null;
+            acknowledge.run();
             return;
         }
         switch (acting.gameMode()) {
             case CREATIVE -> {
-                mining.compareAndSet(session, null);
-                destroy(acting, world, position);
+                mining = null;
+                breakBlock(acting, world, position, null, acknowledge);
             }
             case SURVIVAL -> {
-                final BlockData block = blockDataAt(world, position);
-                if (block == null || block.isAir()) {
-                    mining.compareAndSet(session, null);
-                } else if (PlayerMining.progressPerTick(acting, block) >= 1.0f && mining.compareAndSet(session, null)) {
-                    destroy(acting, world, position);
+                final BlockState seen = blockAt(world, position);
+                if (seen == null || seen.isAir()) {
+                    mining = null;
+                    acknowledge.run();
+                } else if (PlayerMining.progressPerTick(acting, seen.data()) >= 1.0f) {
+                    mining = null;
+                    breakBlock(acting, world, position, seen, acknowledge);
+                } else {
+                    acknowledge.run();
                 }
             }
-            case ADVENTURE, SPECTATOR -> mining.compareAndSet(session, null);
+            case ADVENTURE, SPECTATOR -> {
+                mining = null;
+                acknowledge.run();
+            }
         }
     }
 
     /**
-     * Ends mining a block in survival mode, as the client says it is done: breaks it now when the
-     * player has mined most of it since they started, and once they have mined all of it otherwise.
+     * Thread of the player: ends mining a block in survival mode, as the client says it is done:
+     * breaks it now when the player has mined most of it since they started, and once they have
+     * mined all of it otherwise.
      */
-    private void finishMining(final ServerPlayer acting, final ServerWorld world, final Mining session,
-                              final long finishedAt) {
-        final BlockPosition position = session.position();
+    private void finishMining(final ServerPlayer acting, final ServerWorld world, final BlockPosition position,
+                              final long finishedAt, final Runnable acknowledge) {
+        final Mining started = mining;
+        mining = null;
+        if (started == null || !started.position().equals(position)) {
+            LOGGER.debug("{} said they mined the block at {} without having started it", acting.name(), position);
+            acknowledge.run();
+            return;
+        }
         if (acting.gameMode() != GameMode.SURVIVAL) {
+            acknowledge.run();
             return;
         }
         if (!inMiningReach(acting, world, position)) {
             LOGGER.debug("{} finished mining the block at {}, out of their reach", acting.name(), position);
+            acknowledge.run();
             return;
         }
-        final BlockData block = blockDataAt(world, position);
-        if (block == null || block.isAir()) {
+        final BlockState seen = blockAt(world, position);
+        if (seen == null || seen.isAir()) {
+            acknowledge.run();
             return;
         }
-        final float progress = PlayerMining.progressPerTick(acting, block);
-        final long ticks = ticksOfMining(session, finishedAt);
+        final float progress = PlayerMining.progressPerTick(acting, seen.data());
+        final long ticks = ticksOfMining(started, finishedAt);
         if ((double) progress * ticks >= FINISH_PROGRESS) {
-            destroy(acting, world, position);
+            breakBlock(acting, world, position, seen, acknowledge);
             return;
         }
         final long needed = PlayerMining.ticksToMine(progress);
         if (needed == Long.MAX_VALUE) {
             LOGGER.debug("{} said they mined the block at {}, which they cannot break", acting.name(), position);
+            acknowledge.run();
             return;
         }
         LOGGER.debug("{} said they mined the block at {} after {} ticks, it takes them {}: it breaks once they would have",
                 acting.name(), position, ticks, needed);
         // like vanilla, one late block at a time: a later one takes its place
-        delayed.set(session);
-        world.scheduler().executeDelayed(world.key(), position.chunk(),
-                () -> finishMiningLater(acting, world, session), Math.max(1L, needed - ticks));
+        delayed = started;
+        acting.executeDelayed(() -> finishMiningLater(acting, world, started), Math.max(1L, needed - ticks));
+        acknowledge.run();
     }
 
     /**
-     * Breaks a block a client said it had mined a little too soon, once the player would have, when
-     * they are still within reach and no other block took its place since.
+     * Thread of the player: breaks a block a client said it had mined a little too soon, once the
+     * player would have, when they are still within reach and no other block took its place since.
      */
     private void finishMiningLater(final ServerPlayer acting, final ServerWorld world, final Mining session) {
-        if (!delayed.compareAndSet(session, null) || acting.isRemoved() || acting.gameMode() != GameMode.SURVIVAL) {
+        if (delayed != session) {
+            return;
+        }
+        delayed = null;
+        if (acting.gameMode() != GameMode.SURVIVAL) {
             return;
         }
         final BlockPosition position = session.position();
         if (!inMiningReach(acting, world, position)) {
             return;
         }
-        final BlockData block = blockDataAt(world, position);
-        if (block == null || block.isAir()) {
+        final BlockState seen = blockAt(world, position);
+        if (seen == null || seen.isAir()) {
             return;
         }
-        final float progress = PlayerMining.progressPerTick(acting, block);
+        final float progress = PlayerMining.progressPerTick(acting, seen.data());
         if ((double) progress * ticksOfMining(session, System.nanoTime()) >= FINISH_PROGRESS) {
-            destroy(acting, world, position);
+            breakBlock(acting, world, position, seen, () -> { });
+        }
+    }
+
+    /**
+     * Thread of the player: has a block broken on the thread of the region holding it, with what
+     * the player holds at this point. Read from here, the block may be in another region and change
+     * before it is broken: that thread looks at it again.
+     *
+     * @param seen what the player was found to get through, {@code null} for whatever stands there,
+     *             in creative mode
+     * @param then run once the block is broken or not, on the thread of the block
+     */
+    private void breakBlock(final ServerPlayer acting, final ServerWorld world, final BlockPosition position,
+                            final @Nullable BlockState seen, final Runnable then) {
+        final ItemStack tool = acting.heldItem();
+        final boolean survival = acting.gameMode() != GameMode.CREATIVE;
+        final boolean handed = Handoff.toBlock(world, position, () -> {
+            try {
+                destroy(acting, world, position, seen, tool, survival);
+            } finally {
+                then.run();
+            }
+        });
+        if (!handed) {
+            then.run();
         }
     }
 
@@ -1197,24 +1391,28 @@ public final class PlayPacketHandler implements PlayPacketListener {
         return Math.max(0L, now - session.startedAt()) / TICK_NANOS + 1L;
     }
 
-    private @Nullable BlockData blockDataAt(final ServerWorld world, final BlockPosition position) {
-        final BlockState state = blockAt(world, position);
-        return state == null ? null : state.data();
-    }
-
     /**
-     * Breaks a block for a player allowed to: fires the {@link BlockBreakEvent} with what the block
-     * is about to drop, drops what the listeners left, then removes the block.
+     * Thread of the block: breaks it for a player allowed to, fires the {@link BlockBreakEvent} with
+     * what the block is about to drop, drops what the listeners left, then removes the block. Reads
+     * the player from what their thread handed over, never from the player.
+     *
+     * @param seen     what the player was found to get through, {@code null} for whatever stands there
+     * @param tool     what the player held
+     * @param survival whether the block drops what it gives: in every game mode but creative
      */
-    private void destroy(final ServerPlayer acting, final ServerWorld world, final BlockPosition position) {
+    private void destroy(final ServerPlayer acting, final ServerWorld world, final BlockPosition position,
+                         final @Nullable BlockState seen, final ItemStack tool, final boolean survival) {
         final BlockState broken = blockAt(world, position);
         if (broken == null || broken.data().isAir()) {
             // nothing left to break: the block is already gone, or its chunk is not loaded
             return;
         }
+        if (seen != null && !broken.name().equals(seen.name())) {
+            // another kind of block took its place since the thread of the player looked at it,
+            // which the player may not get through as fast
+            return;
+        }
         final BlockData block = broken.data();
-        final boolean survival = acting.gameMode() != GameMode.CREATIVE;
-        final ItemStack tool = acting.heldItem();
         final List<ItemStack> loot = survival ? Harvests.loot(world, block, tool) : List.of();
         final BlockBreakEvent event = server.events().post(new BlockBreakEventImpl(acting, world, position, block, tool, loot));
         if (!event.isCancelled()) {
