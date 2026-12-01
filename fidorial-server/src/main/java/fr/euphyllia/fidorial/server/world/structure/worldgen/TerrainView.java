@@ -2,6 +2,7 @@ package fr.euphyllia.fidorial.server.world.structure.worldgen;
 
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
+import fr.euphyllia.fidorial.server.world.generation.data.HeightContext;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.biome.BiomeDefinition;
 
@@ -65,6 +66,13 @@ public interface TerrainView {
      */
     default int generationHeight() {
         return height();
+    }
+
+    /**
+     * {@return the heights the data resolves against, over the {@linkplain #generationHeight() generation height}}
+     */
+    default HeightContext heights() {
+        return new HeightContext(minY(), generationHeight(), seaLevel());
     }
 
     default int height(final Heightmap heightmap, final int x, final int z) {

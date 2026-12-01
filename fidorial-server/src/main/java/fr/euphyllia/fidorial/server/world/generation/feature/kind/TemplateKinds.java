@@ -1,10 +1,17 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
-import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
@@ -13,16 +20,21 @@ import fr.euphyllia.fidorial.server.world.generation.feature.TargetTest;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.Values;
-import fr.euphyllia.fidorial.server.world.structure.JsonNbt;
 import fr.euphyllia.fidorial.server.world.structure.StateTransforms;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
+import fr.euphyllia.fidorial.server.world.structure.processor.BlockEntityModifier;
+import fr.euphyllia.fidorial.server.world.structure.processor.PosRuleTest;
+import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorDefinition;
+import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
+import fr.fidorial.registry.KeySet;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.BlockEntityType;
 import fr.fidorial.registry.keys.BlockEntityTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.block.BlockProperties;
+import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.structure.StructureRotation;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
@@ -30,6 +42,7 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -62,10 +75,66 @@ final class TemplateKinds {
     private TemplateKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("template", TemplateKinds::template);
-        parsers.put("fossil", TemplateKinds::fossil);
+    /**
+     * Processors named as a list of the data, or listed in place.
+     */
+    private static final Codec<Either<TypedKey<ProcessorList>, List<ProcessorDefinition>>> PROCESSORS =
+            Codec.either(ReferenceCodecs.key(ServerRegistryKey.PROCESSOR_LIST), ProcessorDefinition.LIST_CODEC);
+
+    private static final Codec<StructureRotation> ROTATION = CommonCodecs.byId(StructureRotation.values(),
+            rotation -> rotation.name().toLowerCase(Locale.ROOT), "rotation");
+
+    record TemplateEntry(Key id, List<StructureRotation> rotations) {
+        static final Codec<TemplateEntry> CODEC = RecordCodec.builder(TemplateEntry.class)
+                .required("id", TemplateEntry::id, CommonCodecs.KEY_CODEC)
+                .field("rotations", TemplateEntry::rotations, ROTATION.listOf(), List.of(ROTATIONS))
+                .build();
     }
+
+    record WeightedTemplate(TemplateEntry data, int weight) {
+        static final Codec<WeightedTemplate> CODEC = RecordCodec.builder(WeightedTemplate.class)
+                .required("data", WeightedTemplate::data, TemplateEntry.CODEC)
+                .required("weight", WeightedTemplate::weight, CommonCodecs.NON_NEGATIVE_INT)
+                .build();
+    }
+
+    record TemplateConfig(List<WeightedTemplate> templates, @Nullable Either<TypedKey<ProcessorList>, List<ProcessorDefinition>> processors)
+            implements Feature.Definition {
+        static final MapCodec<TemplateConfig> CODEC = RecordCodec.builder(TemplateConfig.class)
+                .required("templates", TemplateConfig::templates, WeightedTemplate.CODEC.listOf())
+                .nullable("processors", TemplateConfig::processors, PROCESSORS)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return template(library, this);
+        }
+    }
+
+    record FossilConfig(List<Key> fossilStructures, List<Key> overlayStructures,
+                        Either<TypedKey<ProcessorList>, List<ProcessorDefinition>> fossilProcessors,
+                        Either<TypedKey<ProcessorList>, List<ProcessorDefinition>> overlayProcessors, int maxEmptyCornersAllowed)
+            implements Feature.Definition {
+        private static final Codec<List<Key>> STRUCTURES = CommonCodecs.KEY_CODEC.listOf().validate(CommonCodecs.check(
+                ids -> !ids.isEmpty(), _ -> "Expected at least one structure"));
+
+        static final MapCodec<FossilConfig> CODEC = RecordCodec.builder(FossilConfig.class)
+                .required("fossil_structures", FossilConfig::fossilStructures, STRUCTURES)
+                .required("overlay_structures", FossilConfig::overlayStructures, STRUCTURES)
+                .required("fossil_processors", FossilConfig::fossilProcessors, PROCESSORS)
+                .required("overlay_processors", FossilConfig::overlayProcessors, PROCESSORS)
+                .required("max_empty_corners_allowed", FossilConfig::maxEmptyCornersAllowed, Codec.intRange(0, 7))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return fossil(library, this);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.TEMPLATE, TemplateConfig.class, TemplateConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.FOSSIL, FossilConfig.class, FossilConfig.CODEC));
 
     /**
      * A block of a template, relative to its corner.
@@ -89,10 +158,6 @@ final class TemplateKinds {
      * takes effect at once.
      */
     private record TemplateRef(FeatureLibrary library, Key key) {
-
-        static TemplateRef of(final FeatureLibrary library, final String id) {
-            return new TemplateRef(library, Key.key(id));
-        }
 
         Shape shape() {
             final StructureTemplateImpl template = library.context().generator().environment().templates().apply(key);
@@ -141,61 +206,48 @@ final class TemplateKinds {
      */
     @FunctionalInterface
     private interface Processor {
-        @Nullable Placed process(DecorationRegion region, BitRandom random, Placed block);
+        @Nullable Placed process(DecorationRegion region, BitRandom random, Block local, int originX, int originY, int originZ, Placed block);
     }
 
-    private static List<Processor> processors(final FeatureLibrary library, final @Nullable JsonElement element) {
-        final List<Processor> processors = new ArrayList<>();
-        if (element == null) {
-            return processors;
+    private static List<Processor> processors(final FeatureLibrary library,
+                                              final @Nullable Either<TypedKey<ProcessorList>, List<ProcessorDefinition>> reference) {
+        if (reference == null) {
+            return List.of();
         }
-        JsonElement list = element;
-        if (list.isJsonPrimitive()) {
-            list = library.context().data().get(WorldgenData.Section.PROCESSOR_LIST, list.getAsString());
-        }
-        if (list.isJsonObject()) {
-            list = list.getAsJsonObject().get("processors");
-        }
-        for (final JsonElement entry : list.getAsJsonArray()) {
-            processors.add(processor(library, entry.getAsJsonObject()));
-        }
-        return processors;
+        return reference.map(id -> Values.decode(ProcessorDefinition.LIST_CODEC, library.context().data().get(id)), list -> list).stream()
+                .map(definition -> processor(library, definition))
+                .toList();
     }
 
-    private static Processor processor(final FeatureLibrary library, final JsonObject data) {
-        final String type = Values.typeName(data.get("processor_type").getAsString());
-        final StateFlags states = library.context().states();
-        return switch (type) {
-            case "block_rot" -> {
-                final float integrity = data.get("integrity").getAsFloat();
-                final StateFlags.Membership rottable = data.has("rottable_blocks") ? library.blockSet(data.get("rottable_blocks")) : null;
-                yield (region, random, block) -> (rottable == null || rottable.test(block.state())) && !(random.nextFloat() <= integrity)
+    private static Processor processor(final FeatureLibrary library, final ProcessorDefinition definition) {
+        return switch (definition) {
+            case ProcessorDefinition.BlockRot(final @Nullable KeySet<BlockType> rottableBlocks, final float integrity) -> {
+                final StateFlags.Membership rottable = rottableBlocks == null ? null : library.blockSet(rottableBlocks);
+                yield (_, random, _, _, _, _, block) -> (rottable == null || rottable.test(block.state())) && !(random.nextFloat() <= integrity)
                         ? null : block;
             }
-            case "protected_blocks" -> {
-                final StateFlags.Membership protectedBlocks = library.blockSet(data.get("value"));
-                yield (region, random, block) -> protectedBlocks.test(region.id(block.x(), block.y(), block.z())) ? null : block;
+            case ProcessorDefinition.ProtectedBlocks(final KeySet<BlockType> value) -> {
+                final StateFlags.Membership protectedBlocks = library.blockSet(value);
+                yield (region, _, _, _, _, _, block) -> protectedBlocks.test(region.id(block.x(), block.y(), block.z())) ? null : block;
             }
-            case "rule" -> {
-                final List<Rule> rules = new ArrayList<>();
-                for (final JsonElement rule : data.getAsJsonArray("rules")) {
-                    rules.add(Rule.read(library, rule.getAsJsonObject()));
-                }
-                yield (region, random, block) -> {
+            case ProcessorDefinition.Rule(final List<ProcessorDefinition.Replacement> replacements) -> {
+                final List<Rule> rules = replacements.stream().map(replacement -> Rule.of(library, replacement)).toList();
+                yield (region, _, local, x, y, z, block) -> {
                     final LegacyRandom positional = LegacyRandom.atPosition(block.x(), block.y(), block.z());
                     for (final Rule rule : rules) {
                         if (rule.input().test(block.state(), block.y(), positional)
-                                && rule.location().test(region.id(block.x(), block.y(), block.z()), block.y(), positional)) {
-                            return new Placed(block.x(), block.y(), block.z(), rule.output(), rule.modify(positional, block.nbt()));
+                                && rule.location().test(region.id(block.x(), block.y(), block.z()), block.y(), positional)
+                                && rule.position().test(local.x(), local.y(), local.z(), block.x(), block.y(), block.z(), x, y, z, positional)) {
+                            return new Placed(block.x(), block.y(), block.z(), rule.output(), rule.modifier().apply(positional, block.nbt()));
                         }
                     }
                     return block;
                 };
             }
-            case "nop" -> (region, random, block) -> block;
+            case ProcessorDefinition.Nop() -> (_, _, _, _, _, _, block) -> block;
             default -> {
-                library.unsupported("structure processor", type);
-                yield (region, random, block) -> block;
+                library.unsupported("structure processor", definition.getClass().getSimpleName());
+                yield (_, _, _, _, _, _, block) -> block;
             }
         };
     }
@@ -203,34 +255,11 @@ final class TemplateKinds {
     /**
      * A rule of a rule processor: what it matches, and what it puts instead.
      */
-    private record Rule(TargetTest input, TargetTest location, char output, @Nullable JsonObject modifier) {
+    private record Rule(TargetTest input, TargetTest location, PosRuleTest position, char output, BlockEntityModifier modifier) {
 
-        static Rule read(final FeatureLibrary library, final JsonObject data) {
-            return new Rule(TargetTest.parse(library, data.get("input_predicate")),
-                    TargetTest.parse(library, data.get("location_predicate")), library.state(data.get("output_state")),
-                    data.has("block_entity_modifier") ? data.getAsJsonObject("block_entity_modifier") : null);
-        }
-
-        @Nullable CompoundBinaryTag modify(final LegacyRandom random, final @Nullable CompoundBinaryTag nbt) {
-            if (modifier == null) {
-                return nbt;
-            }
-            final String type = Values.typeName(modifier.get("type").getAsString());
-            return switch (type) {
-                case "append_loot" -> (nbt == null ? CompoundBinaryTag.empty() : nbt)
-                        .putString("LootTable", Key.key(modifier.get("loot_table").getAsString()).asString())
-                        .putLong("LootTableSeed", random.nextLong());
-                case "append_static" -> {
-                    CompoundBinaryTag merged = nbt == null ? CompoundBinaryTag.empty() : nbt;
-                    final CompoundBinaryTag extra = JsonNbt.compound(modifier.get("data"));
-                    for (final String key : extra.keySet()) {
-                        merged = merged.put(key, extra.get(key));
-                    }
-                    yield merged;
-                }
-                case "clear" -> CompoundBinaryTag.empty();
-                default -> nbt;
-            };
+        static Rule of(final FeatureLibrary library, final ProcessorDefinition.Replacement replacement) {
+            return new Rule(TargetTest.of(replacement.inputPredicate(), library), TargetTest.of(replacement.locationPredicate(), library),
+                    replacement.positionPredicate().compile(), library.state(replacement.outputState()), replacement.blockEntityModifier().compile());
         }
     }
 
@@ -258,7 +287,7 @@ final class TemplateKinds {
             }
             Placed current = new Placed(px, py, pz, block.state(), block.nbt());
             for (final Processor processor : processors) {
-                current = processor.process(region, random, current);
+                current = processor.process(region, random, block, x, y, z, current);
                 if (current == null) {
                     break;
                 }
@@ -313,28 +342,14 @@ final class TemplateKinds {
         return new int[] {Rotations.x(rotation, dx, dz), Rotations.z(rotation, dx, dz)};
     }
 
-    private static Feature template(final FeatureLibrary library, final JsonObject data) {
-        final List<TemplateRef> shapes = new ArrayList<>();
-        final List<StructureRotation[]> rotations = new ArrayList<>();
-        final List<Integer> weights = new ArrayList<>();
-        for (final JsonElement entry : data.getAsJsonArray("templates")) {
-            final JsonObject object = entry.getAsJsonObject();
-            final JsonObject template = object.getAsJsonObject("data");
-            shapes.add(TemplateRef.of(library, template.get("id").getAsString()));
-            if (template.has("rotations")) {
-                final List<StructureRotation> allowed = new ArrayList<>();
-                for (final JsonElement rotation : template.getAsJsonArray("rotations")) {
-                    allowed.add(StructureRotation.valueOf(rotation.getAsString().toUpperCase(Locale.ROOT)));
-                }
-                rotations.add(allowed.toArray(StructureRotation[]::new));
-            } else {
-                rotations.add(ROTATIONS);
-            }
-            weights.add(object.has("weight") ? object.get("weight").getAsInt() : 1);
-        }
-        final int[] weightArray = weights.stream().mapToInt(Integer::intValue).toArray();
-        final int total = weights.stream().mapToInt(Integer::intValue).sum();
-        final List<Processor> processors = processors(library, data.get("processors"));
+    private static Feature template(final FeatureLibrary library, final TemplateConfig config) {
+        final List<TemplateRef> shapes = config.templates().stream().map(entry -> new TemplateRef(library, entry.data().id())).toList();
+        final List<StructureRotation[]> rotations = config.templates().stream()
+                .map(entry -> entry.data().rotations().toArray(StructureRotation[]::new))
+                .toList();
+        final int[] weightArray = config.templates().stream().mapToInt(WeightedTemplate::weight).toArray();
+        final int total = Arrays.stream(weightArray).sum();
+        final List<Processor> processors = processors(library, config.processors());
         return (region, random, x, y, z) -> {
             final int chosen = Values.pickWeighted(random, weightArray, total);
             final Shape shape = shapes.get(chosen).shape();
@@ -349,18 +364,12 @@ final class TemplateKinds {
         };
     }
 
-    private static Feature fossil(final FeatureLibrary library, final JsonObject data) {
-        final List<TemplateRef> bases = new ArrayList<>();
-        final List<TemplateRef> overlays = new ArrayList<>();
-        for (final JsonElement id : data.getAsJsonArray("fossil_structures")) {
-            bases.add(TemplateRef.of(library, id.getAsString()));
-        }
-        for (final JsonElement id : data.getAsJsonArray("overlay_structures")) {
-            overlays.add(TemplateRef.of(library, id.getAsString()));
-        }
-        final List<Processor> baseProcessors = processors(library, data.get("fossil_processors"));
-        final List<Processor> overlayProcessors = processors(library, data.get("overlay_processors"));
-        final int maxEmptyCorners = data.get("max_empty_corners_allowed").getAsInt();
+    private static Feature fossil(final FeatureLibrary library, final FossilConfig config) {
+        final List<TemplateRef> bases = config.fossilStructures().stream().map(id -> new TemplateRef(library, id)).toList();
+        final List<TemplateRef> overlays = config.overlayStructures().stream().map(id -> new TemplateRef(library, id)).toList();
+        final List<Processor> baseProcessors = processors(library, config.fossilProcessors());
+        final List<Processor> overlayProcessors = processors(library, config.overlayProcessors());
+        final int maxEmptyCorners = config.maxEmptyCornersAllowed();
         return (region, random, x, y, z) -> {
             final StructureRotation rotation = ROTATIONS[random.nextInt(ROTATIONS.length)];
             final int index = random.nextInt(bases.size());

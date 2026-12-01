@@ -1,14 +1,19 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.feature.BlockTest;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
 import fr.euphyllia.fidorial.server.world.generation.feature.PlacedFeature;
+import fr.euphyllia.fidorial.server.world.generation.feature.PlacedReference;
+import fr.euphyllia.fidorial.server.world.generation.feature.PlacedSet;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateFlags;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateSource;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
@@ -18,11 +23,10 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.data.Bisected;
+import fr.fidorial.world.dimension.IntProvider;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * The features that pick or chain other features, and the ones that set a single block or a column of blocks.
@@ -33,99 +37,176 @@ final class BasicKinds {
     private BasicKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("no_op", (library, data) -> Feature.NOTHING);
-        parsers.put("random_selector", BasicKinds::randomSelector);
-        parsers.put("simple_random_selector", (library, data) -> {
-            final List<PlacedFeature> features = placedList(library, data.get("features"));
-            return (region, random, x, y, z) -> features.get(random.nextInt(features.size())).place(region, random, x, y, z, false);
-        });
-        parsers.put("weighted_random_selector", (library, data) -> {
-            final JsonArray entries = data.getAsJsonArray("features");
-            final List<PlacedFeature> features = new ArrayList<>();
-            final int[] weights = new int[entries.size()];
-            int total = 0;
-            for (int i = 0; i < weights.length; i++) {
-                final JsonObject entry = entries.get(i).getAsJsonObject();
-                features.add(library.placedFeature(entry.get("data")));
-                weights[i] = entry.get("weight").getAsInt();
-                total += weights[i];
+    record NoOpConfig() implements Feature.Definition {
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return Feature.NOTHING;
+        }
+    }
+
+    /**
+     * A feature drawn with its chance, in order, the default one when none is drawn.
+     */
+    record Chance(PlacedReference feature, float chance) {
+        static final Codec<Chance> CODEC = RecordCodec.builder(Chance.class)
+                .required("feature", Chance::feature, FeatureKinds.PLACED)
+                .required("chance", Chance::chance, Codec.floatRange(0.0F, 1.0F))
+                .build();
+    }
+
+    record RandomSelectorConfig(List<Chance> features, PlacedReference defaultFeature) implements Feature.Definition {
+        static final MapCodec<RandomSelectorConfig> CODEC = RecordCodec.builder(RandomSelectorConfig.class)
+                .keys(RecordCodec.KeyStyle.UNCHECKED)
+                .required("features", RandomSelectorConfig::features, Chance.CODEC.listOf())
+                .required("default", RandomSelectorConfig::defaultFeature, FeatureKinds.PLACED)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final PlacedFeature[] options = features.stream().map(entry -> library.placed(entry.feature())).toArray(PlacedFeature[]::new);
+            final float[] chances = new float[options.length];
+            for (int i = 0; i < chances.length; i++) {
+                chances[i] = features.get(i).chance();
             }
-            final int totalWeight = total;
-            return (region, random, x, y, z) -> totalWeight > 0
-                    && features.get(Values.pickWeighted(random, weights, totalWeight)).place(region, random, x, y, z, false);
-        });
-        parsers.put("random_boolean_selector", (library, data) -> {
-            final PlacedFeature whenTrue = library.placedFeature(data.get("feature_true"));
-            final PlacedFeature whenFalse = library.placedFeature(data.get("feature_false"));
-            return (region, random, x, y, z) -> (random.nextBoolean() ? whenTrue : whenFalse).place(region, random, x, y, z, false);
-        });
-        parsers.put("sequence", (library, data) -> {
-            final List<PlacedFeature> features = placedList(library, data.get("features"));
+            final PlacedFeature fallback = library.placed(defaultFeature);
             return (region, random, x, y, z) -> {
-                for (final PlacedFeature feature : features) {
-                    if (!feature.place(region, random, x, y, z, false)) {
-                        return false;
+                for (int i = 0; i < chances.length; i++) {
+                    if (random.nextFloat() < chances[i]) {
+                        return options[i].place(region, random, x, y, z, false);
                     }
                 }
-                return true;
+                return fallback.place(region, random, x, y, z, false);
             };
-        });
-        parsers.put("overlay", (library, data) -> {
-            final List<PlacedFeature> features = placedList(library, data.get("features"));
-            return (region, random, x, y, z) -> {
-                boolean placedAny = false;
-                for (final PlacedFeature feature : features) {
-                    placedAny |= feature.place(region, random, x, y, z, false);
-                }
-                return placedAny;
+        }
+    }
+
+    /**
+     * A set of placed features combined one way: one picked at random, all in sequence, or all overlaid.
+     */
+    record SetConfig(PlacedSet features, Combination combination) implements Feature.Definition {
+        enum Combination {
+            RANDOM, SEQUENCE, OVERLAY
+        }
+
+        static MapCodec<SetConfig> codec(final Combination combination) {
+            return RecordCodec.builder(SetConfig.class)
+                    .required("features", SetConfig::features, FeatureKinds.PLACED_SET)
+                    .given(combination)
+                    .buildMap();
+        }
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final List<PlacedFeature> placed = library.placed(features);
+            return switch (combination) {
+                case RANDOM -> (region, random, x, y, z) -> placed.get(random.nextInt(placed.size())).place(region, random, x, y, z, false);
+                case SEQUENCE -> (region, random, x, y, z) -> {
+                    for (final PlacedFeature feature : placed) {
+                        if (!feature.place(region, random, x, y, z, false)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                };
+                case OVERLAY -> (region, random, x, y, z) -> {
+                    boolean placedAny = false;
+                    for (final PlacedFeature feature : placed) {
+                        placedAny |= feature.place(region, random, x, y, z, false);
+                    }
+                    return placedAny;
+                };
             };
-        });
-        parsers.put("simple_block", BasicKinds::simpleBlock);
-        parsers.put("block_column", BasicKinds::blockColumn);
-    }
-
-    static List<PlacedFeature> placedList(final FeatureLibrary library, final JsonElement element) {
-        final List<PlacedFeature> features = new ArrayList<>();
-        if (element.isJsonArray()) {
-            for (final JsonElement entry : element.getAsJsonArray()) {
-                features.add(library.placedFeature(entry));
-            }
-        } else if (element.getAsString().startsWith("#")) {
-            for (final String id : library.context().data().tag(
-                    WorldgenData.Section.PLACED_FEATURE_TAG,
-                    element.getAsString().substring(1))) {
-                features.add(library.placed(id));
-            }
-        } else {
-            features.add(library.placed(element.getAsString()));
         }
-        return features;
     }
 
-    private static Feature randomSelector(final FeatureLibrary library, final JsonObject data) {
-        final JsonArray entries = data.getAsJsonArray("features");
-        final List<PlacedFeature> features = new ArrayList<>();
-        final float[] chances = new float[entries.size()];
-        for (int i = 0; i < chances.length; i++) {
-            final JsonObject entry = entries.get(i).getAsJsonObject();
-            features.add(library.placedFeature(entry.get("feature")));
-            chances[i] = entry.get("chance").getAsFloat();
+    record Weighted(PlacedReference data, int weight) {
+        static final Codec<Weighted> CODEC = RecordCodec.builder(Weighted.class)
+                .required("data", Weighted::data, FeatureKinds.PLACED)
+                .required("weight", Weighted::weight, CommonCodecs.NON_NEGATIVE_INT)
+                .build();
+    }
+
+    record WeightedSelectorConfig(List<Weighted> features) implements Feature.Definition {
+        static final MapCodec<WeightedSelectorConfig> CODEC = RecordCodec.builder(WeightedSelectorConfig.class)
+                .required("features", WeightedSelectorConfig::features, Weighted.CODEC.listOf())
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final List<PlacedFeature> placed = features.stream().map(entry -> library.placed(entry.data())).toList();
+            final int[] weights = features.stream().mapToInt(Weighted::weight).toArray();
+            final int totalWeight = Arrays.stream(weights).sum();
+            return (region, random, x, y, z) -> totalWeight > 0
+                    && placed.get(Values.pickWeighted(random, weights, totalWeight)).place(region, random, x, y, z, false);
         }
-        final PlacedFeature fallback = library.placedFeature(data.get("default"));
-        return (region, random, x, y, z) -> {
-            for (int i = 0; i < chances.length; i++) {
-                if (random.nextFloat() < chances[i]) {
-                    return features.get(i).place(region, random, x, y, z, false);
-                }
-            }
-            return fallback.place(region, random, x, y, z, false);
-        };
     }
 
-    private static Feature simpleBlock(final FeatureLibrary library, final JsonObject data) {
-        final StateSource source = library.source(data.get("to_place"));
-        final boolean scheduleTick = data.has("schedule_tick") && data.get("schedule_tick").getAsBoolean();
+    record BooleanSelectorConfig(PlacedReference featureTrue, PlacedReference featureFalse) implements Feature.Definition {
+        static final MapCodec<BooleanSelectorConfig> CODEC = RecordCodec.builder(BooleanSelectorConfig.class)
+                .required("feature_true", BooleanSelectorConfig::featureTrue, FeatureKinds.PLACED)
+                .required("feature_false", BooleanSelectorConfig::featureFalse, FeatureKinds.PLACED)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final PlacedFeature whenTrue = library.placed(featureTrue);
+            final PlacedFeature whenFalse = library.placed(featureFalse);
+            return (region, random, x, y, z) -> (random.nextBoolean() ? whenTrue : whenFalse).place(region, random, x, y, z, false);
+        }
+    }
+
+    record SimpleBlockConfig(StateSource.Definition toPlace, boolean scheduleTick) implements Feature.Definition {
+        static final MapCodec<SimpleBlockConfig> CODEC = RecordCodec.builder(SimpleBlockConfig.class)
+                .required("to_place", SimpleBlockConfig::toPlace, StateSource.Definition.CODEC)
+                .field("schedule_tick", SimpleBlockConfig::scheduleTick, Codec.BOOL, false)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return simpleBlock(library, toPlace.compile(library), scheduleTick);
+        }
+    }
+
+    record Layer(IntProvider height, StateSource.Definition provider) {
+        static final Codec<Layer> CODEC = RecordCodec.builder(Layer.class)
+                .required("height", Layer::height, IntSource.codec(0, Integer.MAX_VALUE))
+                .required("provider", Layer::provider, StateSource.Definition.CODEC)
+                .build();
+    }
+
+    record ColumnConfig(List<Layer> layers, BlockFace direction, BlockTest.Definition allowedPlacement, boolean prioritizeTip)
+            implements Feature.Definition {
+        static final MapCodec<ColumnConfig> CODEC = RecordCodec.builder(ColumnConfig.class)
+                .required("layers", ColumnConfig::layers, Layer.CODEC.listOf())
+                .required("direction", ColumnConfig::direction, CommonCodecs.BLOCK_FACE)
+                .required("allowed_placement", ColumnConfig::allowedPlacement, BlockTest.Definition.CODEC)
+                .required("prioritize_tip", ColumnConfig::prioritizeTip, Codec.BOOL)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final IntSource[] heights = layers.stream().map(layer -> IntSource.of(layer.height())).toArray(IntSource[]::new);
+            final StateSource[] states = layers.stream().map(layer -> layer.provider().compile(library)).toArray(StateSource[]::new);
+            final BlockTest allowed = allowedPlacement.compile(library);
+            return (region, random, x, y, z) -> placeColumn(region, random, x, y, z, heights, states, direction, allowed, prioritizeTip);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.NO_OP, NoOpConfig.class, MapCodec.unit(NoOpConfig::new)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.RANDOM_SELECTOR, RandomSelectorConfig.class, RandomSelectorConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SIMPLE_RANDOM_SELECTOR, SetConfig.class,
+                    config -> config.combination() == SetConfig.Combination.RANDOM, SetConfig.codec(SetConfig.Combination.RANDOM)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SEQUENCE, SetConfig.class,
+                    config -> config.combination() == SetConfig.Combination.SEQUENCE, SetConfig.codec(SetConfig.Combination.SEQUENCE)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.OVERLAY, SetConfig.class,
+                    config -> config.combination() == SetConfig.Combination.OVERLAY, SetConfig.codec(SetConfig.Combination.OVERLAY)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.WEIGHTED_RANDOM_SELECTOR, WeightedSelectorConfig.class, WeightedSelectorConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.RANDOM_BOOLEAN_SELECTOR, BooleanSelectorConfig.class, BooleanSelectorConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SIMPLE_BLOCK, SimpleBlockConfig.class, SimpleBlockConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.BLOCK_COLUMN, ColumnConfig.class, ColumnConfig.CODEC));
+
+    private static Feature simpleBlock(final FeatureLibrary library, final StateSource source, final boolean scheduleTick) {
         final StateFlags states = library.context().states();
         return (region, random, x, y, z) -> {
             final char state = source.pick(region, random, x, y, z);
@@ -168,21 +249,6 @@ final class BasicKinds {
      */
     static char keepWater(final DecorationRegion region, final char state, final int x, final int y, final int z) {
         return region.states().with(state, BlockProperties.WATERLOGGED, region.has(x, y, z, StateFlags.WATER));
-    }
-
-    private static Feature blockColumn(final FeatureLibrary library, final JsonObject data) {
-        final JsonArray layerData = data.getAsJsonArray("layers");
-        final IntSource[] heights = new IntSource[layerData.size()];
-        final StateSource[] states = new StateSource[layerData.size()];
-        for (int i = 0; i < heights.length; i++) {
-            final JsonObject layer = layerData.get(i).getAsJsonObject();
-            heights[i] = IntSource.parse(layer.get("height"));
-            states[i] = library.source(layer.has("provider") ? layer.get("provider") : layer.get("state"));
-        }
-        final BlockFace direction = BlockFace.valueOf(data.get("direction").getAsString().toUpperCase(Locale.ROOT));
-        final BlockTest allowed = library.test(data.get("allowed_placement"));
-        final boolean prioritizeTip = data.has("prioritize_tip") && data.get("prioritize_tip").getAsBoolean();
-        return (region, random, x, y, z) -> placeColumn(region, random, x, y, z, heights, states, direction, allowed, prioritizeTip);
     }
 
     private static boolean placeColumn(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z,

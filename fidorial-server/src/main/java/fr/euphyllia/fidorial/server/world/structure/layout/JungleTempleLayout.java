@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.BlockValidator;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
@@ -34,8 +35,6 @@ public final class JungleTempleLayout implements StructureLayout {
      * The share of the stones that stay plain cobblestone, the others are mossy.
      */
     private static final float COBBLESTONE_CHANCE = 0.4F;
-    private static final Key CHEST_LOOT = Key.key("chests/jungle_temple");
-    private static final Key DISPENSER_LOOT = Key.key("chests/jungle_temple_dispenser");
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {
@@ -121,7 +120,7 @@ public final class JungleTempleLayout implements StructureLayout {
         temple.set(5, -3, 13, BlockTypeKeys.REDSTONE_WIRE, Map.of("north", "side", "west", "side"));
         temple.set(4, -3, 13, BlockTypeKeys.REDSTONE_WIRE, Map.of("east", "side", "west", "side"));
         temple.set(3, -2, 13, BlockTypeKeys.DISPENSER, Map.of("facing", "north"),
-                Markers.lootData(DISPENSER_LOOT, random));
+                Markers.lootData(LootTableKeys.CHESTS_JUNGLE_TEMPLE_DISPENSER, random));
         temple.set(3, -2, 12, BlockTypeKeys.VINE, Map.of("south", "true"));
 
         // the second trap: a tripwire along the room makes the dispenser in its east wall shoot across it, over the
@@ -135,9 +134,10 @@ public final class JungleTempleLayout implements StructureLayout {
         temple.set(9, -3, 9, BlockTypeKeys.REDSTONE_WIRE, Map.of("north", "side", "south", "up"));
         temple.set(9, -2, 10, BlockTypeKeys.REDSTONE_WIRE, Map.of("north", "side", "south", "side"));
         temple.set(9, -2, 11, BlockTypeKeys.DISPENSER, Map.of("facing", "west"),
-                Markers.lootData(DISPENSER_LOOT, random));
+                Markers.lootData(LootTableKeys.CHESTS_JUNGLE_TEMPLE_DISPENSER, random));
         temple.fill(8, -2, 11, 8, -1, 11, BlockTypeKeys.VINE, Map.of("east", "true"));
-        temple.set(8, -3, 11, BlockTypeKeys.CHEST, Map.of("facing", "north"), Markers.lootData(CHEST_LOOT, random));
+        temple.set(8, -3, 11, BlockTypeKeys.CHEST, Map.of("facing", "north"),
+                Markers.lootData(LootTableKeys.CHESTS_JUNGLE_TEMPLE, random));
 
         // the hidden chest: the levers on the north wall of the corridor push the pistons that open its wall
         temple.fill(8, -1, 4, 10, -1, 4, BlockTypeKeys.AIR);
@@ -154,7 +154,8 @@ public final class JungleTempleLayout implements StructureLayout {
         temple.set(9, -2, 6, BlockTypeKeys.STICKY_PISTON, Map.of("facing", "up"));
         temple.set(10, -2, 6, BlockTypeKeys.STICKY_PISTON, Map.of("facing", "west"));
         temple.set(10, -1, 6, BlockTypeKeys.STICKY_PISTON, Map.of("facing", "west"));
-        temple.set(9, -3, 4, BlockTypeKeys.CHEST, Map.of("facing", "south"), Markers.lootData(CHEST_LOOT, random));
+        temple.set(9, -3, 4, BlockTypeKeys.CHEST, Map.of("facing", "south"),
+                Markers.lootData(LootTableKeys.CHESTS_JUNGLE_TEMPLE, random));
     }
 
     /**

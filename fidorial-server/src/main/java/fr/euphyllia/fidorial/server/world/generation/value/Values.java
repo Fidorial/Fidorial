@@ -1,8 +1,9 @@
 package fr.euphyllia.fidorial.server.world.generation.value;
 
-import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
-import net.kyori.adventure.key.Key;
 
 /**
  * Small helpers shared by the value sources.
@@ -13,18 +14,10 @@ public final class Values {
     }
 
     /**
-     * {@return the {@code type} of a definition, without the default namespace}
+     * {@return a value of the data, read with a codec}
      */
-    public static String type(final JsonObject object) {
-        return typeName(object.get("type").getAsString());
-    }
-
-    /**
-     * {@return a type identifier read from the data, without its namespace when it is the default one}
-     */
-    public static String typeName(final String id) {
-        final Key key = Key.key(id);
-        return key.namespace().equals(Key.MINECRAFT_NAMESPACE) ? key.value() : key.asString();
+    public static <T> T decode(final Codec<T> codec, final JsonElement element) {
+        return codec.parse(JsonOps.INSTANCE, element).getOrThrow(IllegalArgumentException::new);
     }
 
     /**

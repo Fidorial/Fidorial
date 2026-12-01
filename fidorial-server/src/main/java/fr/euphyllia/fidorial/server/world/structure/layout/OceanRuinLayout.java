@@ -1,7 +1,9 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
+import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
 import fr.euphyllia.fidorial.server.world.structure.StructureBlocks;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.place.StructurePiece;
@@ -12,7 +14,6 @@ import fr.euphyllia.fidorial.server.world.structure.processor.Processors;
 import fr.euphyllia.fidorial.server.world.structure.processor.RuleTest;
 import fr.euphyllia.fidorial.server.world.structure.processor.StructureProcessor;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
-import fr.euphyllia.fidorial.server.world.structure.worldgen.IntProvider;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.structure.StructureRotation;
@@ -38,10 +39,6 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
     private static final String FOLDER = "underwater_ruin/";
     private static final List<Integer> LARGE_COLD = List.of(1, 2, 3, 8);
     private static final int ARCHAEOLOGY_LIMIT = 5;
-    private static final Key BIG_LOOT = Key.key("chests/underwater_ruin_big");
-    private static final Key SMALL_LOOT = Key.key("chests/underwater_ruin_small");
-    private static final Key WARM_ARCHAEOLOGY = Key.key("archaeology/ocean_ruin_warm");
-    private static final Key COLD_ARCHAEOLOGY = Key.key("archaeology/ocean_ruin_cold");
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {
@@ -143,7 +140,7 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
         final int y = floor(context.terrain(), footprint);
         final StructureProcessor archaeology = archaeology(context);
         final TemplatePiece.MarkerHandler markers = Markers.chestHere(context.validator(),
-                large ? BIG_LOOT : SMALL_LOOT);
+                large ? LootTableKeys.CHESTS_UNDERWATER_RUIN_BIG : LootTableKeys.CHESTS_UNDERWATER_RUIN_SMALL);
         Box box = null;
         for (int i = 0; i < templates.size(); i++) {
             final boolean last = i == templates.size() - 1;
@@ -174,8 +171,9 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
                 RuleTest.ALWAYS_TRUE,
                 PosRuleTest.ALWAYS_TRUE,
                 suspicious,
-                BlockEntityModifier.appendLoot(warm ? WARM_ARCHAEOLOGY : COLD_ARCHAEOLOGY));
-        return Processors.capped(Processors.rule(List.of(rule)), IntProvider.constant(ARCHAEOLOGY_LIMIT));
+                new BlockEntityModifier.Definition.AppendLoot(
+                        warm ? LootTableKeys.ARCHAEOLOGY_OCEAN_RUIN_WARM : LootTableKeys.ARCHAEOLOGY_OCEAN_RUIN_COLD).compile());
+        return Processors.capped(Processors.rule(List.of(rule)), IntSource.constant(ARCHAEOLOGY_LIMIT));
     }
 
     /**

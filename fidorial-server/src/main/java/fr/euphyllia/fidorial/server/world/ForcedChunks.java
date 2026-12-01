@@ -2,8 +2,11 @@ package fr.euphyllia.fidorial.server.world;
 
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.VersionConstants;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.TicketTypeKeys;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.util.ConcurrentLongSet;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.ChunkPos;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.kyori.adventure.key.Key;
@@ -33,7 +36,6 @@ public final class ForcedChunks {
     private static final String TAG_TYPE = "type";
     private static final String TAG_LEVEL = "level";
 
-    private static final String FORCED_TYPE = "minecraft:forced";
     private static final int FORCED_LEVEL = 31;
 
     private final Key worldKey;
@@ -131,7 +133,7 @@ public final class ForcedChunks {
                 continue;
             }
             final String type = ticket.getString(TAG_TYPE);
-            if (!FORCED_TYPE.equals(type) && !"forced".equals(type)) {
+            if (!Key.parseable(type) || !TicketTypeKeys.FORCED.equals(TypedKey.withRegistry(ServerRegistryKey.TICKET_TYPE, Key.key(type)))) {
                 continue;
             }
             if (!(ticket.get(TAG_CHUNK_POS) instanceof final IntArrayBinaryTag pos) || pos.value().length != 2) {
@@ -162,7 +164,7 @@ public final class ForcedChunks {
         for (final long key : keys) {
             tickets.add(CompoundBinaryTag.builder()
                     .putInt(TAG_LEVEL, FORCED_LEVEL)
-                    .putString(TAG_TYPE, FORCED_TYPE)
+                    .putString(TAG_TYPE, TicketTypeKeys.FORCED.key().asString())
                     .putIntArray(TAG_CHUNK_POS, new int[] {chunkX(key), chunkZ(key)})
                     .build());
         }

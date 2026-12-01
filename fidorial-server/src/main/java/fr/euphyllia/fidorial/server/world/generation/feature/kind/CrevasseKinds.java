@@ -1,6 +1,12 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.feature.BlockTest;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
@@ -9,6 +15,7 @@ import fr.euphyllia.fidorial.server.world.generation.feature.StateFlags;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateSource;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
+import fr.fidorial.world.dimension.IntProvider;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -33,9 +40,41 @@ final class CrevasseKinds {
     private CrevasseKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("crevasse", CrevasseKinds::crevasse);
+    /**
+     * A crevasse, as the data describes it.
+     */
+    record Config(int maxWidth, int maxLength, int minFootprint, int cursorSurfaceSearchRange, int columnSurfaceSearchRange,
+                  float twistiness, float tapering, float turnFactor, IntProvider carveDepth, IntProvider fillDepth,
+                  StateSource.Definition surfaceBlock, StateSource.Definition fillBlock, BlockTest.Definition carvableBlocks,
+                  BlockTest.Definition acceptableBarrier) implements Feature.Definition {
+        static final MapCodec<Config> CODEC = RecordCodec.builder(Config.class)
+                .required("max_width", Config::maxWidth, Codec.intRange(2, 8))
+                .required("max_length", Config::maxLength, Codec.intRange(4, 16))
+                .required("min_footprint", Config::minFootprint, Codec.intRange(1, 32))
+                .required("cursor_surface_search_range", Config::cursorSurfaceSearchRange, CommonCodecs.POSITIVE_INT)
+                .required("column_surface_search_range", Config::columnSurfaceSearchRange, CommonCodecs.POSITIVE_INT)
+                .required("twistiness", Config::twistiness, Codec.floatRange(0.0F, 16.0F))
+                .required("tapering", Config::tapering, Codec.floatRange(0.0F, 1.0F))
+                .required("turn_factor", Config::turnFactor, Codec.floatRange(0.0F, 1.0F))
+                .required("carve_depth", Config::carveDepth, IntSource.codec(1, Integer.MAX_VALUE))
+                .required("fill_depth", Config::fillDepth, IntSource.codec(1, Integer.MAX_VALUE))
+                .required("surface_block", Config::surfaceBlock, StateSource.Definition.CODEC)
+                .required("fill_block", Config::fillBlock, StateSource.Definition.CODEC)
+                .required("carvable_blocks", Config::carvableBlocks, BlockTest.Definition.CODEC)
+                .required("acceptable_barrier", Config::acceptableBarrier, BlockTest.Definition.CODEC)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final Shape shape = new Shape(maxWidth, maxLength, minFootprint, cursorSurfaceSearchRange, columnSurfaceSearchRange,
+                    twistiness, tapering, turnFactor, IntSource.of(carveDepth), IntSource.of(fillDepth), surfaceBlock.compile(library),
+                    fillBlock.compile(library), carvableBlocks.compile(library), acceptableBarrier.compile(library));
+            return (region, random, x, y, z) -> new Cut(region, shape).place(random, x, y, z);
+        }
     }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.CREVASSE, Config.class, Config.CODEC));
 
     /**
      * A column to cut: its top, the block that was there, and how far below it the cut goes.
@@ -57,17 +96,6 @@ final class CrevasseKinds {
     private record Shape(int maxWidth, int maxLength, int minFootprint, int cursorSearch, int columnSearch, float twistiness,
                          float tapering, float turnFactor, IntSource carveDepth, IntSource fillDepth, StateSource crust,
                          StateSource fill, BlockTest carvable, BlockTest barrier) {
-    }
-
-    private static Feature crevasse(final FeatureLibrary library, final JsonObject data) {
-        final Shape shape = new Shape(data.get("max_width").getAsInt(), data.get("max_length").getAsInt(),
-                data.get("min_footprint").getAsInt(), data.get("cursor_surface_search_range").getAsInt(),
-                data.get("column_surface_search_range").getAsInt(), data.get("twistiness").getAsFloat(),
-                data.get("tapering").getAsFloat(), data.get("turn_factor").getAsFloat(),
-                IntSource.parse(data.get("carve_depth")), IntSource.parse(data.get("fill_depth")),
-                library.source(data.get("surface_block")), library.source(data.get("fill_block")),
-                library.test(data.get("carvable_blocks")), library.test(data.get("acceptable_barrier")));
-        return (region, random, x, y, z) -> new Cut(region, shape).place(random, x, y, z);
     }
 
     /**

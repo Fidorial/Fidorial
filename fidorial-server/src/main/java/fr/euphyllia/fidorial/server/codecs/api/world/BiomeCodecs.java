@@ -3,7 +3,6 @@ package fr.euphyllia.fidorial.server.codecs.api.world;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
 import fr.euphyllia.fidorial.server.codecs.RecordCodec;
@@ -18,16 +17,13 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 
-import java.util.Arrays;
-import java.util.function.Function;
-
 public final class BiomeCodecs {
 
     public static final Codec<TemperatureModifier> TEMPERATURE_MODIFIER =
-            byId(TemperatureModifier.values(), TemperatureModifier::id, "temperature modifier");
+            CommonCodecs.byId(TemperatureModifier.values(), TemperatureModifier::id, "temperature modifier");
 
     public static final Codec<GrassColorModifier> GRASS_COLOR_MODIFIER =
-            byId(GrassColorModifier.values(), GrassColorModifier::id, "grass color modifier");
+            CommonCodecs.byId(GrassColorModifier.values(), GrassColorModifier::id, "grass color modifier");
 
     public static final Codec<Key> PARTICLE_OPTIONS = CommonCodecs.KEY_CODEC.fieldOf("type").codec();
 
@@ -80,19 +76,5 @@ public final class BiomeCodecs {
                 .parse(JsonOps.INSTANCE, element)
                 .getOrThrow(message -> new IllegalArgumentException(
                         "Failed to read biome " + key + ": " + message));
-    }
-
-    private static <E extends Enum<E>> Codec<E> byId(
-            final E[] values,
-            final Function<E, String> id,
-            final String what
-    ) {
-        return Codec.STRING.comapFlatMap(
-                name -> Arrays.stream(values)
-                        .filter(value -> id.apply(value).equals(name))
-                        .findFirst()
-                        .map(DataResult::success)
-                        .orElseGet(() -> DataResult.error(() -> "Unknown " + what + ": " + name)),
-                id::apply);
     }
 }

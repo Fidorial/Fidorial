@@ -20,6 +20,7 @@ import org.gradle.api.tasks.TaskAction;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,6 +52,15 @@ public abstract class GenerateRegistriesTask extends DefaultTask {
 
     @Input
     public abstract Property<Boolean> getGenerateRegistryKey();
+
+    @Input
+    public abstract Property<String> getRegistryKeyClass();
+
+    @Input
+    public abstract Property<String> getApiRegistryPackage();
+
+    @Input
+    public abstract Property<Boolean> getServerOnlyRegistries();
 
     @Input
     public abstract ListProperty<String> getProtocolIdRegistries();
@@ -91,14 +101,18 @@ public abstract class GenerateRegistriesTask extends DefaultTask {
                 ? getRegistriesDatasetDirectory().get().getAsFile().toPath()
                 : null;
 
-        final List<RegistryTypeDefinition> registryTypes = configured.isEmpty()
+        final List<RegistryTypeDefinition> registryTypes = new ArrayList<>(configured.isEmpty()
                 ? SupportedRegistries.ALL
                 : configured.entrySet().stream()
                   .map(e -> RegistryTypeDefinition.parse(e.getKey(), e.getValue()))
-                  .toList();
+                  .toList());
+        if (getServerOnlyRegistries().get()) {
+            registryTypes.addAll(SupportedRegistries.SERVER_ONLY);
+        }
 
         new RegistryGenerator().generate(registriesJson, vanillaDataDirectory, outputDirectory, datasetDirectory,
-                registryTypes, Set.copyOf(getProtocolIdRegistries().getOrElse(List.of())), getGeneratedPackage().get(),
-                getRegistryDataPackage().get(), getRegistryKeysPackage().get(), getGenerateRegistryKey().get());
+                registryTypes, Set.copyOf(getProtocolIdRegistries().getOrElse(List.of())), getRegistryKeyClass().get(),
+                getApiRegistryPackage().get(), getRegistryDataPackage().get(), getRegistryKeysPackage().get(),
+                getGenerateRegistryKey().get());
     }
 }

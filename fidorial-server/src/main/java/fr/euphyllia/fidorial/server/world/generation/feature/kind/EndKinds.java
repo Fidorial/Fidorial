@@ -1,8 +1,12 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.block.BlockLookup;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
@@ -10,6 +14,7 @@ import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
+import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.block.BlockProperties;
@@ -19,7 +24,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The features of the End: the obsidian pillars around the main island, the platform players arrive on, the
@@ -30,17 +34,57 @@ final class EndKinds {
     private EndKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("end_spike", Pillars::parse);
-        parsers.put("end_platform", (library, data) -> EndKinds::platform);
-        parsers.put("chorus_plant", (library, data) -> Chorus::place);
-        parsers.put("end_gateway", EndKinds::gateway);
-        parsers.put("end_island", (library, data) -> EndKinds::island);
+    record PlatformConfig() implements Feature.Definition {
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return EndKinds::platform;
+        }
     }
 
-    private static int[] position(final JsonArray coordinates) {
-        return new int[] {coordinates.get(0).getAsInt(), coordinates.get(1).getAsInt(), coordinates.get(2).getAsInt()};
+    record ChorusConfig() implements Feature.Definition {
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return Chorus::place;
+        }
     }
+
+    record IslandConfig() implements Feature.Definition {
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return EndKinds::island;
+        }
+    }
+
+    record GatewayConfig(@Nullable BlockPosition exit, boolean exact) implements Feature.Definition {
+        static final MapCodec<GatewayConfig> CODEC = RecordCodec.builder(GatewayConfig.class)
+                .nullable("exit", GatewayConfig::exit, CommonCodecs.BLOCK_POSITION)
+                .required("exact", GatewayConfig::exact, Codec.BOOL)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return gateway(exit == null ? null : new int[] {exit.blockX(), exit.blockY(), exit.blockZ()}, exact);
+        }
+    }
+
+    record SpikesConfig(List<Pillars.Pillar> spikes) implements Feature.Definition {
+        static final MapCodec<SpikesConfig> CODEC = RecordCodec.builder(SpikesConfig.class)
+                .required("spikes", SpikesConfig::spikes, Pillars.Pillar.CODEC.listOf())
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final Pillars pillars = new Pillars(spikes.isEmpty() ? null : List.copyOf(spikes));
+            return pillars::place;
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.END_SPIKE, SpikesConfig.class, SpikesConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.END_PLATFORM, PlatformConfig.class, MapCodec.unit(PlatformConfig::new)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.CHORUS_PLANT, ChorusConfig.class, MapCodec.unit(ChorusConfig::new)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.END_GATEWAY, GatewayConfig.class, GatewayConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.END_ISLAND, IslandConfig.class, MapCodec.unit(IslandConfig::new)));
 
     private static boolean is(final DecorationRegion region, final int x, final int y, final int z, final BlockState block) {
         return region.state(x, y, z).name().equals(block.name());
@@ -90,9 +134,7 @@ final class EndKinds {
      * A gateway in a bedrock frame: a cross of bedrock above and below the portal block, its arms one block long,
      * capped at both ends, with air around. The portal may lead to a known exit.
      */
-    private static Feature gateway(final FeatureLibrary library, final JsonObject data) {
-        final int @Nullable [] exit = data.has("exit") ? position(data.getAsJsonArray("exit")) : null;
-        final boolean exact = data.has("exact") && data.get("exact").getAsBoolean();
+    private static Feature gateway(final int @Nullable [] exit, final boolean exact) {
         return (region, random, x, y, z) -> {
             final BlockLookup blocks = region.blocks();
             final char bedrock = region.id(blocks.state(BlockTypeKeys.BEDROCK));
@@ -147,7 +189,15 @@ final class EndKinds {
         private static final int CAGE_HEIGHT = 3;
         private static final long SIZES_KEY_MASK = 0xFFFFL;
 
-        private record Pillar(int centerX, int centerZ, int radius, int height, boolean guarded) {
+        record Pillar(int centerX, int centerZ, int radius, int height, boolean guarded) {
+            static final Codec<Pillar> CODEC = RecordCodec.builder(Pillar.class)
+                    .keys(RecordCodec.KeyStyle.UNCHECKED)
+                    .field("centerX", Pillar::centerX, Codec.INT, 0)
+                    .field("centerZ", Pillar::centerZ, Codec.INT, 0)
+                    .field("radius", Pillar::radius, Codec.INT, 0)
+                    .field("height", Pillar::height, Codec.INT, 0)
+                    .field("guarded", Pillar::guarded, Codec.BOOL, false)
+                    .build();
         }
 
         private final @Nullable List<Pillar> given;
@@ -157,22 +207,6 @@ final class EndKinds {
             this.given = given;
         }
 
-        static Feature parse(final FeatureLibrary library, final JsonObject data) {
-            final List<Pillar> given = new ArrayList<>();
-            if (data.has("spikes")) {
-                for (final JsonElement element : data.getAsJsonArray("spikes")) {
-                    final JsonObject spike = element.getAsJsonObject();
-                    given.add(new Pillar(intOr(spike, "centerX"), intOr(spike, "centerZ"), intOr(spike, "radius"),
-                            intOr(spike, "height"), spike.has("guarded") && spike.get("guarded").getAsBoolean()));
-                }
-            }
-            final Pillars pillars = new Pillars(given.isEmpty() ? null : List.copyOf(given));
-            return pillars::place;
-        }
-
-        private static int intOr(final JsonObject object, final String field) {
-            return object.has(field) ? object.get(field).getAsInt() : 0;
-        }
 
         /**
          * {@return the ring of a world seed}

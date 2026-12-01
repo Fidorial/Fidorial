@@ -1,11 +1,18 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FoliagePlacerTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
-import fr.euphyllia.fidorial.server.world.generation.value.Values;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.data.Orientable;
+import fr.fidorial.world.dimension.IntProvider;
+
+import java.util.List;
 
 /**
  * The crowns of the trees: rows of leaves stacked over each point the trunk leaves for them, each kind with its
@@ -27,6 +34,123 @@ final class CrownShapes {
     }
 
     /**
+     * How wide a crown is, and how far above its point it starts.
+     */
+    record Size(IntProvider radius, IntProvider offset) {
+        static final MapCodec<Size> CODEC = RecordCodec.builder(Size.class)
+                .required("radius", Size::radius, IntSource.codec(0, 16))
+                .required("offset", Size::offset, IntSource.codec(0, 16))
+                .buildMap();
+    }
+
+    /**
+     * A crown, as the data describes it.
+     */
+    sealed interface Definition {
+
+        Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.FOLIAGE_PLACER_TYPE, List.of(
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.BLOB_FOLIAGE_PLACER, Blob.class, Blob.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.BUSH_FOLIAGE_PLACER, Bush.class, Bush.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.FANCY_FOLIAGE_PLACER, Fancy.class, Fancy.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.ACACIA_FOLIAGE_PLACER, Acacia.class, Acacia.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.CHERRY_FOLIAGE_PLACER, Cherry.class, Cherry.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.DARK_OAK_FOLIAGE_PLACER, DarkOak.class, DarkOak.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.JUNGLE_FOLIAGE_PLACER, Jungle.class, Jungle.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.MEGA_PINE_FOLIAGE_PLACER, MegaPine.class, MegaPine.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.PINE_FOLIAGE_PLACER, Pine.class, Pine.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.POPLAR_FOLIAGE_PLACER, Poplar.class, Poplar.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.RANDOM_SPREAD_FOLIAGE_PLACER, RandomSpread.class, RandomSpread.CODEC),
+                DispatchCodecs.Typed.of(FoliagePlacerTypeKeys.SPRUCE_FOLIAGE_PLACER, Spruce.class, Spruce.CODEC))));
+
+        Size size();
+
+        record Blob(Size size, int height) implements Definition {
+            static final MapCodec<Blob> CODEC = RecordCodec.builder(Blob.class)
+                    .inline(Blob::size, Size.CODEC)
+                    .required("height", Blob::height, Codec.intRange(0, 16))
+                    .buildMap();
+        }
+
+        record Bush(Size size, int height) implements Definition {
+            static final MapCodec<Bush> CODEC = RecordCodec.builder(Bush.class)
+                    .inline(Bush::size, Size.CODEC)
+                    .required("height", Bush::height, Codec.intRange(0, 16))
+                    .buildMap();
+        }
+
+        record Fancy(Size size, int height) implements Definition {
+            static final MapCodec<Fancy> CODEC = RecordCodec.builder(Fancy.class)
+                    .inline(Fancy::size, Size.CODEC)
+                    .required("height", Fancy::height, Codec.intRange(0, 16))
+                    .buildMap();
+        }
+
+        record Acacia(Size size) implements Definition {
+            static final MapCodec<Acacia> CODEC = RecordCodec.builder(Acacia.class).inline(Acacia::size, Size.CODEC).buildMap();
+        }
+
+        record Cherry(Size size, IntProvider height, float wideBottomLayerHoleChance, float cornerHoleChance, float hangingLeavesChance,
+                      float hangingLeavesExtensionChance) implements Definition {
+            static final MapCodec<Cherry> CODEC = RecordCodec.builder(Cherry.class)
+                    .inline(Cherry::size, Size.CODEC)
+                    .required("height", Cherry::height, IntSource.codec(4, 16))
+                    .required("wide_bottom_layer_hole_chance", Cherry::wideBottomLayerHoleChance, Codec.floatRange(0.0F, 1.0F))
+                    .required("corner_hole_chance", Cherry::cornerHoleChance, Codec.floatRange(0.0F, 1.0F))
+                    .required("hanging_leaves_chance", Cherry::hangingLeavesChance, Codec.floatRange(0.0F, 1.0F))
+                    .required("hanging_leaves_extension_chance", Cherry::hangingLeavesExtensionChance, Codec.floatRange(0.0F, 1.0F))
+                    .buildMap();
+        }
+
+        record DarkOak(Size size) implements Definition {
+            static final MapCodec<DarkOak> CODEC = RecordCodec.builder(DarkOak.class).inline(DarkOak::size, Size.CODEC).buildMap();
+        }
+
+        record Jungle(Size size, int height) implements Definition {
+            static final MapCodec<Jungle> CODEC = RecordCodec.builder(Jungle.class)
+                    .inline(Jungle::size, Size.CODEC)
+                    .required("height", Jungle::height, Codec.intRange(0, 16))
+                    .buildMap();
+        }
+
+        record MegaPine(Size size, IntProvider crownHeight) implements Definition {
+            static final MapCodec<MegaPine> CODEC = RecordCodec.builder(MegaPine.class)
+                    .inline(MegaPine::size, Size.CODEC)
+                    .required("crown_height", MegaPine::crownHeight, IntSource.codec(0, 24))
+                    .buildMap();
+        }
+
+        record Pine(Size size, IntProvider height) implements Definition {
+            static final MapCodec<Pine> CODEC = RecordCodec.builder(Pine.class)
+                    .inline(Pine::size, Size.CODEC)
+                    .required("height", Pine::height, IntSource.codec(0, 24))
+                    .buildMap();
+        }
+
+        record Poplar(Size size, IntProvider height, float sideHoleChance) implements Definition {
+            static final MapCodec<Poplar> CODEC = RecordCodec.builder(Poplar.class)
+                    .inline(Poplar::size, Size.CODEC)
+                    .required("height", Poplar::height, IntSource.codec(5, 16))
+                    .required("side_hole_chance", Poplar::sideHoleChance, Codec.floatRange(0.0F, 1.0F))
+                    .buildMap();
+        }
+
+        record RandomSpread(Size size, IntProvider foliageHeight, int leafPlacementAttempts) implements Definition {
+            static final MapCodec<RandomSpread> CODEC = RecordCodec.builder(RandomSpread.class)
+                    .inline(RandomSpread::size, Size.CODEC)
+                    .required("foliage_height", RandomSpread::foliageHeight, IntSource.codec(1, 512))
+                    .required("leaf_placement_attempts", RandomSpread::leafPlacementAttempts, Codec.intRange(0, 256))
+                    .buildMap();
+        }
+
+        record Spruce(Size size, IntProvider trunkHeight) implements Definition {
+            static final MapCodec<Spruce> CODEC = RecordCodec.builder(Spruce.class)
+                    .inline(Spruce::size, Size.CODEC)
+                    .required("trunk_height", Spruce::trunkHeight, IntSource.codec(0, 24))
+                    .buildMap();
+        }
+    }
+
+    /**
      * A kind of crown.
      */
     abstract static class Shape {
@@ -34,9 +158,9 @@ final class CrownShapes {
         final IntSource radius;
         final IntSource offset;
 
-        Shape(final JsonObject data) {
-            this.radius = IntSource.parse(data.get("radius"));
-            this.offset = IntSource.parse(data.get("offset"));
+        Shape(final Size size) {
+            this.radius = IntSource.of(size.radius());
+            this.offset = IntSource.of(size.offset());
         }
 
         /**
@@ -125,21 +249,22 @@ final class CrownShapes {
         }
     }
 
-    static Shape parse(final JsonObject data) {
-        return switch (Values.type(data)) {
-            case "blob_foliage_placer" -> new Blob(data);
-            case "bush_foliage_placer" -> new Bush(data);
-            case "fancy_foliage_placer" -> new Fancy(data);
-            case "acacia_foliage_placer" -> new Acacia(data);
-            case "cherry_foliage_placer" -> new Cherry(data);
-            case "dark_oak_foliage_placer" -> new DarkOak(data);
-            case "jungle_foliage_placer" -> new Jungle(data);
-            case "mega_pine_foliage_placer" -> new MegaPine(data);
-            case "pine_foliage_placer" -> new Pine(data);
-            case "poplar_foliage_placer" -> new Poplar(data);
-            case "random_spread_foliage_placer" -> new RandomSpread(data);
-            case "spruce_foliage_placer" -> new Spruce(data);
-            default -> throw new IllegalArgumentException("Unknown foliage placer " + Values.type(data));
+    static Shape of(final Definition definition) {
+        return switch (definition) {
+            case Definition.Blob(final Size size, final int height) -> new Blob(size, height);
+            case Definition.Bush(final Size size, final int height) -> new Bush(size, height);
+            case Definition.Fancy(final Size size, final int height) -> new Fancy(size, height);
+            case Definition.Acacia(final Size size) -> new Acacia(size);
+            case final Definition.Cherry cherry -> new Cherry(cherry);
+            case Definition.DarkOak(final Size size) -> new DarkOak(size);
+            case Definition.Jungle(final Size size, final int height) -> new Jungle(size, height);
+            case Definition.MegaPine(final Size size, final IntProvider crownHeight) -> new MegaPine(size, IntSource.of(crownHeight));
+            case Definition.Pine(final Size size, final IntProvider height) -> new Pine(size, IntSource.of(height));
+            case Definition.Poplar(final Size size, final IntProvider height, final float sideHoleChance) ->
+                    new Poplar(size, IntSource.of(height), sideHoleChance);
+            case Definition.RandomSpread(final Size size, final IntProvider height, final int attempts) ->
+                    new RandomSpread(size, IntSource.of(height), attempts);
+            case Definition.Spruce(final Size size, final IntProvider trunkHeight) -> new Spruce(size, IntSource.of(trunkHeight));
         };
     }
 
@@ -147,9 +272,9 @@ final class CrownShapes {
 
         final int height;
 
-        Blob(final JsonObject data) {
-            super(data);
-            this.height = data.get("height").getAsInt();
+        Blob(final Size size, final int height) {
+            super(size);
+            this.height = height;
         }
 
         @Override
@@ -175,8 +300,8 @@ final class CrownShapes {
 
     private static final class Bush extends Blob {
 
-        Bush(final JsonObject data) {
-            super(data);
+        Bush(final Size size, final int height) {
+            super(size, height);
         }
 
         @Override
@@ -197,8 +322,8 @@ final class CrownShapes {
 
     private static final class Fancy extends Blob {
 
-        Fancy(final JsonObject data) {
-            super(data);
+        Fancy(final Size size, final int height) {
+            super(size, height);
         }
 
         @Override
@@ -220,8 +345,8 @@ final class CrownShapes {
 
     private static final class Acacia extends Shape {
 
-        Acacia(final JsonObject data) {
-            super(data);
+        Acacia(final Size size) {
+            super(size);
         }
 
         @Override
@@ -254,13 +379,13 @@ final class CrownShapes {
         private final float hangingChance;
         private final float extensionChance;
 
-        Cherry(final JsonObject data) {
-            super(data);
-            this.height = IntSource.parse(data.get("height"));
-            this.wideBottomHoleChance = data.get("wide_bottom_layer_hole_chance").getAsFloat();
-            this.cornerHoleChance = data.get("corner_hole_chance").getAsFloat();
-            this.hangingChance = data.get("hanging_leaves_chance").getAsFloat();
-            this.extensionChance = data.get("hanging_leaves_extension_chance").getAsFloat();
+        Cherry(final Definition.Cherry definition) {
+            super(definition.size());
+            this.height = IntSource.of(definition.height());
+            this.wideBottomHoleChance = definition.wideBottomLayerHoleChance();
+            this.cornerHoleChance = definition.cornerHoleChance();
+            this.hangingChance = definition.hangingLeavesChance();
+            this.extensionChance = definition.hangingLeavesExtensionChance();
         }
 
         @Override
@@ -299,8 +424,8 @@ final class CrownShapes {
 
     private static final class DarkOak extends Shape {
 
-        DarkOak(final JsonObject data) {
-            super(data);
+        DarkOak(final Size size) {
+            super(size);
         }
 
         @Override
@@ -345,9 +470,9 @@ final class CrownShapes {
 
         private final int height;
 
-        Jungle(final JsonObject data) {
-            super(data);
-            this.height = data.get("height").getAsInt();
+        Jungle(final Size size, final int height) {
+            super(size);
+            this.height = height;
         }
 
         @Override
@@ -375,9 +500,9 @@ final class CrownShapes {
 
         private final IntSource crownHeight;
 
-        MegaPine(final JsonObject data) {
-            super(data);
-            this.crownHeight = IntSource.parse(data.get("crown_height"));
+        MegaPine(final Size size, final IntSource crownHeight) {
+            super(size);
+            this.crownHeight = crownHeight;
         }
 
         @Override
@@ -409,9 +534,9 @@ final class CrownShapes {
 
         private final IntSource height;
 
-        Pine(final JsonObject data) {
-            super(data);
-            this.height = IntSource.parse(data.get("height"));
+        Pine(final Size size, final IntSource height) {
+            super(size);
+            this.height = height;
         }
 
         @Override
@@ -449,9 +574,9 @@ final class CrownShapes {
 
         private final IntSource trunkHeight;
 
-        Spruce(final JsonObject data) {
-            super(data);
-            this.trunkHeight = IntSource.parse(data.get("trunk_height"));
+        Spruce(final Size size, final IntSource trunkHeight) {
+            super(size);
+            this.trunkHeight = trunkHeight;
         }
 
         @Override
@@ -489,10 +614,10 @@ final class CrownShapes {
         private final IntSource height;
         private final int attempts;
 
-        RandomSpread(final JsonObject data) {
-            super(data);
-            this.height = IntSource.parse(data.get("foliage_height"));
-            this.attempts = data.get("leaf_placement_attempts").getAsInt();
+        RandomSpread(final Size size, final IntSource height, final int attempts) {
+            super(size);
+            this.height = height;
+            this.attempts = attempts;
         }
 
         @Override
@@ -526,10 +651,10 @@ final class CrownShapes {
         private final IntSource height;
         private final float sideHoleChance;
 
-        Poplar(final JsonObject data) {
-            super(data);
-            this.height = IntSource.parse(data.get("height"));
-            this.sideHoleChance = data.get("side_hole_chance").getAsFloat();
+        Poplar(final Size size, final IntSource height, final float sideHoleChance) {
+            super(size);
+            this.height = height;
+            this.sideHoleChance = sideHoleChance;
         }
 
         @Override

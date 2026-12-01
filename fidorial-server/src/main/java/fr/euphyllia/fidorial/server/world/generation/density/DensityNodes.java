@@ -353,16 +353,19 @@ final class DensityNodes {
     }
 
     /**
-     * Rounds the value to a multiple of an integer.
+     * Rounds the value to a multiple of another one, or keeps it when that one is zero.
      */
     enum RoundKind {
         FLOOR, ROUND, CEIL, TRUNCATE;
 
-        float apply(final float value, final int multiple) {
+        float apply(final float value, final float multiple) {
+            if (multiple == 0.0F) {
+                return value;
+            }
             final float steps = value / multiple;
             final float rounded = switch (this) {
                 case FLOOR -> (float) Math.floor(steps);
-                case ROUND -> (float) Math.rint(steps);
+                case ROUND -> Math.round(steps);
                 case CEIL -> (float) Math.ceil(steps);
                 case TRUNCATE -> steps < 0.0F ? (float) Math.ceil(steps) : (float) Math.floor(steps);
             };
@@ -370,27 +373,27 @@ final class DensityNodes {
         }
     }
 
-    static final class Round extends Density {
+    static final class Round extends Binary {
         final RoundKind kind;
-        final int multiple;
-        final Density input;
 
-        Round(final RoundKind kind, final int multiple, final Density input) {
-            super(Math.min(kind.apply(input.min(), multiple), kind.apply(input.max(), multiple)),
-                    Math.max(kind.apply(input.min(), multiple), kind.apply(input.max(), multiple)));
+        Round(final RoundKind kind, final Density input, final Density multiple) {
+            super(input, multiple, lowestRounded(kind, input, multiple), highestRounded(kind, input, multiple));
             this.kind = kind;
-            this.multiple = multiple;
-            this.input = input;
+        }
+
+        private static float lowestRounded(final RoundKind kind, final Density input, final Density multiple) {
+            return multiple.isConstant()
+                    ? Math.min(kind.apply(input.min(), multiple.min()), kind.apply(input.max(), multiple.min())) : -INFINITY;
+        }
+
+        private static float highestRounded(final RoundKind kind, final Density input, final Density multiple) {
+            return multiple.isConstant()
+                    ? Math.max(kind.apply(input.min(), multiple.min()), kind.apply(input.max(), multiple.min())) : INFINITY;
         }
 
         @Override
         public float compute(final DensityContext context, final int x, final int y, final int z) {
-            return kind.apply(input.compute(context, x, y, z), multiple);
-        }
-
-        @Override
-        public int axes() {
-            return input.axes();
+            return kind.apply(left.compute(context, x, y, z), right.compute(context, x, y, z));
         }
     }
 
@@ -674,7 +677,7 @@ final class DensityNodes {
     }
 
     /**
-     * Reads another function at a position moved by three offset functions, rounded down to blocks.
+     * Reads another function at a position moved by three offset functions, truncated to blocks.
      */
     static final class DomainWarp extends Density {
         final Density input;
@@ -692,9 +695,9 @@ final class DensityNodes {
 
         @Override
         public float compute(final DensityContext context, final int x, final int y, final int z) {
-            final int wx = x + (int) Math.floor(offsetX.compute(context, x, y, z));
-            final int wy = (input.axes() & Y) == 0 ? y : y + (int) Math.floor(offsetY.compute(context, x, y, z));
-            final int wz = z + (int) Math.floor(offsetZ.compute(context, x, y, z));
+            final int wx = x + (int) offsetX.compute(context, x, y, z);
+            final int wy = (input.axes() & Y) == 0 ? y : y + (int) offsetY.compute(context, x, y, z);
+            final int wz = z + (int) offsetZ.compute(context, x, y, z);
             return input.compute(context, wx, wy, wz);
         }
 

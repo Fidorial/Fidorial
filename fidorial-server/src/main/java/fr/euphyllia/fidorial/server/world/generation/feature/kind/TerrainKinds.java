@@ -1,6 +1,13 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
 import fr.euphyllia.fidorial.server.world.fluid.FluidType;
 import fr.euphyllia.fidorial.server.world.generation.climate.BiomeInfo;
@@ -12,13 +19,17 @@ import fr.euphyllia.fidorial.server.world.generation.feature.StateFlags;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateSource;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
+import fr.fidorial.registry.KeySet;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.Fluid;
 import fr.fidorial.registry.keys.BlockTypeKeys;
+import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
-import net.kyori.adventure.key.Key;
+import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.dimension.IntProvider;
 
-import java.util.Map;
+import java.util.List;
 
 /**
  * The features that reshape the ground a little: disks of sand or clay, lakes, springs, the frozen top layer,
@@ -32,22 +43,138 @@ final class TerrainKinds {
     private TerrainKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("disk", TerrainKinds::disk);
-        parsers.put("lake", TerrainKinds::lake);
-        parsers.put("spring_feature", TerrainKinds::spring);
-        parsers.put("freeze_top_layer", (library, data) -> TerrainKinds::freezeTopLayer);
-        parsers.put("block_blob", TerrainKinds::blockBlob);
-        parsers.put("blue_ice", (library, data) -> TerrainKinds::blueIce);
-        parsers.put("spike", TerrainKinds::spike);
-        parsers.put("underwater_magma", TerrainKinds::underwaterMagma);
+    record DiskConfig(StateSource.Definition stateProvider, BlockTest.Definition target, IntProvider radius, int halfHeight) implements Feature.Definition {
+        static final MapCodec<DiskConfig> CODEC = RecordCodec.builder(DiskConfig.class)
+                .required("state_provider", DiskConfig::stateProvider, StateSource.Definition.CODEC)
+                .required("target", DiskConfig::target, BlockTest.Definition.CODEC)
+                .required("radius", DiskConfig::radius, IntSource.codec(0, 8))
+                .required("half_height", DiskConfig::halfHeight, Codec.intRange(0, 4))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return disk(library, this);
+        }
     }
 
-    private static Feature disk(final FeatureLibrary library, final JsonObject data) {
-        final StateSource source = library.source(data.get("state_provider"));
-        final BlockTest target = library.test(data.get("target"));
-        final IntSource radius = IntSource.parse(data.get("radius"));
-        final int halfHeight = data.get("half_height").getAsInt();
+    record LakeConfig(StateSource.Definition fluid, StateSource.Definition barrier, BlockTest.Definition canPlaceFeature, BlockTest.Definition canReplaceWithAirOrFluid, BlockTest.Definition canReplaceWithBarrier)
+            implements Feature.Definition {
+        static final MapCodec<LakeConfig> CODEC = RecordCodec.builder(LakeConfig.class)
+                .required("fluid", LakeConfig::fluid, StateSource.Definition.CODEC)
+                .required("barrier", LakeConfig::barrier, StateSource.Definition.CODEC)
+                .required("can_place_feature", LakeConfig::canPlaceFeature, BlockTest.Definition.CODEC)
+                .required("can_replace_with_air_or_fluid", LakeConfig::canReplaceWithAirOrFluid, BlockTest.Definition.CODEC)
+                .required("can_replace_with_barrier", LakeConfig::canReplaceWithBarrier, BlockTest.Definition.CODEC)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return lake(library, this);
+        }
+    }
+
+    /**
+     * A fluid state; only the fluid counts.
+     */
+    record FluidState(TypedKey<Fluid> name) {
+        private static final Codec<TypedKey<Fluid>> KEY = ReferenceCodecs.key(RegistryKey.FLUID);
+
+        static final Codec<FluidState> CODEC = Codec.withAlternative(
+                RecordCodec.builder(FluidState.class)
+                        .keys(RecordCodec.KeyStyle.UNCHECKED)
+                        .required("id", FluidState::name, KEY)
+                        .build(),
+                RecordCodec.builder(FluidState.class)
+                        .keys(RecordCodec.KeyStyle.UNCHECKED)
+                        .required("Name", FluidState::name, KEY)
+                        .build());
+    }
+
+    record SpringConfig(FluidState state, boolean requiresBlockBelow, int rockCount, int holeCount, KeySet<BlockType> validBlocks)
+            implements Feature.Definition {
+        static final MapCodec<SpringConfig> CODEC = RecordCodec.builder(SpringConfig.class)
+                .required("state", SpringConfig::state, FluidState.CODEC)
+                .field("requires_block_below", SpringConfig::requiresBlockBelow, Codec.BOOL, true)
+                .field("rock_count", SpringConfig::rockCount, Codec.INT, 4)
+                .field("hole_count", SpringConfig::holeCount, Codec.INT, 1)
+                .required("valid_blocks", SpringConfig::validBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return spring(library, this);
+        }
+    }
+
+    record BlobConfig(BlockData state, BlockTest.Definition canPlaceOn) implements Feature.Definition {
+        static final MapCodec<BlobConfig> CODEC = RecordCodec.builder(BlobConfig.class)
+                .required("state", BlobConfig::state, BlockStateCodecs.STATE)
+                .required("can_place_on", BlobConfig::canPlaceOn, BlockTest.Definition.CODEC)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return blockBlob(library.state(state), canPlaceOn.compile(library));
+        }
+    }
+
+    record SpikeConfig(BlockData state, BlockTest.Definition canPlaceOn, BlockTest.Definition canReplace) implements Feature.Definition {
+        static final MapCodec<SpikeConfig> CODEC = RecordCodec.builder(SpikeConfig.class)
+                .required("state", SpikeConfig::state, BlockStateCodecs.STATE)
+                .required("can_place_on", SpikeConfig::canPlaceOn, BlockTest.Definition.CODEC)
+                .required("can_replace", SpikeConfig::canReplace, BlockTest.Definition.CODEC)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return spike(library.state(state), canPlaceOn.compile(library), canReplace.compile(library));
+        }
+    }
+
+    record MagmaConfig(int floorSearchRange, int placementRadiusAroundFloor, float placementProbabilityPerValidPosition)
+            implements Feature.Definition {
+        static final MapCodec<MagmaConfig> CODEC = RecordCodec.builder(MagmaConfig.class)
+                .required("floor_search_range", MagmaConfig::floorSearchRange, Codec.intRange(0, 512))
+                .required("placement_radius_around_floor", MagmaConfig::placementRadiusAroundFloor, Codec.intRange(0, 64))
+                .required("placement_probability_per_valid_position", MagmaConfig::placementProbabilityPerValidPosition,
+                        Codec.floatRange(0.0F, 1.0F))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return underwaterMagma(floorSearchRange, placementRadiusAroundFloor, placementProbabilityPerValidPosition);
+        }
+    }
+
+    record FreezeConfig() implements Feature.Definition {
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return TerrainKinds::freezeTopLayer;
+        }
+    }
+
+    record BlueIceConfig() implements Feature.Definition {
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return TerrainKinds::blueIce;
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.DISK, DiskConfig.class, DiskConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.LAKE, LakeConfig.class, LakeConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SPRING_FEATURE, SpringConfig.class, SpringConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.FREEZE_TOP_LAYER, FreezeConfig.class, MapCodec.unit(FreezeConfig::new)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.BLOCK_BLOB, BlobConfig.class, BlobConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.BLUE_ICE, BlueIceConfig.class, MapCodec.unit(BlueIceConfig::new)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SPIKE, SpikeConfig.class, SpikeConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.UNDERWATER_MAGMA, MagmaConfig.class, MagmaConfig.CODEC));
+
+    private static Feature disk(final FeatureLibrary library, final DiskConfig config) {
+        final StateSource source = config.stateProvider().compile(library);
+        final BlockTest target = config.target().compile(library);
+        final IntSource radius = IntSource.of(config.radius());
+        final int halfHeight = config.halfHeight();
         return (region, random, x, y, z) -> {
             boolean placedAny = false;
             final int top = y + halfHeight;
@@ -83,12 +210,12 @@ final class TerrainKinds {
         };
     }
 
-    private static Feature lake(final FeatureLibrary library, final JsonObject data) {
-        final StateSource fluidSource = library.source(data.get("fluid"));
-        final StateSource barrierSource = library.source(data.get("barrier"));
-        final BlockTest canPlace = library.test(data.get("can_place_feature"));
-        final BlockTest canEmpty = library.test(data.get("can_replace_with_air_or_fluid"));
-        final BlockTest canWall = library.test(data.get("can_replace_with_barrier"));
+    private static Feature lake(final FeatureLibrary library, final LakeConfig config) {
+        final StateSource fluidSource = config.fluid().compile(library);
+        final StateSource barrierSource = config.barrier().compile(library);
+        final BlockTest canPlace = config.canPlaceFeature().compile(library);
+        final BlockTest canEmpty = config.canReplaceWithAirOrFluid().compile(library);
+        final BlockTest canWall = config.canReplaceWithBarrier().compile(library);
         return (region, random, originX, originY, originZ) -> {
             if (originY <= region.minY() + 4) {
                 return false;
@@ -269,18 +396,16 @@ final class TerrainKinds {
         return states.has(state, StateFlags.WATER_SOURCE) && states.has(state, StateFlags.LIQUID_BLOCK);
     }
 
-    private static Feature spring(final FeatureLibrary library, final JsonObject data) {
-        final JsonObject fluidData = data.getAsJsonObject("state");
-        final Key fluidId = Key.key((fluidData.has("id") ? fluidData.get("id") : fluidData.get("Name")).getAsString());
-        final FluidType fluidType = FluidType.byFluidKey(TypedKey.withRegistry(RegistryKey.FLUID, fluidId));
+    private static Feature spring(final FeatureLibrary library, final SpringConfig config) {
+        final FluidType fluidType = FluidType.byFluidKey(config.state().name());
         if (fluidType == null) {
-            throw new IllegalArgumentException("A spring cannot be made of " + fluidId.asString());
+            throw new IllegalArgumentException("A spring cannot be made of " + config.state().name().key().asString());
         }
-        final char fluid = library.context().states().palette().id(library.context().blocks().state(fluidType.blockKey()));
-        final boolean needsBelow = !data.has("requires_block_below") || data.get("requires_block_below").getAsBoolean();
-        final int rocks = data.has("rock_count") ? data.get("rock_count").getAsInt() : 4;
-        final int holes = data.has("hole_count") ? data.get("hole_count").getAsInt() : 1;
-        final StateFlags.Membership valid = library.blockSet(data.get("valid_blocks"));
+        final char fluid = library.state(fluidType.blockKey());
+        final boolean needsBelow = config.requiresBlockBelow();
+        final int rocks = config.rockCount();
+        final int holes = config.holeCount();
+        final StateFlags.Membership valid = library.blockSet(config.validBlocks());
         return (region, random, x, y, z) -> {
             if (!valid.test(region.id(x, y + 1, z))) {
                 return false;
@@ -314,9 +439,7 @@ final class TerrainKinds {
         };
     }
 
-    private static Feature blockBlob(final FeatureLibrary library, final JsonObject data) {
-        final char state = library.state(data.get("state"));
-        final BlockTest canPlaceOn = library.test(data.get("can_place_on"));
+    private static Feature blockBlob(final char state, final BlockTest canPlaceOn) {
         return (region, random, x, y, z) -> {
             int cy = y;
             while (cy > region.minY() + 3 && !canPlaceOn.test(region, x, cy - 1, z)) {
@@ -398,10 +521,7 @@ final class TerrainKinds {
         return true;
     }
 
-    private static Feature spike(final FeatureLibrary library, final JsonObject data) {
-        final char state = library.state(data.get("state"));
-        final BlockTest canPlaceOn = library.test(data.get("can_place_on"));
-        final BlockTest canReplace = library.test(data.get("can_replace"));
+    private static Feature spike(final char state, final BlockTest canPlaceOn, final BlockTest canReplace) {
         return (region, random, x, y, z) -> {
             int oy = y;
             while (region.isAir(x, oy, z) && oy > region.minY() + 2) {
@@ -463,10 +583,7 @@ final class TerrainKinds {
         };
     }
 
-    private static Feature underwaterMagma(final FeatureLibrary library, final JsonObject data) {
-        final int searchRange = data.get("floor_search_range").getAsInt();
-        final int radius = data.get("placement_radius_around_floor").getAsInt();
-        final float chance = data.get("placement_probability_per_valid_position").getAsFloat();
+    private static Feature underwaterMagma(final int searchRange, final int radius, final float chance) {
         return (region, random, x, y, z) -> {
             final StateFlags states = region.states();
             final int floor = waterFloor(region, x, y, z, searchRange);

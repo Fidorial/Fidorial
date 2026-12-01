@@ -3,11 +3,11 @@ package fr.euphyllia.fidorial.server.world.structure.layout;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.Seeds;
-import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Direction;
 import fr.euphyllia.fidorial.server.world.structure.place.BlockTarget;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
+import fr.fidorial.registry.keys.BlockTypeKeys;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import org.jspecify.annotations.Nullable;
 
@@ -39,7 +39,7 @@ final class PieceCanvas {
         this.target = target;
         this.terrain = terrain;
         this.kept = kept;
-        this.air = BlockState.defaultOf(Keys.AIR);
+        this.air = BlockState.defaultOf(BlockTypeKeys.AIR);
     }
 
     TerrainView terrain() {

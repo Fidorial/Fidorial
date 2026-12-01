@@ -1,17 +1,24 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
+import fr.euphyllia.fidorial.server.world.generation.data.RuleTestDefinition;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
 import fr.euphyllia.fidorial.server.world.generation.feature.TargetTest;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.Trig;
+import fr.fidorial.world.block.BlockData;
 
 import java.util.Arrays;
-import java.util.Map;
+import java.util.List;
 
 /**
  * Ore veins: a string of overlapping balls along a short random segment, replacing the blocks their targets
@@ -31,20 +38,49 @@ final class OreKinds {
     }
 
     /**
+     * What an ore replaces and with what, as the data describes it.
+     */
+    record Replacement(RuleTestDefinition target, BlockData state) {
+        static final Codec<Replacement> CODEC = RecordCodec.builder(Replacement.class)
+                .required("target", Replacement::target, RuleTestDefinition.CODEC)
+                .required("state", Replacement::state, BlockStateCodecs.STATE)
+                .build();
+    }
+
+    /**
+     * An ore feature, as the data describes it, either kind.
+     */
+    record Config(List<Replacement> targets, int size, float discardChanceOnAirExposure, boolean scattered) implements Feature.Definition {
+        static final MapCodec<Config> VEIN = codec(false);
+        static final MapCodec<Config> SCATTERED = codec(true);
+
+        private static MapCodec<Config> codec(final boolean scattered) {
+            return RecordCodec.builder(Config.class)
+                    .required("targets", Config::targets, Replacement.CODEC.listOf())
+                    .required("size", Config::size, Codec.intRange(0, 64))
+                    .required("discard_chance_on_air_exposure", Config::discardChanceOnAirExposure, Codec.floatRange(0.0F, 1.0F))
+                    .given(scattered)
+                    .buildMap();
+        }
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final Target[] compiled = targets.stream()
+                    .map(replacement -> new Target(TargetTest.of(replacement.target(), library), library.state(replacement.state())))
+                    .toArray(Target[]::new);
+            final OreSettings settings = new OreSettings(compiled, size, discardChanceOnAirExposure);
+            return scattered ? OreKinds.scattered(settings) : vein(settings);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.ORE, Config.class, config -> !config.scattered(), Config.VEIN),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SCATTERED_ORE, Config.class, Config::scattered, Config.SCATTERED));
+
+    /**
      * The settings shared by both kinds of ore.
      */
     private record OreSettings(Target[] targets, int size, float airDiscard) {
-
-        static OreSettings read(final FeatureLibrary library, final JsonObject data) {
-            final var list = data.getAsJsonArray("targets");
-            final Target[] targets = new Target[list.size()];
-            for (int i = 0; i < targets.length; i++) {
-                final JsonObject entry = list.get(i).getAsJsonObject();
-                targets[i] = new Target(TargetTest.parse(library, entry.get("target")), library.state(entry.get("state")));
-            }
-            final JsonElement discard = data.get("discard_chance_on_air_exposure");
-            return new OreSettings(targets, data.get("size").getAsInt(), discard == null ? 0.0F : discard.getAsFloat());
-        }
 
         /**
          * {@return {@code true} if a block may be replaced, the air around it checked or not as the discard chance
@@ -61,11 +97,6 @@ final class OreKinds {
             }
             return skipCheck || !touchesAir(region, x, y, z);
         }
-    }
-
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("ore", (library, data) -> vein(OreSettings.read(library, data)));
-        parsers.put("scattered_ore", (library, data) -> scattered(OreSettings.read(library, data)));
     }
 
     private static boolean touchesAir(final DecorationRegion region, final int x, final int y, final int z) {

@@ -1,27 +1,38 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.feature.BlockTest;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
 import fr.euphyllia.fidorial.server.world.generation.feature.PlacedFeature;
+import fr.euphyllia.fidorial.server.world.generation.feature.PlacedReference;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateFlags;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateSource;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
+import fr.fidorial.registry.KeySet;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.BlockFace;
+import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.dimension.IntProvider;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Locale;
-import java.util.Map;
+import java.util.List;
 
 /**
  * The features of the nether: basalt deltas and columns, pillars, blobs of another stone in the netherrack,
@@ -47,15 +58,127 @@ final class NetherKinds {
     private NetherKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("single_block_pillar", NetherKinds::singleBlockPillar);
-        parsers.put("random_neighbor_spread", NetherKinds::randomNeighborSpread);
-        parsers.put("projected_random_patchy_square", NetherKinds::projectedPatchySquare);
-        parsers.put("stepped_column_cluster", SteppedColumns::parse);
-        parsers.put("delta_feature", NetherKinds::delta);
-        parsers.put("netherrack_replace_blobs", NetherKinds::replaceBlobs);
-        parsers.put("huge_fungus", HugeFungus::parse);
+    record PillarConfig(StateSource.Definition block, BlockTest.Definition canReplace, BlockFace direction, float chanceToContinue, @Nullable PlacedReference capFeature)
+            implements Feature.Definition {
+        static final MapCodec<PillarConfig> CODEC = RecordCodec.builder(PillarConfig.class)
+                .required("block", PillarConfig::block, StateSource.Definition.CODEC)
+                .field("can_replace", PillarConfig::canReplace, BlockTest.Definition.CODEC, new BlockTest.Definition.True())
+                .required("direction", PillarConfig::direction, CommonCodecs.BLOCK_FACE.validate(CommonCodecs.check(
+                        face -> face == BlockFace.UP || face == BlockFace.DOWN, face -> "Expected a vertical direction, got " + face)))
+                .field("chance_to_continue", PillarConfig::chanceToContinue, Codec.floatRange(0.0F, 1.0F), 1.0F)
+                .nullable("cap_feature", PillarConfig::capFeature, FeatureKinds.PLACED)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return singleBlockPillar(library, this);
+        }
     }
+
+    record NeighborSpreadConfig(StateSource.Definition block, KeySet<BlockType> acceptedNeighbors, BlockTest.Definition canReplace, IntProvider attempts, IntProvider xzOffset,
+                                IntProvider yOffset) implements Feature.Definition {
+        static final MapCodec<NeighborSpreadConfig> CODEC = RecordCodec.builder(NeighborSpreadConfig.class)
+                .required("block", NeighborSpreadConfig::block, StateSource.Definition.CODEC)
+                .required("accepted_neighbors", NeighborSpreadConfig::acceptedNeighbors, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                .required("can_replace", NeighborSpreadConfig::canReplace, BlockTest.Definition.CODEC)
+                .required("attempts", NeighborSpreadConfig::attempts, IntSource.codec(1, 3000))
+                .required("xz_offset", NeighborSpreadConfig::xzOffset, IntSource.codec(-16, 16))
+                .required("y_offset", NeighborSpreadConfig::yOffset, IntSource.codec(-16, 16))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return randomNeighborSpread(library, this);
+        }
+    }
+
+    record PatchySquareConfig(StateSource.Definition block, BlockTest.Definition projectThrough, IntProvider size, int maxProjectionHeight) implements Feature.Definition {
+        static final MapCodec<PatchySquareConfig> CODEC = RecordCodec.builder(PatchySquareConfig.class)
+                .required("block", PatchySquareConfig::block, StateSource.Definition.CODEC)
+                .required("project_through", PatchySquareConfig::projectThrough, BlockTest.Definition.CODEC)
+                .required("size", PatchySquareConfig::size, IntSource.codec(1, 16))
+                .required("max_projection_height", PatchySquareConfig::maxProjectionHeight, CommonCodecs.NON_NEGATIVE_INT)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return projectedPatchySquare(library, this);
+        }
+    }
+
+    record ColumnsConfig(StateSource.Definition block, BlockTest.Definition continueThrough, BlockTest.Definition canReplace, KeySet<BlockType> cannotPlaceOn, IntProvider clusterReach,
+                         IntProvider columnCount, IntProvider columnReach, IntProvider height) implements Feature.Definition {
+        static final MapCodec<ColumnsConfig> CODEC = RecordCodec.builder(ColumnsConfig.class)
+                .required("block", ColumnsConfig::block, StateSource.Definition.CODEC)
+                .required("continue_through", ColumnsConfig::continueThrough, BlockTest.Definition.CODEC)
+                .required("can_replace", ColumnsConfig::canReplace, BlockTest.Definition.CODEC)
+                .required("cannot_place_on", ColumnsConfig::cannotPlaceOn, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                .required("cluster_reach", ColumnsConfig::clusterReach, IntSource.codec(0, 13))
+                .required("column_count", ColumnsConfig::columnCount, IntSource.codec(1, 150))
+                .required("column_reach", ColumnsConfig::columnReach, IntSource.codec(0, 3))
+                .required("height", ColumnsConfig::height, IntSource.codec(1, 10))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return new SteppedColumns(block.compile(library), continueThrough.compile(library), canReplace.compile(library),
+                    library.blockSet(cannotPlaceOn), IntSource.of(clusterReach), IntSource.of(columnCount), IntSource.of(columnReach),
+                    IntSource.of(height));
+        }
+    }
+
+    record DeltaConfig(BlockData contents, BlockData rim, IntProvider size, IntProvider rimSize) implements Feature.Definition {
+        static final MapCodec<DeltaConfig> CODEC = RecordCodec.builder(DeltaConfig.class)
+                .required("contents", DeltaConfig::contents, BlockStateCodecs.STATE)
+                .required("rim", DeltaConfig::rim, BlockStateCodecs.STATE)
+                .required("size", DeltaConfig::size, IntSource.codec(0, 16))
+                .required("rim_size", DeltaConfig::rimSize, IntSource.codec(0, 16))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return delta(library, this);
+        }
+    }
+
+    record ReplaceBlobsConfig(BlockData target, BlockData state, IntProvider radius) implements Feature.Definition {
+        static final MapCodec<ReplaceBlobsConfig> CODEC = RecordCodec.builder(ReplaceBlobsConfig.class)
+                .required("target", ReplaceBlobsConfig::target, BlockStateCodecs.STATE)
+                .required("state", ReplaceBlobsConfig::state, BlockStateCodecs.STATE)
+                .required("radius", ReplaceBlobsConfig::radius, IntSource.codec(0, 12))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return replaceBlobs(library, this);
+        }
+    }
+
+    record FungusConfig(BlockData validBaseBlock, BlockData stemState, BlockData hatState, BlockData decorState, BlockTest.Definition replaceableBlocks,
+                        boolean planted) implements Feature.Definition {
+        static final MapCodec<FungusConfig> CODEC = RecordCodec.builder(FungusConfig.class)
+                .required("valid_base_block", FungusConfig::validBaseBlock, BlockStateCodecs.STATE)
+                .required("stem_state", FungusConfig::stemState, BlockStateCodecs.STATE)
+                .required("hat_state", FungusConfig::hatState, BlockStateCodecs.STATE)
+                .required("decor_state", FungusConfig::decorState, BlockStateCodecs.STATE)
+                .required("replaceable_blocks", FungusConfig::replaceableBlocks, BlockTest.Definition.CODEC)
+                .field("planted", FungusConfig::planted, Codec.BOOL, false)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return HugeFungus.of(library, this);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SINGLE_BLOCK_PILLAR, PillarConfig.class, PillarConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.RANDOM_NEIGHBOR_SPREAD, NeighborSpreadConfig.class, NeighborSpreadConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.PROJECTED_RANDOM_PATCHY_SQUARE, PatchySquareConfig.class, PatchySquareConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.STEPPED_COLUMN_CLUSTER, ColumnsConfig.class, ColumnsConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.DELTA_FEATURE, DeltaConfig.class, DeltaConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.NETHERRACK_REPLACE_BLOBS, ReplaceBlobsConfig.class, ReplaceBlobsConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.HUGE_FUNGUS, FungusConfig.class, FungusConfig.CODEC));
 
     /**
      * Visits a position, and tells whether something was set there.
@@ -100,12 +223,13 @@ final class NetherKinds {
      * A pillar of one block, growing up or down through the blocks it may replace, each block a draw away from
      * stopping; a feature may cap it.
      */
-    private static Feature singleBlockPillar(final FeatureLibrary library, final JsonObject data) {
-        final StateSource block = library.source(data.get("block"));
-        final BlockTest canReplace = library.test(data.get("can_replace"));
-        final int step = BlockFace.valueOf(data.get("direction").getAsString().toUpperCase(Locale.ROOT)).dy();
-        final float chanceToContinue = data.has("chance_to_continue") ? data.get("chance_to_continue").getAsFloat() : 1.0F;
-        final @Nullable PlacedFeature cap = data.has("cap_feature") ? library.placedFeature(data.get("cap_feature")) : null;
+    private static Feature singleBlockPillar(final FeatureLibrary library, final PillarConfig config) {
+        final StateSource block = config.block().compile(library);
+        final BlockTest canReplace = config.canReplace().compile(library);
+        final int step = config.direction().dy();
+        final float chanceToContinue = config.chanceToContinue();
+        final PlacedReference capFeature = config.capFeature();
+        final @Nullable PlacedFeature cap = capFeature == null ? null : library.placed(capFeature);
         return (region, random, x, y, z) -> {
             int py = y;
             while (canReplace.test(region, x, py, z) && random.nextFloat() < chanceToContinue && !region.isOutsideHeight(py)) {
@@ -124,13 +248,13 @@ final class NetherKinds {
      * Sets a block, then tries to grow more of it around: a spot is kept when it may be replaced and exactly one
      * of its six neighbours is an accepted block.
      */
-    private static Feature randomNeighborSpread(final FeatureLibrary library, final JsonObject data) {
-        final StateSource block = library.source(data.get("block"));
-        final StateFlags.Membership accepted = library.blockSet(data.get("accepted_neighbors"));
-        final BlockTest canReplace = library.test(data.get("can_replace"));
-        final IntSource attempts = IntSource.parse(data.get("attempts"));
-        final IntSource xzOffset = IntSource.parse(data.get("xz_offset"));
-        final IntSource yOffset = IntSource.parse(data.get("y_offset"));
+    private static Feature randomNeighborSpread(final FeatureLibrary library, final NeighborSpreadConfig config) {
+        final StateSource block = config.block().compile(library);
+        final StateFlags.Membership accepted = library.blockSet(config.acceptedNeighbors());
+        final BlockTest canReplace = config.canReplace().compile(library);
+        final IntSource attempts = IntSource.of(config.attempts());
+        final IntSource xzOffset = IntSource.of(config.xzOffset());
+        final IntSource yOffset = IntSource.of(config.yOffset());
         return (region, random, x, y, z) -> {
             region.set(x, y, z, block.pickOrKeep(region, random, x, y, z));
             final int tries = attempts.sample(random);
@@ -164,11 +288,11 @@ final class NetherKinds {
      * A square of blocks, sparser towards its corners, each one dropped through the blocks below it may fall
      * through, a few blocks at most.
      */
-    private static Feature projectedPatchySquare(final FeatureLibrary library, final JsonObject data) {
-        final StateSource block = library.source(data.get("block"));
-        final BlockTest projectThrough = library.test(data.get("project_through"));
-        final IntSource size = IntSource.parse(data.get("size"));
-        final int maxDrop = data.get("max_projection_height").getAsInt();
+    private static Feature projectedPatchySquare(final FeatureLibrary library, final PatchySquareConfig config) {
+        final StateSource block = config.block().compile(library);
+        final BlockTest projectThrough = config.projectThrough().compile(library);
+        final IntSource size = IntSource.of(config.size());
+        final int maxDrop = config.maxProjectionHeight();
         return (region, random, x, y, z) -> {
             final int half = size.sample(random);
             final int bound = half * half + 1;
@@ -202,11 +326,11 @@ final class NetherKinds {
      * neighbours are all solid but the one above, which must be air, takes the rim, and the spot moved by the
      * rim size takes the contents.
      */
-    private static Feature delta(final FeatureLibrary library, final JsonObject data) {
-        final char contents = library.state(data.get("contents"));
-        final char rim = library.state(data.get("rim"));
-        final IntSource size = IntSource.parse(data.get("size"));
-        final IntSource rimSize = IntSource.parse(data.get("rim_size"));
+    private static Feature delta(final FeatureLibrary library, final DeltaConfig config) {
+        final char contents = library.state(config.contents());
+        final char rim = library.state(config.rim());
+        final IntSource size = IntSource.of(config.size());
+        final IntSource rimSize = IntSource.of(config.rimSize());
         final TypedKey<BlockType> contentsBlock = blockOf(library, contents);
         final StateFlags.Membership kept = library.context().states().membership(DELTA_CANNOT_REPLACE);
         return (region, random, x, y, z) -> {
@@ -254,10 +378,10 @@ final class NetherKinds {
      * Replaces the blocks of a target within a lumpy ball, centred on the first target block found going down from
      * the origin.
      */
-    private static Feature replaceBlobs(final FeatureLibrary library, final JsonObject data) {
-        final TypedKey<BlockType> target = blockOf(library, library.state(data.get("target")));
-        final char replacement = library.state(data.get("state"));
-        final IntSource radius = IntSource.parse(data.get("radius"));
+    private static Feature replaceBlobs(final FeatureLibrary library, final ReplaceBlobsConfig config) {
+        final TypedKey<BlockType> target = blockOf(library, library.state(config.target()));
+        final char replacement = library.state(config.state());
+        final IntSource radius = IntSource.of(config.radius());
         return (region, random, x, y, z) -> {
             final StateFlags states = region.states();
             int cy = Math.clamp(y, region.minY() + 1, region.maxY());
@@ -290,13 +414,6 @@ final class NetherKinds {
     private record SteppedColumns(StateSource block, BlockTest continueThrough, BlockTest canReplace,
                                   StateFlags.Membership cannotPlaceOn, IntSource clusterReach, IntSource columnCount,
                                   IntSource columnReach, IntSource height) implements Feature {
-
-        static Feature parse(final FeatureLibrary library, final JsonObject data) {
-            return new SteppedColumns(library.source(data.get("block")), library.test(data.get("continue_through")),
-                    library.test(data.get("can_replace")), library.blockSet(data.get("cannot_place_on")),
-                    IntSource.parse(data.get("cluster_reach")), IntSource.parse(data.get("column_count")),
-                    IntSource.parse(data.get("column_reach")), IntSource.parse(data.get("height")));
-        }
 
         @Override
         public boolean place(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z) {
@@ -396,14 +513,14 @@ final class NetherKinds {
     private record HugeFungus(TypedKey<BlockType> base, char stem, char hat, char decor, BlockTest replaceable,
                               boolean planted, boolean vines, int depth) implements Feature {
 
-        static Feature parse(final FeatureLibrary library, final JsonObject data) {
-            final char hat = library.state(data.get("hat_state"));
-            return new HugeFungus(blockOf(library, library.state(data.get("valid_base_block"))),
-                    library.state(data.get("stem_state")), hat, library.state(data.get("decor_state")),
-                    library.test(data.get("replaceable_blocks")),
-                    data.has("planted") && data.get("planted").getAsBoolean(),
+        static Feature of(final FeatureLibrary library, final FungusConfig config) {
+            final char hat = library.state(config.hatState());
+            return new HugeFungus(blockOf(library, library.state(config.validBaseBlock())),
+                    library.state(config.stemState()), hat, library.state(config.decorState()),
+                    config.replaceableBlocks().compile(library),
+                    config.planted(),
                     library.context().states().is(hat, BlockTypeKeys.NETHER_WART_BLOCK),
-                    library.context().generator().settings().height());
+                    library.context().generator().heights().height());
         }
 
         @Override

@@ -5,11 +5,18 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
 import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.IntProviderTypeKeys;
 import fr.fidorial.world.dimension.IntProvider;
 
 import java.util.List;
 
 public final class IntProviderCodecs {
+
+    public static final MapCodec<IntProvider.Uniform> UNIFORM = RecordCodec.builder(IntProvider.Uniform.class)
+            .required("min_inclusive", IntProvider.Uniform::minInclusive, Codec.INT)
+            .required("max_inclusive", IntProvider.Uniform::maxInclusive, Codec.INT)
+            .buildMap();
 
     public static final Codec<IntProvider> INT_PROVIDER =
             Codec.recursive("fidorial:int_provider", IntProviderCodecs::createCodec);
@@ -23,14 +30,20 @@ public final class IntProviderCodecs {
                 .required("value", IntProvider.Constant::value, Codec.INT)
                 .buildMap();
 
-        final MapCodec<IntProvider.Uniform> uniformCodec = RecordCodec.builder(IntProvider.Uniform.class)
-                .required("min_inclusive", IntProvider.Uniform::minInclusive, Codec.INT)
-                .required("max_inclusive", IntProvider.Uniform::maxInclusive, Codec.INT)
-                .buildMap();
-
         final MapCodec<IntProvider.BiasedToBottom> biasedCodec = RecordCodec.builder(IntProvider.BiasedToBottom.class)
                 .required("min_inclusive", IntProvider.BiasedToBottom::minInclusive, Codec.INT)
                 .required("max_inclusive", IntProvider.BiasedToBottom::maxInclusive, Codec.INT)
+                .buildMap();
+
+        final MapCodec<IntProvider.VeryBiasedToBottom> veryBiasedCodec = RecordCodec.builder(IntProvider.VeryBiasedToBottom.class)
+                .required("min_inclusive", IntProvider.VeryBiasedToBottom::minInclusive, Codec.INT)
+                .required("max_inclusive", IntProvider.VeryBiasedToBottom::maxInclusive, Codec.INT)
+                .buildMap();
+
+        final MapCodec<IntProvider.Trapezoid> trapezoidCodec = RecordCodec.builder(IntProvider.Trapezoid.class)
+                .required("min", IntProvider.Trapezoid::min, Codec.INT)
+                .required("max", IntProvider.Trapezoid::max, Codec.INT)
+                .required("plateau", IntProvider.Trapezoid::plateau, Codec.INT)
                 .buildMap();
 
         final MapCodec<IntProvider.Clamped> clampedCodec = RecordCodec.builder(IntProvider.Clamped.class)
@@ -55,17 +68,15 @@ public final class IntProviderCodecs {
                 .required("distribution", IntProvider.WeightedList::distribution, entryCodec.listOf())
                 .buildMap();
 
-        final Codec<IntProvider> dispatch = DispatchCodecs.<IntProvider>matcher("type", List.of(
-                DispatchCodecs.Variant.of("constant", null, true, IntProvider.Constant.class, constantCodec),
-                DispatchCodecs.Variant.of("uniform", null, true, IntProvider.Uniform.class, uniformCodec),
-                DispatchCodecs.Variant.of(
-                        "biased_to_bottom", null, true, IntProvider.BiasedToBottom.class, biasedCodec),
-                DispatchCodecs.Variant.of("clamped", null, true, IntProvider.Clamped.class, clampedCodec),
-                DispatchCodecs.Variant.of(
-                        "clamped_normal", null, true, IntProvider.ClampedNormal.class, clampedNormalCodec),
-                DispatchCodecs.Variant.of(
-                        "weighted_list", null, true, IntProvider.WeightedList.class, weightedListCodec)
-        )).codec();
+        final Codec<IntProvider> dispatch = DispatchCodecs.byType(ServerRegistryKey.INT_PROVIDER_TYPE, List.of(
+                DispatchCodecs.Typed.of(IntProviderTypeKeys.CONSTANT, IntProvider.Constant.class, constantCodec),
+                DispatchCodecs.Typed.of(IntProviderTypeKeys.UNIFORM, IntProvider.Uniform.class, UNIFORM),
+                DispatchCodecs.Typed.of(IntProviderTypeKeys.BIASED_TO_BOTTOM, IntProvider.BiasedToBottom.class, biasedCodec),
+                DispatchCodecs.Typed.of(IntProviderTypeKeys.VERY_BIASED_TO_BOTTOM, IntProvider.VeryBiasedToBottom.class, veryBiasedCodec),
+                DispatchCodecs.Typed.of(IntProviderTypeKeys.TRAPEZOID, IntProvider.Trapezoid.class, trapezoidCodec),
+                DispatchCodecs.Typed.of(IntProviderTypeKeys.CLAMPED, IntProvider.Clamped.class, clampedCodec),
+                DispatchCodecs.Typed.of(IntProviderTypeKeys.CLAMPED_NORMAL, IntProvider.ClampedNormal.class, clampedNormalCodec),
+                DispatchCodecs.Typed.of(IntProviderTypeKeys.WEIGHTED_LIST, IntProvider.WeightedList.class, weightedListCodec)));
 
         return Codec.either(Codec.INT, dispatch).xmap(
                 either -> either.map(IntProvider.Constant::new, provider -> provider),

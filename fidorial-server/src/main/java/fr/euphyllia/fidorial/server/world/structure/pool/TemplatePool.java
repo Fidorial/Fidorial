@@ -2,30 +2,30 @@ package fr.euphyllia.fidorial.server.world.structure.pool;
 
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.structure.StructureRotation;
-import net.kyori.adventure.key.Key;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class TemplatePool {
 
-    private final Key id;
-    private final Key fallback;
+    private final TypedKey<TemplatePool> id;
+    private final TypedKey<TemplatePool> fallback;
     private final List<PoolElement> templates;
     private volatile int maxSize = -1;
 
-    public TemplatePool(final Key id, final Key fallback, final List<PoolElement> templates) {
+    public TemplatePool(final TypedKey<TemplatePool> id, final TypedKey<TemplatePool> fallback, final List<PoolElement> templates) {
         this.id = id;
         this.fallback = fallback;
         this.templates = List.copyOf(templates);
     }
 
-    public Key id() {
+    public TypedKey<TemplatePool> id() {
         return id;
     }
 
-    public Key fallback() {
+    public TypedKey<TemplatePool> fallback() {
         return fallback;
     }
 

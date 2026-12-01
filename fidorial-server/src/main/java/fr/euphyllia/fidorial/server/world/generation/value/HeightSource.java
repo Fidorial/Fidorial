@@ -1,17 +1,38 @@
 package fr.euphyllia.fidorial.server.world.generation.value;
 
-import com.google.gson.JsonArray;
+import com.google.common.base.Preconditions;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.HeightProviderTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.data.HeightContext;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
+
+import java.util.List;
 
 /**
  * A height drawn from a stream, between two heights resolved against the dimension: uniform, a trapezoid, biased
  * towards the bottom, or a weighted pick among other sources.
  */
-@FunctionalInterface
-public interface HeightSource {
+public sealed interface HeightSource {
+
+    Codec<HeightSource> CODEC = Codec.lazyInitialized(() -> {
+        final Codec<HeightSource> typed = DispatchCodecs.byType(ServerRegistryKey.HEIGHT_PROVIDER_TYPE, List.of(
+                DispatchCodecs.Typed.of(HeightProviderTypeKeys.CONSTANT, Constant.class, Constant.CODEC),
+                DispatchCodecs.Typed.of(HeightProviderTypeKeys.UNIFORM, Uniform.class, Uniform.CODEC),
+                DispatchCodecs.Typed.of(HeightProviderTypeKeys.TRAPEZOID, Trapezoid.class, Trapezoid.CODEC),
+                DispatchCodecs.Typed.of(HeightProviderTypeKeys.BIASED_TO_BOTTOM, BiasedToBottom.class, BiasedToBottom.CODEC),
+                DispatchCodecs.Typed.of(HeightProviderTypeKeys.VERY_BIASED_TO_BOTTOM, VeryBiasedToBottom.class, VeryBiasedToBottom.CODEC),
+                DispatchCodecs.Typed.of(HeightProviderTypeKeys.WEIGHTED_LIST, WeightedList.class, WeightedList.CODEC)));
+        return Codec.either(HeightAnchor.CODEC, typed).xmap(
+                either -> either.map(Constant::new, source -> source),
+                source -> source instanceof Constant(final HeightAnchor value) ? Either.left(value) : Either.right(source));
+    });
 
     int sample(BitRandom random, HeightContext heights);
 
@@ -19,99 +40,133 @@ public interface HeightSource {
      * Reads a height source: a bare height, or an object with a {@code type}.
      */
     static HeightSource parse(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            final int value = element.getAsInt();
-            return (random, heights) -> value;
-        }
-        final JsonObject object = element.getAsJsonObject();
-        if (!object.has("type")) {
-            return (random, heights) -> heights.resolve(object);
-        }
-        final String type = Values.type(object);
-        return switch (type) {
-            case "constant" -> {
-                final JsonElement value = object.get("value");
-                yield (random, heights) -> heights.resolve(value);
-            }
-            case "uniform" -> {
-                final JsonElement low = object.get("min_inclusive");
-                final JsonElement high = object.get("max_inclusive");
-                yield (random, heights) -> {
-                    final int min = heights.resolve(low);
-                    final int max = heights.resolve(high);
-                    return min > max ? min : random.nextInt(max - min + 1) + min;
-                };
-            }
-            case "trapezoid" -> {
-                final JsonElement low = object.get("min_inclusive");
-                final JsonElement high = object.get("max_inclusive");
-                final int plateau = object.has("plateau") ? object.get("plateau").getAsInt() : 0;
-                yield (random, heights) -> {
-                    final int min = heights.resolve(low);
-                    final int max = heights.resolve(high);
-                    if (min > max) {
-                        return min;
-                    }
-                    final int range = max - min;
-                    if (plateau >= range) {
-                        return random.nextInt(max - min + 1) + min;
-                    }
-                    final int plateauStart = (range - plateau) / 2;
-                    final int plateauEnd = range - plateauStart;
-                    return min + random.nextInt(plateauEnd + 1) + random.nextInt(plateauStart + 1);
-                };
-            }
-            case "biased_to_bottom" -> {
-                final JsonElement low = object.get("min_inclusive");
-                final JsonElement high = object.get("max_inclusive");
-                final int inner = object.has("inner") ? object.get("inner").getAsInt() : 1;
-                yield (random, heights) -> {
-                    final int min = heights.resolve(low);
-                    final int max = heights.resolve(high);
-                    if (max - min - inner + 1 <= 0) {
-                        return min;
-                    }
-                    final int limit = random.nextInt(max - min - inner + 1);
-                    return random.nextInt(limit + inner) + min;
-                };
-            }
-            case "very_biased_to_bottom" -> {
-                final JsonElement low = object.get("min_inclusive");
-                final JsonElement high = object.get("max_inclusive");
-                final int inner = object.has("inner") ? object.get("inner").getAsInt() : 1;
-                yield (random, heights) -> {
-                    final int min = heights.resolve(low);
-                    final int max = heights.resolve(high);
-                    if (max - min - inner + 1 <= 0) {
-                        return min;
-                    }
-                    final int upper = between(random, min + inner, max);
-                    final int biased = between(random, min, upper - 1);
-                    return between(random, min, biased - 1 + inner);
-                };
-            }
-            case "weighted_list" -> {
-                final JsonArray distribution = object.getAsJsonArray("distribution");
-                final HeightSource[] sources = new HeightSource[distribution.size()];
-                final int[] weights = new int[distribution.size()];
-                int total = 0;
-                for (int i = 0; i < sources.length; i++) {
-                    final JsonObject entry = distribution.get(i).getAsJsonObject();
-                    sources[i] = parse(entry.get("data"));
-                    weights[i] = entry.get("weight").getAsInt();
-                    total += weights[i];
-                }
-                final int totalWeight = total;
-                yield (random, heights) -> sources[Values.pickWeighted(random, weights, totalWeight)].sample(random, heights);
-            }
-            default -> throw new IllegalArgumentException("Unknown height provider type " + type);
-        };
+        return Values.decode(CODEC, element);
     }
 
-    /**
-     * {@return a draw between two bounds, both included; the lower one without drawing when the range is empty}
-     */
-    private static int between(final BitRandom random, final int min, final int max) {
-        return min >= max ? min : random.nextInt(max - min + 1) + min;
+    record Constant(HeightAnchor value) implements HeightSource {
+        static final MapCodec<Constant> CODEC = RecordCodec.builder(Constant.class)
+                .required("value", Constant::value, HeightAnchor.CODEC)
+                .buildMap();
+
+        @Override
+        public int sample(final BitRandom random, final HeightContext heights) {
+            return value.resolve(heights);
+        }
+    }
+
+    record Uniform(HeightAnchor minInclusive, HeightAnchor maxInclusive) implements HeightSource {
+        static final MapCodec<Uniform> CODEC = RecordCodec.builder(Uniform.class)
+                .required("min_inclusive", Uniform::minInclusive, HeightAnchor.CODEC)
+                .required("max_inclusive", Uniform::maxInclusive, HeightAnchor.CODEC)
+                .buildMap();
+
+        @Override
+        public int sample(final BitRandom random, final HeightContext heights) {
+            final int min = minInclusive.resolve(heights);
+            final int max = maxInclusive.resolve(heights);
+            return min > max ? min : random.nextInt(max - min + 1) + min;
+        }
+    }
+
+    record Trapezoid(HeightAnchor minInclusive, HeightAnchor maxInclusive, int plateau) implements HeightSource {
+        static final MapCodec<Trapezoid> CODEC = RecordCodec.builder(Trapezoid.class)
+                .required("min_inclusive", Trapezoid::minInclusive, HeightAnchor.CODEC)
+                .required("max_inclusive", Trapezoid::maxInclusive, HeightAnchor.CODEC)
+                .field("plateau", Trapezoid::plateau, Codec.INT, 0)
+                .buildMap();
+
+        @Override
+        public int sample(final BitRandom random, final HeightContext heights) {
+            final int min = minInclusive.resolve(heights);
+            final int max = maxInclusive.resolve(heights);
+            if (min > max) {
+                return min;
+            }
+            final int range = max - min;
+            if (plateau >= range) {
+                return random.nextInt(max - min + 1) + min;
+            }
+            final int plateauStart = (range - plateau) / 2;
+            final int plateauEnd = range - plateauStart;
+            return min + random.nextInt(plateauEnd + 1) + random.nextInt(plateauStart + 1);
+        }
+    }
+
+    record BiasedToBottom(HeightAnchor minInclusive, HeightAnchor maxInclusive, int inner) implements HeightSource {
+        static final MapCodec<BiasedToBottom> CODEC = RecordCodec.builder(BiasedToBottom.class)
+                .required("min_inclusive", BiasedToBottom::minInclusive, HeightAnchor.CODEC)
+                .required("max_inclusive", BiasedToBottom::maxInclusive, HeightAnchor.CODEC)
+                .field("inner", BiasedToBottom::inner, CommonCodecs.POSITIVE_INT, 1)
+                .buildMap();
+
+        @Override
+        public int sample(final BitRandom random, final HeightContext heights) {
+            final int min = minInclusive.resolve(heights);
+            final int max = maxInclusive.resolve(heights);
+            if (max - min - inner + 1 <= 0) {
+                return min;
+            }
+            final int limit = random.nextInt(max - min - inner + 1);
+            return random.nextInt(limit + inner) + min;
+        }
+    }
+
+    record VeryBiasedToBottom(HeightAnchor minInclusive, HeightAnchor maxInclusive, int inner) implements HeightSource {
+        static final MapCodec<VeryBiasedToBottom> CODEC = RecordCodec.builder(VeryBiasedToBottom.class)
+                .required("min_inclusive", VeryBiasedToBottom::minInclusive, HeightAnchor.CODEC)
+                .required("max_inclusive", VeryBiasedToBottom::maxInclusive, HeightAnchor.CODEC)
+                .field("inner", VeryBiasedToBottom::inner, CommonCodecs.POSITIVE_INT, 1)
+                .buildMap();
+
+        @Override
+        public int sample(final BitRandom random, final HeightContext heights) {
+            final int min = minInclusive.resolve(heights);
+            final int max = maxInclusive.resolve(heights);
+            if (max - min - inner + 1 <= 0) {
+                return min;
+            }
+            final int upper = random.nextIntInRange(min + inner, max);
+            final int biased = random.nextIntInRange(min, upper - 1);
+            return random.nextIntInRange(min, biased - 1 + inner);
+        }
+    }
+
+    record WeightedList(List<Entry> distribution) implements HeightSource {
+        static final MapCodec<WeightedList> CODEC = RecordCodec.builder(WeightedList.class)
+                .required("distribution", WeightedList::distribution, Entry.CODEC.listOf())
+                .buildMap();
+
+        public WeightedList {
+            distribution = List.copyOf(distribution);
+            Preconditions.checkArgument(distribution.stream().mapToLong(Entry::weight).sum() > 0,
+                    "A weighted list needs an entry with a positive weight");
+        }
+
+        @Override
+        public int sample(final BitRandom random, final HeightContext heights) {
+            int total = 0;
+            for (final Entry entry : distribution) {
+                total += entry.weight();
+            }
+            int selection = random.nextInt(total);
+            for (final Entry entry : distribution) {
+                selection -= entry.weight();
+                if (selection < 0) {
+                    return entry.data().sample(random, heights);
+                }
+            }
+            return distribution.getLast().data().sample(random, heights);
+        }
+
+        public record Entry(HeightSource data, int weight) {
+            static final Codec<Entry> CODEC = RecordCodec.builder(Entry.class)
+                    .required("data", Entry::data, HeightSource.CODEC)
+                    .required("weight", Entry::weight, CommonCodecs.NON_NEGATIVE_INT)
+                    .build();
+
+            public Entry {
+                Preconditions.checkArgument(weight >= 0, "The weight %s must not be negative", weight);
+            }
+        }
     }
 }

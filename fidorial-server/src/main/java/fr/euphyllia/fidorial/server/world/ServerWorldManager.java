@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.configuration.WorldConfiguration;
 import fr.euphyllia.fidorial.server.configuration.WorldConfigurationContainer;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.ChunkGeneratorTypeKeys;
 import fr.euphyllia.fidorial.server.schedulers.LightUpdateDispatcher;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.util.annotations.NeedsToBeRevisited;
@@ -363,7 +364,7 @@ public final class ServerWorldManager implements AutoCloseable {
     public ServerWorld overworld() {
         final ChunkGenerator chunkGenerator = defaultGenerator;
         final ChunkGenerator generator;
-        if ("minecraft:debug".equals(levelData.savedGeneratorType(Dimension.OVERWORLD.id()))) {
+        if (ChunkGeneratorTypeKeys.DEBUG.equals(levelData.savedGeneratorType(Dimension.OVERWORLD.id()))) {
             generator = new DebugChunkGenerator(VanillaDimensionTypes.OVERWORLD, blockStates);
         } else {
             generator = chunkGenerator != null ? chunkGenerator : FlatChunkGenerator.cobblestone(VanillaDimensionTypes.OVERWORLD);

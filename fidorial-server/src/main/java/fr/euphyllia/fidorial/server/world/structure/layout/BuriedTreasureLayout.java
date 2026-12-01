@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.structure.StructureBlocks;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
@@ -9,7 +10,6 @@ import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.block.BlockType;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import org.jspecify.annotations.Nullable;
 
@@ -24,7 +24,6 @@ import java.util.Set;
 public final class BuriedTreasureLayout implements StructureLayout {
 
     private static final int OFFSET = 9;
-    private static final Key LOOT = Key.key("chests/buried_treasure");
     /**
      * The blocks the chest rests on: the sandstone under the sand of beaches, or the stone under the sea floor.
      */
@@ -59,7 +58,7 @@ public final class BuriedTreasureLayout implements StructureLayout {
         if (chest == null || sand == null) {
             return null;
         }
-        final CompoundBinaryTag loot = Markers.lootData(LOOT, context.random());
+        final CompoundBinaryTag loot = Markers.lootData(LootTableKeys.CHESTS_BURIED_TREASURE, context.random());
         final int y = chestY;
         final Box box = new Box(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1);
         return new Plan(x, y, z, List.of(new DecorationPiece(box, (target, view) -> {

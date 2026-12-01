@@ -5,8 +5,22 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.euphyllia.fidorial.server.datapack.DatapackContents;
 import fr.euphyllia.fidorial.server.datapack.TagFile;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.PoolAliasBindingType;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.StructurePlacementType;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.StructurePoolElementType;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.StructureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.PoolAliasBindingTypeKeys;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.ProcessorListKeys;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.StructurePlacementTypeKeys;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.StructurePoolElementTypeKeys;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.StructureTypeKeys;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.TemplatePoolKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
+import fr.euphyllia.fidorial.server.world.generation.feature.PlacedFeature;
+import fr.euphyllia.fidorial.server.world.generation.value.HeightAnchor;
+import fr.euphyllia.fidorial.server.world.generation.value.HeightSource;
 import fr.euphyllia.fidorial.server.world.structure.layout.LayoutParser;
 import fr.euphyllia.fidorial.server.world.structure.layout.StructureLayout;
 import fr.euphyllia.fidorial.server.world.structure.layout.TemplateStructure;
@@ -20,7 +34,6 @@ import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorParser;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
 import fr.euphyllia.fidorial.server.world.structure.template.TemplateParser;
-import fr.euphyllia.fidorial.server.world.structure.worldgen.HeightProvider;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.JigsawStructure;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.PoolAliasBinding;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.StructureDefinition;
@@ -55,20 +68,6 @@ public final class StructureRegistry implements TemplateSource {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(StructureRegistry.class);
 
-    /**
-     * The structure type built from jigsaw pools, the other ones are {@linkplain LayoutParser laid out}.
-     */
-    private static final Key JIGSAW_STRUCTURE = Key.key("jigsaw");
-    private static final Key SINGLE_POOL_ELEMENT = Key.key("single_pool_element");
-    private static final Key LEGACY_SINGLE_POOL_ELEMENT = Key.key("legacy_single_pool_element");
-    private static final Key LIST_POOL_ELEMENT = Key.key("list_pool_element");
-    private static final Key FEATURE_POOL_ELEMENT = Key.key("feature_pool_element");
-    private static final Key EMPTY_POOL_ELEMENT = Key.key("empty_pool_element");
-    private static final Key DIRECT_ALIAS = Key.key("direct");
-    private static final Key RANDOM_ALIAS = Key.key("random");
-    private static final Key RANDOM_GROUP_ALIAS = Key.key("random_group");
-    private static final Key RANDOM_SPREAD = Key.key("random_spread");
-    private static final Key CONCENTRIC_RINGS = Key.key("concentric_rings");
 
     private final DatapackContents contents;
     private final BlockValidator validator;
@@ -76,10 +75,10 @@ public final class StructureRegistry implements TemplateSource {
     private final Map<Key, Set<Key>> biomeTags = new ConcurrentHashMap<>();
     private final Map<Key, Set<Key>> blockTags = new ConcurrentHashMap<>();
     private final Map<Key, Optional<StructureTemplateImpl>> templates = new ConcurrentHashMap<>();
-    private final Map<Key, ProcessorList> processorLists = new LinkedHashMap<>();
+    private final Map<TypedKey<ProcessorList>, ProcessorList> processorLists = new LinkedHashMap<>();
     private final Map<Key, BlockReplacementTable> replacementTables = new LinkedHashMap<>();
     private final Set<Key> missingReplacementTables = ConcurrentHashMap.newKeySet();
-    private final Map<Key, TemplatePool> pools = new LinkedHashMap<>();
+    private final Map<TypedKey<TemplatePool>, TemplatePool> pools = new LinkedHashMap<>();
     private final Map<Key, StructureDefinition> structures = new LinkedHashMap<>();
     private final List<StructureSet> sets = new ArrayList<>();
     private final Map<Key, StructureSet> setsById = new LinkedHashMap<>();
@@ -111,15 +110,17 @@ public final class StructureRegistry implements TemplateSource {
             }
         }
 
-        processorLists.put(Keys.EMPTY, ProcessorList.EMPTY);
+        processorLists.put(ProcessorListKeys.EMPTY, ProcessorList.EMPTY);
         for (final Map.Entry<Key, JsonElement> entry : contents.processorLists().entrySet()) {
-            processorLists.put(entry.getKey(), processorParser.parseList(entry.getValue(), entry.getKey().asString()));
+            processorLists.put(TypedKey.withRegistry(ServerRegistryKey.PROCESSOR_LIST, entry.getKey()),
+                    processorParser.parseList(entry.getValue(), entry.getKey().asString()));
         }
 
-        pools.put(Keys.EMPTY, new TemplatePool(Keys.EMPTY, Keys.EMPTY, List.of()));
+        pools.put(TemplatePoolKeys.EMPTY, new TemplatePool(TemplatePoolKeys.EMPTY, TemplatePoolKeys.EMPTY, List.of()));
         for (final Map.Entry<Key, JsonElement> entry : contents.templatePools().entrySet()) {
             try {
-                pools.put(entry.getKey(), parsePool(entry.getKey(), entry.getValue().getAsJsonObject()));
+                final TypedKey<TemplatePool> id = TypedKey.withRegistry(ServerRegistryKey.TEMPLATE_POOL, entry.getKey());
+                pools.put(id, parsePool(id, entry.getValue().getAsJsonObject()));
             } catch (final RuntimeException invalid) {
                 problems.warn("Template pool " + entry.getKey().asString() + " is invalid: " + invalid.getMessage());
             }
@@ -129,14 +130,15 @@ public final class StructureRegistry implements TemplateSource {
         for (final Map.Entry<Key, JsonElement> entry : contents.structures().entrySet()) {
             try {
                 final JsonObject object = entry.getValue().getAsJsonObject();
-                final Key type = Keys.type(string(object, "type", ""), null);
-                if (type.equals(JIGSAW_STRUCTURE)) {
+                final TypedKey<StructureType> type = Keys.require(ServerRegistryKey.STRUCTURE_TYPE,
+                        string(object, "type", ""));
+                if (type.equals(StructureTypeKeys.JIGSAW)) {
                     structures.put(entry.getKey(), parseStructure(entry.getKey(), object));
                     continue;
                 }
                 final StructureLayout layout = LayoutParser.parse(type, object);
                 if (layout == null) {
-                    unsupported.add(entry.getKey().asString() + " (" + type.asString() + ")");
+                    unsupported.add(entry.getKey().asString() + " (" + type.key().asString() + ")");
                     continue;
                 }
                 structures.put(entry.getKey(), new TemplateStructure(entry.getKey(), biomeSet(object.get("biomes")),
@@ -147,11 +149,11 @@ public final class StructureRegistry implements TemplateSource {
         }
         if (!unsupported.isEmpty()) {
             final Set<String> generated = new TreeSet<>();
-            for (final Key type : LayoutParser.TYPES) {
-                generated.add(type.asString());
+            for (final TypedKey<StructureType> type : LayoutParser.TYPES) {
+                generated.add(type.key().asString());
             }
             LOGGER.warn("[datapacks] Structure types without a layout in Fidorial ({} and {} are generated); skipped: {}",
-                    JIGSAW_STRUCTURE.asString(), String.join(", ", generated), String.join(", ", unsupported));
+                    StructureTypeKeys.JIGSAW.key().asString(), String.join(", ", generated), String.join(", ", unsupported));
         }
 
         final List<Map.Entry<Key, JsonElement>> setEntries = new ArrayList<>(contents.structureSets().entrySet());
@@ -160,9 +162,9 @@ public final class StructureRegistry implements TemplateSource {
             try {
                 final StructureSet set = parseSet(entry.getKey(), entry.getValue().getAsJsonObject());
                 setsById.put(set.id(), set);
-                if (set.placement() instanceof final StructurePlacement.Unsupported placement) {
+                if (set.placement() instanceof StructurePlacement.Unsupported(final TypedKey<StructurePlacementType> type)) {
                     problems.warn("Structure set " + set.id().asString() + " uses an unsupported placement ("
-                            + placement.type().asString() + "), it is not generated");
+                            + type.key().asString() + "), it is not generated");
                     continue;
                 }
                 final List<StructureSet.Entry> usable = new ArrayList<>();
@@ -180,8 +182,8 @@ public final class StructureRegistry implements TemplateSource {
         }
     }
 
-    private TemplatePool parsePool(final Key id, final JsonObject object) {
-        final Key fallback = Keys.parseOr(string(object, "fallback", ""), Keys.EMPTY);
+    private TemplatePool parsePool(final TypedKey<TemplatePool> id, final JsonObject object) {
+        final TypedKey<TemplatePool> fallback = poolOrEmpty(object, "fallback");
         final List<PoolElement> expanded = new ArrayList<>();
         final JsonArray elements = object.has("elements") ? object.getAsJsonArray("elements") : new JsonArray();
         for (final JsonElement element : elements) {
@@ -198,23 +200,24 @@ public final class StructureRegistry implements TemplateSource {
         return new TemplatePool(id, fallback, expanded);
     }
 
-    private @Nullable PoolElement parseElement(final JsonObject object, final Key pool, final @Nullable Projection forced) {
-        final Key type = Keys.type(string(object, "element_type", ""), SINGLE_POOL_ELEMENT);
+    private @Nullable PoolElement parseElement(final JsonObject object, final TypedKey<TemplatePool> pool, final @Nullable Projection forced) {
+        final TypedKey<StructurePoolElementType> type = Keys.require(ServerRegistryKey.STRUCTURE_POOL_ELEMENT,
+                string(object, "element_type", ""));
         final Projection projection = forced != null ? forced : Projection.byName(string(object, "projection", "rigid"));
         if (object.has("corner_constraint")) {
-            problems.warn("Pool " + pool.asString() + " has an element with a corner_constraint: density functions are"
+            problems.warn("Pool " + pool.key().asString() + " has an element with a corner_constraint: density functions are"
                     + " not evaluated, it is placed without the check");
         }
-        if (type.equals(SINGLE_POOL_ELEMENT) || type.equals(LEGACY_SINGLE_POOL_ELEMENT)) {
+        if (type.equals(StructurePoolElementTypeKeys.SINGLE_POOL_ELEMENT) || type.equals(StructurePoolElementTypeKeys.LEGACY_SINGLE_POOL_ELEMENT)) {
             final Key location = Keys.parse(string(object, "location", ""));
             if (location == null) {
-                problems.warn("An element of pool " + pool.asString() + " has no valid location");
+                problems.warn("An element of pool " + pool.key().asString() + " has no valid location");
                 return null;
             }
             return new PoolElement.Single(location, processorRef(object.get("processors"), pool), projection,
-                    type.equals(LEGACY_SINGLE_POOL_ELEMENT));
+                    type.equals(StructurePoolElementTypeKeys.LEGACY_SINGLE_POOL_ELEMENT));
         }
-        if (type.equals(LIST_POOL_ELEMENT)) {
+        if (type.equals(StructurePoolElementTypeKeys.LIST_POOL_ELEMENT)) {
             final List<PoolElement> children = new ArrayList<>();
             for (final JsonElement child : object.getAsJsonArray("elements")) {
                 final PoolElement parsed = parseElement(child.getAsJsonObject(), pool, projection);
@@ -224,33 +227,35 @@ public final class StructureRegistry implements TemplateSource {
             }
             return new PoolElement.ListOf(children, projection);
         }
-        if (type.equals(FEATURE_POOL_ELEMENT)) {
-            return new PoolElement.Feature(Keys.parseOr(string(object, "feature", ""), Keys.EMPTY), projection);
+        if (type.equals(StructurePoolElementTypeKeys.FEATURE_POOL_ELEMENT)) {
+            final TypedKey<PlacedFeature> feature = Keys.parse(ServerRegistryKey.PLACED_FEATURE, string(object, "feature", ""));
+            if (feature == null) {
+                problems.warn("A feature element of pool " + pool.key().asString() + " has no valid feature");
+                return null;
+            }
+            return new PoolElement.Feature(feature, projection);
         }
-        if (type.equals(EMPTY_POOL_ELEMENT)) {
+        if (type.equals(StructurePoolElementTypeKeys.EMPTY_POOL_ELEMENT)) {
             return PoolElement.Empty.INSTANCE;
         }
-        problems.warn("Pool element type " + type.asString() + " (pool " + pool.asString() + ") is not supported");
+        problems.warn("Pool element type " + type.key().asString() + " (pool " + pool.key().asString() + ") is not supported");
         return null;
     }
 
-    private ProcessorRef processorRef(final @Nullable JsonElement element, final Key pool) {
+    private ProcessorRef processorRef(final @Nullable JsonElement element, final TypedKey<TemplatePool> pool) {
         if (element == null || element.isJsonNull()) {
             return ProcessorRef.EMPTY;
         }
         if (element.isJsonPrimitive()) {
-            final Key id = Keys.parse(element.getAsString());
+            final TypedKey<ProcessorList> id = Keys.parse(ServerRegistryKey.PROCESSOR_LIST, element.getAsString());
             return id == null ? ProcessorRef.EMPTY : new ProcessorRef(id, null);
         }
-        return new ProcessorRef(null, processorParser.parseList(element, "pool " + pool.asString()));
+        return new ProcessorRef(null, processorParser.parseList(element, "pool " + pool.key().asString()));
     }
 
     private JigsawStructure parseStructure(final Key id, final JsonObject object) {
         final Set<TypedKey<BiomeDefinition>> biomes = biomeSet(object.get("biomes"));
-        final Key startPool = Keys.parse(string(object, "start_pool", ""));
-        if (startPool == null) {
-            throw new IllegalArgumentException("missing start_pool");
-        }
+        final TypedKey<TemplatePool> startPool = Keys.require(ServerRegistryKey.TEMPLATE_POOL, string(object, "start_pool", ""));
         final JsonElement maxDistance = object.get("max_distance_from_center");
         int horizontal = 80;
         int vertical = 80;
@@ -286,7 +291,7 @@ public final class StructureRegistry implements TemplateSource {
                 startPool,
                 Keys.parse(string(object, "start_jigsaw_name", "")),
                 Math.clamp(object.has("size") ? object.get("size").getAsInt() : 1, 0, 20),
-                object.has("start_height") ? HeightProvider.parse(object.get("start_height")) : (random, minY, height) -> 0,
+                object.has("start_height") ? HeightSource.parse(object.get("start_height")) : new HeightSource.Constant(new HeightAnchor.Absolute(0)),
                 object.has("project_start_to_heightmap")
                         ? Heightmap.byName(object.get("project_start_to_heightmap").getAsString(), Heightmap.WORLD_SURFACE_WG)
                         : null,
@@ -301,22 +306,21 @@ public final class StructureRegistry implements TemplateSource {
     }
 
     private @Nullable PoolAliasBinding aliasBinding(final JsonObject object) {
-        final Key type = Keys.type(string(object, "type", ""), DIRECT_ALIAS);
-        if (type.equals(DIRECT_ALIAS)) {
-            return new PoolAliasBinding.Direct(
-                    Keys.parseOr(string(object, "alias", ""), Keys.EMPTY),
-                    Keys.parseOr(string(object, "target", ""), Keys.EMPTY));
+        final TypedKey<PoolAliasBindingType> type = Keys.require(ServerRegistryKey.POOL_ALIAS_BINDING,
+                string(object, "type", ""));
+        if (type.equals(PoolAliasBindingTypeKeys.DIRECT)) {
+            return new PoolAliasBinding.Direct(poolOrEmpty(object, "alias"), poolOrEmpty(object, "target"));
         }
-        if (type.equals(RANDOM_ALIAS)) {
-            final List<Key> targets = new ArrayList<>();
+        if (type.equals(PoolAliasBindingTypeKeys.RANDOM)) {
+            final List<TypedKey<TemplatePool>> targets = new ArrayList<>();
             final List<Integer> weights = new ArrayList<>();
             for (final JsonElement target : object.getAsJsonArray("targets")) {
-                targets.add(Keys.parseOr(string(target.getAsJsonObject(), "data", ""), Keys.EMPTY));
+                targets.add(poolOrEmpty(target.getAsJsonObject(), "data"));
                 weights.add(target.getAsJsonObject().get("weight").getAsInt());
             }
-            return new PoolAliasBinding.RandomTarget(Keys.parseOr(string(object, "alias", ""), Keys.EMPTY), targets, weights);
+            return new PoolAliasBinding.RandomTarget(poolOrEmpty(object, "alias"), targets, weights);
         }
-        if (type.equals(RANDOM_GROUP_ALIAS)) {
+        if (type.equals(PoolAliasBindingTypeKeys.RANDOM_GROUP)) {
             final List<List<PoolAliasBinding>> groups = new ArrayList<>();
             final List<Integer> weights = new ArrayList<>();
             for (final JsonElement group : object.getAsJsonArray("groups")) {
@@ -352,9 +356,10 @@ public final class StructureRegistry implements TemplateSource {
             }
         }
         final JsonObject placement = object.getAsJsonObject("placement");
-        final Key type = Keys.type(string(placement, "type", ""), null);
+        final TypedKey<StructurePlacementType> type = Keys.require(ServerRegistryKey.STRUCTURE_PLACEMENT,
+                string(placement, "type", ""));
         final StructurePlacement parsed;
-        if (type.equals(RANDOM_SPREAD)) {
+        if (type.equals(StructurePlacementTypeKeys.RANDOM_SPREAD)) {
             final int spacing = placement.get("spacing").getAsInt();
             final int separation = placement.get("separation").getAsInt();
             if (spacing <= separation) {
@@ -376,7 +381,7 @@ public final class StructureRegistry implements TemplateSource {
                     StructurePlacement.FrequencyReduction.byName(string(placement, "frequency_reduction_method", "default")),
                     exclusionSet,
                     exclusionChunks);
-        } else if (type.equals(CONCENTRIC_RINGS)) {
+        } else if (type.equals(StructurePlacementTypeKeys.CONCENTRIC_RINGS)) {
             parsed = new StructurePlacement.ConcentricRings(
                     placement.get("distance").getAsInt(),
                     placement.get("spread").getAsInt(),
@@ -406,18 +411,19 @@ public final class StructureRegistry implements TemplateSource {
             if (tag == null) {
                 return Set.of();
             }
-            final Set<TypedKey<BiomeDefinition>> members = new HashSet<>();
-            for (final Key member : biomeTag(tag)) {
-                members.add(TypedKey.withRegistry(RegistryKey.BIOME, member));
-            }
-            return members;
+            return biomeTag(TagKey.withRegistry(RegistryKey.BIOME, tag));
         }
         final Key key = Keys.parse(raw);
         return key == null ? Set.of() : Set.of(TypedKey.withRegistry(RegistryKey.BIOME, key));
     }
 
-    public Set<Key> biomeTag(final Key tag) {
-        return resolveTag(contents.tags("worldgen/biome"), biomeTags, tag, new HashSet<>(), "biome");
+    public Set<TypedKey<BiomeDefinition>> biomeTag(final TagKey<BiomeDefinition> tag) {
+        final Set<TypedKey<BiomeDefinition>> members = new HashSet<>();
+        final Set<Key> resolved = resolveTag(contents.tags("worldgen/biome"), biomeTags, tag.key(), new HashSet<>(), "biome");
+        for (final Key member : resolved) {
+            members.add(TypedKey.withRegistry(RegistryKey.BIOME, member));
+        }
+        return members;
     }
 
     /**
@@ -538,20 +544,20 @@ public final class StructureRegistry implements TemplateSource {
         if (ref.inline() != null) {
             return ref.inline();
         }
-        final Key id = ref.id();
+        final TypedKey<ProcessorList> id = ref.id();
         if (id == null) {
             return ProcessorList.EMPTY;
         }
         final ProcessorList list = processorLists.get(id);
         if (list == null) {
-            problems.warn("Processor list " + id.asString() + " is not provided by any datapack; no processor is applied");
+            problems.warn("Processor list " + id.key().asString() + " is not provided by any datapack; no processor is applied");
             return ProcessorList.EMPTY;
         }
         return list;
     }
 
     @Override
-    public @Nullable TemplatePool pool(final Key key) {
+    public @Nullable TemplatePool pool(final TypedKey<TemplatePool> key) {
         return pools.get(key);
     }
 
@@ -592,6 +598,10 @@ public final class StructureRegistry implements TemplateSource {
 
     public DataProblems problems() {
         return problems;
+    }
+
+    private static TypedKey<TemplatePool> poolOrEmpty(final JsonObject object, final String member) {
+        return Keys.parseOr(ServerRegistryKey.TEMPLATE_POOL, string(object, member, ""), TemplatePoolKeys.EMPTY);
     }
 
     private static String string(final JsonObject object, final String member, final String fallback) {

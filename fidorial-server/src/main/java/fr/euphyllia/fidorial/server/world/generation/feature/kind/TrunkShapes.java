@@ -1,13 +1,24 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
+import fr.euphyllia.fidorial.server.codecs.api.world.IntProviderCodecs;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.TrunkPlacerTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateFlags;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
 import fr.euphyllia.fidorial.server.world.generation.value.Trig;
-import fr.euphyllia.fidorial.server.world.generation.value.Values;
+import fr.fidorial.registry.KeySet;
+import fr.fidorial.registry.RegistryKey;
+import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.block.data.Orientable;
+import fr.fidorial.world.dimension.IntProvider;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,22 +33,122 @@ final class TrunkShapes {
     }
 
     /**
+     * How tall a trunk grows: a base height plus two random parts.
+     */
+    record Height(int baseHeight, int heightRandA, int heightRandB) {
+        static final MapCodec<Height> CODEC = RecordCodec.builder(Height.class)
+                .required("base_height", Height::baseHeight, Codec.intRange(0, 32))
+                .required("height_rand_a", Height::heightRandA, Codec.intRange(0, 24))
+                .required("height_rand_b", Height::heightRandB, Codec.intRange(0, 24))
+                .buildMap();
+
+        int sample(final BitRandom random) {
+            return baseHeight + random.nextInt(heightRandA + 1) + random.nextInt(heightRandB + 1);
+        }
+    }
+
+    /**
+     * A trunk, as the data describes it.
+     */
+    sealed interface Definition {
+
+        Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.TRUNK_PLACER_TYPE, List.of(
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.STRAIGHT_TRUNK_PLACER, Straight.class, Straight.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.FORKING_TRUNK_PLACER, Forking.class, Forking.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.GIANT_TRUNK_PLACER, Giant.class, Giant.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.MEGA_JUNGLE_TRUNK_PLACER, MegaJungle.class, MegaJungle.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.DARK_OAK_TRUNK_PLACER, DarkOak.class, DarkOak.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.FANCY_TRUNK_PLACER, Fancy.class, Fancy.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.BENDING_TRUNK_PLACER, Bending.class, Bending.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.UPWARDS_BRANCHING_TRUNK_PLACER, UpwardsBranching.class, UpwardsBranching.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.CHERRY_TRUNK_PLACER, Cherry.class, Cherry.CODEC),
+                DispatchCodecs.Typed.of(TrunkPlacerTypeKeys.POPLAR_TRUNK_PLACER, Poplar.class, Poplar.CODEC))));
+
+        Height height();
+
+        record Straight(Height height, IntProvider trunkWidth) implements Definition {
+            static final MapCodec<Straight> CODEC = RecordCodec.builder(Straight.class)
+                    .inline(Straight::height, Height.CODEC)
+                    .field("trunk_width", Straight::trunkWidth, IntSource.codec(1, Integer.MAX_VALUE), new IntProvider.Constant(1))
+                    .buildMap();
+        }
+
+        record Forking(Height height) implements Definition {
+            static final MapCodec<Forking> CODEC = RecordCodec.builder(Forking.class).inline(Forking::height, Height.CODEC).buildMap();
+        }
+
+        record Giant(Height height) implements Definition {
+            static final MapCodec<Giant> CODEC = RecordCodec.builder(Giant.class).inline(Giant::height, Height.CODEC).buildMap();
+        }
+
+        record MegaJungle(Height height) implements Definition {
+            static final MapCodec<MegaJungle> CODEC = RecordCodec.builder(MegaJungle.class).inline(MegaJungle::height, Height.CODEC).buildMap();
+        }
+
+        record DarkOak(Height height) implements Definition {
+            static final MapCodec<DarkOak> CODEC = RecordCodec.builder(DarkOak.class).inline(DarkOak::height, Height.CODEC).buildMap();
+        }
+
+        record Fancy(Height height) implements Definition {
+            static final MapCodec<Fancy> CODEC = RecordCodec.builder(Fancy.class).inline(Fancy::height, Height.CODEC).buildMap();
+        }
+
+        record Bending(Height height, int minHeightForLeaves, IntProvider bendLength) implements Definition {
+            static final MapCodec<Bending> CODEC = RecordCodec.builder(Bending.class)
+                    .inline(Bending::height, Height.CODEC)
+                    .field("min_height_for_leaves", Bending::minHeightForLeaves, CommonCodecs.POSITIVE_INT, 1)
+                    .required("bend_length", Bending::bendLength, IntSource.codec(1, 64))
+                    .buildMap();
+        }
+
+        record UpwardsBranching(Height height, IntProvider extraBranchSteps, float placeBranchPerLogProbability,
+                                IntProvider extraBranchLength, KeySet<BlockType> canGrowThrough) implements Definition {
+            static final MapCodec<UpwardsBranching> CODEC = RecordCodec.builder(UpwardsBranching.class)
+                    .inline(UpwardsBranching::height, Height.CODEC)
+                    .required("extra_branch_steps", UpwardsBranching::extraBranchSteps, IntSource.codec(1, Integer.MAX_VALUE))
+                    .required("place_branch_per_log_probability", UpwardsBranching::placeBranchPerLogProbability, Codec.floatRange(0.0F, 1.0F))
+                    .required("extra_branch_length", UpwardsBranching::extraBranchLength, IntSource.codec(0, Integer.MAX_VALUE))
+                    .required("can_grow_through", UpwardsBranching::canGrowThrough, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                    .buildMap();
+        }
+
+        record Cherry(Height height, IntProvider branchCount, IntProvider branchHorizontalLength, IntProvider.Uniform branchStartOffsetFromTop,
+                      IntProvider branchEndOffsetFromTop) implements Definition {
+            private static final Codec<IntProvider.Uniform> BRANCH_START = IntProviderCodecs.UNIFORM.codec().validate(CommonCodecs.check(
+                    start -> start.minInclusive() >= -16 && start.maxInclusive() <= 0 && start.maxInclusive() > start.minInclusive(),
+                    start -> "Expected a range of at least 2 values within [-16, 0], got " + start));
+
+            static final MapCodec<Cherry> CODEC = RecordCodec.builder(Cherry.class)
+                    .inline(Cherry::height, Height.CODEC)
+                    .required("branch_count", Cherry::branchCount, IntSource.codec(1, 3))
+                    .required("branch_horizontal_length", Cherry::branchHorizontalLength, IntSource.codec(2, 16))
+                    .required("branch_start_offset_from_top", Cherry::branchStartOffsetFromTop, BRANCH_START)
+                    .required("branch_end_offset_from_top", Cherry::branchEndOffsetFromTop, IntSource.codec(-16, 16))
+                    .buildMap();
+        }
+
+        record Poplar(Height height, IntProvider trunkHeightAboveBranches, IntProvider branchAmount) implements Definition {
+            static final MapCodec<Poplar> CODEC = RecordCodec.builder(Poplar.class)
+                    .inline(Poplar::height, Height.CODEC)
+                    .required("trunk_height_above_branches", Poplar::trunkHeightAboveBranches, IntSource.codec(0, 8))
+                    .required("branch_amount", Poplar::branchAmount, IntSource.codec(1, 4))
+                    .buildMap();
+        }
+    }
+
+    /**
      * A kind of trunk.
      */
     abstract static class Shape {
 
-        private final int baseHeight;
-        private final int randomA;
-        private final int randomB;
+        private final Height height;
 
-        Shape(final JsonObject data) {
-            this.baseHeight = data.get("base_height").getAsInt();
-            this.randomA = data.get("height_rand_a").getAsInt();
-            this.randomB = data.get("height_rand_b").getAsInt();
+        Shape(final Height height) {
+            this.height = height;
         }
 
         int height(final BitRandom random) {
-            return baseHeight + random.nextInt(randomA + 1) + random.nextInt(randomB + 1);
+            return height.sample(random);
         }
 
         abstract List<Trees.Attachment> place(Trees.Build build, int treeHeight, int x, int y, int z);
@@ -57,22 +168,20 @@ final class TrunkShapes {
         }
     }
 
-    static Shape parse(final FeatureLibrary library, final JsonObject data) {
-        return switch (Values.type(data)) {
-            case "straight_trunk_placer" -> new Straight(data);
-            case "forking_trunk_placer" -> new Forking(data);
-            case "giant_trunk_placer" -> new Giant(data);
-            case "mega_jungle_trunk_placer" -> new MegaJungle(data);
-            case "dark_oak_trunk_placer" -> new DarkOak(data);
-            case "fancy_trunk_placer" -> new Fancy(data);
-            case "bending_trunk_placer" -> new Bending(data);
-            case "upwards_branching_trunk_placer" -> new UpwardsBranching(library, data);
-            case "cherry_trunk_placer" -> new Cherry(data);
-            case "poplar_trunk_placer" -> new Poplar(data);
-            default -> {
-                library.unsupported("trunk placer", Values.type(data));
-                yield new Straight(data);
-            }
+    static Shape of(final Definition definition, final FeatureLibrary library) {
+        return switch (definition) {
+            case Definition.Straight(final Height height, final IntProvider width) -> new Straight(height, IntSource.of(width));
+            case Definition.Forking(final Height height) -> new Forking(height);
+            case Definition.Giant(final Height height) -> new Giant(height);
+            case Definition.MegaJungle(final Height height) -> new MegaJungle(height);
+            case Definition.DarkOak(final Height height) -> new DarkOak(height);
+            case Definition.Fancy(final Height height) -> new Fancy(height);
+            case Definition.Bending(final Height height, final int minHeightForLeaves, final IntProvider bendLength) ->
+                    new Bending(height, minHeightForLeaves, IntSource.of(bendLength));
+            case final Definition.UpwardsBranching branching -> new UpwardsBranching(branching, library.blockSet(branching.canGrowThrough()));
+            case final Definition.Cherry cherry -> new Cherry(cherry);
+            case Definition.Poplar(final Height height, final IntProvider aboveBranches, final IntProvider branchAmount) ->
+                    new Poplar(height, IntSource.of(aboveBranches), IntSource.of(branchAmount));
         };
     }
 
@@ -80,9 +189,9 @@ final class TrunkShapes {
 
         private final IntSource width;
 
-        Straight(final JsonObject data) {
-            super(data);
-            this.width = data.has("trunk_width") ? IntSource.parse(data.get("trunk_width")) : IntSource.constant(1);
+        Straight(final Height height, final IntSource width) {
+            super(height);
+            this.width = width;
         }
 
         @Override
@@ -112,8 +221,8 @@ final class TrunkShapes {
 
     private static final class Forking extends Shape {
 
-        Forking(final JsonObject data) {
-            super(data);
+        Forking(final Height height) {
+            super(height);
         }
 
         @Override
@@ -169,8 +278,8 @@ final class TrunkShapes {
 
     private static class Giant extends Shape {
 
-        Giant(final JsonObject data) {
-            super(data);
+        Giant(final Height height) {
+            super(height);
         }
 
         @Override
@@ -193,8 +302,8 @@ final class TrunkShapes {
 
     private static final class MegaJungle extends Giant {
 
-        MegaJungle(final JsonObject data) {
-            super(data);
+        MegaJungle(final Height height) {
+            super(height);
         }
 
         @Override
@@ -219,8 +328,8 @@ final class TrunkShapes {
 
     private static final class DarkOak extends Shape {
 
-        DarkOak(final JsonObject data) {
-            super(data);
+        DarkOak(final Height height) {
+            super(height);
         }
 
         @Override
@@ -275,8 +384,8 @@ final class TrunkShapes {
         private record Cluster(int x, int y, int z, int branchBase) {
         }
 
-        Fancy(final JsonObject data) {
-            super(data);
+        Fancy(final Height height) {
+            super(height);
         }
 
         @Override
@@ -393,10 +502,10 @@ final class TrunkShapes {
         private final int minHeightForLeaves;
         private final IntSource bendLength;
 
-        Bending(final JsonObject data) {
-            super(data);
-            this.minHeightForLeaves = Trees.integer(data, "min_height_for_leaves", 1);
-            this.bendLength = IntSource.parse(data.get("bend_length"));
+        Bending(final Height height, final int minHeightForLeaves, final IntSource bendLength) {
+            super(height);
+            this.minHeightForLeaves = minHeightForLeaves;
+            this.bendLength = bendLength;
         }
 
         @Override
@@ -442,12 +551,12 @@ final class TrunkShapes {
         private final IntSource extraLength;
         private final StateFlags.Membership growThrough;
 
-        UpwardsBranching(final FeatureLibrary library, final JsonObject data) {
-            super(data);
-            this.extraSteps = IntSource.parse(data.get("extra_branch_steps"));
-            this.branchChance = data.get("place_branch_per_log_probability").getAsFloat();
-            this.extraLength = IntSource.parse(data.get("extra_branch_length"));
-            this.growThrough = library.blockSet(data.get("can_grow_through"));
+        UpwardsBranching(final Definition.UpwardsBranching definition, final StateFlags.Membership growThrough) {
+            super(definition.height());
+            this.extraSteps = IntSource.of(definition.extraBranchSteps());
+            this.branchChance = definition.placeBranchPerLogProbability();
+            this.extraLength = IntSource.of(definition.extraBranchLength());
+            this.growThrough = growThrough;
         }
 
         @Override
@@ -507,14 +616,13 @@ final class TrunkShapes {
         private final int startMax;
         private final IntSource branchEnd;
 
-        Cherry(final JsonObject data) {
-            super(data);
-            this.branchCount = IntSource.parse(data.get("branch_count"));
-            this.branchLength = IntSource.parse(data.get("branch_horizontal_length"));
-            final IntSource start = IntSource.parse(data.get("branch_start_offset_from_top"));
-            this.startMin = start.min();
-            this.startMax = start.max();
-            this.branchEnd = IntSource.parse(data.get("branch_end_offset_from_top"));
+        Cherry(final Definition.Cherry definition) {
+            super(definition.height());
+            this.branchCount = IntSource.of(definition.branchCount());
+            this.branchLength = IntSource.of(definition.branchHorizontalLength());
+            this.startMin = definition.branchStartOffsetFromTop().minInclusive();
+            this.startMax = definition.branchStartOffsetFromTop().maxInclusive();
+            this.branchEnd = IntSource.of(definition.branchEndOffsetFromTop());
         }
 
         @Override
@@ -596,10 +704,10 @@ final class TrunkShapes {
         private final IntSource aboveBranches;
         private final IntSource branchAmount;
 
-        Poplar(final JsonObject data) {
-            super(data);
-            this.aboveBranches = IntSource.parse(data.get("trunk_height_above_branches"));
-            this.branchAmount = IntSource.parse(data.get("branch_amount"));
+        Poplar(final Height height, final IntSource aboveBranches, final IntSource branchAmount) {
+            super(height);
+            this.aboveBranches = aboveBranches;
+            this.branchAmount = branchAmount;
         }
 
         @Override

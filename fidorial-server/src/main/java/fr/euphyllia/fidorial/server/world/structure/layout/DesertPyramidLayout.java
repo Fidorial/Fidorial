@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.BlockValidator;
@@ -38,8 +39,6 @@ public final class DesertPyramidLayout implements StructureLayout {
      * How deep the pyramid sinks at most below the lowest ground under it.
      */
     private static final int MAX_SINK = 2;
-    private static final Key CHEST_LOOT = Key.key("chests/desert_pyramid");
-    private static final Key SAND_LOOT = Key.key("archaeology/desert_pyramid");
     /**
      * The chance for each block of the hall floor over the cellar to be sand rather than sandstone.
      */
@@ -258,7 +257,7 @@ public final class DesertPyramidLayout implements StructureLayout {
             final int x = CHAMBER + 2 * side.stepX();
             final int z = CHAMBER + 2 * side.stepZ();
             pyramid.set(x, -11, z, BlockTypeKeys.CHEST, Map.of("facing", side.opposite().serializedName()),
-                    Markers.lootData(CHEST_LOOT, random));
+                    Markers.lootData(LootTableKeys.CHESTS_DESERT_PYRAMID, random));
             pyramid.set(x, -10, z, BlockTypeKeys.AIR);
             pyramid.set(x + side.stepX(), -11, z + side.stepZ(), BlockTypeKeys.CUT_SANDSTONE);
             pyramid.set(x + side.stepX(), -10, z + side.stepZ(), BlockTypeKeys.CHISELED_SANDSTONE);
@@ -322,7 +321,7 @@ public final class DesertPyramidLayout implements StructureLayout {
         final int suspicious = MIN_SUSPICIOUS + random.nextInt(MAX_SUSPICIOUS - MIN_SUSPICIOUS + 1);
         for (final int[] cell : buried.subList(0, Math.min(suspicious, buried.size()))) {
             pyramid.set(cell[0], cell[1], cell[2], BlockTypeKeys.SUSPICIOUS_SAND, Map.of(),
-                    Markers.lootData(SAND_LOOT, random));
+                    Markers.lootData(LootTableKeys.ARCHAEOLOGY_DESERT_PYRAMID, random));
         }
     }
 

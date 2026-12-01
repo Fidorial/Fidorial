@@ -4,10 +4,9 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.Seeds;
+import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
 import fr.euphyllia.fidorial.server.world.structure.BlockValidator;
-import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.StateParser;
-import fr.euphyllia.fidorial.server.world.structure.worldgen.IntProvider;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
@@ -40,8 +39,8 @@ public final class Processors {
             BlockTypeKeys.RED_STAINED_GLASS_PANE, BlockTypeKeys.BLACK_STAINED_GLASS_PANE);
 
     public static final StructureProcessor NOP = (context, lx, ly, lz, current) -> current;
-    public static final StructureProcessor IGNORE_STRUCTURE_BLOCK = ignore(Set.of(Keys.STRUCTURE_BLOCK));
-    public static final StructureProcessor IGNORE_STRUCTURE_AND_AIR = ignore(Set.of(Keys.STRUCTURE_BLOCK, Keys.AIR));
+    public static final StructureProcessor IGNORE_STRUCTURE_BLOCK = ignore(Set.of(BlockTypeKeys.STRUCTURE_BLOCK));
+    public static final StructureProcessor IGNORE_STRUCTURE_AND_AIR = ignore(Set.of(BlockTypeKeys.STRUCTURE_BLOCK, BlockTypeKeys.AIR));
     public static final StructureProcessor TERRAIN_MATCHING = gravity(Heightmap.WORLD_SURFACE_WG, -1);
 
     private Processors() {
@@ -52,14 +51,14 @@ public final class Processors {
     }
 
     public static StructureProcessor jigsawReplacement(final BlockValidator validator) {
-        final BlockState air = validator.resolve(Keys.AIR, Map.of());
+        final BlockState air = validator.resolve(BlockTypeKeys.AIR, Map.of());
         return (context, lx, ly, lz, current) -> {
-            if (!current.state().name().equals(Keys.JIGSAW)) {
+            if (!current.state().name().equals(BlockTypeKeys.JIGSAW)) {
                 return current;
             }
             final CompoundBinaryTag nbt = current.nbt();
             final StateParser.Parsed parsed = nbt == null ? null : StateParser.parseString(nbt.getString("final_state", ""));
-            if (parsed != null && parsed.name().equals(Keys.STRUCTURE_VOID)) {
+            if (parsed != null && parsed.name().equals(BlockTypeKeys.STRUCTURE_VOID)) {
                 return null;
             }
             BlockState state = StateParser.resolve(parsed, validator);
@@ -91,10 +90,10 @@ public final class Processors {
     }
 
     public static StructureProcessor lavaSubmerged(final BlockValidator validator) {
-        final BlockState lava = validator.resolve(Keys.LAVA, Map.of());
+        final BlockState lava = validator.resolve(BlockTypeKeys.LAVA, Map.of());
         return (context, lx, ly, lz, current) -> {
             final BlockState existing = context.existing(current.x(), current.y(), current.z());
-            if (lava != null && existing.name().equals(Keys.LAVA) && !current.state().name().equals(Keys.LAVA)
+            if (lava != null && existing.name().equals(BlockTypeKeys.LAVA) && !current.state().name().equals(BlockTypeKeys.LAVA)
                     && !isFullBlock(current.state())) {
                 return new PlacedBlock(current.x(), current.y(), current.z(), lava, current.nbt());
             }
@@ -129,8 +128,8 @@ public final class Processors {
             final LegacyRandom random = LegacyRandom.atPosition(current.x(), current.y(), current.z());
             final BlockState location = context.existing(current.x(), current.y(), current.z());
             for (final Rule rule : copy) {
-                if (rule.input().test(current.state(), random)
-                        && rule.location().test(location, random)
+                if (rule.input().test(current.state(), current.y(), random)
+                        && rule.location().test(location, current.y(), random)
                         && rule.position().test(lx, ly, lz, current.x(), current.y(), current.z(),
                         context.pivotX(), context.pivotY(), context.pivotZ(), random)) {
                     return current.withState(rule.output(), rule.modifier().apply(random, current.nbt()));
@@ -140,7 +139,7 @@ public final class Processors {
         };
     }
 
-    public static StructureProcessor capped(final StructureProcessor delegate, final IntProvider limit) {
+    public static StructureProcessor capped(final StructureProcessor delegate, final IntSource limit) {
         return new StructureProcessor() {
             @Override
             public PlacedBlock process(final ProcessContext context, final int lx, final int ly, final int lz, final PlacedBlock current) {
@@ -154,7 +153,7 @@ public final class Processors {
 
             @Override
             public void finish(final ProcessContext context, final List<int[]> originals, final List<PlacedBlock> processed) {
-                if (limit.maxValue() == 0 || processed.isEmpty()) {
+                if (limit.max() == 0 || processed.isEmpty()) {
                     return;
                 }
                 final LegacyRandom random = new LegacyRandom(context.worldSeed()

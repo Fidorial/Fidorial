@@ -1,6 +1,14 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
@@ -10,12 +18,19 @@ import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.FloatSource;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
 import fr.euphyllia.fidorial.server.world.generation.value.Trig;
+import fr.fidorial.registry.KeySet;
+import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.BlockFace;
+import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
+import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.block.data.type.Speleothem;
+import fr.fidorial.world.dimension.IntProvider;
+import org.jspecify.annotations.Nullable;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Locale;
 import java.util.function.IntPredicate;
 
 /**
@@ -29,11 +44,115 @@ final class SpeleothemKinds {
     private SpeleothemKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("speleothem", SpeleothemKinds::single);
-        parsers.put("speleothem_cluster", (library, data) -> new Cluster(library, data));
-        parsers.put("large_speleothem", (library, data) -> new Large(library, data));
+    /**
+     * A single speleothem, as the data describes it.
+     */
+    record SingleConfig(BlockData baseBlock, BlockData pointedBlock, KeySet<BlockType> replaceableBlocks, float chanceOfTallerGeneration,
+                        float chanceOfDirectionalSpread, float chanceOfSpreadRadius2, float chanceOfSpreadRadius3) implements Feature.Definition {
+        static final MapCodec<SingleConfig> CODEC = RecordCodec.builder(SingleConfig.class)
+                .required("base_block", SingleConfig::baseBlock, BlockStateCodecs.STATE)
+                .required("pointed_block", SingleConfig::pointedBlock, BlockStateCodecs.STATE)
+                .required("replaceable_blocks", SingleConfig::replaceableBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                .field("chance_of_taller_generation", SingleConfig::chanceOfTallerGeneration, Codec.floatRange(0.0F, 1.0F), 0.2F)
+                .field("chance_of_directional_spread", SingleConfig::chanceOfDirectionalSpread, Codec.floatRange(0.0F, 1.0F), 0.7F)
+                .field("chance_of_spread_radius2", SingleConfig::chanceOfSpreadRadius2, Codec.floatRange(0.0F, 1.0F), 0.5F)
+                .field("chance_of_spread_radius3", SingleConfig::chanceOfSpreadRadius3, Codec.floatRange(0.0F, 1.0F), 0.5F)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return single(library, this);
+        }
     }
+
+    enum PlacementMode {
+        FLOOR_AND_CEILING, FLOOR_ONLY, CEILING_ONLY;
+
+        static final Codec<PlacementMode> CODEC = CommonCodecs.byId(values(), mode -> mode.name().toLowerCase(Locale.ROOT), "placement mode");
+    }
+
+    enum BaseTransformer {
+        NONE, SET_ATTACHED;
+
+        static final Codec<BaseTransformer> CODEC = CommonCodecs.byId(values(), transformer -> transformer.name().toLowerCase(Locale.ROOT),
+                "base block transformer");
+    }
+
+    record PlacementOptions(PlacementMode placementMode, BaseTransformer baseBlockTransformer, boolean allowWaterPlacement) {
+        static final PlacementOptions DEFAULT = new PlacementOptions(PlacementMode.FLOOR_AND_CEILING, BaseTransformer.NONE, true);
+
+        static final Codec<PlacementOptions> CODEC = RecordCodec.builder(PlacementOptions.class)
+                .required("placement_mode", PlacementOptions::placementMode, PlacementMode.CODEC)
+                .required("base_block_transformer", PlacementOptions::baseBlockTransformer, BaseTransformer.CODEC)
+                .required("allow_water_placement", PlacementOptions::allowWaterPlacement, Codec.BOOL)
+                .build();
+    }
+
+    /**
+     * A cluster of speleothems, as the data describes it.
+     */
+    record ClusterConfig(BlockData baseBlock, BlockData pointedBlock, KeySet<BlockType> replaceableBlocks, int floorToCeilingSearchRange,
+                         IntProvider height, IntProvider radius, int maxStalagmiteStalactiteHeightDiff, int heightDeviation,
+                         IntProvider speleothemBlockLayerThickness, FloatSource density, FloatSource wetness,
+                         float chanceOfSpeleothemAtMaxDistanceFromCenter, int maxDistanceFromEdgeAffectingChanceOfSpeleothem,
+                         int maxDistanceFromCenterAffectingHeightBias, PlacementOptions placementOptions) implements Feature.Definition {
+        static final MapCodec<ClusterConfig> CODEC = RecordCodec.builder(ClusterConfig.class)
+                .required("base_block", ClusterConfig::baseBlock, BlockStateCodecs.STATE)
+                .required("pointed_block", ClusterConfig::pointedBlock, BlockStateCodecs.STATE)
+                .required("replaceable_blocks", ClusterConfig::replaceableBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                .required("floor_to_ceiling_search_range", ClusterConfig::floorToCeilingSearchRange, Codec.intRange(1, 512))
+                .required("height", ClusterConfig::height, IntSource.codec(1, 128))
+                .required("radius", ClusterConfig::radius, IntSource.codec(1, 128))
+                .required("max_stalagmite_stalactite_height_diff", ClusterConfig::maxStalagmiteStalactiteHeightDiff, Codec.intRange(0, 64))
+                .required("height_deviation", ClusterConfig::heightDeviation, Codec.intRange(1, 64))
+                .required("speleothem_block_layer_thickness", ClusterConfig::speleothemBlockLayerThickness, IntSource.codec(0, 128))
+                .required("density", ClusterConfig::density, FloatSource.CODEC)
+                .required("wetness", ClusterConfig::wetness, FloatSource.CODEC)
+                .required("chance_of_speleothem_at_max_distance_from_center", ClusterConfig::chanceOfSpeleothemAtMaxDistanceFromCenter, Codec.floatRange(0.0F, 1.0F))
+                .required("max_distance_from_edge_affecting_chance_of_speleothem",
+                        ClusterConfig::maxDistanceFromEdgeAffectingChanceOfSpeleothem, Codec.intRange(1, 64))
+                .required("max_distance_from_center_affecting_height_bias", ClusterConfig::maxDistanceFromCenterAffectingHeightBias,
+                        Codec.intRange(1, 64))
+                .field("placement_options", ClusterConfig::placementOptions, PlacementOptions.CODEC, PlacementOptions.DEFAULT)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return new Cluster(library, this);
+        }
+    }
+
+    /**
+     * A large speleothem, as the data describes it.
+     */
+    record LargeConfig(BlockData baseBlock, KeySet<BlockType> replaceableBlocks, int floorToCeilingSearchRange, IntProvider columnRadius,
+                       FloatSource heightScale, float maxColumnRadiusToCaveHeightRatio, FloatSource stalactiteBluntness,
+                       FloatSource stalagmiteBluntness, FloatSource windSpeed, int minRadiusForWind, float minBluntnessForWind)
+            implements Feature.Definition {
+        static final MapCodec<LargeConfig> CODEC = RecordCodec.builder(LargeConfig.class)
+                .required("base_block", LargeConfig::baseBlock, BlockStateCodecs.STATE)
+                .required("replaceable_blocks", LargeConfig::replaceableBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                .field("floor_to_ceiling_search_range", LargeConfig::floorToCeilingSearchRange, Codec.intRange(1, 512), 30)
+                .required("column_radius", LargeConfig::columnRadius, IntSource.codec(1, 16))
+                .required("height_scale", LargeConfig::heightScale, FloatSource.CODEC)
+                .required("max_column_radius_to_cave_height_ratio", LargeConfig::maxColumnRadiusToCaveHeightRatio, Codec.floatRange(0.1F, 1.0F))
+                .required("stalactite_bluntness", LargeConfig::stalactiteBluntness, FloatSource.CODEC)
+                .required("stalagmite_bluntness", LargeConfig::stalagmiteBluntness, FloatSource.CODEC)
+                .required("wind_speed", LargeConfig::windSpeed, FloatSource.CODEC)
+                .required("min_radius_for_wind", LargeConfig::minRadiusForWind, Codec.intRange(0, 100))
+                .required("min_bluntness_for_wind", LargeConfig::minBluntnessForWind, Codec.floatRange(0.0F, 5.0F))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return new Large(library, this);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SPELEOTHEM, SingleConfig.class, SingleConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SPELEOTHEM_CLUSTER, ClusterConfig.class, ClusterConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.LARGE_SPELEOTHEM, LargeConfig.class, LargeConfig.CODEC));
 
     /**
      * The blocks a speleothem is made of.
@@ -44,10 +163,9 @@ final class SpeleothemKinds {
      */
     private record Blocks(char base, char pointed, StateFlags.Membership replaceable) {
 
-        static Blocks read(final FeatureLibrary library, final JsonObject data) {
-            return new Blocks(library.state(data.get("base_block")),
-                    data.has("pointed_block") ? library.state(data.get("pointed_block")) : '\0',
-                    library.blockSet(data.get("replaceable_blocks")));
+        static Blocks of(final FeatureLibrary library, final BlockData base, final @Nullable BlockData pointed,
+                         final KeySet<BlockType> replaceable) {
+            return new Blocks(library.state(base), pointed == null ? '\0' : library.state(pointed), library.blockSet(replaceable));
         }
 
         boolean isBase(final StateFlags states, final char state) {
@@ -153,16 +271,12 @@ final class SpeleothemKinds {
         }
     }
 
-    private static float chance(final JsonObject data, final String key, final float fallback) {
-        return data.has(key) ? data.get(key).getAsFloat() : fallback;
-    }
-
-    private static Feature single(final FeatureLibrary library, final JsonObject data) {
-        final Blocks blocks = Blocks.read(library, data);
-        final float taller = chance(data, "chance_of_taller_generation", 0.2F);
-        final float directional = chance(data, "chance_of_directional_spread", 0.7F);
-        final float radius2 = chance(data, "chance_of_spread_radius2", 0.5F);
-        final float radius3 = chance(data, "chance_of_spread_radius3", 0.5F);
+    private static Feature single(final FeatureLibrary library, final SingleConfig config) {
+        final Blocks blocks = Blocks.of(library, config.baseBlock(), config.pointedBlock(), config.replaceableBlocks());
+        final float taller = config.chanceOfTallerGeneration();
+        final float directional = config.chanceOfDirectionalSpread();
+        final float radius2 = config.chanceOfSpreadRadius2();
+        final float radius3 = config.chanceOfSpreadRadius3();
         return (region, random, x, y, z) -> {
             final StateFlags states = region.states();
             final boolean above = blocks.isBase(states, region.id(x, y + 1, z));
@@ -223,27 +337,26 @@ final class SpeleothemKinds {
         private final float edgeChance;
         private final int edgeDistance;
         private final int centerDistance;
-        private final String mode;
+        private final PlacementMode mode;
         private final boolean attachBase;
         private final boolean allowWater;
 
-        Cluster(final FeatureLibrary library, final JsonObject data) {
-            this.blocks = Blocks.read(library, data);
-            this.searchRange = data.get("floor_to_ceiling_search_range").getAsInt();
-            this.height = IntSource.parse(data.get("height"));
-            this.radius = IntSource.parse(data.get("radius"));
-            this.maxHeightDifference = data.get("max_stalagmite_stalactite_height_diff").getAsInt();
-            this.heightDeviation = data.get("height_deviation").getAsInt();
-            this.layerThickness = IntSource.parse(data.get("speleothem_block_layer_thickness"));
-            this.density = FloatSource.parse(data.get("density"));
-            this.wetness = FloatSource.parse(data.get("wetness"));
-            this.edgeChance = data.get("chance_of_speleothem_at_max_distance_from_center").getAsFloat();
-            this.edgeDistance = data.get("max_distance_from_edge_affecting_chance_of_speleothem").getAsInt();
-            this.centerDistance = data.get("max_distance_from_center_affecting_height_bias").getAsInt();
-            final JsonObject options = data.has("placement_options") ? data.getAsJsonObject("placement_options") : null;
-            this.mode = options == null ? "floor_and_ceiling" : options.get("placement_mode").getAsString();
-            this.attachBase = options != null && "set_attached".equals(options.get("base_block_transformer").getAsString());
-            this.allowWater = options == null || options.get("allow_water_placement").getAsBoolean();
+        Cluster(final FeatureLibrary library, final ClusterConfig config) {
+            this.blocks = Blocks.of(library, config.baseBlock(), config.pointedBlock(), config.replaceableBlocks());
+            this.searchRange = config.floorToCeilingSearchRange();
+            this.height = IntSource.of(config.height());
+            this.radius = IntSource.of(config.radius());
+            this.maxHeightDifference = config.maxStalagmiteStalactiteHeightDiff();
+            this.heightDeviation = config.heightDeviation();
+            this.layerThickness = IntSource.of(config.speleothemBlockLayerThickness());
+            this.density = config.density();
+            this.wetness = config.wetness();
+            this.edgeChance = config.chanceOfSpeleothemAtMaxDistanceFromCenter();
+            this.edgeDistance = config.maxDistanceFromEdgeAffectingChanceOfSpeleothem();
+            this.centerDistance = config.maxDistanceFromCenterAffectingHeightBias();
+            this.mode = config.placementOptions().placementMode();
+            this.attachBase = config.placementOptions().baseBlockTransformer() == BaseTransformer.SET_ATTACHED;
+            this.allowWater = config.placementOptions().allowWaterPlacement();
         }
 
         @Override
@@ -279,8 +392,8 @@ final class SpeleothemKinds {
             if (scanned == null) {
                 return;
             }
-            final Column filtered = new Column(mode.equals("ceiling_only") ? NONE : scanned.floor(),
-                    mode.equals("floor_only") ? NONE : scanned.ceiling());
+            final Column filtered = new Column(mode == PlacementMode.CEILING_ONLY ? NONE : scanned.floor(),
+                    mode == PlacementMode.FLOOR_ONLY ? NONE : scanned.ceiling());
             final int ceiling = filtered.ceiling();
             if (ceiling == NONE && filtered.floor() == NONE) {
                 return;
@@ -298,7 +411,7 @@ final class SpeleothemKinds {
                 final int thickness = layerThickness.sample(random);
                 replaceWithBase(region, x, ceiling, z, thickness, 1);
                 int maxHeight = maxHeight(scanned, clusterHeight);
-                if (mode.equals("floor_and_ceiling") && floor != NONE) {
+                if (mode == PlacementMode.FLOOR_AND_CEILING && floor != NONE) {
                     maxHeight = Math.min(clusterHeight, ceiling - floor);
                 }
                 stalactite = speleothemHeight(random, dx, dz, dense, maxHeight);
@@ -340,7 +453,7 @@ final class SpeleothemKinds {
         }
 
         private int maxHeight(final Column scanned, final int clusterHeight) {
-            return !mode.equals("floor_and_ceiling") && scanned.height() != NONE ? Math.min(clusterHeight, scanned.height()) : clusterHeight;
+            return mode != PlacementMode.FLOOR_AND_CEILING && scanned.height() != NONE ? Math.min(clusterHeight, scanned.height()) : clusterHeight;
         }
 
         private static int room(final DecorationRegion region, final int x, final int y, final int z, final int step,
@@ -442,17 +555,17 @@ final class SpeleothemKinds {
         private final int minRadiusForWind;
         private final float minBluntnessForWind;
 
-        Large(final FeatureLibrary library, final JsonObject data) {
-            this.blocks = Blocks.read(library, data);
-            this.searchRange = data.has("floor_to_ceiling_search_range") ? data.get("floor_to_ceiling_search_range").getAsInt() : 30;
-            this.radius = IntSource.parse(data.get("column_radius"));
-            this.heightScale = FloatSource.parse(data.get("height_scale"));
-            this.radiusRatio = data.get("max_column_radius_to_cave_height_ratio").getAsFloat();
-            this.stalactiteBluntness = FloatSource.parse(data.get("stalactite_bluntness"));
-            this.stalagmiteBluntness = FloatSource.parse(data.get("stalagmite_bluntness"));
-            this.windSpeed = FloatSource.parse(data.get("wind_speed"));
-            this.minRadiusForWind = data.get("min_radius_for_wind").getAsInt();
-            this.minBluntnessForWind = data.get("min_bluntness_for_wind").getAsFloat();
+        Large(final FeatureLibrary library, final LargeConfig config) {
+            this.blocks = Blocks.of(library, config.baseBlock(), null, config.replaceableBlocks());
+            this.searchRange = config.floorToCeilingSearchRange();
+            this.radius = IntSource.of(config.columnRadius());
+            this.heightScale = config.heightScale();
+            this.radiusRatio = config.maxColumnRadiusToCaveHeightRatio();
+            this.stalactiteBluntness = config.stalactiteBluntness();
+            this.stalagmiteBluntness = config.stalagmiteBluntness();
+            this.windSpeed = config.windSpeed();
+            this.minRadiusForWind = config.minRadiusForWind();
+            this.minBluntnessForWind = config.minBluntnessForWind();
         }
 
         @Override

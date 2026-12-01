@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.structure.worldgen;
 
+import fr.euphyllia.fidorial.server.registry.data.worldgen.StructurePlacementType;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.ChunkPos;
@@ -196,6 +197,6 @@ public sealed interface StructurePlacement {
         TypedKey<BiomeDefinition> biome(int x, int y, int z);
     }
 
-    record Unsupported(Key type) implements StructurePlacement {
+    record Unsupported(TypedKey<StructurePlacementType> type) implements StructurePlacement {
     }
 }

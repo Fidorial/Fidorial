@@ -4,6 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import fr.fidorial.registry.KeySet;
+import fr.fidorial.registry.RegistryKey;
+import fr.fidorial.registry.TagKey;
+import fr.fidorial.registry.TypedKey;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
@@ -20,6 +24,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -69,6 +74,33 @@ public final class WorldgenData {
          */
         public @Nullable String folder() {
             return folder;
+        }
+
+        /**
+         * {@return the section holding the entries of a registry}
+         *
+         * @throws IllegalArgumentException if no section holds that registry
+         */
+        public static Section of(final RegistryKey<?> registry) {
+            return byFolder(registry.key().value(), registry);
+        }
+
+        /**
+         * {@return the section holding the tags of a registry}
+         *
+         * @throws IllegalArgumentException if no section holds the tags of that registry
+         */
+        public static Section ofTags(final RegistryKey<?> registry) {
+            return byFolder("tags/" + registry.key().value(), registry);
+        }
+
+        private static Section byFolder(final String folder, final RegistryKey<?> registry) {
+            for (final Section section : values()) {
+                if (folder.equals(section.folder)) {
+                    return section;
+                }
+            }
+            throw new IllegalArgumentException("No section holds " + folder + " of the registry " + registry.key().asString());
         }
     }
 
@@ -163,10 +195,49 @@ public final class WorldgenData {
     }
 
     /**
+     * {@return the definition of a registry entry, or {@code null} when there is none}
+     */
+    public @Nullable JsonElement find(final TypedKey<?> id) {
+        return entries.get(Section.of(id.registry())).get(id.key().asString());
+    }
+
+    /**
+     * {@return the definition of a registry entry}
+     *
+     * @throws IllegalArgumentException when there is none
+     */
+    public JsonElement get(final TypedKey<?> id) {
+        final JsonElement found = find(id);
+        if (found == null) {
+            throw new IllegalArgumentException("Unknown " + id.registry().key().asString() + " entry " + id.key().asString());
+        }
+        return found;
+    }
+
+    /**
      * {@return the identifiers of a section}
      */
     public Set<String> ids(final Section section) {
         return Collections.unmodifiableSet(entries.get(section).keySet());
+    }
+
+    /**
+     * {@return the entries of a tag, tags inside it included, in the order it lists them}
+     */
+    public <T> List<TypedKey<T>> tag(final TagKey<T> tag) {
+        final List<TypedKey<T>> keys = new ArrayList<>();
+        for (final String id : tag(Section.ofTags(tag.registry()), tag.key().asString())) {
+            keys.add(TypedKey.withRegistry(tag.registry(), Key.key(id)));
+        }
+        return keys;
+    }
+
+    /**
+     * {@return the entries of a set, its tag resolved, in the order it lists them}
+     */
+    public <T> List<TypedKey<T>> keys(final KeySet<T> set) {
+        final Optional<TagKey<T>> tag = set.tag();
+        return tag.isPresent() ? tag(tag.get()) : List.copyOf(set.keys());
     }
 
     /**

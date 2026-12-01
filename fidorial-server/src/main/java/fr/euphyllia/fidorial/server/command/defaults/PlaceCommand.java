@@ -6,11 +6,14 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.structure.StructureService;
+import fr.euphyllia.fidorial.server.world.structure.pool.TemplatePool;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.command.argument.resolvers.BlockPositionResolver;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.structure.StructureRotation;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -143,16 +146,16 @@ public final class PlaceCommand {
             context.getSource().sendMessage(Component.translatable("command.place.no_world"));
             return 0;
         }
-        final Key pool = context.getArgument("pool", Key.class);
+        final TypedKey<TemplatePool> pool = TypedKey.withRegistry(ServerRegistryKey.TEMPLATE_POOL, context.getArgument("pool", Key.class));
         final Key target = context.getArgument("target", Key.class);
         final int depth = context.getArgument("max_depth", Integer.class);
         final StructureService service = StructureCommands.service();
         if (service.registry().pool(pool) == null) {
-            context.getSource().sendMessage(Component.translatable("command.place.jigsaw.invalid", Component.text(pool.asString())));
+            context.getSource().sendMessage(Component.translatable("command.place.jigsaw.invalid", Component.text(pool.key().asString())));
             return 0;
         }
         final Position pos = position(context, explicitPos);
-        report(context, service.placeJigsaw(world, pos, pool, target, depth), pool, pos,
+        report(context, service.placeJigsaw(world, pos, pool, target, depth), pool.key(), pos,
                 "command.place.jigsaw.success", "command.place.jigsaw.failed");
         return Command.SINGLE_SUCCESS;
     }

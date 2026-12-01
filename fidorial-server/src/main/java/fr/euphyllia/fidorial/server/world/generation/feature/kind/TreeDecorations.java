@@ -1,7 +1,13 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureKeys;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.TreeDecoratorTypeKeys;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
@@ -9,7 +15,6 @@ import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateFlags;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateSource;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
-import fr.euphyllia.fidorial.server.world.generation.value.Values;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.EntityTypeKeys;
@@ -17,7 +22,6 @@ import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.BlockProperty;
 import fr.fidorial.world.block.property.CreakingHeartPhase;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.BinaryTagTypes;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
@@ -32,11 +36,6 @@ import java.util.Set;
  * its leaves, a ring of podzol, moss.
  */
 final class TreeDecorations {
-
-    /**
-     * The configured feature the pale moss decoration spreads on the ground, named in the data.
-     */
-    private static final Key PALE_MOSS_PATCH = Key.key("pale_moss_patch");
 
     private TreeDecorations() {
     }
@@ -114,33 +113,123 @@ final class TreeDecorations {
         }
     }
 
-    static Decoration parse(final FeatureLibrary library, final JsonObject data) {
-        return switch (Values.type(data)) {
-            case "trunk_vine" -> TreeDecorations::trunkVines;
-            case "leave_vine" -> leaveVines(data.get("probability").getAsFloat());
-            case "cocoa" -> cocoa(data.get("probability").getAsFloat());
-            case "beehive" -> beehive(data.get("probability").getAsFloat());
-            case "alter_ground" -> alterGround(library.source(data.get("provider")));
-            case "attached_to_leaves" -> attachedToLeaves(library, data);
-            case "attached_to_logs" -> attachedToLogs(library, data);
-            case "place_on_ground" -> placeOnGround(library, data);
-            case "creaking_heart" -> creakingHeart(data.get("probability").getAsFloat());
-            case "pale_moss" -> paleMoss(library, data);
-            case "shelf_mushroom" -> shelfMushroom(data.get("probability").getAsFloat());
-            default -> {
-                library.unsupported("tree decorator", Values.type(data));
-                yield context -> {
-                };
-            }
+    /**
+     * A decoration, as the data describes it.
+     */
+    sealed interface Definition {
+
+        Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.TREE_DECORATOR_TYPE, List.of(
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.TRUNK_VINE, TrunkVine.class, MapCodec.unit(TrunkVine::new)),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.LEAVE_VINE, LeaveVine.class, LeaveVine.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.PALE_MOSS, PaleMoss.class, PaleMoss.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.CREAKING_HEART, CreakingHeart.class, CreakingHeart.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.COCOA, Cocoa.class, Cocoa.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.SHELF_MUSHROOM, ShelfMushroom.class, ShelfMushroom.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.BEEHIVE, Beehive.class, Beehive.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.ALTER_GROUND, AlterGround.class, AlterGround.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.ATTACHED_TO_LEAVES, AttachedToLeaves.class, AttachedToLeaves.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.PLACE_ON_GROUND, PlaceOnGround.class, PlaceOnGround.CODEC),
+                DispatchCodecs.Typed.of(TreeDecoratorTypeKeys.ATTACHED_TO_LOGS, AttachedToLogs.class, AttachedToLogs.CODEC))));
+
+        private static Codec<List<BlockFace>> directionsCodec() {
+            return CommonCodecs.BLOCK_FACE.listOf().validate(CommonCodecs.check(faces -> !faces.isEmpty(), _ -> "Expected at least one direction"));
+        }
+
+        record TrunkVine() implements Definition {
+        }
+
+        record LeaveVine(float probability) implements Definition {
+            static final MapCodec<LeaveVine> CODEC = RecordCodec.builder(LeaveVine.class)
+                    .required("probability", LeaveVine::probability, Codec.floatRange(0.0F, 1.0F))
+                    .buildMap();
+        }
+
+        record PaleMoss(float leavesProbability, float trunkProbability, float groundProbability) implements Definition {
+            static final MapCodec<PaleMoss> CODEC = RecordCodec.builder(PaleMoss.class)
+                    .required("leaves_probability", PaleMoss::leavesProbability, Codec.floatRange(0.0F, 1.0F))
+                    .required("trunk_probability", PaleMoss::trunkProbability, Codec.floatRange(0.0F, 1.0F))
+                    .required("ground_probability", PaleMoss::groundProbability, Codec.floatRange(0.0F, 1.0F))
+                    .buildMap();
+        }
+
+        record CreakingHeart(float probability) implements Definition {
+            static final MapCodec<CreakingHeart> CODEC = RecordCodec.builder(CreakingHeart.class)
+                    .required("probability", CreakingHeart::probability, Codec.floatRange(0.0F, 1.0F))
+                    .buildMap();
+        }
+
+        record Cocoa(float probability) implements Definition {
+            static final MapCodec<Cocoa> CODEC = RecordCodec.builder(Cocoa.class)
+                    .required("probability", Cocoa::probability, Codec.floatRange(0.0F, 1.0F))
+                    .buildMap();
+        }
+
+        record ShelfMushroom(float probability) implements Definition {
+            static final MapCodec<ShelfMushroom> CODEC = RecordCodec.builder(ShelfMushroom.class)
+                    .required("probability", ShelfMushroom::probability, Codec.floatRange(0.0F, 1.0F))
+                    .buildMap();
+        }
+
+        record Beehive(float probability) implements Definition {
+            static final MapCodec<Beehive> CODEC = RecordCodec.builder(Beehive.class)
+                    .required("probability", Beehive::probability, Codec.floatRange(0.0F, 1.0F))
+                    .buildMap();
+        }
+
+        record AlterGround(StateSource.Definition provider) implements Definition {
+            static final MapCodec<AlterGround> CODEC = RecordCodec.builder(AlterGround.class)
+                    .required("provider", AlterGround::provider, StateSource.Definition.CODEC)
+                    .buildMap();
+        }
+
+        record AttachedToLeaves(float probability, int exclusionRadiusXz, int exclusionRadiusY, StateSource.Definition blockProvider,
+                                int requiredEmptyBlocks, List<BlockFace> directions) implements Definition {
+            static final MapCodec<AttachedToLeaves> CODEC = RecordCodec.builder(AttachedToLeaves.class)
+                    .required("probability", AttachedToLeaves::probability, Codec.floatRange(0.0F, 1.0F))
+                    .required("exclusion_radius_xz", AttachedToLeaves::exclusionRadiusXz, Codec.intRange(0, 16))
+                    .required("exclusion_radius_y", AttachedToLeaves::exclusionRadiusY, Codec.intRange(0, 16))
+                    .required("block_provider", AttachedToLeaves::blockProvider, StateSource.Definition.CODEC)
+                    .required("required_empty_blocks", AttachedToLeaves::requiredEmptyBlocks, Codec.intRange(1, 16))
+                    .required("directions", AttachedToLeaves::directions, Definition.directionsCodec())
+                    .buildMap();
+        }
+
+        record PlaceOnGround(int tries, int radius, int height, StateSource.Definition blockStateProvider) implements Definition {
+            static final MapCodec<PlaceOnGround> CODEC = RecordCodec.builder(PlaceOnGround.class)
+                    .field("tries", PlaceOnGround::tries, CommonCodecs.POSITIVE_INT, 128)
+                    .field("radius", PlaceOnGround::radius, CommonCodecs.NON_NEGATIVE_INT, 2)
+                    .field("height", PlaceOnGround::height, CommonCodecs.NON_NEGATIVE_INT, 1)
+                    .required("block_state_provider", PlaceOnGround::blockStateProvider, StateSource.Definition.CODEC)
+                    .buildMap();
+        }
+
+        record AttachedToLogs(float probability, StateSource.Definition blockProvider, List<BlockFace> directions) implements Definition {
+            static final MapCodec<AttachedToLogs> CODEC = RecordCodec.builder(AttachedToLogs.class)
+                    .required("probability", AttachedToLogs::probability, Codec.floatRange(0.0F, 1.0F))
+                    .required("block_provider", AttachedToLogs::blockProvider, StateSource.Definition.CODEC)
+                    .required("directions", AttachedToLogs::directions, Definition.directionsCodec())
+                    .buildMap();
+        }
+    }
+
+    static Decoration of(final Definition definition, final FeatureLibrary library) {
+        return switch (definition) {
+            case Definition.TrunkVine() -> TreeDecorations::trunkVines;
+            case Definition.LeaveVine(final float probability) -> leaveVines(probability);
+            case final Definition.PaleMoss moss -> paleMoss(library, moss);
+            case Definition.CreakingHeart(final float probability) -> creakingHeart(probability);
+            case Definition.Cocoa(final float probability) -> cocoa(probability);
+            case Definition.ShelfMushroom(final float probability) -> shelfMushroom(probability);
+            case Definition.Beehive(final float probability) -> beehive(probability);
+            case Definition.AlterGround(final StateSource.Definition provider) -> alterGround(provider.compile(library));
+            case final Definition.AttachedToLeaves leaves -> attachedToLeaves(library, leaves);
+            case final Definition.PlaceOnGround ground -> placeOnGround(library, ground);
+            case final Definition.AttachedToLogs logs -> attachedToLogs(library, logs);
         };
     }
 
-    private static int[] directions(final JsonElement element) {
-        final List<Integer> list = new ArrayList<>();
-        for (final JsonElement direction : element.getAsJsonArray()) {
-            list.add(Facing.byName(direction.getAsString()));
-        }
-        return list.stream().mapToInt(Integer::intValue).toArray();
+    private static int[] directions(final List<BlockFace> faces) {
+        return faces.stream().mapToInt(Facing::of).toArray();
     }
 
     private static void trunkVines(final Context context) {
@@ -318,13 +407,13 @@ final class TreeDecorations {
         }
     }
 
-    private static Decoration attachedToLeaves(final FeatureLibrary library, final JsonObject data) {
-        final float probability = data.get("probability").getAsFloat();
-        final int radiusXZ = data.get("exclusion_radius_xz").getAsInt();
-        final int radiusY = data.get("exclusion_radius_y").getAsInt();
-        final StateSource provider = library.source(data.get("block_provider"));
-        final int emptyNeeded = data.get("required_empty_blocks").getAsInt();
-        final int[] directions = directions(data.get("directions"));
+    private static Decoration attachedToLeaves(final FeatureLibrary library, final Definition.AttachedToLeaves definition) {
+        final float probability = definition.probability();
+        final int radiusXZ = definition.exclusionRadiusXz();
+        final int radiusY = definition.exclusionRadiusY();
+        final StateSource provider = definition.blockProvider().compile(library);
+        final int emptyNeeded = definition.requiredEmptyBlocks();
+        final int[] directions = directions(definition.directions());
         return context -> {
             final BitRandom random = context.random;
             final Set<PlantKinds.Spot> excluded = new HashSet<>();
@@ -359,10 +448,10 @@ final class TreeDecorations {
         };
     }
 
-    private static Decoration attachedToLogs(final FeatureLibrary library, final JsonObject data) {
-        final float probability = data.get("probability").getAsFloat();
-        final StateSource provider = library.source(data.get("block_provider"));
-        final int[] directions = directions(data.get("directions"));
+    private static Decoration attachedToLogs(final FeatureLibrary library, final Definition.AttachedToLogs definition) {
+        final float probability = definition.probability();
+        final StateSource provider = definition.blockProvider().compile(library);
+        final int[] directions = directions(definition.directions());
         return context -> {
             final BitRandom random = context.random;
             for (final PlantKinds.Spot log : shuffled(context.logs, random)) {
@@ -388,11 +477,11 @@ final class TreeDecorations {
         return copy;
     }
 
-    private static Decoration placeOnGround(final FeatureLibrary library, final JsonObject data) {
-        final int tries = Trees.integer(data, "tries", 128);
-        final int radius = Trees.integer(data, "radius", 2);
-        final int height = Trees.integer(data, "height", 1);
-        final StateSource provider = library.source(data.get("block_state_provider"));
+    private static Decoration placeOnGround(final FeatureLibrary library, final Definition.PlaceOnGround definition) {
+        final int tries = definition.tries();
+        final int radius = definition.radius();
+        final int height = definition.height();
+        final StateSource provider = definition.blockStateProvider().compile(library);
         return context -> {
             final List<PlantKinds.Spot> lowest = context.lowest();
             if (lowest.isEmpty()) {
@@ -456,10 +545,10 @@ final class TreeDecorations {
         };
     }
 
-    private static Decoration paleMoss(final FeatureLibrary library, final JsonObject data) {
-        final float leavesProbability = data.get("leaves_probability").getAsFloat();
-        final float trunkProbability = data.get("trunk_probability").getAsFloat();
-        final float groundProbability = data.get("ground_probability").getAsFloat();
+    private static Decoration paleMoss(final FeatureLibrary library, final Definition.PaleMoss definition) {
+        final float leavesProbability = definition.leavesProbability();
+        final float trunkProbability = definition.trunkProbability();
+        final float groundProbability = definition.groundProbability();
         final Feature[] patch = new Feature[1];
         return context -> {
             final BitRandom random = context.random;
@@ -475,7 +564,7 @@ final class TreeDecorations {
             }
             if (random.nextFloat() < groundProbability) {
                 if (patch[0] == null) {
-                    patch[0] = library.feature(PALE_MOSS_PATCH);
+                    patch[0] = library.feature(FeatureKeys.PALE_MOSS_PATCH);
                 }
                 patch[0].place(context.region, random, lowest.x(), lowest.y() + 1, lowest.z());
             }

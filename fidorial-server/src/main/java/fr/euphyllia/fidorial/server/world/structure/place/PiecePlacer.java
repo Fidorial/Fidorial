@@ -4,7 +4,6 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.Seeds;
-import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.StateTransforms;
 import fr.euphyllia.fidorial.server.world.structure.StructureRegistry;
 import fr.euphyllia.fidorial.server.world.structure.jigsaw.PlacedPiece;
@@ -13,6 +12,7 @@ import fr.euphyllia.fidorial.server.world.structure.layout.TemplatePiece;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
 import fr.euphyllia.fidorial.server.world.structure.pool.PoolElement;
+import fr.euphyllia.fidorial.server.world.structure.pool.ProcessorRef;
 import fr.euphyllia.fidorial.server.world.structure.pool.Projection;
 import fr.euphyllia.fidorial.server.world.structure.processor.PlacedBlock;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessContext;
@@ -28,6 +28,7 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.structure.StructureRotation;
+import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -48,8 +49,8 @@ public final class PiecePlacer {
     public PiecePlacer(final StructureRegistry registry, final TerrainView terrain) {
         this.registry = registry;
         this.terrain = terrain;
-        final BlockState resolvedAir = registry.validator().resolve(Keys.AIR, Map.of());
-        this.air = resolvedAir == null ? BlockState.defaultOf(Keys.AIR) : resolvedAir;
+        final BlockState resolvedAir = registry.validator().resolve(BlockTypeKeys.AIR, Map.of());
+        this.air = resolvedAir == null ? BlockState.defaultOf(BlockTypeKeys.AIR) : resolvedAir;
         this.dirt = registry.validator().resolve(BlockTypeKeys.DIRT, Map.of());
         this.netherrack = registry.validator().resolve(BlockTypeKeys.NETHERRACK, Map.of());
         this.jigsawReplacement = Processors.jigsawReplacement(registry.validator());
@@ -62,7 +63,7 @@ public final class PiecePlacer {
         switch (piece) {
             case final PlacedPiece placed -> placeJigsawPiece(placed, structure, target);
             case final TemplatePiece template -> placeTemplatePiece(template, structure, target);
-            case final DecorationPiece decoration -> decoration.decorator().decorate(target, terrain);
+            case DecorationPiece(_, final TemplatePiece.Decorator decorator) -> decorator.decorate(target, terrain);
             default -> throw new IllegalArgumentException("Unknown structure piece " + piece);
         }
     }
@@ -128,22 +129,22 @@ public final class PiecePlacer {
     private void placeElement(final PoolElement element, final int x, final int y, final int z,
                               final StructureRotation rotation, final BlockTarget target, final boolean waterlog) {
         switch (element) {
-            case final PoolElement.Single single -> {
-                final StructureTemplateImpl template = registry.template(single.location());
+            case PoolElement.Single(final Key location, final ProcessorRef processorRef, final Projection projection, final boolean legacy) -> {
+                final StructureTemplateImpl template = registry.template(location);
                 if (template == null) {
                     return;
                 }
                 final List<StructureProcessor> processors = new ArrayList<>();
-                processors.add(single.legacy() ? Processors.IGNORE_STRUCTURE_AND_AIR : Processors.IGNORE_STRUCTURE_BLOCK);
+                processors.add(legacy ? Processors.IGNORE_STRUCTURE_AND_AIR : Processors.IGNORE_STRUCTURE_BLOCK);
                 processors.add(jigsawReplacement);
-                processors.addAll(registry.processorList(single.processors()).processors());
-                if (single.projection() == Projection.TERRAIN_MATCHING) {
+                processors.addAll(registry.processorList(processorRef).processors());
+                if (projection == Projection.TERRAIN_MATCHING) {
                     processors.add(Processors.TERRAIN_MATCHING);
                 }
                 placeTemplate(template, x, y, z, rotation, new ProcessorList(processors), target, waterlog);
             }
-            case final PoolElement.ListOf list -> {
-                for (final PoolElement child : list.elements()) {
+            case PoolElement.ListOf(final List<PoolElement> elements, _) -> {
+                for (final PoolElement child : elements) {
                     placeElement(child, x, y, z, rotation, target, waterlog);
                 }
             }
@@ -206,7 +207,7 @@ public final class PiecePlacer {
             BlockState state = StateTransforms.rotate(block.state(), rotation);
             if (waterlog && state.has(BlockProperties.WATERLOGGED) && !state.isWaterlogged()) {
                 final BlockState existing = target.get(block.x(), block.y(), block.z());
-                if (existing.name().equals(Keys.WATER) || existing.isWaterlogged()) {
+                if (existing.name().equals(BlockTypeKeys.WATER) || existing.isWaterlogged()) {
                     state = state.with(BlockProperties.WATERLOGGED, true);
                 }
             }

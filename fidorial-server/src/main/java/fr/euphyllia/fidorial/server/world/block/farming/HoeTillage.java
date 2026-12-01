@@ -11,6 +11,7 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.farming.Tillage;
@@ -33,8 +34,6 @@ import java.util.random.RandomGenerator;
 final class HoeTillage {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(HoeTillage.class);
-
-    private static final Key AIR_TAG = Key.key("minecraft:air");
 
     private HoeTillage() {
         throw new UnsupportedOperationException("HoeTillage cannot be instantiated.");
@@ -158,7 +157,7 @@ final class HoeTillage {
     private static boolean isAirAbove(final JsonObject term) {
         final JsonArray offset = term.getAsJsonArray("offset");
         return "matching_block_tag".equals(type(term))
-                && Key.key(term.get("tag").getAsString()).equals(AIR_TAG)
+                && BlockTypeTagKeys.AIR.equals(TagKey.withRegistry(RegistryKey.BLOCK, Key.key(term.get("tag").getAsString())))
                 && offset.size() == 3
                 && offset.get(0).getAsInt() == 0 && offset.get(1).getAsInt() == 1 && offset.get(2).getAsInt() == 0;
     }

@@ -1,12 +1,16 @@
 package fr.euphyllia.fidorial.server.world.generation.noise;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.PositionalRandom;
+import fr.euphyllia.fidorial.server.world.generation.value.Values;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -57,6 +61,24 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
     private record Octave(int index, double frequency, double amplitude) {
     }
 
+    private static final Codec<Scaling> SCALING_CODEC = Codec.either(Codec.BOOL, CommonCodecs.byId(new Scaling[] {Scaling.LEGACY}, _ -> "legacy", "scaling"))
+            .xmap(written -> written.map(normalized -> normalized ? Scaling.NORMALIZED : Scaling.NONE, legacy -> legacy),
+                    scaling -> scaling == Scaling.LEGACY ? Either.right(scaling) : Either.left(scaling == Scaling.NORMALIZED));
+
+    public static final Codec<NoiseDefinition> CODEC = RecordCodec.builder(NoiseDefinition.class)
+            .keys(RecordCodec.KeyStyle.UNCHECKED)
+            .field("base_amplitude", NoiseDefinition::baseAmplitude, Codec.doubleRange(1.0E-5, 1000000.0), 1.0)
+            .required("base_octave", NoiseDefinition::baseOctave, Codec.intRange(-32, 32))
+            .field("octave_count", NoiseDefinition::octaveCount, Codec.intRange(1, 32), 1)
+            .field("normalize", NoiseDefinition::scaling, SCALING_CODEC, Scaling.NORMALIZED)
+            .field("amplitude_modifiers", NoiseDefinition::modifiers, Codec.doubleRange(0.0, 1000000.0).listOf(0, 32).xmap(
+                    list -> list.stream().mapToDouble(Double::doubleValue).toArray(),
+                    array -> Arrays.stream(array).boxed().toList()), new double[0])
+            .validate(definition -> definition.modifiers().length == 0 || definition.modifiers().length == definition.octaveCount(),
+                    definition -> "amplitude_modifiers has " + definition.modifiers().length + " entries for "
+                            + definition.octaveCount() + " octaves")
+            .build();
+
     /**
      * How the sum of the octaves is scaled.
      *
@@ -70,28 +92,7 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
      * Reads the parameters of a noise.
      */
     public static NoiseDefinition parse(final JsonElement element) {
-        final JsonObject object = element.getAsJsonObject();
-        final double baseAmplitude = object.has("base_amplitude") ? object.get("base_amplitude").getAsDouble() : 1.0;
-        final int baseOctave = object.get("base_octave").getAsInt();
-        final int octaveCount = object.has("octave_count") ? object.get("octave_count").getAsInt() : 1;
-        Scaling scaling = Scaling.NORMALIZED;
-        if (object.has("normalize")) {
-            final JsonElement normalize = object.get("normalize");
-            if (normalize.getAsJsonPrimitive().isBoolean()) {
-                scaling = normalize.getAsBoolean() ? Scaling.NORMALIZED : Scaling.NONE;
-            } else if ("legacy".equals(normalize.getAsString())) {
-                scaling = Scaling.LEGACY;
-            }
-        }
-        double[] modifiers = new double[0];
-        if (object.has("amplitude_modifiers")) {
-            final JsonArray array = object.getAsJsonArray("amplitude_modifiers");
-            modifiers = new double[array.size()];
-            for (int i = 0; i < modifiers.length; i++) {
-                modifiers[i] = array.get(i).getAsDouble();
-            }
-        }
-        return new NoiseDefinition(baseAmplitude, baseOctave, octaveCount, scaling, modifiers);
+        return Values.decode(CODEC, element);
     }
 
     private double modifier(final int index) {

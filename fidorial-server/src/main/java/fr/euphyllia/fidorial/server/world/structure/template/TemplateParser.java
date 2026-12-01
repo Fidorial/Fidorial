@@ -1,9 +1,14 @@
 package fr.euphyllia.fidorial.server.world.structure.template;
 
 import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.TemplatePoolKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.math.Direction;
+import fr.euphyllia.fidorial.server.world.structure.pool.TemplatePool;
+import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.property.Orientation;
@@ -70,7 +75,7 @@ public final class TemplateParser {
                     missing.add(BlockStateCodecs.templateBlockId(entry));
                     continue;
                 }
-                if (!data.key().equals(Keys.STRUCTURE_VOID)) {
+                if (!data.key().equals(BlockTypeKeys.STRUCTURE_VOID)) {
                     palette[i] = BlockState.of(data);
                 }
             }
@@ -120,12 +125,12 @@ public final class TemplateParser {
             nbt[kept] = data;
 
             final BlockState state = primary[stateIndex];
-            if (state != null && state.name().equals(Keys.JIGSAW)) {
+            if (state != null && state.name().equals(BlockTypeKeys.JIGSAW)) {
                 final JigsawInfo jigsaw = readJigsaw(xs[kept], ys[kept], zs[kept], state, data);
                 if (jigsaw != null) {
                     jigsaws.add(jigsaw);
                 }
-            } else if (state != null && state.name().equals(Keys.STRUCTURE_BLOCK) && data != null
+            } else if (state != null && state.name().equals(BlockTypeKeys.STRUCTURE_BLOCK) && data != null
                     && "DATA".equalsIgnoreCase(data.getString("mode", ""))) {
                 markers.add(new DataMarker(xs[kept], ys[kept], zs[kept], data.getString("metadata", "")));
             }
@@ -157,7 +162,7 @@ public final class TemplateParser {
         final CompoundBinaryTag nbt = data == null ? CompoundBinaryTag.empty() : data;
         final Key name = Keys.parseOr(nbt.getString("name", ""), Keys.EMPTY);
         final Key target = Keys.parseOr(nbt.getString("target", ""), Keys.EMPTY);
-        final Key pool = Keys.parseOr(nbt.getString("pool", ""), Keys.EMPTY);
+        final TypedKey<TemplatePool> pool = Keys.parseOr(ServerRegistryKey.TEMPLATE_POOL, nbt.getString("pool", ""), TemplatePoolKeys.EMPTY);
         final String joint = nbt.getString("joint", "");
         final boolean rollable = switch (joint) {
             case "rollable" -> true;

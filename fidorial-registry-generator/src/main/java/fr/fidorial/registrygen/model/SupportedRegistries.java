@@ -104,6 +104,64 @@ public final class SupportedRegistries {
             registry("minecraft:world_clock", "WorldClock", RegistrySync.DYNAMIC),
             registry("minecraft:zombie_nautilus_variant", "ZombieNautilusVariant", RegistrySync.DYNAMIC));
 
+    /**
+     * The registries only the server reads, the world generation data and the types of its codecs,
+     * whose keys are generated into the server module instead of the API.
+     */
+    public static final List<RegistryTypeDefinition> SERVER_ONLY = List.of(
+            registry("minecraft:block_predicate_type", "worldgen.BlockPredicateType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:float_provider_type", "worldgen.FloatProviderType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:height_provider_type", "worldgen.HeightProviderType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:int_provider_type", "worldgen.IntProviderType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:loot_table", "LootTable", RegistrySync.SERVER_ONLY),
+            registry("minecraft:pos_rule_test", "worldgen.PosRuleTestType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:rule_block_entity_modifier", "worldgen.RuleBlockEntityModifierType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:rule_test_type", "worldgen.RuleTestType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:ticket_type", "TicketType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/biome_source", "worldgen.BiomeSourceType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/block_state_provider_type", "worldgen.BlockStateProviderType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/carver", "worldgen.Carver", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.generation.carver.Carver"),
+            registry("minecraft:worldgen/carver_type", "worldgen.CarverType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/chunk_generator", "worldgen.ChunkGeneratorType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/density_function", "worldgen.DensityFunction", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.generation.density.DensityFunctionDefinition"),
+            registry("minecraft:worldgen/density_function_type", "worldgen.DensityFunctionType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/feature", "worldgen.Feature", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.generation.feature.Feature"),
+            registry("minecraft:worldgen/feature_type", "worldgen.FeatureType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/feature_size_type", "worldgen.FeatureSizeType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/foliage_placer_type", "worldgen.FoliagePlacerType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/material_condition", "worldgen.MaterialCondition", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.generation.material.MaterialConditionDefinition"),
+            registry("minecraft:worldgen/material_condition_type", "worldgen.MaterialConditionType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/material_rule", "worldgen.MaterialRule", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.generation.material.MaterialRuleDefinition"),
+            registry("minecraft:worldgen/material_rule_type", "worldgen.MaterialRuleType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/noise", "worldgen.Noise", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.generation.noise.NoiseDefinition"),
+            registry("minecraft:worldgen/noise_settings", "worldgen.NoiseSettings", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.generation.NoiseSettings"),
+            registry("minecraft:worldgen/placed_feature", "worldgen.PlacedFeature", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.generation.feature.PlacedFeature"),
+            registry("minecraft:worldgen/placement_modifier_type", "worldgen.PlacementModifierType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/pool_alias_binding", "worldgen.PoolAliasBindingType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/processor_list", "worldgen.ProcessorList", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList"),
+            registry("minecraft:worldgen/root_placer_type", "worldgen.RootPlacerType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/structure", "worldgen.Structure", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.structure.worldgen.StructureDefinition"),
+            registry("minecraft:worldgen/structure_placement", "worldgen.StructurePlacementType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/structure_pool_element", "worldgen.StructurePoolElementType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/structure_processor", "worldgen.StructureProcessorType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/structure_set", "worldgen.StructureSet", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.structure.worldgen.StructureSet"),
+            registry("minecraft:worldgen/structure_type", "worldgen.StructureType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/template_pool", "worldgen.TemplatePool", RegistrySync.SERVER_ONLY)
+                    .bind("fr.euphyllia.fidorial.server.world.structure.pool.TemplatePool"),
+            registry("minecraft:worldgen/tree_decorator_type", "worldgen.TreeDecoratorType", RegistrySync.SERVER_ONLY),
+            registry("minecraft:worldgen/trunk_placer_type", "worldgen.TrunkPlacerType", RegistrySync.SERVER_ONLY));
+
     private SupportedRegistries() {
     }
 

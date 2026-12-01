@@ -1,11 +1,14 @@
 package fr.euphyllia.fidorial.server.world.structure.pool;
 
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.TemplatePoolKeys;
+import fr.euphyllia.fidorial.server.world.generation.feature.PlacedFeature;
 import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Direction;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
 import fr.euphyllia.fidorial.server.world.structure.template.JigsawInfo;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.structure.StructureRotation;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
@@ -91,7 +94,7 @@ public sealed interface PoolElement {
         }
     }
 
-    record Feature(Key feature, Projection projection) implements PoolElement {
+    record Feature(TypedKey<PlacedFeature> feature, Projection projection) implements PoolElement {
 
         @Override
         public Box boundingBox(final TemplateSource source, final int x, final int y, final int z, final StructureRotation rotation) {
@@ -100,8 +103,8 @@ public sealed interface PoolElement {
 
         @Override
         public List<JigsawInfo> jigsaws(final TemplateSource source, final int x, final int y, final int z, final StructureRotation rotation) {
-            return List.of(new JigsawInfo(x, y, z, Direction.DOWN, Direction.SOUTH, Keys.BOTTOM, Keys.EMPTY, Keys.EMPTY,
-                    true, 0, 0));
+            return List.of(new JigsawInfo(x, y, z, Direction.DOWN, Direction.SOUTH, Keys.BOTTOM, Keys.EMPTY,
+                    TemplatePoolKeys.EMPTY, true, 0, 0));
         }
 
         @Override

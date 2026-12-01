@@ -1,7 +1,11 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.feature.BlockTest;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
@@ -14,11 +18,10 @@ import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.data.Orientable;
+import fr.fidorial.world.dimension.IntProvider;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -29,25 +32,62 @@ final class LogKinds {
     private LogKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("fallen_tree", LogKinds::fallenTree);
-        parsers.put("huge_brown_mushroom", (library, data) -> new Mushroom(library, data, true));
-        parsers.put("huge_red_mushroom", (library, data) -> new Mushroom(library, data, false));
-    }
+    /**
+     * A fallen tree, as the data describes it.
+     */
+    record FallenTreeConfig(StateSource.Definition trunkProvider, IntProvider logLength, List<TreeDecorations.Definition> stumpDecorators,
+                            List<TreeDecorations.Definition> logDecorators) implements Feature.Definition {
+        static final MapCodec<FallenTreeConfig> CODEC = RecordCodec.builder(FallenTreeConfig.class)
+                .required("trunk_provider", FallenTreeConfig::trunkProvider, StateSource.Definition.CODEC)
+                .required("log_length", FallenTreeConfig::logLength, IntSource.codec(0, 16))
+                .required("stump_decorators", FallenTreeConfig::stumpDecorators, TreeDecorations.Definition.CODEC.listOf())
+                .required("log_decorators", FallenTreeConfig::logDecorators, TreeDecorations.Definition.CODEC.listOf())
+                .buildMap();
 
-    private static List<TreeDecorations.Decoration> decorations(final FeatureLibrary library, final JsonElement element) {
-        final List<TreeDecorations.Decoration> list = new ArrayList<>();
-        for (final JsonElement decorator : element.getAsJsonArray()) {
-            list.add(TreeDecorations.parse(library, decorator.getAsJsonObject()));
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return fallenTree(library, this);
         }
-        return list;
     }
 
-    private static Feature fallenTree(final FeatureLibrary library, final JsonObject data) {
-        final StateSource trunk = library.source(data.get("trunk_provider"));
-        final IntSource length = IntSource.parse(data.get("log_length"));
-        final List<TreeDecorations.Decoration> stumpDecorations = decorations(library, data.get("stump_decorators"));
-        final List<TreeDecorations.Decoration> logDecorations = decorations(library, data.get("log_decorators"));
+    /**
+     * A huge mushroom, as the data describes it, either kind.
+     */
+    record MushroomConfig(StateSource.Definition capProvider, StateSource.Definition stemProvider, int foliageRadius,
+                          BlockTest.Definition canPlaceOn, boolean flat) implements Feature.Definition {
+        static final MapCodec<MushroomConfig> BROWN = codec(true);
+        static final MapCodec<MushroomConfig> RED = codec(false);
+
+        private static MapCodec<MushroomConfig> codec(final boolean flat) {
+            return RecordCodec.builder(MushroomConfig.class)
+                    .required("cap_provider", MushroomConfig::capProvider, StateSource.Definition.CODEC)
+                    .required("stem_provider", MushroomConfig::stemProvider, StateSource.Definition.CODEC)
+                    .field("foliage_radius", MushroomConfig::foliageRadius, Codec.INT, 2)
+                    .required("can_place_on", MushroomConfig::canPlaceOn, BlockTest.Definition.CODEC)
+                    .given(flat)
+                    .buildMap();
+        }
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return new Mushroom(library, this);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.FALLEN_TREE, FallenTreeConfig.class, FallenTreeConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.HUGE_BROWN_MUSHROOM, MushroomConfig.class, MushroomConfig::flat, MushroomConfig.BROWN),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.HUGE_RED_MUSHROOM, MushroomConfig.class, config -> !config.flat(), MushroomConfig.RED));
+
+    private static List<TreeDecorations.Decoration> decorations(final FeatureLibrary library, final List<TreeDecorations.Definition> definitions) {
+        return definitions.stream().map(definition -> TreeDecorations.of(definition, library)).toList();
+    }
+
+    private static Feature fallenTree(final FeatureLibrary library, final FallenTreeConfig config) {
+        final StateSource trunk = config.trunkProvider().compile(library);
+        final IntSource length = IntSource.of(config.logLength());
+        final List<TreeDecorations.Decoration> stumpDecorations = decorations(library, config.stumpDecorators());
+        final List<TreeDecorations.Decoration> logDecorations = decorations(library, config.logDecorators());
         return (region, random, x, y, z) -> {
             final StateFlags states = region.states();
             region.set(x, y, z, trunk.pickOrKeep(region, random, x, y, z));
@@ -125,12 +165,12 @@ final class LogKinds {
         private final BlockTest canPlaceOn;
         private final boolean flat;
 
-        Mushroom(final FeatureLibrary library, final JsonObject data, final boolean flat) {
-            this.cap = library.source(data.get("cap_provider"));
-            this.stem = library.source(data.get("stem_provider"));
-            this.radius = data.has("foliage_radius") ? data.get("foliage_radius").getAsInt() : 2;
-            this.canPlaceOn = library.test(data.get("can_place_on"));
-            this.flat = flat;
+        Mushroom(final FeatureLibrary library, final MushroomConfig config) {
+            this.cap = config.capProvider().compile(library);
+            this.stem = config.stemProvider().compile(library);
+            this.radius = config.foliageRadius();
+            this.canPlaceOn = config.canPlaceOn().compile(library);
+            this.flat = config.flat();
         }
 
         @Override

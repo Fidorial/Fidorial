@@ -4,9 +4,14 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
+import fr.fidorial.math.BlockPosition;
+import fr.fidorial.math.Position;
+import fr.fidorial.world.BlockFace;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.util.TriState;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -77,6 +82,12 @@ public final class CommonCodecs {
     public static final Codec<Integer> POSITIVE_INT = Codec.intRange(1, Integer.MAX_VALUE);
     public static final Codec<Integer> NON_NEGATIVE_INT = Codec.intRange(0, Integer.MAX_VALUE);
 
+    public static final Codec<BlockPosition> BLOCK_POSITION = Codec.INT.listOf(3, 3).xmap(
+            axes -> Position.block(axes.get(0), axes.get(1), axes.get(2)),
+            position -> List.of(position.blockX(), position.blockY(), position.blockZ()));
+
+    public static final Codec<BlockFace> BLOCK_FACE = byId(BlockFace.values(), face -> face.name().toLowerCase(Locale.ROOT), "direction");
+
     private static String formatHexColor(final int color) {
         return String.format(Locale.ROOT, "#%06x", color & 0xFFFFFF);
     }
@@ -113,6 +124,16 @@ public final class CommonCodecs {
 
     public static <T> Function<T, DataResult<T>> check(final Predicate<? super T> test, final Function<? super T, String> message) {
         return value -> test.test(value) ? DataResult.success(value) : DataResult.error(() -> message.apply(value));
+    }
+
+    public static <E extends Enum<E>> Codec<E> byId(final E[] values, final Function<E, String> id, final String what) {
+        return Codec.STRING.comapFlatMap(
+                name -> Arrays.stream(values)
+                        .filter(value -> id.apply(value).equals(name))
+                        .findFirst()
+                        .map(DataResult::success)
+                        .orElseGet(() -> DataResult.error(() -> "Unknown " + what + ": " + name)),
+                id);
     }
 
     public static <T> Codec<T> dispatch(final String typeKey, final Function<? super T, String> type, final Map<String, ? extends MapCodec<? extends T>> variants) {

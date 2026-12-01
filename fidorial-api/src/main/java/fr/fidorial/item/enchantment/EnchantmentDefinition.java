@@ -3,6 +3,7 @@ package fr.fidorial.item.enchantment;
 import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.inventory.EquipmentSlotGroup;
+import fr.fidorial.registry.KeySet;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
