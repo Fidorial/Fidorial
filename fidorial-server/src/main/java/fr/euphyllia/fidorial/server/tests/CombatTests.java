@@ -13,6 +13,7 @@ import fr.euphyllia.fidorial.server.entity.mob.MobFactories;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.entity.projectile.ArrowEntity;
 import fr.euphyllia.fidorial.server.entity.projectile.ArrowProjectileEntity;
+import fr.euphyllia.fidorial.server.entity.projectile.IceBallEntity;
 import fr.euphyllia.fidorial.server.entity.projectile.TridentEntity;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.GameMode;
@@ -352,5 +353,28 @@ public final class CombatTests {
                     helper.assertTrue(arrow.isRemoved(), "The arrow is gone once it hit");
                 })
                 .build();
+    }
+
+    @ScenarioTest(timeoutTicks = 20)
+    public static void aPoweredWitherShrugsOffArrowsAndIceBalls(final ScenarioTestHelper helper) {
+        final Location at = Location.of(helper.world(), 0.5, FLOOR + 1.0, 0.5, 0f, 0f);
+        final IceBallEntity iceBall = new IceBallEntity(server().entities().ids().allocate(), at, null, 0.0, 0.0, 1.0);
+        final ArrowEntity arrow = new ArrowEntity(server().entities().ids().allocate(), at, null, ItemStack.EMPTY,
+                ItemStack.of(ItemKeys.ARROW));
+
+        final AbstractMob healthy = mob(helper, EntityTypes.WITHER, 0.5, 3.5);
+        helper.assertTrue(combat().damage(healthy, DamageSourceFactoryImpl.INSTANCE.thrown(iceBall, null), 2f),
+                "An ice ball hurts a wither above half health");
+
+        final AbstractMob powered = mob(helper, EntityTypes.WITHER, 4.5, 3.5);
+        powered.setHealth(powered.maxHealth() / 2f);
+        final float health = powered.health();
+        helper.assertFalse(combat().damage(powered, DamageSourceFactoryImpl.INSTANCE.thrown(iceBall, null), 2f),
+                "An ice ball bounces off a wither at half health (26.4-pre-3)");
+        helper.assertFalse(combat().damage(powered, DamageSourceFactoryImpl.INSTANCE.arrow(arrow, null), 2f),
+                "An arrow bounces off a wither at half health");
+        approx(helper, powered.health(), health, "A powered wither keeps its health");
+        helper.assertTrue(combat().damage(powered, DamageSourceFactoryImpl.INSTANCE.generic(), 2f),
+                "Anything else still hurts a powered wither");
     }
 }
