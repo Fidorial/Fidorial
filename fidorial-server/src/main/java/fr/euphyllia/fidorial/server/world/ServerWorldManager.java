@@ -480,6 +480,8 @@ public final class ServerWorldManager implements AutoCloseable {
         }
         world.forcedChunks().releaseTickets();
         worlds.remove(key);
+        // its chunks go with it, without being unloaded one by one: its regions stop with it
+        FidorialServer.getInstance().workers().regionizer().forgetWorld(key);
         configurations.unloadWorld(key);
         reassignDefaultWorld();
 

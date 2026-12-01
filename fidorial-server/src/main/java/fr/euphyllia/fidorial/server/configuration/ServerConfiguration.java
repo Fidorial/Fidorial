@@ -202,9 +202,11 @@ public record ServerConfiguration(
                 .field("ai-workers", Threading::aiWorkers, commented(CommonCodecs.POSITIVE_INT,
                         "The amount of threads to be used by entities' pathfinding"))
                 .field("region-section-shift", Threading::regionSectionShift, commented(Codec.intRange(0, 10), """
-                        Size of the regions ticked independently, as a power of two: a region is
+                        Size of the sections regions are made of, as a power of two: a section is
                         2^value x 2^value chunks. 4 = 16x16, 5 = 32x32 (default), 6 = 64x64
-                        Smaller regions spread the world over more threads, larger ones cross fewer borders
+                        A region gathers the sections around what is loaded, with a margin of at least
+                        8 chunks, and ticks on a single thread: areas lying apart tick on separate threads
+                        Smaller sections fit the regions closer to what is loaded, larger ones change less often
                         Between 0 and 10. Takes effect on restart"""))
                 .build();
     }

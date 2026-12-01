@@ -615,8 +615,9 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         final double reach = halfWidth() + PICKUP_REACH;
         final List<ServerItemEntity> near = new ArrayList<>();
         serverWorld().entityManager().forEachNear(at.chunk(), reach + 1.0, entity -> {
+            // only an item of this region, as hoppers do: the thread of another region may be changing the others
             if (entity instanceof final ServerItemEntity drop && !drop.isRemoved() && drop.pickupDelay() == 0
-                    && isSwallowable(drop.item())) {
+                    && drop.isOwnedByCurrentThread() && isSwallowable(drop.item())) {
                 final Location other = drop.location();
                 if (Math.abs(other.x() - at.x()) < reach && Math.abs(other.z() - at.z()) < reach
                         && other.y() < at.y() + height() && at.y() < other.y() + ITEM_HEIGHT) {

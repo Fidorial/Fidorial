@@ -67,8 +67,9 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 
 **Plateforme**
 
-- Scheduler régionalisé inspiré de Folia : le monde est découpé en régions indépendantes (32×32 chunks par défaut,
-  configurable avec `threading.region-section-shift`), chacune tickée à 20 TPS sur son propre thread
+- Scheduler régionalisé inspiré de Folia : les régions se forment autour de ce qui est chargé, fusionnent quand elles
+  se rapprochent et se séparent quand elles s'éloignent, chacune tickée à 20 TPS sur son propre thread ; elles sont
+  faites de sections (32×32 chunks par défaut, configurable avec `threading.region-section-shift`)
 - Commandes Brigadier, en jeu et dans une console interactive avec complétion et coloration : `/gamemode` (`/gm`),
   `/weather` (`/w`), `/time`, `/gamerule`, `/summon`, `/tps`, `/tpsbar`, `/op`, `/deop`, `/bossbar`, `/stop` (`/s`)
 - Système de permissions avec liste d'opérateurs et nœuds déclarés par les plugins

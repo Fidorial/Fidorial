@@ -64,8 +64,9 @@ so a plugin can swap an entire subsystem without patching a single line of serve
 
 **Platform**
 
-- Folia-inspired regionized scheduler: the world is split into independent regions (32×32 chunks by default,
-  configurable with `threading.region-section-shift`), each ticking at 20 TPS on its own thread
+- Folia-inspired regionized scheduler: regions form around what is loaded, merging when they come close and
+  splitting when they move apart, each ticking at 20 TPS on its own thread; they are made of sections (32×32 chunks
+  by default, configurable with `threading.region-section-shift`)
 - Brigadier commands, in game and in an interactive console with completion and highlighting: `/gamemode` (`/gm`),
   `/weather` (`/w`), `/time`, `/gamerule`, `/summon`, `/tps`, `/tpsbar`, `/op`, `/deop`, `/bossbar`, `/stop` (`/s`)
 - Permission system with operator list and plugin-declared nodes

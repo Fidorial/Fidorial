@@ -617,7 +617,7 @@ public final class ChestTests {
                     final CountDownLatch release = new CountDownLatch(1);
                     final CountDownLatch read = new CountDownLatch(1);
                     final AtomicReference<ItemStack> seen = new AtomicReference<>();
-                    // a player of one region taking the stack, another reading it from the next region
+                    // two threads at once, one taking the stack while the other reads it
                     final Thread taker = new Thread(() -> BlockEntityInventory.atomically(List.of(chest), () -> {
                         inside.countDown();
                         awaitQuietly(release);

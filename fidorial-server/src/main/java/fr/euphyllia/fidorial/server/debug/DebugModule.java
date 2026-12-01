@@ -41,7 +41,7 @@ public final class DebugModule implements ServerModule {
 
     @Override
     public void start() {
-        regionizer.addTickProfiler(new DebugSampleBroadcaster(subscribers, online::players));
+        regionizer.addTickProfiler(new DebugSampleBroadcaster(subscribers, online::players, regionizer));
     }
 
     public DebugSubscribers subscribers() {
