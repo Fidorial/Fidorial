@@ -17,10 +17,16 @@ public final class DebugSampleBroadcaster implements RegionTickProfiler {
 
     private final DebugSubscribers subscribers;
     private final Supplier<? extends Collection<ServerPlayer>> players;
+    private final ThreadedRegionRegionizer regionizer;
 
-    public DebugSampleBroadcaster(final DebugSubscribers subscribers, final Supplier<? extends Collection<ServerPlayer>> players) {
+    /**
+     * @param regionizer tells which players stand in the region reported, whichever of its sections reports it
+     */
+    public DebugSampleBroadcaster(final DebugSubscribers subscribers, final Supplier<? extends Collection<ServerPlayer>> players,
+                                  final ThreadedRegionRegionizer regionizer) {
         this.subscribers = subscribers;
         this.players = players;
+        this.regionizer = regionizer;
     }
 
     @Override
@@ -43,8 +49,7 @@ public final class DebugSampleBroadcaster implements RegionTickProfiler {
                 continue;
             }
             final ChunkPos chunk = player.chunk();
-            if (ThreadedRegionRegionizer.chunkToSection(chunk.x()) != sectionX
-                    || ThreadedRegionRegionizer.chunkToSection(chunk.z()) != sectionZ) {
+            if (!regionizer.inRegionOf(world, chunk, sectionX, sectionZ)) {
                 continue;
             }
             if (packet == null) {

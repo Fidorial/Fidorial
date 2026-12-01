@@ -26,11 +26,17 @@ public final class EntitySchedulerTests {
     /// More than a single drain of the queue takes, so that the drain has to be scheduled again.
     private static final int TASKS = 300;
 
+    /// The farthest a player sees, in chunks.
+    private static final int MAX_VIEW_DISTANCE = 32;
+
     @ScenarioTest
     public static void tasksFollowTheEntityInOrder(final ScenarioTestHelper helper) {
         final ServerWorld world = (ServerWorld) helper.world();
-        // two regions away, whatever the size of a region is
-        final double far = ThreadedRegionRegionizer.sectionSize() * 16 * 2 + 0.5;
+        // past what each place loads around the player, farther than any view distance, and past the
+        // margins of both: another region, whatever the size of the sections
+        final ThreadedRegionRegionizer regionizer = FidorialServer.getInstance().workers().regionizer();
+        final int chunks = (2 * regionizer.marginSections() + 4) * ThreadedRegionRegionizer.sectionSize() + 2 * MAX_VIEW_DISTANCE;
+        final double far = chunks * 16 + 0.5;
         final Location home = Location.of(world, 0.5, 65, 0.5, 0f, 0f);
         final Location away = Location.of(world, far, 65, far, 0f, 0f);
         final ServerPlayer player = (ServerPlayer) helper.summonPlayer("Chased", home, GameMode.SURVIVAL);
@@ -49,6 +55,8 @@ public final class EntitySchedulerTests {
                         "Expected the teleport and the tasks queued behind it to have run")
                 .execute(() -> {
                     helper.assertTrue(teleport.get().join(), "Expected the teleport to succeed");
+                    helper.assertFalse(regionizer.inRegionOf(world.key(), away.chunk(), 0, 0),
+                            "Expected the player to have gone to another region than the origin's");
                     teleport.set(player.teleport(home));
                     queueTasks(player, TASKS, ran, ranOffThread);
                 })

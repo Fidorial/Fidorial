@@ -14,9 +14,9 @@ public final class WorkerModule implements ServerModule {
 
     /**
      * Overrides {@code threading.region-section-shift}, so that the scenario tests can run with
-     * regions of a single chunk ({@code ./gradlew testScenarios -PregionSectionShift=0}): every chunk
-     * border is then the border of a region, where the work handed over between threads goes wrong
-     * if it does.
+     * sections of a single chunk ({@code ./gradlew testScenarios -PregionSectionShift=0}): every chunk
+     * border is then the border of a section, which what the game stores by section has to cross,
+     * and regions merge and split by the chunk.
      */
     private static final String SECTION_SHIFT_PROPERTY = "Fidorial.regionSectionShift";
 
