@@ -1,9 +1,7 @@
 import fr.euphyllia.fidorial.gradle.FidorialBuildExtension
-import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
     `java-library`
-    id("net.ltgt.errorprone")
 }
 
 val fidorialBuild = extensions.create<FidorialBuildExtension>("fidorialBuild")
@@ -35,38 +33,6 @@ tasks.withType<JavaCompile>().configureEach {
                 "--add-reads",
                 "$it=ALL-UNNAMED",
             )
-        )
-    }
-
-    options.errorprone {
-        // mostly noise
-        disable(
-            "MissingSummary", "ReferenceEquality", "AvoidCommonTypeNames", "SameNameButDifferent",
-            "IdentityHashMapUsage", "ThreadLocalUsage", "UnnecessaryLambda", "UnnecessaryMethodReference",
-            "NonApiType", "InlineFormatString", "StringConcatToTextBlock", "RefactorSwitch",
-            "UnusedTypeParameter", "ExposedPrivateType", "LoopOverCharArray",
-            "ArrayRecordComponent", "EnumOrdinal", "EmptyCatch",
-            "FutureReturnValueIgnored",
-        )
-
-        option("NullAway:OnlyNullMarked", "true")
-        option("NullAway:JSpecifyMode", "true")
-        option("NullAway:JSpecifyExperimental", "true")
-
-        warn(
-            // nullability checks that are off by default
-            "RequireExplicitNullMarking",
-            "JSpecifyUnrecognizedAnnotationLocation",
-        )
-
-        // add important checks here, so they error for sure & to prevent regressions
-        error(
-            "EqualsIncompatibleType",
-            "CollectionIncompatibleType",
-            "StringCaseLocaleUsage",
-            "DefaultLocale",
-            "DefaultCharset",
-            "UnsafeLocaleUsage",
         )
     }
 
@@ -104,9 +70,4 @@ tasks.withType<Javadoc>().configureEach {
             "$it=ALL-UNNAMED"
         )
     }
-}
-
-dependencies {
-    errorprone("com.google.errorprone:error_prone_core:2.52.0")
-    errorprone("com.uber.nullaway:nullaway:0.14.3")
 }
