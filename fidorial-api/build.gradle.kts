@@ -33,7 +33,6 @@ java {
     withSourcesJar()
     sourceSets.main {
         java.srcDirs(generatedSources)
-        resources.srcDirs(layout.projectDirectory.dir("src/generated/resources"))
     }
 }
 
@@ -123,33 +122,6 @@ publishing {
     }
 }
 
-val verifyRegistryDataset =
-    tasks.register("verifyRegistryDataset") {
-        group = "verification"
-        description = "Fails if the generated registry dataset is missing from the packaged resources."
-
-        dependsOn(tasks.processResources)
-
-        val datasetDirectory =
-            sourceSets.main
-                .get()
-                .output.resourcesDir!!
-                .resolve("fidorial-data")
-        val expected = listOf("registries_dynamic.json")
-
-        doLast {
-            val missing = expected.filter { datasetDirectory.resolve(it).length() <= 2 }
-            if (missing.isNotEmpty()) {
-                throw GradleException(
-                    "Registry dataset missing or empty: ${missing.joinToString()}. " +
-                        "Run ':fidorial-api:generateRegistries'.",
-                )
-            }
-        }
-    }
-
-tasks.named("check") { dependsOn(verifyRegistryDataset) }
-
 fidorialRegistryGenerator {
     minecraftVersion.set(providers.gradleProperty("minecraftVersion"))
 
@@ -166,7 +138,7 @@ fidorialRegistryGenerator {
 
     registriesDatasetDirectory.set(
         layout.projectDirectory.dir(
-            "src/generated/resources/fidorial-data",
+            "../fidorial-server/src/generated/resources/fidorial-data",
         ),
     )
 

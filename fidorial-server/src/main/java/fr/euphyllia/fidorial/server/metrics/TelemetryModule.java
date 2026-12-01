@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.metrics;
 
 import dev.faststats.ErrorTracker;
+import dev.faststats.FastStatsContext;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.player.PlayerList;
 import fr.euphyllia.fidorial.server.lifecycle.ServerModule;
@@ -19,15 +20,15 @@ public final class TelemetryModule implements ServerModule {
 
     private final FidorialServer server;
     private final FidorialMetrics collector;
-    private final FidorialContext context;
+    private final FastStatsContext context;
 
     public TelemetryModule(final FidorialServer server) {
         this.server = server;
         this.collector = new FidorialMetrics(server);
-        this.context = new FidorialContext.Factory(server, FASTSTATS_TOKEN)
+        this.context = FidorialFastStats.builder(server, FASTSTATS_TOKEN)
                 .errorTrackerService(ERROR_TRACKER)
                 .metrics(collector::create)
-                .create();
+                .build();
     }
 
     @Override
