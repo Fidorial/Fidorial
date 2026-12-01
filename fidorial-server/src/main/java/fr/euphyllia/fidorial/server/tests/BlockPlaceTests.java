@@ -160,13 +160,13 @@ public final class BlockPlaceTests {
     }
 
     /**
-     * A block placed against a face on the edge of a region goes into the next region: the thread of
-     * the clicked block hands the placement over to the thread of that region.
+     * A block placed against a face on the edge of a section goes into the next section, which the
+     * region of the player holds as well: the block is placed at once, from the stack in hand.
      */
     @ScenarioTest
-    public static void placingIntoTheNextRegionPlacesTheBlock(final ScenarioTestHelper helper) {
+    public static void placingIntoTheNextSectionPlacesTheBlock(final ScenarioTestHelper helper) {
         final World world = helper.world();
-        // x = 0 is the first block of the region the test runs in, x = -1 the last of the region west of it
+        // x = 0 is the first block of the section the test runs in, x = -1 the last of the section west of it
         final BlockPosition clicked = Position.block(0, Y, 8);
         final BlockPosition beyond = clicked.relative(BlockFace.WEST);
         final AtomicReference<ServerPlayer> player = new AtomicReference<>();
@@ -182,20 +182,20 @@ public final class BlockPlaceTests {
                 .waitUntil(() -> {
                     helper.assertBlockAt(beyond, BlockTypeKeys.COBBLESTONE);
                     helper.assertTrue(held(player.get()).count() == 4,
-                            "Placing into the next region should take one block out of the stack, left " + held(player.get()));
+                            "Placing into the next section should take one block out of the stack, left " + held(player.get()));
                 })
                 .build();
     }
 
     /**
-     * A client changes the slot it holds, then clicks a block across the border of the region the
+     * A client changes the slot it holds, then clicks a block across the border of the section the
      * player stands in: the block placed comes from the new slot. Both packets are read on the thread
-     * of the player, in the order the client sent them, though the block belongs to another thread.
+     * of the player, in the order the client sent them.
      */
     @ScenarioTest
-    public static void slotChangedBeforeAClickAcrossARegionBorderIsSeenByTheClick(final ScenarioTestHelper helper) {
+    public static void slotChangedBeforeAClickAcrossASectionBorderIsSeenByTheClick(final ScenarioTestHelper helper) {
         final World world = helper.world();
-        // the player stands in the region starting at x = 0, the block clicked is the last of the region west of it
+        // the player stands in the section starting at x = 0, the block clicked is the last of the section west of it
         final BlockPosition clicked = Position.block(-1, Y - 1, 8);
         final BlockPosition placed = clicked.relative(BlockFace.UP);
         final AtomicReference<ServerPlayer> player = new AtomicReference<>();

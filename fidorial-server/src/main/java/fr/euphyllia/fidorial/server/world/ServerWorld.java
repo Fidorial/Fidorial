@@ -430,6 +430,8 @@ public final class ServerWorld implements World {
             column = generator.generate(chunkX, chunkZ);
             dirty.add(key);
         }
+        // the region around takes the chunk in before anything can find it loaded, and unload it
+        scheduler.addChunk(key(), chunkX, chunkZ);
         loaded.put(key, column);
         ensureEntitiesLoaded(chunkX, chunkZ);
         ensureLight(column, chunkX, chunkZ);
@@ -920,6 +922,7 @@ public final class ServerWorld implements World {
                     unloaded++;
                     final int cx = (int) (k >> 32);
                     final int cz = (int) k;
+                    scheduler.removeChunk(key(), cx, cz);
                     lightManager.forgetChunk(cx, cz);
                     try {
                         unloadChunkEntities(cx, cz);
@@ -947,7 +950,9 @@ public final class ServerWorld implements World {
                     }
                 }
                 unloadChunkEntities(chunkX, chunkZ);
-                loaded.remove(k);
+                if (loaded.remove(k) != null) {
+                    scheduler.removeChunk(key(), chunkX, chunkZ);
+                }
                 lightManager.forgetChunk(chunkX, chunkZ);
             } catch (final IOException e) {
                 LOGGER.error("Failed to unload chunk {},{} in {}", chunkX, chunkZ, key(), e);
