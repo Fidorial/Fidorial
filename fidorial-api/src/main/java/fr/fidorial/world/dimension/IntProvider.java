@@ -189,15 +189,16 @@ public sealed interface IntProvider
     }
 
     /**
-     * @param distribution the pool of weighted entries to pick from, with a positive total weight
+     * @param distribution the pool of weighted entries to pick from, with a positive total weight not exceeding {@link Integer#MAX_VALUE}
      * @since 0.1.0
      */
     record WeightedList(List<Entry> distribution) implements IntProvider {
 
         public WeightedList {
             distribution = List.copyOf(distribution);
-            Preconditions.checkArgument(distribution.stream().mapToLong(Entry::weight).sum() > 0,
-                    "A weighted list int provider needs an entry with a positive weight");
+            final long totalWeight = distribution.stream().mapToLong(Entry::weight).sum();
+            Preconditions.checkArgument(totalWeight > 0 && totalWeight <= Integer.MAX_VALUE,
+                    "Total weight must be between 1 and %s, got %s", Integer.MAX_VALUE, totalWeight);
         }
 
         /**
