@@ -295,7 +295,7 @@ val verifyRegistryDataset =
             if (missing.isNotEmpty()) {
                 throw GradleException(
                     "Registry dataset missing or empty: ${missing.joinToString()}. " +
-                        "Run ':fidorial-api:generateRegistries'.",
+                            "Run ':fidorial-api:generateRegistries'.",
                 )
             }
         }
@@ -319,9 +319,9 @@ tasks.withType<GenerateBlockEntityTypeBlocksTask>().configureEach {
 
 fidorialRegistryGenerator {
     minecraftVersion.set(providers.gradleProperty("minecraftVersion"))
-    prismarineMinecraftData.set("26.4-pre-2")
+    prismarineMinecraftData.set("26.4-pre-3")
     prismarineDataRepository.set("Fidorial/minecraft-data") // PrismarineJS/minecraft-data
-    prismarineDataRef.set("ver/26.4-pre-2") // master
+    prismarineDataRef.set("ver/26.4-pre-3") // master
 
     generatedPackage.set(
         "fr.euphyllia.fidorial.server",
