@@ -157,6 +157,8 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
                 .toList());
         extension.getProtocolIdRegistries().convention(List.of());
         extension.getApiRegistryPackage().convention("fr.fidorial.registry");
+        extension.getRegistryKeyClass().convention(extension.getGeneratedPackage().map(p -> p + ".RegistryKey"));
+        extension.getServerOnlyRegistries().convention(false);
 
         extension.getDataGeneratorArguments().convention(List.of("--reports"));
         extension.getPrismarineDataRepository().convention("PrismarineJS/minecraft-data");
@@ -239,6 +241,9 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
             task.getRegistryKeysPackage().set(extension.getRegistryKeysPackage());
             task.getRegistries().set(extension.getRegistries());
             task.getGenerateRegistryKey().set(extension.getGenerateRegistryKey().orElse(true));
+            task.getRegistryKeyClass().set(extension.getRegistryKeyClass());
+            task.getApiRegistryPackage().set(extension.getApiRegistryPackage());
+            task.getServerOnlyRegistries().set(extension.getServerOnlyRegistries());
             task.getProtocolIdRegistries().set(extension.getProtocolIdRegistries());
 
             task.getReportsDirectory().set(reportsTask.flatMap(GenerateReportsTask::getDataDirectory)

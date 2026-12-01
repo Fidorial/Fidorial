@@ -1,7 +1,12 @@
 package fr.euphyllia.fidorial.server.world.generation.carver;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.CarverTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.data.HeightContext;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
@@ -9,7 +14,9 @@ import fr.euphyllia.fidorial.server.world.generation.value.FloatSource;
 import fr.euphyllia.fidorial.server.world.generation.value.HeightSource;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
 import fr.euphyllia.fidorial.server.world.generation.value.Trig;
-import fr.euphyllia.fidorial.server.world.generation.value.Values;
+import fr.fidorial.world.dimension.IntProvider;
+
+import java.util.List;
 
 /**
  * Digs tunnels and canyons through the terrain. A carver starts in some chunks, picked by chance, and wanders up
@@ -42,37 +49,75 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
     }
 
     /**
-     * Reads a carver definition.
+     * A carver, as the data describes it.
      */
-    public static Carver parse(final JsonElement element) {
-        final JsonObject object = element.getAsJsonObject();
-        final String type = Values.type(object);
-        final float probability = object.get("probability").getAsFloat();
-        final HeightSource y = HeightSource.parse(object.get("y"));
-        return switch (type) {
-            case "cave" -> new Cave(probability, y,
-                    IntSource.parse(object.get("count")),
-                    FloatSource.parse(object.get("thickness")),
-                    object.has("weird_thickness_bias") && object.get("weird_thickness_bias").getAsBoolean(),
-                    FloatSource.parse(object.get("room_vertical_radius_multiplier")),
-                    FloatSource.parse(object.get("horizontal_radius_multiplier")),
-                    FloatSource.parse(object.get("vertical_radius_multiplier")),
-                    object.has("start_vertical_radius_multiplier") ? FloatSource.parse(object.get("start_vertical_radius_multiplier"))
-                            : FloatSource.constant(1.0F),
-                    FloatSource.parse(object.get("floor_level")));
-            case "canyon" -> {
-                final JsonObject shape = object.getAsJsonObject("shape");
-                yield new Canyon(probability, y, FloatSource.parse(object.get("vertical_rotation")),
-                        FloatSource.parse(shape.get("distance_factor")),
-                        FloatSource.parse(shape.get("thickness")),
-                        shape.get("width_smoothness").getAsInt(),
-                        FloatSource.parse(shape.get("horizontal_radius_factor")),
-                        shape.get("vertical_radius_default_factor").getAsFloat(),
-                        shape.get("vertical_radius_center_factor").getAsFloat(),
-                        FloatSource.parse(shape.get("y_scale")));
-            }
-            default -> throw new IllegalArgumentException("Unknown carver type " + type);
-        };
+    public sealed interface Definition {
+
+        Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.CARVER_TYPE, List.of(
+                DispatchCodecs.Typed.of(CarverTypeKeys.CAVE, CaveConfig.class, CaveConfig.CODEC),
+                DispatchCodecs.Typed.of(CarverTypeKeys.CANYON, CanyonConfig.class, CanyonConfig.CODEC))));
+
+        Carver compile();
+    }
+
+    /**
+     * Winding tunnels that fork, as the data describes them.
+     */
+    record CaveConfig(float probability, HeightSource y, IntProvider count, FloatSource thickness, boolean weirdThicknessBias,
+                      FloatSource roomVerticalRadiusMultiplier, FloatSource horizontalRadiusMultiplier,
+                      FloatSource verticalRadiusMultiplier, FloatSource startVerticalRadiusMultiplier,
+                      FloatSource floorLevel) implements Definition {
+        static final MapCodec<CaveConfig> CODEC = RecordCodec.builder(CaveConfig.class)
+                .required("probability", CaveConfig::probability, Codec.floatRange(0.0F, 1.0F))
+                .required("y", CaveConfig::y, HeightSource.CODEC)
+                .required("count", CaveConfig::count, IntSource.codec(0, Integer.MAX_VALUE))
+                .required("thickness", CaveConfig::thickness, FloatSource.codec(0.0F))
+                .field("weird_thickness_bias", CaveConfig::weirdThicknessBias, Codec.BOOL, false)
+                .required("room_vertical_radius_multiplier", CaveConfig::roomVerticalRadiusMultiplier, FloatSource.CODEC)
+                .required("horizontal_radius_multiplier", CaveConfig::horizontalRadiusMultiplier, FloatSource.CODEC)
+                .required("vertical_radius_multiplier", CaveConfig::verticalRadiusMultiplier, FloatSource.CODEC)
+                .field("start_vertical_radius_multiplier", CaveConfig::startVerticalRadiusMultiplier, FloatSource.CODEC,
+                        FloatSource.constant(1.0F))
+                .required("floor_level", CaveConfig::floorLevel, FloatSource.codec(-1.0F, 1.0F))
+                .buildMap();
+
+        @Override
+        public Carver compile() {
+            return new Cave(probability, y, IntSource.of(count), thickness, weirdThicknessBias, roomVerticalRadiusMultiplier,
+                    horizontalRadiusMultiplier, verticalRadiusMultiplier, startVerticalRadiusMultiplier, floorLevel);
+        }
+    }
+
+    /**
+     * Long, deep, narrow ravines, as the data describes them.
+     */
+    record CanyonConfig(float probability, HeightSource y, FloatSource verticalRotation, Shape shape) implements Definition {
+        static final MapCodec<CanyonConfig> CODEC = RecordCodec.builder(CanyonConfig.class)
+                .required("probability", CanyonConfig::probability, Codec.floatRange(0.0F, 1.0F))
+                .required("y", CanyonConfig::y, HeightSource.CODEC)
+                .required("vertical_rotation", CanyonConfig::verticalRotation, FloatSource.CODEC)
+                .required("shape", CanyonConfig::shape, Shape.CODEC)
+                .buildMap();
+
+        @Override
+        public Carver compile() {
+            return new Canyon(probability, y, verticalRotation, shape.distanceFactor(), shape.thickness(), shape.widthSmoothness(),
+                    shape.horizontalRadiusFactor(), shape.verticalRadiusDefaultFactor(), shape.verticalRadiusCenterFactor(),
+                    shape.yScale());
+        }
+
+        record Shape(FloatSource distanceFactor, FloatSource thickness, int widthSmoothness, FloatSource horizontalRadiusFactor,
+                     float verticalRadiusDefaultFactor, float verticalRadiusCenterFactor, FloatSource yScale) {
+            static final Codec<Shape> CODEC = RecordCodec.builder(Shape.class)
+                    .required("distance_factor", Shape::distanceFactor, FloatSource.CODEC)
+                    .required("thickness", Shape::thickness, FloatSource.CODEC)
+                    .required("width_smoothness", Shape::widthSmoothness, CommonCodecs.POSITIVE_INT)
+                    .required("horizontal_radius_factor", Shape::horizontalRadiusFactor, FloatSource.CODEC)
+                    .required("vertical_radius_default_factor", Shape::verticalRadiusDefaultFactor, Codec.FLOAT)
+                    .required("vertical_radius_center_factor", Shape::verticalRadiusCenterFactor, Codec.FLOAT)
+                    .required("y_scale", Shape::yScale, FloatSource.CODEC)
+                    .build();
+        }
     }
 
     /**

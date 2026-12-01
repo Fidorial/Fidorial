@@ -2,8 +2,11 @@ package fr.euphyllia.fidorial.server.world.structure.layout;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import fr.euphyllia.fidorial.server.world.structure.worldgen.HeightProvider;
-import net.kyori.adventure.key.Key;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.StructureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.StructureTypeKeys;
+import fr.euphyllia.fidorial.server.world.generation.value.HeightAnchor;
+import fr.euphyllia.fidorial.server.world.generation.value.HeightSource;
+import fr.fidorial.registry.TypedKey;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -21,30 +24,30 @@ public final class LayoutParser {
     /**
      * The structure types laid out without jigsaw pools, each with how its settings are read.
      */
-    private static final Map<Key, Function<JsonObject, StructureLayout>> LAYOUTS = Map.ofEntries(
-            layout("igloo", object -> new IglooLayout()),
-            layout("shipwreck", object -> new ShipwreckLayout(bool(object, "is_beached", false))),
-            layout("ocean_ruin", object -> new OceanRuinLayout(
+    private static final Map<TypedKey<StructureType>, Function<JsonObject, StructureLayout>> LAYOUTS = Map.ofEntries(
+            layout(StructureTypeKeys.IGLOO, _ -> new IglooLayout()),
+            layout(StructureTypeKeys.SHIPWRECK, object -> new ShipwreckLayout(bool(object, "is_beached", false))),
+            layout(StructureTypeKeys.OCEAN_RUIN, object -> new OceanRuinLayout(
                     "warm".equals(string(object, "biome_temp", "cold")),
                     number(object, "large_probability", 0.0F),
                     number(object, "cluster_probability", 0.0F))),
-            layout("nether_fossil", object -> new NetherFossilLayout(object.has("height")
-                    ? HeightProvider.parse(object.get("height"))
-                    : (random, minY, height) -> random.nextIntBetweenInclusive(32, minY + height - 3))),
-            layout("ruined_portal", object -> new RuinedPortalLayout(setups(object))),
-            layout("woodland_mansion", object -> new MansionLayout()),
-            layout("end_city", object -> new EndCityLayout()),
-            layout("buried_treasure", object -> new BuriedTreasureLayout()),
-            layout("swamp_hut", object -> new SwampHutLayout()),
-            layout("desert_pyramid", object -> new DesertPyramidLayout()),
-            layout("jungle_temple", object -> new JungleTempleLayout()),
-            layout("mineshaft", object -> new MineshaftLayout(
+            layout(StructureTypeKeys.NETHER_FOSSIL, object -> new NetherFossilLayout(object.has("height")
+                    ? HeightSource.parse(object.get("height"))
+                    : new HeightSource.Uniform(new HeightAnchor.Absolute(32), new HeightAnchor.BelowTop(2)))),
+            layout(StructureTypeKeys.RUINED_PORTAL, object -> new RuinedPortalLayout(setups(object))),
+            layout(StructureTypeKeys.WOODLAND_MANSION, _ -> new MansionLayout()),
+            layout(StructureTypeKeys.END_CITY, _ -> new EndCityLayout()),
+            layout(StructureTypeKeys.BURIED_TREASURE, _ -> new BuriedTreasureLayout()),
+            layout(StructureTypeKeys.SWAMP_HUT, _ -> new SwampHutLayout()),
+            layout(StructureTypeKeys.DESERT_PYRAMID, _ -> new DesertPyramidLayout()),
+            layout(StructureTypeKeys.JUNGLE_TEMPLE, _ -> new JungleTempleLayout()),
+            layout(StructureTypeKeys.MINESHAFT, object -> new MineshaftLayout(
                     MineshaftLayout.Kind.byName(string(object, "mineshaft_type", "normal")))));
 
     /**
      * The types {@link #parse} understands.
      */
-    public static final Set<Key> TYPES = LAYOUTS.keySet();
+    public static final Set<TypedKey<StructureType>> TYPES = LAYOUTS.keySet();
 
     private LayoutParser() {
     }
@@ -55,14 +58,14 @@ public final class LayoutParser {
      * @param type   the type of the structure
      * @param object the structure, as in {@code worldgen/structure}
      */
-    public static @Nullable StructureLayout parse(final Key type, final JsonObject object) {
+    public static @Nullable StructureLayout parse(final TypedKey<StructureType> type, final JsonObject object) {
         final Function<JsonObject, StructureLayout> layout = LAYOUTS.get(type);
         return layout == null ? null : layout.apply(object);
     }
 
-    private static Map.Entry<Key, Function<JsonObject, StructureLayout>> layout(final String type,
-                                                                                final Function<JsonObject, StructureLayout> layout) {
-        return Map.entry(Key.key(type), layout);
+    private static Map.Entry<TypedKey<StructureType>, Function<JsonObject, StructureLayout>> layout(
+            final TypedKey<StructureType> type, final Function<JsonObject, StructureLayout> layout) {
+        return Map.entry(type, layout);
     }
 
     private static List<RuinedPortalLayout.Setup> setups(final JsonObject object) {

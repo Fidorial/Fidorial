@@ -1,7 +1,5 @@
-package fr.fidorial.item.enchantment;
+package fr.fidorial.registry;
 
-import fr.fidorial.registry.TagKey;
-import fr.fidorial.registry.TypedKey;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Optional;
@@ -10,8 +8,9 @@ import java.util.Set;
 /**
  * A set of registry entries, either a tag or an explicit list of keys, as data packs declare it.
  *
- * <p>Resolving a tag requires the server registries: use {@link Enchantments#isSupportedItem}
- * or {@link Enchantments#areCompatible} to test membership.</p>
+ * <p>Resolving a tag requires the server registries: use
+ * {@link fr.fidorial.item.enchantment.Enchantments#isSupportedItem} or
+ * {@link fr.fidorial.item.enchantment.Enchantments#areCompatible} to test membership.</p>
  *
  * @param <T> the type of the entries
  * @since 0.1.0

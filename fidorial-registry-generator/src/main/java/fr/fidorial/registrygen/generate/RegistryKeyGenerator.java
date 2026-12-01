@@ -83,6 +83,52 @@ public final class RegistryKeyGenerator {
         JavaFile.builder(registryPackage, registryKeyType.build()).indent("    ").skipJavaLangImports(true).build().writeTo(outputDirectory);
     }
 
+    /**
+     * Generates a class holding the {@code RegistryKey} constants of registries kept out of the
+     * API, such as {@code ServerRegistryKey}.
+     *
+     * @param registryTypes   the registries to hold keys for
+     * @param holder          the class to generate
+     * @param registryKey     the API's {@code RegistryKey}
+     * @param dataPackage     base package for marker interfaces; bound registries use their own type
+     * @param outputDirectory generated source root
+     * @throws IOException if the generated file cannot be written
+     */
+    public void generateHolder(final List<RegistryTypeDefinition> registryTypes,
+                               final ClassName holder,
+                               final ClassName registryKey,
+                               final String dataPackage,
+                               final Path outputDirectory) throws IOException {
+
+        Objects.requireNonNull(registryTypes, "registryTypes");
+        Objects.requireNonNull(holder, "holder");
+        Objects.requireNonNull(registryKey, "registryKey");
+        Objects.requireNonNull(dataPackage, "dataPackage");
+        Objects.requireNonNull(outputDirectory, "outputDirectory");
+
+        final TypeSpec.Builder holderType = TypeSpec.classBuilder(holder)
+                .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addAnnotation(GenerationUtils.MINECRAFT_DATA)
+                .addJavadoc("Keys of the registries only the server reads.\n");
+
+        for (final RegistryTypeDefinition registryType : registryTypes) {
+            final TypeName markerType = GenerationUtils.typeName(registryType.valueType(dataPackage));
+            holderType.addField(FieldSpec.builder(ParameterizedTypeName.get(registryKey, markerType),
+                            GenerationUtils.constantName(registryType.path(), true),
+                            Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
+                    .initializer("$T.of($T.key($S))", registryKey, KEY, registryType.path())
+                    .addJavadoc("Registry key for {@code $L}.\n", registryType.identifier())
+                    .build());
+        }
+
+        holderType.addMethod(MethodSpec.constructorBuilder()
+                .addModifiers(Modifier.PRIVATE)
+                .addStatement("throw new $T($S)", UnsupportedOperationException.class, holder.simpleName() + " cannot be instantiated.")
+                .build());
+
+        JavaFile.builder(holder.packageName(), holderType.build()).indent("    ").skipJavaLangImports(true).build().writeTo(outputDirectory);
+    }
+
     private static void addRegistryFields(final TypeSpec.Builder registryKeyType,
                                           final List<RegistryTypeDefinition> registryTypes,
                                           final ClassName registryKey,

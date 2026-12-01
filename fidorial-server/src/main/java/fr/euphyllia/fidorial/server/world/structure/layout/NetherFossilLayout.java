@@ -2,10 +2,10 @@ package fr.euphyllia.fidorial.server.world.structure.layout;
 
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
+import fr.euphyllia.fidorial.server.world.generation.value.HeightSource;
 import fr.euphyllia.fidorial.server.world.structure.gen.TerrainClassifier;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
-import fr.euphyllia.fidorial.server.world.structure.worldgen.HeightProvider;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.structure.StructureRotation;
@@ -20,7 +20,7 @@ import java.util.List;
  *
  * @param height where the search for a floor begins
  */
-public record NetherFossilLayout(HeightProvider height) implements StructureLayout {
+public record NetherFossilLayout(HeightSource height) implements StructureLayout {
 
     private static final int FOSSILS = 14;
 
@@ -31,7 +31,7 @@ public record NetherFossilLayout(HeightProvider height) implements StructureLayo
         final int x = (chunkX << 4) + random.nextInt(16);
         final int z = (chunkZ << 4) + random.nextInt(16);
         final int seaLevel = terrain.seaLevel();
-        int y = height.sample(random, terrain.minY(), terrain.generationHeight());
+        int y = height.sample(random, terrain.heights());
         if (!context.mayStandAt(x, z)) {
             return null;
         }

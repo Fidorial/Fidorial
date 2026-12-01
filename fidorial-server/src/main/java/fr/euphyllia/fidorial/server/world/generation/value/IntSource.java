@@ -1,9 +1,12 @@
 package fr.euphyllia.fidorial.server.world.generation.value;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.api.world.IntProviderCodecs;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
+import fr.fidorial.world.dimension.IntProvider;
+
+import java.util.List;
 
 /**
  * An integer drawn from a stream: a constant, a uniform pick, a weighted pick among other sources, a value biased
@@ -36,75 +39,53 @@ public interface IntSource {
         };
     }
 
-    /**
-     * Reads an integer source: a bare number, or an object with a {@code type}.
-     */
-    static IntSource parse(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            return constant(element.getAsInt());
-        }
-        final JsonObject object = element.getAsJsonObject();
-        // a bare range is a uniform draw
-        final String type = object.has("type") ? Values.type(object) : "uniform";
-        return switch (type) {
-            case "constant" -> constant(object.get("value").getAsInt());
-            case "uniform" -> range(object, (random, min, max) -> random.nextInt(max - min + 1) + min);
-            case "biased_to_bottom" -> range(object, (random, min, max) -> min + random.nextInt(random.nextInt(max - min + 1) + 1));
-            case "very_biased_to_bottom" -> range(object,
-                    (random, min, max) -> min + random.nextInt(random.nextInt(random.nextInt(max - min + 1) + 1) + 1));
-            case "trapezoid" -> trapezoid(object);
-            case "clamped" -> {
-                final IntSource source = parse(object.get("source"));
-                final int low = object.get("min_inclusive").getAsInt();
-                final int high = object.get("max_inclusive").getAsInt();
-                yield new IntSource() {
-                    @Override
-                    public int sample(final BitRandom random) {
-                        return Math.clamp(source.sample(random), low, high);
-                    }
+    static Codec<IntProvider> codec(final int min, final int max) {
+        return IntProviderCodecs.INT_PROVIDER.validate(CommonCodecs.check(
+                provider -> {
+                    final IntSource source = of(provider);
+                    return source.min() >= min && source.max() <= max;
+                },
+                provider -> "Value provider out of [" + min + ", " + max + "]: " + provider));
+    }
 
-                    @Override
-                    public int min() {
-                        return Math.max(low, source.min());
-                    }
-
-                    @Override
-                    public int max() {
-                        return Math.min(high, source.max());
-                    }
-                };
-            }
-            case "clamped_normal" -> {
-                final float mean = object.get("mean").getAsFloat();
-                final float deviation = object.get("deviation").getAsFloat();
-                final int low = object.get("min_inclusive").getAsInt();
-                final int high = object.get("max_inclusive").getAsInt();
-                yield new IntSource() {
-                    @Override
-                    public int sample(final BitRandom random) {
-                        return (int) Math.clamp(mean + (float) random.nextGaussian() * deviation, (float) low, (float) high);
-                    }
-
-                    @Override
-                    public int min() {
-                        return low;
-                    }
-
-                    @Override
-                    public int max() {
-                        return high;
-                    }
-                };
-            }
-            case "weighted_list" -> weighted(object.getAsJsonArray("distribution"));
-            default -> throw new IllegalArgumentException("Unknown int provider type " + type);
+    static IntSource of(final IntProvider provider) {
+        return switch (provider) {
+            case IntProvider.Constant(final int value) -> constant(value);
+            case IntProvider.Uniform(final int min, final int max) ->
+                    range(min, max, (random, low, high) -> random.nextInt(high - low + 1) + low);
+            case IntProvider.BiasedToBottom(final int min, final int max) ->
+                    range(min, max, (random, low, high) -> low + random.nextInt(random.nextInt(high - low + 1) + 1));
+            case IntProvider.VeryBiasedToBottom(final int min, final int max) -> range(min, max,
+                    (random, low, high) -> low + random.nextInt(random.nextInt(random.nextInt(high - low + 1) + 1) + 1));
+            case IntProvider.Trapezoid(final int min, final int max, final int plateau) -> trapezoid(min, max, plateau);
+            case IntProvider.Clamped(final int min, final int max, final IntProvider inner) -> clamped(of(inner), min, max);
+            case IntProvider.ClampedNormal(final float mean, final float deviation, final int min, final int max) ->
+                    range(min, max, (random, low, high) ->
+                            (int) Math.clamp(mean + (float) random.nextGaussian() * deviation, (float) low, (float) high));
+            case IntProvider.WeightedList(final List<IntProvider.WeightedList.Entry> distribution) -> weighted(distribution);
         };
     }
 
-    private static IntSource trapezoid(final JsonObject object) {
-        final int low = object.has("min") ? object.get("min").getAsInt() : object.get("min_inclusive").getAsInt();
-        final int high = object.has("max") ? object.get("max").getAsInt() : object.get("max_inclusive").getAsInt();
-        final int plateau = object.has("plateau") ? object.get("plateau").getAsInt() : 0;
+    private static IntSource clamped(final IntSource source, final int low, final int high) {
+        return new IntSource() {
+            @Override
+            public int sample(final BitRandom random) {
+                return Math.clamp(source.sample(random), low, high);
+            }
+
+            @Override
+            public int min() {
+                return Math.max(low, source.min());
+            }
+
+            @Override
+            public int max() {
+                return Math.min(high, source.max());
+            }
+        };
+    }
+
+    private static IntSource trapezoid(final int low, final int high, final int plateau) {
         return new IntSource() {
             @Override
             public int sample(final BitRandom random) {
@@ -142,10 +123,7 @@ public interface IntSource {
         int draw(BitRandom random, int min, int max);
     }
 
-    private static IntSource range(final JsonObject object, final RangeDraw draw) {
-        final JsonObject bounds = object.has("value") ? object.getAsJsonObject("value") : object;
-        final int low = bounds.get("min_inclusive").getAsInt();
-        final int high = bounds.get("max_inclusive").getAsInt();
+    private static IntSource range(final int low, final int high, final RangeDraw draw) {
         return new IntSource() {
             @Override
             public int sample(final BitRandom random) {
@@ -164,16 +142,16 @@ public interface IntSource {
         };
     }
 
-    private static IntSource weighted(final JsonArray distribution) {
+    private static IntSource weighted(final List<IntProvider.WeightedList.Entry> distribution) {
         final IntSource[] sources = new IntSource[distribution.size()];
         final int[] weights = new int[distribution.size()];
         int total = 0;
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
         for (int i = 0; i < sources.length; i++) {
-            final JsonObject entry = distribution.get(i).getAsJsonObject();
-            sources[i] = parse(entry.get("data"));
-            weights[i] = entry.get("weight").getAsInt();
+            final IntProvider.WeightedList.Entry entry = distribution.get(i);
+            sources[i] = of(entry.data());
+            weights[i] = entry.weight();
             total += weights[i];
             low = Math.min(low, sources[i].min());
             high = Math.max(high, sources[i].max());
@@ -197,16 +175,5 @@ public interface IntSource {
                 return highest;
             }
         };
-    }
-
-    /**
-     * {@return the sources of a JSON array, each one read with {@link #parse}}
-     */
-    static IntSource[] parseAll(final JsonArray array) {
-        final IntSource[] sources = new IntSource[array.size()];
-        for (int i = 0; i < sources.length; i++) {
-            sources[i] = parse(array.get(i));
-        }
-        return sources;
     }
 }

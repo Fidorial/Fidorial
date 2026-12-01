@@ -152,7 +152,7 @@ public final class TerrainProbe implements TerrainView {
     @Override
     public int generationHeight() {
         final NoiseChunkGenerator noise = base.noise();
-        return noise == null ? height : Math.min(height, noise.settings().minY() + noise.settings().height() - minY);
+        return noise == null ? height : Math.min(height, noise.heights().minY() + noise.heights().height() - minY);
     }
 
     @Override

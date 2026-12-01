@@ -1,7 +1,15 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
@@ -13,12 +21,16 @@ import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.generation.value.IntSource;
 import fr.fidorial.entity.EntityType;
+import fr.fidorial.registry.KeySet;
+import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.EntityTypeKeys;
 import fr.fidorial.world.BlockFace;
+import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
-import net.kyori.adventure.key.Key;
+import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.dimension.IntProvider;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 
 import java.util.ArrayList;
@@ -33,15 +45,83 @@ final class CaveKinds {
 
     private static final List<TypedKey<EntityType>> DUNGEON_MOBS = List.of(EntityTypeKeys.SKELETON, EntityTypeKeys.ZOMBIE,
             EntityTypeKeys.ZOMBIE, EntityTypeKeys.SPIDER);
-    private static final Key DUNGEON_LOOT = Key.key("chests/simple_dungeon");
 
     private CaveKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("monster_room", (library, data) -> CaveKinds::dungeon);
-        parsers.put("geode", (library, data) -> new Geode(library, data));
+    record DungeonConfig() implements Feature.Definition {
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return CaveKinds::dungeon;
+        }
     }
+
+    /**
+     * A geode, as the data describes it.
+     */
+    record GeodeConfig(Blocks blocks, Layers layers, Crack crack, double usePotentialPlacementsChance, double useAlternateLayer0Chance,
+                       boolean placementsRequireLayer0Alternate, IntProvider outerWallDistance, IntProvider distributionPoints,
+                       IntProvider pointOffset, int minGenOffset, int maxGenOffset, double noiseMultiplier, int invalidBlocksThreshold)
+            implements Feature.Definition {
+        static final MapCodec<GeodeConfig> CODEC = RecordCodec.builder(GeodeConfig.class)
+                .required("blocks", GeodeConfig::blocks, Blocks.CODEC)
+                .required("layers", GeodeConfig::layers, Layers.CODEC)
+                .required("crack", GeodeConfig::crack, Crack.CODEC)
+                .field("use_potential_placements_chance", GeodeConfig::usePotentialPlacementsChance, Codec.doubleRange(0.0, 1.0), 0.35)
+                .field("use_alternate_layer0_chance", GeodeConfig::useAlternateLayer0Chance, Codec.doubleRange(0.0, 1.0), 0.0)
+                .field("placements_require_layer0_alternate", GeodeConfig::placementsRequireLayer0Alternate, Codec.BOOL, true)
+                .field("outer_wall_distance", GeodeConfig::outerWallDistance, IntSource.codec(1, 20), IntProvider.uniform(4, 5))
+                .field("distribution_points", GeodeConfig::distributionPoints, IntSource.codec(1, 20), IntProvider.uniform(3, 4))
+                .field("point_offset", GeodeConfig::pointOffset, IntSource.codec(0, 10), IntProvider.uniform(1, 2))
+                .field("min_gen_offset", GeodeConfig::minGenOffset, Codec.INT, -16)
+                .field("max_gen_offset", GeodeConfig::maxGenOffset, Codec.INT, 16)
+                .field("noise_multiplier", GeodeConfig::noiseMultiplier, Codec.doubleRange(0.0, 1.0), 0.05)
+                .required("invalid_blocks_threshold", GeodeConfig::invalidBlocksThreshold, Codec.INT)
+                .buildMap();
+
+        record Blocks(StateSource.Definition fillingProvider, StateSource.Definition innerLayerProvider,
+                      StateSource.Definition alternateInnerLayerProvider, StateSource.Definition middleLayerProvider,
+                      StateSource.Definition outerLayerProvider, List<BlockData> innerPlacements, KeySet<BlockType> cannotReplace,
+                      KeySet<BlockType> invalidBlocks) {
+            static final Codec<Blocks> CODEC = RecordCodec.builder(Blocks.class)
+                    .required("filling_provider", Blocks::fillingProvider, StateSource.Definition.CODEC)
+                    .required("inner_layer_provider", Blocks::innerLayerProvider, StateSource.Definition.CODEC)
+                    .required("alternate_inner_layer_provider", Blocks::alternateInnerLayerProvider, StateSource.Definition.CODEC)
+                    .required("middle_layer_provider", Blocks::middleLayerProvider, StateSource.Definition.CODEC)
+                    .required("outer_layer_provider", Blocks::outerLayerProvider, StateSource.Definition.CODEC)
+                    .required("inner_placements", Blocks::innerPlacements, BlockStateCodecs.STATE.listOf().validate(CommonCodecs.check(
+                            placements -> !placements.isEmpty(), _ -> "Expected at least one inner placement")))
+                    .required("cannot_replace", Blocks::cannotReplace, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                    .required("invalid_blocks", Blocks::invalidBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
+                    .build();
+        }
+
+        record Layers(double filling, double innerLayer, double middleLayer, double outerLayer) {
+            static final Codec<Layers> CODEC = RecordCodec.builder(Layers.class)
+                    .field("filling", Layers::filling, Codec.doubleRange(0.01, 50.0), 1.7)
+                    .field("inner_layer", Layers::innerLayer, Codec.doubleRange(0.01, 50.0), 2.2)
+                    .field("middle_layer", Layers::middleLayer, Codec.doubleRange(0.01, 50.0), 3.2)
+                    .field("outer_layer", Layers::outerLayer, Codec.doubleRange(0.01, 50.0), 4.2)
+                    .build();
+        }
+
+        record Crack(double generateCrackChance, double baseCrackSize, int crackPointOffset) {
+            static final Codec<Crack> CODEC = RecordCodec.builder(Crack.class)
+                    .field("generate_crack_chance", Crack::generateCrackChance, Codec.doubleRange(0.0, 1.0), 1.0)
+                    .field("base_crack_size", Crack::baseCrackSize, Codec.doubleRange(0.0, 5.0), 2.0)
+                    .field("crack_point_offset", Crack::crackPointOffset, Codec.intRange(0, 10), 2)
+                    .build();
+        }
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return new Geode(library, this);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.MONSTER_ROOM, DungeonConfig.class, MapCodec.unit(DungeonConfig::new)),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.GEODE, GeodeConfig.class, GeodeConfig.CODEC));
 
     private static boolean dungeon(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z) {
         final StateFlags states = region.states();
@@ -112,7 +192,7 @@ final class CaveKinds {
                 if (walls == 1) {
                     if (setUnlessProtected(region, cx, y, cz, facingAway(region, cx, y, cz, chest))) {
                         region.putBlockEntity(cx, y, cz, CompoundBinaryTag.builder()
-                                .putString("LootTable", DUNGEON_LOOT.asString())
+                                .putString("LootTable", LootTableKeys.CHESTS_SIMPLE_DUNGEON.key().asString())
                                 .putLong("LootTableSeed", random.nextLong())
                                 .build());
                     }
@@ -223,55 +303,36 @@ final class CaveKinds {
         private final double noiseMultiplier;
         private final int invalidThreshold;
 
-        Geode(final FeatureLibrary library, final JsonObject data) {
-            final JsonObject blocks = data.getAsJsonObject("blocks");
-            this.filling = library.source(blocks.get("filling_provider"));
-            this.inner = library.source(blocks.get("inner_layer_provider"));
-            this.alternateInner = library.source(blocks.get("alternate_inner_layer_provider"));
-            this.middle = library.source(blocks.get("middle_layer_provider"));
-            this.outer = library.source(blocks.get("outer_layer_provider"));
-            final List<Character> crystalList = new ArrayList<>();
-            for (final JsonElement crystal : blocks.getAsJsonArray("inner_placements")) {
-                crystalList.add(library.state(crystal));
-            }
-            this.crystals = new char[crystalList.size()];
+        Geode(final FeatureLibrary library, final GeodeConfig config) {
+            final GeodeConfig.Blocks blocks = config.blocks();
+            this.filling = blocks.fillingProvider().compile(library);
+            this.inner = blocks.innerLayerProvider().compile(library);
+            this.alternateInner = blocks.alternateInnerLayerProvider().compile(library);
+            this.middle = blocks.middleLayerProvider().compile(library);
+            this.outer = blocks.outerLayerProvider().compile(library);
+            this.crystals = new char[blocks.innerPlacements().size()];
             for (int i = 0; i < crystals.length; i++) {
-                crystals[i] = crystalList.get(i);
+                crystals[i] = library.state(blocks.innerPlacements().get(i));
             }
-            this.cannotReplace = library.blockSet(blocks.get("cannot_replace"));
-            this.invalid = library.blockSet(blocks.get("invalid_blocks"));
-            final JsonObject layers = data.getAsJsonObject("layers");
-            this.fillingLayer = number(layers, "filling", 1.7);
-            this.innerLayer = number(layers, "inner_layer", 2.2);
-            this.middleLayer = number(layers, "middle_layer", 3.2);
-            this.outerLayer = number(layers, "outer_layer", 4.2);
-            final JsonObject crack = data.getAsJsonObject("crack");
-            this.crackChance = number(crack, "generate_crack_chance", 1.0);
-            this.baseCrackSize = number(crack, "base_crack_size", 2.0);
-            this.crackPointOffset = (int) number(crack, "crack_point_offset", 2.0);
-            this.crystalChance = number(data, "use_potential_placements_chance", 0.35);
-            this.alternateChance = number(data, "use_alternate_layer0_chance", 0.0);
-            this.crystalsNeedAlternate = !data.has("placements_require_layer0_alternate")
-                    || data.get("placements_require_layer0_alternate").getAsBoolean();
-            this.wallDistance = data.has("outer_wall_distance") ? IntSource.parse(data.get("outer_wall_distance")) : uniform(4, 5);
-            this.points = data.has("distribution_points") ? IntSource.parse(data.get("distribution_points")) : uniform(3, 4);
-            this.pointOffset = data.has("point_offset") ? IntSource.parse(data.get("point_offset")) : uniform(1, 2);
-            this.minOffset = (int) number(data, "min_gen_offset", -16);
-            this.maxOffset = (int) number(data, "max_gen_offset", 16);
-            this.noiseMultiplier = number(data, "noise_multiplier", 0.05);
-            this.invalidThreshold = data.get("invalid_blocks_threshold").getAsInt();
-        }
-
-        private static double number(final JsonObject object, final String key, final double fallback) {
-            return object != null && object.has(key) ? object.get(key).getAsDouble() : fallback;
-        }
-
-        private static IntSource uniform(final int min, final int max) {
-            // a range without a type is a uniform draw
-            final JsonObject object = new JsonObject();
-            object.addProperty("min_inclusive", min);
-            object.addProperty("max_inclusive", max);
-            return IntSource.parse(object);
+            this.cannotReplace = library.blockSet(blocks.cannotReplace());
+            this.invalid = library.blockSet(blocks.invalidBlocks());
+            this.fillingLayer = config.layers().filling();
+            this.innerLayer = config.layers().innerLayer();
+            this.middleLayer = config.layers().middleLayer();
+            this.outerLayer = config.layers().outerLayer();
+            this.crackChance = config.crack().generateCrackChance();
+            this.baseCrackSize = config.crack().baseCrackSize();
+            this.crackPointOffset = config.crack().crackPointOffset();
+            this.crystalChance = config.usePotentialPlacementsChance();
+            this.alternateChance = config.useAlternateLayer0Chance();
+            this.crystalsNeedAlternate = config.placementsRequireLayer0Alternate();
+            this.wallDistance = IntSource.of(config.outerWallDistance());
+            this.points = IntSource.of(config.distributionPoints());
+            this.pointOffset = IntSource.of(config.pointOffset());
+            this.minOffset = config.minGenOffset();
+            this.maxOffset = config.maxGenOffset();
+            this.noiseMultiplier = config.noiseMultiplier();
+            this.invalidThreshold = config.invalidBlocksThreshold();
         }
 
         /**

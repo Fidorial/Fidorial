@@ -1,54 +1,90 @@
 package fr.euphyllia.fidorial.server.world.generation;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
+import com.mojang.serialization.Codec;
+import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
 import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
+import fr.euphyllia.fidorial.server.world.generation.density.DensityFunctionDefinition;
+import fr.euphyllia.fidorial.server.world.generation.material.MaterialRuleDefinition;
+import fr.euphyllia.fidorial.server.world.generation.value.Values;
+import fr.fidorial.registry.TypedKey;
+import fr.fidorial.world.block.BlockData;
+import fr.fidorial.world.dimension.DimensionTypeDefinition;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The noise settings of a dimension, as a data pack writes them: the height of the terrain, the sea, the
  * aquifers, the material rule and the functions of the noise router.
  *
- * @param id            the identifier of the settings
- * @param minY          the lowest block of the terrain
- * @param height        how many blocks the terrain is high
- * @param seaLevel      the sea level
- * @param defaultFluid  the fluid of the seas
- * @param aquifers      the aquifer functions, {@code null} when the settings have none
- * @param materialRule  the material rule, an identifier or an inline rule
- * @param router        the noise router
- * @param spawnTarget   where players should spawn, in climate terms, {@code null} for anywhere
- * @param legacyRandom  whether the streams of the generator come from the legacy 48-bit generator
+ * @param noise              the vertical extent of the terrain
+ * @param defaultFluid       the fluid of the seas
+ * @param noiseRouter        the noise router
+ * @param materialRule       the material rule, an identifier or an inline rule
+ * @param seaLevel           the sea level
+ * @param aquifers           the aquifer functions, {@code null} when the settings have none
+ * @param legacyRandomSource whether the streams of the generator come from the legacy 48-bit generator
  */
-public record NoiseSettings(String id, int minY, int height, int seaLevel, JsonElement defaultFluid,
-                            @Nullable JsonObject aquifers, JsonElement materialRule, JsonObject router,
-                            @Nullable JsonElement spawnTarget, boolean legacyRandom) {
+public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRouter, MaterialRuleDefinition materialRule, int seaLevel,
+                            @Nullable Aquifers aquifers, boolean legacyRandomSource) {
+
+    public static final Codec<NoiseSettings> CODEC = RecordCodec.builder(NoiseSettings.class)
+            .required("noise", NoiseSettings::noise, Noise.CODEC)
+            .required("default_fluid", NoiseSettings::defaultFluid, BlockStateCodecs.STATE)
+            .required("noise_router", NoiseSettings::noiseRouter, Router.CODEC)
+            .required("material_rule", NoiseSettings::materialRule, MaterialRuleDefinition.CODEC)
+            .required("sea_level", NoiseSettings::seaLevel, Codec.INT)
+            .nullable("aquifers", NoiseSettings::aquifers, Aquifers.CODEC)
+            .required("legacy_random_source", NoiseSettings::legacyRandomSource, Codec.BOOL)
+            .build();
 
     /**
      * Reads the noise settings of an identifier.
      */
-    public static NoiseSettings read(final WorldgenData data, final String id) {
-        final JsonObject object = data.get(WorldgenData.Section.NOISE_SETTINGS, id).getAsJsonObject();
-        final JsonObject noise = object.getAsJsonObject("noise");
-        final JsonElement materialRule = object.has("material_rule") ? object.get("material_rule") : object.get("surface_rule");
-        return new NoiseSettings(WorldgenData.normalize(id),
-                noise.get("min_y").getAsInt(),
-                noise.get("height").getAsInt(),
-                object.get("sea_level").getAsInt(),
-                object.get("default_fluid"),
-                object.has("aquifers") ? object.getAsJsonObject("aquifers") : null,
-                materialRule,
-                object.getAsJsonObject("noise_router"),
-                object.get("spawn_target"),
-                object.has("legacy_random_source") && object.get("legacy_random_source").getAsBoolean());
+    public static NoiseSettings read(final WorldgenData data, final TypedKey<NoiseSettings> id) {
+        return Values.decode(CODEC, data.get(id));
     }
 
     /**
-     * {@return a function of the noise router, or zero when the router leaves it out}
+     * @param minY   the lowest block of the terrain
+     * @param height how many blocks the terrain is high
      */
-    public JsonElement routed(final String name) {
-        final JsonElement function = router.get(name);
-        return function == null ? new JsonPrimitive(0.0) : function;
+    public record Noise(int minY, int height) {
+        static final Codec<Noise> CODEC = RecordCodec.builder(Noise.class)
+                .required("min_y", Noise::minY, Codec.intRange(DimensionTypeDefinition.LOWEST_Y, DimensionTypeDefinition.HIGHEST_Y))
+                .required("height", Noise::height, Codec.intRange(0, DimensionTypeDefinition.HIGHEST_Y - DimensionTypeDefinition.LOWEST_Y + 1))
+                .validate(noise -> noise.minY() % 16 == 0 && noise.height() % 16 == 0,
+                        noise -> "Expected min_y and height to be multiples of 16, got " + noise.minY() + " and " + noise.height())
+                .validate(noise -> noise.minY() + noise.height() <= DimensionTypeDefinition.HIGHEST_Y + 1,
+                        noise -> "Expected the terrain to end at most at " + (DimensionTypeDefinition.HIGHEST_Y + 1) + ", got "
+                                + (noise.minY() + noise.height()))
+                .build();
+    }
+
+    public record Router(DensityFunctionDefinition temperature, DensityFunctionDefinition vegetation, DensityFunctionDefinition continents,
+                         DensityFunctionDefinition erosion, DensityFunctionDefinition depth, DensityFunctionDefinition ridges,
+                         DensityFunctionDefinition chunkSurfaceLevel, DensityFunctionDefinition finalDensity) {
+        static final Codec<Router> CODEC = RecordCodec.builder(Router.class)
+                .required("temperature", Router::temperature, DensityFunctionDefinition.CODEC)
+                .required("vegetation", Router::vegetation, DensityFunctionDefinition.CODEC)
+                .required("continents", Router::continents, DensityFunctionDefinition.CODEC)
+                .required("erosion", Router::erosion, DensityFunctionDefinition.CODEC)
+                .required("depth", Router::depth, DensityFunctionDefinition.CODEC)
+                .required("ridges", Router::ridges, DensityFunctionDefinition.CODEC)
+                .required("chunk_surface_level", Router::chunkSurfaceLevel, DensityFunctionDefinition.CODEC)
+                .required("final_density", Router::finalDensity, DensityFunctionDefinition.CODEC)
+                .build();
+    }
+
+    public record Aquifers(DensityFunctionDefinition barrier, DensityFunctionDefinition fluidLevelFloodedness,
+                           DensityFunctionDefinition fluidLevelSpread, DensityFunctionDefinition lava, DensityFunctionDefinition exclusion,
+                           DensityFunctionDefinition surfaceLevel) {
+        static final Codec<Aquifers> CODEC = RecordCodec.builder(Aquifers.class)
+                .required("barrier", Aquifers::barrier, DensityFunctionDefinition.CODEC)
+                .required("fluid_level_floodedness", Aquifers::fluidLevelFloodedness, DensityFunctionDefinition.CODEC)
+                .required("fluid_level_spread", Aquifers::fluidLevelSpread, DensityFunctionDefinition.CODEC)
+                .required("lava", Aquifers::lava, DensityFunctionDefinition.CODEC)
+                .required("exclusion", Aquifers::exclusion, DensityFunctionDefinition.CODEC)
+                .required("surface_level", Aquifers::surfaceLevel, DensityFunctionDefinition.CODEC)
+                .build();
     }
 }

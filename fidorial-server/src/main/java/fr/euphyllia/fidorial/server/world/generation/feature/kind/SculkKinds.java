@@ -1,6 +1,11 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
@@ -16,7 +21,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -76,16 +80,33 @@ final class SculkKinds {
     private SculkKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("sculk_patch", SculkKinds::patch);
+    /**
+     * A sculk patch, as the data describes it.
+     */
+    record Config(int chargeCount, int amountPerCharge, int spreadAttempts, int growthRounds, int spreadRounds) implements Feature.Definition {
+        static final MapCodec<Config> CODEC = RecordCodec.builder(Config.class)
+                .required("charge_count", Config::chargeCount, Codec.intRange(1, 32))
+                .required("amount_per_charge", Config::amountPerCharge, Codec.intRange(1, 500))
+                .required("spread_attempts", Config::spreadAttempts, Codec.intRange(1, 64))
+                .required("growth_rounds", Config::growthRounds, Codec.intRange(0, 8))
+                .required("spread_rounds", Config::spreadRounds, Codec.intRange(0, 8))
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return patch(library, this);
+        }
     }
 
-    private static Feature patch(final FeatureLibrary library, final JsonObject data) {
-        final int chargeCount = data.get("charge_count").getAsInt();
-        final int amountPerCharge = data.get("amount_per_charge").getAsInt();
-        final int attempts = data.get("spread_attempts").getAsInt();
-        final int growthRounds = data.get("growth_rounds").getAsInt();
-        final int spreadRounds = data.get("spread_rounds").getAsInt();
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.SCULK_PATCH, Config.class, Config.CODEC));
+
+    private static Feature patch(final FeatureLibrary library, final Config config) {
+        final int chargeCount = config.chargeCount();
+        final int amountPerCharge = config.amountPerCharge();
+        final int attempts = config.spreadAttempts();
+        final int growthRounds = config.growthRounds();
+        final int spreadRounds = config.spreadRounds();
         final Blocks blocks = new Blocks(library.context().states());
         return (region, random, x, y, z) -> {
             final Growth growth = new Growth(region, blocks, x, y, z);

@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.BlockValidator;
@@ -53,7 +54,6 @@ public final class MansionLayout implements StructureLayout {
      * How deep the cobblestone under the ground floor goes at most to meet the terrain.
      */
     private static final int FOUNDATION_DEPTH = 64;
-    private static final Key LOOT = Key.key("chests/woodland_mansion");
     private static final String CHEST_MARKER = "Chest";
     private static final Key ENTRANCE = Key.key("woodland_mansion/entrance");
     private static final Key WALL_FLAT = Key.key("woodland_mansion/wall_flat");
@@ -137,7 +137,7 @@ public final class MansionLayout implements StructureLayout {
             final BlockState chest = StructureBlocks.resolve(validator, BlockTypeKeys.CHEST,
                     Map.of("facing", turnedFacing.serializedName()));
             if (chest != null) {
-                target.set(x, y, z, chest, Markers.lootData(LOOT, random));
+                target.set(x, y, z, chest, Markers.lootData(LootTableKeys.CHESTS_WOODLAND_MANSION, random));
             }
         };
     }

@@ -1,9 +1,9 @@
 package fr.euphyllia.fidorial.server.world.structure.jigsaw;
 
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.TemplatePoolKeys;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.Seeds;
 import fr.euphyllia.fidorial.server.world.structure.DataProblems;
-import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.StructureRegistry;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
@@ -14,6 +14,7 @@ import fr.euphyllia.fidorial.server.world.structure.template.JigsawInfo;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.JigsawStructure;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.PoolAliasBinding;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.structure.StructureRotation;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
@@ -46,7 +47,7 @@ public final class JigsawAssembler {
             int centerX,
             int centerY,
             int centerZ,
-            Map<Key, Key> aliases,
+            Map<TypedKey<TemplatePool>, TypedKey<TemplatePool>> aliases,
             LegacyRandom random
     ) {
     }
@@ -59,15 +60,15 @@ public final class JigsawAssembler {
     public @Nullable Stub stub(final JigsawStructure structure, final int chunkX, final int chunkZ, final boolean checkBiome) {
         final LegacyRandom random = new LegacyRandom(0L);
         random.setLargeFeatureSeed(terrain.seed(), chunkX, chunkZ);
-        final int startY = structure.startHeight().sample(random, terrain.minY(), terrain.height());
+        final int startY = structure.startHeight().sample(random, terrain.heights());
         return stub(structure, structure.startPool(), structure.startJigsawName(),
                 chunkX << 4, startY, chunkZ << 4, random, checkBiome);
     }
 
-    public @Nullable Stub stub(final JigsawStructure structure, final Key startPoolKey, final @Nullable Key startJigsawName,
+    public @Nullable Stub stub(final JigsawStructure structure, final TypedKey<TemplatePool> startPoolKey, final @Nullable Key startJigsawName,
                                final int startX, final int startY, final int startZ, final LegacyRandom random,
                                final boolean checkBiome) {
-        final Map<Key, Key> aliases = new HashMap<>();
+        final Map<TypedKey<TemplatePool>, TypedKey<TemplatePool>> aliases = new HashMap<>();
         if (!structure.aliases().isEmpty()) {
             final LegacyRandom aliasRandom = new LegacyRandom(terrain.seed() ^ Seeds.ofPosition(startX, startY, startZ));
             for (final PoolAliasBinding binding : structure.aliases()) {
@@ -76,10 +77,10 @@ public final class JigsawAssembler {
         }
 
         final StructureRotation rotation = StructureRotation.values()[random.nextInt(4)];
-        final Key poolKey = aliases.getOrDefault(startPoolKey, startPoolKey);
+        final TypedKey<TemplatePool> poolKey = aliases.getOrDefault(startPoolKey, startPoolKey);
         final TemplatePool pool = registry.pool(poolKey);
         if (pool == null) {
-            problems.warn("Structure " + structure.id().asString() + " starts from pool " + poolKey.asString()
+            problems.warn("Structure " + structure.id().asString() + " starts from pool " + poolKey.key().asString()
                     + " which no datapack provides");
             return null;
         }
@@ -197,12 +198,13 @@ public final class JigsawAssembler {
     private final class Placer {
 
         private final JigsawStructure structure;
-        private final Map<Key, Key> aliases;
+        private final Map<TypedKey<TemplatePool>, TypedKey<TemplatePool>> aliases;
         private final LegacyRandom random;
         private final List<PlacedPiece> pieces;
         private final TreeMap<Integer, ArrayDeque<PieceState>> queue = new TreeMap<>(Comparator.reverseOrder());
 
-        Placer(final JigsawStructure structure, final Map<Key, Key> aliases, final LegacyRandom random, final List<PlacedPiece> pieces) {
+        Placer(final JigsawStructure structure, final Map<TypedKey<TemplatePool>, TypedKey<TemplatePool>> aliases,
+               final LegacyRandom random, final List<PlacedPiece> pieces) {
             this.structure = structure;
             this.aliases = aliases;
             this.random = random;
@@ -226,16 +228,16 @@ public final class JigsawAssembler {
             }
         }
 
-        private @Nullable TemplatePool resolvePool(final Key raw) {
-            final Key key = aliases.getOrDefault(raw, raw);
+        private @Nullable TemplatePool resolvePool(final TypedKey<TemplatePool> raw) {
+            final TypedKey<TemplatePool> key = aliases.getOrDefault(raw, raw);
             final TemplatePool pool = registry.pool(key);
             if (pool == null) {
-                problems.warn("Jigsaw pool " + key.asString() + " (used by " + structure.id().asString()
+                problems.warn("Jigsaw pool " + key.key().asString() + " (used by " + structure.id().asString()
                         + ") is not provided by any datapack");
                 return null;
             }
-            if (pool.size() == 0 && !key.equals(Keys.EMPTY)) {
-                problems.warn("Jigsaw pool " + key.asString() + " is empty");
+            if (pool.size() == 0 && !key.equals(TemplatePoolKeys.EMPTY)) {
+                problems.warn("Jigsaw pool " + key.key().asString() + " is empty");
                 return null;
             }
             return pool;
@@ -359,7 +361,7 @@ public final class JigsawAssembler {
                         child.z() + child.front().stepZ())) {
                     continue;
                 }
-                final Key key = aliases.getOrDefault(child.pool(), child.pool());
+                final TypedKey<TemplatePool> key = aliases.getOrDefault(child.pool(), child.pool());
                 final TemplatePool pool = registry.pool(key);
                 if (pool == null) {
                     continue;

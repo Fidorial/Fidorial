@@ -6,9 +6,9 @@ import fr.euphyllia.fidorial.server.world.structure.math.Direction;
 import fr.euphyllia.fidorial.server.world.structure.place.StructurePiece;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.keys.BiomeTagKeys;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.block.BlockType;
-import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -39,7 +39,6 @@ public final class MineshaftLayout implements StructureLayout {
      * How far under the sea level the top of a mineshaft stays at most.
      */
     private static final int SEA_MARGIN = 10;
-    private static final Key BLOCKING_BIOMES = Key.key("mineshaft_blocking");
 
     private final Kind kind;
 
@@ -54,7 +53,7 @@ public final class MineshaftLayout implements StructureLayout {
             return null;
         }
         final MineshaftPieces.Blocks blocks = MineshaftPieces.Blocks.resolve(context.validator(), kind,
-                context.registry().biomeTag(BLOCKING_BIOMES));
+                context.registry().biomeTag(BiomeTagKeys.MINESHAFT_BLOCKING));
         if (blocks == null) {
             return null;
         }

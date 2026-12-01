@@ -1,11 +1,12 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.data.LootTable;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.BlockValidator;
 import fr.euphyllia.fidorial.server.world.structure.StructureBlocks;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 
 import java.util.Map;
@@ -18,9 +19,9 @@ final class Markers {
     private Markers() {
     }
 
-    static CompoundBinaryTag lootData(final Key lootTable, final LegacyRandom random) {
+    static CompoundBinaryTag lootData(final TypedKey<LootTable> lootTable, final LegacyRandom random) {
         return CompoundBinaryTag.builder()
-                .putString("LootTable", lootTable.asString())
+                .putString("LootTable", lootTable.key().asString())
                 .putLong("LootTableSeed", random.nextLong())
                 .build();
     }
@@ -28,9 +29,9 @@ final class Markers {
     /**
      * {@return a handler giving a loot table to the container just below a marker, the table picked by the marker text}
      */
-    static TemplatePiece.MarkerHandler lootBelow(final Map<String, Key> tables) {
+    static TemplatePiece.MarkerHandler lootBelow(final Map<String, TypedKey<LootTable>> tables) {
         return (marker, x, y, z, target, random) -> {
-            final Key table = tables.get(marker.metadata());
+            final TypedKey<LootTable> table = tables.get(marker.metadata());
             if (table == null || !target.contains(x, y - 1, z)) {
                 return;
             }
@@ -44,7 +45,7 @@ final class Markers {
     /**
      * {@return a handler putting a chest with a loot table where a {@code chest} marker is}
      */
-    static TemplatePiece.MarkerHandler chestHere(final BlockValidator validator, final Key table) {
+    static TemplatePiece.MarkerHandler chestHere(final BlockValidator validator, final TypedKey<LootTable> table) {
         return (marker, x, y, z, target, random) -> {
             if (!marker.metadata().equals("chest") || !target.contains(x, y, z)) {
                 return;

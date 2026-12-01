@@ -62,7 +62,7 @@ public final class SpawnSearch {
      */
     public static int @Nullable [] find(final ServerWorld world, final NoiseChunkGenerator noise) {
         final int seaLevel = noise.settings().seaLevel();
-        final Density shape = noise.program().compile(noise.settings().routed("final_density"));
+        final Density shape = noise.program().compile(noise.settings().noiseRouter().finalDensity());
         int loadedChunks = 0;
         for (int ring = 0; ring <= MAX_RING; ring++) {
             for (int chunkX = -ring; chunkX <= ring; chunkX++) {

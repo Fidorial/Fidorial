@@ -4,13 +4,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
 import fr.euphyllia.fidorial.server.codecs.RecordCodec;
 import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
 import fr.fidorial.registry.RegistryKey;
+import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.Timeline;
 import fr.fidorial.world.dimension.CardinalLight;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
 import fr.fidorial.world.dimension.Skybox;
@@ -20,16 +21,14 @@ import io.papermc.adventurex.nbt.dfu.BinaryTagOps;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.function.Function;
 
 public final class DimensionTypeCodecs {
 
-    public static final Codec<Skybox> SKYBOX = byId(Skybox.values(), Skybox::id, "skybox");
+    public static final Codec<Skybox> SKYBOX = CommonCodecs.byId(Skybox.values(), Skybox::id, "skybox");
 
     public static final Codec<CardinalLight> CARDINAL_LIGHT =
-            byId(CardinalLight.values(), CardinalLight::id, "cardinal light");
+            CommonCodecs.byId(CardinalLight.values(), CardinalLight::id, "cardinal light");
 
     private static final Codec<Double> COORDINATE_SCALE = Codec.DOUBLE.validate(CommonCodecs.check(
             scale -> scale >= 0.00001D && scale <= 30_000_000.0D,
@@ -41,8 +40,8 @@ public final class DimensionTypeCodecs {
     ).xmap(
             either -> either.map(TimelineReference::tag, TimelineReference::id),
             timeline -> switch (timeline) {
-                case final TimelineReference.Id id -> Either.right(id.key());
-                case final TimelineReference.Tag tag -> Either.left(tag.key());
+                case TimelineReference.Id(final TypedKey<Timeline> key) -> Either.right(key);
+                case TimelineReference.Tag(final TagKey<Timeline> key) -> Either.left(key);
             });
 
     private static final Codec<List<TimelineReference>> TIMELINES = Codec.either(
@@ -104,19 +103,5 @@ public final class DimensionTypeCodecs {
                 .parse(JsonOps.INSTANCE, element)
                 .getOrThrow(message -> new IllegalArgumentException(
                         "Failed to read dimension type " + key + ": " + message));
-    }
-
-    private static <E extends Enum<E>> Codec<E> byId(
-            final E[] values,
-            final Function<E, String> id,
-            final String what
-    ) {
-        return Codec.STRING.comapFlatMap(
-                name -> Arrays.stream(values)
-                        .filter(value -> id.apply(value).equals(name))
-                        .findFirst()
-                        .map(DataResult::success)
-                        .orElseGet(() -> DataResult.error(() -> "Unknown " + what + ": " + name)),
-                id);
     }
 }

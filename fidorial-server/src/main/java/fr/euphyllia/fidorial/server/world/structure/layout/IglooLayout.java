@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.StructureBlocks;
@@ -31,7 +32,7 @@ public final class IglooLayout implements StructureLayout {
     private static final int[] BASEMENT_AXIS = {3, 7};
     private static final int SHAFT_HEIGHT = 3;
     private static final TemplatePiece.MarkerHandler MARKERS =
-            Markers.lootBelow(Map.of("chest", Key.key("chests/igloo_chest")));
+            Markers.lootBelow(Map.of("chest", LootTableKeys.CHESTS_IGLOO_CHEST));
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {

@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.structure.layout;
 
+import fr.euphyllia.fidorial.server.registry.keys.LootTableKeys;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
@@ -60,7 +61,7 @@ public final class EndCityLayout implements StructureLayout {
     private static final Key BRIDGE_END = Key.key("end_city/bridge_end");
     private static final Key SHIP = Key.key("end_city/ship");
     private static final TemplatePiece.MarkerHandler MARKERS =
-            Markers.lootBelow(Map.of("Chest", Key.key("chests/end_city_treasure")));
+            Markers.lootBelow(Map.of("Chest", LootTableKeys.CHESTS_END_CITY_TREASURE));
 
     @Override
     public @Nullable Plan plan(final LayoutContext context, final int chunkX, final int chunkZ) {

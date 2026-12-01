@@ -6,14 +6,16 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
+import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
 import fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs;
 import fr.euphyllia.fidorial.server.codecs.adventure.NbtCodecs;
 import fr.euphyllia.fidorial.server.item.enchantment.effect.EffectJson;
 import fr.euphyllia.fidorial.server.item.enchantment.effect.EnchantmentEffectSet;
+import fr.euphyllia.fidorial.server.registry.KeySetImpl;
 import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.item.enchantment.EnchantmentBehaviour;
 import fr.fidorial.item.enchantment.EnchantmentDefinition;
-import fr.fidorial.item.enchantment.KeySet;
+import fr.fidorial.registry.KeySet;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
@@ -70,12 +72,12 @@ public final class EnchantmentJson {
             final Component description = ComponentCodecs.COMPONENT_CODEC
                     .parse(JsonOps.INSTANCE, required(json, "description"))
                     .getOrThrow(message -> new IllegalArgumentException("Invalid description: " + message));
-            final KeySet<Item> supported = KeySetImpl.parse(RegistryKey.ITEM, required(json, "supported_items"), "'supported_items'");
+            final KeySet<Item> supported = keySet(RegistryKey.ITEM, required(json, "supported_items"), "'supported_items'");
             final Optional<KeySet<Item>> primary = json.has("primary_items")
-                    ? Optional.of(KeySetImpl.parse(RegistryKey.ITEM, json.get("primary_items"), "'primary_items'"))
+                    ? Optional.of(keySet(RegistryKey.ITEM, json.get("primary_items"), "'primary_items'"))
                     : Optional.empty();
             final KeySet<EnchantmentDefinition> exclusive = json.has("exclusive_set")
-                    ? KeySetImpl.parse(RegistryKey.ENCHANTMENT, json.get("exclusive_set"), "'exclusive_set'")
+                    ? keySet(RegistryKey.ENCHANTMENT, json.get("exclusive_set"), "'exclusive_set'")
                     : KeySetImpl.empty();
             final Set<EquipmentSlotGroup> slots = new LinkedHashSet<>();
             for (final JsonElement slot : EffectJson.list(json, "slots")) {
@@ -117,6 +119,11 @@ public final class EnchantmentJson {
             throw new IllegalArgumentException("'" + field + "' is missing");
         }
         return element;
+    }
+
+    private static <T> KeySet<T> keySet(final RegistryKey<T> registry, final JsonElement element, final String what) {
+        return ReferenceCodecs.keySet(registry).parse(JsonOps.INSTANCE, element)
+                .getOrThrow(message -> new IllegalArgumentException("Invalid " + what + ": " + message));
     }
 
     private static EquipmentSlotGroup slotGroup(final String name) {

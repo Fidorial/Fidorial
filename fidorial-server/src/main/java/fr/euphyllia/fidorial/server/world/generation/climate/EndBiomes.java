@@ -55,7 +55,7 @@ public record EndBiomes(Density islands, char mainIsland, char highlands, char m
     }
 
     private static char number(final BiomeTable table, final TypedKey<BiomeDefinition> biome) {
-        final BiomeInfo info = table.find(biome.key().asString());
+        final BiomeInfo info = table.find(biome);
         if (info == null) {
             throw new IllegalArgumentException("The biome table does not hold " + biome.key().asString());
         }

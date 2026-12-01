@@ -14,8 +14,8 @@ import java.util.List;
  */
 @MinecraftData
 public sealed interface IntProvider
-        permits IntProvider.Constant, IntProvider.Uniform, IntProvider.BiasedToBottom,
-        IntProvider.Clamped, IntProvider.ClampedNormal, IntProvider.WeightedList {
+        permits IntProvider.Constant, IntProvider.Uniform, IntProvider.BiasedToBottom, IntProvider.VeryBiasedToBottom,
+        IntProvider.Trapezoid, IntProvider.Clamped, IntProvider.ClampedNormal, IntProvider.WeightedList {
 
     /**
      * {@return a provider always yielding {@code value}}
@@ -50,6 +50,30 @@ public sealed interface IntProvider
     }
 
     /**
+     * {@return a provider within {@code [minInclusive, maxInclusive]}, weighted further towards the bottom than
+     * {@link #biasedToBottom}}
+     *
+     * @param minInclusive the minimum possible value
+     * @param maxInclusive the maximum possible value
+     */
+    @Contract(value = "_, _ -> new", pure = true)
+    static IntProvider veryBiasedToBottom(final int minInclusive, final int maxInclusive) {
+        return new VeryBiasedToBottom(minInclusive, maxInclusive);
+    }
+
+    /**
+     * {@return a provider within {@code [min, max]}, the most likely around the middle}
+     *
+     * @param min     the minimum possible value
+     * @param max     the maximum possible value
+     * @param plateau the width of the middle range where every value is equally likely
+     */
+    @Contract(value = "_, _, _ -> new", pure = true)
+    static IntProvider trapezoid(final int min, final int max, final int plateau) {
+        return new Trapezoid(min, max, plateau);
+    }
+
+    /**
      * {@return {@code source}, clamped to {@code [minInclusive, maxInclusive]}}
      *
      * @param minInclusive the minimum allowed value
@@ -78,7 +102,7 @@ public sealed interface IntProvider
     /**
      * {@return a provider picking randomly among {@code distribution}, honoring each entry's weight}
      *
-     * @param distribution the pool to pick from, never empty
+     * @param distribution the pool to pick from, with a positive total weight
      */
     @Contract(value = "_ -> new", pure = true)
     static IntProvider weightedList(final List<WeightedList.Entry> distribution) {
@@ -115,6 +139,30 @@ public sealed interface IntProvider
     }
 
     /**
+     * @param minInclusive the minimum possible value
+     * @param maxInclusive the maximum possible value
+     * @since 0.1.0
+     */
+    record VeryBiasedToBottom(int minInclusive, int maxInclusive) implements IntProvider {
+        public VeryBiasedToBottom {
+            requireOrdered(minInclusive, maxInclusive);
+        }
+    }
+
+    /**
+     * @param min     the minimum possible value
+     * @param max     the maximum possible value
+     * @param plateau the width of the middle range where every value is equally likely
+     * @since 0.1.0
+     */
+    record Trapezoid(int min, int max, int plateau) implements IntProvider {
+        public Trapezoid {
+            requireOrdered(min, max);
+            Preconditions.checkArgument(plateau <= max - min, "plateau (%s) must not exceed max - min (%s)", plateau, max - min);
+        }
+    }
+
+    /**
      * @param minInclusive the minimum allowed value that the result will be
      * @param maxInclusive the maximum allowed value that the result will be
      * @param source       the provider being clamped
@@ -141,31 +189,29 @@ public sealed interface IntProvider
     }
 
     /**
-     * @param distribution the pool of weighted entries to pick from, never empty
+     * @param distribution the pool of weighted entries to pick from, with a positive total weight not exceeding {@link Integer#MAX_VALUE}
      * @since 0.1.0
      */
     record WeightedList(List<Entry> distribution) implements IntProvider {
 
         public WeightedList {
             distribution = List.copyOf(distribution);
-            if (distribution.isEmpty()) {
-                throw new IllegalArgumentException("A weighted list int provider needs at least one entry");
-            }
+            final long totalWeight = distribution.stream().mapToLong(Entry::weight).sum();
+            Preconditions.checkArgument(totalWeight > 0 && totalWeight <= Integer.MAX_VALUE,
+                    "Total weight must be between 1 and %s, got %s", Integer.MAX_VALUE, totalWeight);
         }
 
         /**
          * One entry of a {@link WeightedList}.
          *
          * @param data   the value or nested provider this entry yields
-         * @param weight this entry's weight; must be positive
+         * @param weight this entry's weight; must not be negative
          * @since 0.1.0
          */
         public record Entry(IntProvider data, int weight) {
             public Entry {
                 Preconditions.checkArgument(data != null, "The data of an int provider weighted list entry must not be null");
-                if (weight <= 0) {
-                    throw new IllegalArgumentException("The weight of an int provider entry must be positive, got " + weight);
-                }
+                Preconditions.checkArgument(weight >= 0, "The weight of an int provider entry must not be negative, got %s", weight);
             }
         }
     }

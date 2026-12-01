@@ -13,6 +13,7 @@ import fr.euphyllia.fidorial.server.lifecycle.ServiceRegistrar;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundBlockUpdatePacket;
 import fr.euphyllia.fidorial.server.registry.RegistryModule;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.ChunkGeneratorTypeKeys;
 import fr.euphyllia.fidorial.server.schedulers.DayNightThread;
 import fr.euphyllia.fidorial.server.schedulers.LightUpdateDispatcher;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
@@ -85,9 +86,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class WorldModule implements ServerModule, WorldManager {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(WorldModule.class);
-
-    private static final Key FLAT_GENERATOR = Key.key("flat");
-    private static final Key NOISE_GENERATOR = Key.key("noise");
 
     private final ServiceRegistry services;
     private final RegistryModule registries;
@@ -202,7 +200,7 @@ public final class WorldModule implements ServerModule, WorldManager {
      */
     private ChunkGenerator overworldGenerator() {
         final Key overworld = Dimension.OVERWORLD.id();
-        if (FLAT_GENERATOR.equals(savedGeneratorType(overworld))) {
+        if (ChunkGeneratorTypeKeys.FLAT.equals(manager.levelData().savedGeneratorType(overworld))) {
             return FlatChunkGenerator.cobblestone(VanillaDimensionTypes.OVERWORLD);
         }
         return noiseGenerator(overworld, NoiseTerrainService.OVERWORLD, NoiseTerrainService.OVERWORLD);
@@ -221,17 +219,12 @@ public final class WorldModule implements ServerModule, WorldManager {
         Key preset = defaultPreset;
         final Key savedSettings = saved.savedNoiseSettings(dimension);
         final Key savedPreset = saved.savedBiomePreset(dimension);
-        if (NOISE_GENERATOR.equals(savedGeneratorType(dimension)) && savedSettings != null && savedPreset != null
+        if (ChunkGeneratorTypeKeys.NOISE.equals(saved.savedGeneratorType(dimension)) && savedSettings != null && savedPreset != null
                 && noiseTerrains.knows(savedSettings, savedPreset)) {
             settings = savedSettings;
             preset = savedPreset;
         }
         return noiseTerrains.newGenerator(settings, preset, saved.seed);
-    }
-
-    private @Nullable Key savedGeneratorType(final Key dimension) {
-        final String type = manager.levelData().savedGeneratorType(dimension);
-        return Key.parseable(type) ? Key.key(type) : null;
     }
 
     @Override

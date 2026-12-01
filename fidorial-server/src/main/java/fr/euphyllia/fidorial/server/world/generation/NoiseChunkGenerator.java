@@ -1,7 +1,8 @@
 package fr.euphyllia.fidorial.server.world.generation;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.NoiseKeys;
 import fr.euphyllia.fidorial.server.world.ChunkGenerator;
 import fr.euphyllia.fidorial.server.world.ChunkGeneratorConfig;
 import fr.euphyllia.fidorial.server.world.block.blockentity.BlockEntity;
@@ -41,6 +42,7 @@ import fr.euphyllia.fidorial.server.world.generation.terrain.FluidLevel;
 import fr.euphyllia.fidorial.server.world.generation.terrain.GenChunk;
 import fr.euphyllia.fidorial.server.world.generation.terrain.NoiseBiomeGrid;
 import fr.euphyllia.fidorial.server.world.generation.terrain.TerrainBuilder;
+import fr.euphyllia.fidorial.server.world.generation.value.Values;
 import fr.euphyllia.fidorial.server.world.structure.FutureCache;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
 import fr.euphyllia.fidorial.server.world.tick.ChunkTicks;
@@ -88,15 +90,6 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
     private static final int PROTECTED_TOP = 7;
 
     private static final Key AQUIFER_RANDOM = Key.key( "aquifer");
-    private static final Key SURFACE_NOISE = Key.key( "surface");
-    private static final Key SURFACE_SECONDARY_NOISE = Key.key( "surface_secondary");
-    private static final Key CLAY_BANDS_OFFSET_NOISE = Key.key( "clay_bands_offset");
-    private static final Key BADLANDS_SURFACE_NOISE = Key.key( "badlands_surface");
-    private static final Key BADLANDS_PILLAR_NOISE = Key.key( "badlands_pillar");
-    private static final Key BADLANDS_PILLAR_ROOF_NOISE = Key.key( "badlands_pillar_roof");
-    private static final Key ICEBERG_SURFACE_NOISE = Key.key( "iceberg_surface");
-    private static final Key ICEBERG_PILLAR_NOISE = Key.key( "iceberg_pillar");
-    private static final Key ICEBERG_PILLAR_ROOF_NOISE = Key.key( "iceberg_pillar_roof");
 
     /**
      * What the generator reads from the server.
@@ -126,7 +119,7 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
     private final StatePalette palette = new StatePalette();
     private final TerrainBuilder.Shared terrain;
     private final MaterialContext.MaterialSystem materialSystem;
-    private final Map<String, Carver> carvers = new ConcurrentHashMap<>();
+    private final Map<TypedKey<Carver>, Carver> carvers = new ConcurrentHashMap<>();
     private final FutureCache<Long, GenChunk> terrainCache = new FutureCache<>(TERRAIN_CACHE);
     private final Map<Long, Character> carverBiomes = new ConcurrentHashMap<>();
     // the biome cells of chunks, by mixed chunk key: a chunk reads the cells of its neighbours at its borders
@@ -145,7 +138,7 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
 
         Worker() {
             final MaterialContext materials = materialSystem.newContext();
-            final MaterialRules rules = new MaterialRules(environment.data(), program, environment.blocks(), biomeClimate, worldRandom, materials);
+            final MaterialRules rules = new MaterialRules(environment.data(), program, biomeClimate, worldRandom, materials);
             this.builder = new TerrainBuilder(terrain, materials, rules.rule(settings.materialRule()));
         }
     }
@@ -167,9 +160,9 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         this.seed = seed;
         final WorldgenData data = environment.data();
         final BlockLookup blocks = environment.blocks();
-        this.settings = NoiseSettings.read(data, settingsKey.asString());
-        this.heights = new HeightContext(settings.minY(), settings.height(), settings.seaLevel());
-        this.worldRandom = settings.legacyRandom() ? PositionalRandom.ofLegacyWorld(seed) : PositionalRandom.ofWorld(seed);
+        this.settings = NoiseSettings.read(data, TypedKey.withRegistry(ServerRegistryKey.NOISE_SETTINGS, settingsKey));
+        this.heights = new HeightContext(settings.noise().minY(), settings.noise().height(), settings.seaLevel());
+        this.worldRandom = settings.legacyRandomSource() ? PositionalRandom.ofLegacyWorld(seed) : PositionalRandom.ofWorld(seed);
         this.program = new DensityProgram(data, heights, worldRandom, seed);
         this.zoom = new JitteredBiomeGrid(seed);
         this.biomeClimate = new BiomeClimate();
@@ -179,7 +172,7 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         if (EndBiomes.PRESET.equals(presetKey)) {
             final List<String> ids = EndBiomes.BIOMES.stream().map(biome -> biome.key().asString()).toList();
             this.biomes = BiomeTable.of(ids, environment.biomeDefinitions(), data);
-            this.biomeSource = EndBiomes.of(program.compile(settings.routed("erosion")), biomes);
+            this.biomeSource = EndBiomes.of(program.compile(settings.noiseRouter().erosion()), biomes);
         } else {
             final JsonElement parameters = data.get(WorldgenData.Section.BIOME_PARAMETERS, presetKey.asString());
             final Set<String> ordered = new LinkedHashSet<>();
@@ -188,36 +181,36 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
             }
             this.biomes = BiomeTable.of(new ArrayList<>(ordered), environment.biomeDefinitions(), data);
             this.biomeSource = new MultiNoiseBiomes(new ClimateSampler(
-                    program.compile(settings.routed("temperature")),
-                    program.compile(settings.routed("vegetation")),
-                    program.compile(settings.routed("continents")),
-                    program.compile(settings.routed("erosion")),
-                    program.compile(settings.routed("depth")),
-                    program.compile(settings.routed("ridges")),
+                    program.compile(settings.noiseRouter().temperature()),
+                    program.compile(settings.noiseRouter().vegetation()),
+                    program.compile(settings.noiseRouter().continents()),
+                    program.compile(settings.noiseRouter().erosion()),
+                    program.compile(settings.noiseRouter().depth()),
+                    program.compile(settings.noiseRouter().ridges()),
                     ClimateTable.fromReport(parameters, id -> (char) biomes.find(id).index())));
         }
 
-        final Density finalDensity = program.compile(settings.routed("final_density"));
+        final Density finalDensity = program.compile(settings.noiseRouter().finalDensity());
         final AquiferSampler.Inputs aquifers = settings.aquifers() == null ? null : aquiferInputs(settings.aquifers());
-        final BlockState defaultFluid = blocks.parse(settings.defaultFluid());
+        final BlockState defaultFluid = BlockState.of(settings.defaultFluid());
         final FluidLevel lavaLevel = new FluidLevel(-54, blocks.lava);
         final FluidLevel seaLevel = new FluidLevel(settings.seaLevel(), defaultFluid);
         final int lavaBelow = Math.min(-54, settings.seaLevel());
         final AquiferSampler.FluidPicker globalFluid = (x, y, z) -> y < lavaBelow ? lavaLevel : seaLevel;
 
         this.materialSystem = new MaterialContext.MaterialSystem(settings.seaLevel(),
-                program.compile(settings.routed("chunk_surface_level")),
-                program.noise(SURFACE_NOISE), program.noise(SURFACE_SECONDARY_NOISE),
-                program.noise(CLAY_BANDS_OFFSET_NOISE), worldRandom, biomes,
+                program.compile(settings.noiseRouter().chunkSurfaceLevel()),
+                program.noise(NoiseKeys.SURFACE), program.noise(NoiseKeys.SURFACE_SECONDARY),
+                program.noise(NoiseKeys.CLAY_BANDS_OFFSET), worldRandom, biomes,
                 MaterialRules.clayBands(worldRandom, blocks));
 
         this.terrain = new TerrainBuilder.Shared(finalDensity, aquifers, globalFluid,
                 worldRandom.named(AQUIFER_RANDOM).splitPositional(), blocks, biomes, biomeClimate, settings.seaLevel(),
                 BlockTypeTagKeys.UNCARVABLE,
-                new TerrainBuilder.ExtensionNoises(program.noise(BADLANDS_SURFACE_NOISE),
-                        program.noise(BADLANDS_PILLAR_NOISE), program.noise(BADLANDS_PILLAR_ROOF_NOISE)),
-                new TerrainBuilder.ExtensionNoises(program.noise(ICEBERG_SURFACE_NOISE),
-                        program.noise(ICEBERG_PILLAR_NOISE), program.noise(ICEBERG_PILLAR_ROOF_NOISE)),
+                new TerrainBuilder.ExtensionNoises(program.noise(NoiseKeys.BADLANDS_SURFACE),
+                        program.noise(NoiseKeys.BADLANDS_PILLAR), program.noise(NoiseKeys.BADLANDS_PILLAR_ROOF)),
+                new TerrainBuilder.ExtensionNoises(program.noise(NoiseKeys.ICEBERG_SURFACE),
+                        program.noise(NoiseKeys.ICEBERG_PILLAR), program.noise(NoiseKeys.ICEBERG_PILLAR_ROOF)),
                 worldRandom,
                 indexOf(BiomeKeys.ERODED_BADLANDS), indexOf(BiomeKeys.FROZEN_OCEAN), indexOf(BiomeKeys.DEEP_FROZEN_OCEAN));
 
@@ -226,18 +219,18 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
     }
 
     private int indexOf(final TypedKey<BiomeDefinition> biome) {
-        final BiomeInfo info = biomes.find(biome.key().asString());
+        final BiomeInfo info = biomes.find(biome);
         return info == null ? -1 : info.index();
     }
 
-    private AquiferSampler.Inputs aquiferInputs(final JsonObject aquifers) {
+    private AquiferSampler.Inputs aquiferInputs(final NoiseSettings.Aquifers aquifers) {
         return new AquiferSampler.Inputs(
-                program.compile(aquifers.get("barrier")),
-                program.compile(aquifers.get("fluid_level_floodedness")),
-                program.compile(aquifers.get("fluid_level_spread")),
-                program.compile(aquifers.get("lava")),
-                program.compile(aquifers.get("exclusion")),
-                program.compile(aquifers.get("surface_level")));
+                program.compile(aquifers.barrier()),
+                program.compile(aquifers.fluidLevelFloodedness()),
+                program.compile(aquifers.fluidLevelSpread()),
+                program.compile(aquifers.lava()),
+                program.compile(aquifers.exclusion()),
+                program.compile(aquifers.surfaceLevel()));
     }
 
     public Environment environment() {
@@ -331,8 +324,9 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         if (known != null) {
             return known;
         }
-        final Carver carver = carvers.computeIfAbsent(WorldgenData.normalize(id),
-                key -> Carver.parse(environment.data().get(WorldgenData.Section.CARVER, key)));
+        final TypedKey<Carver> carverKey = TypedKey.withRegistry(ServerRegistryKey.CARVER, Key.key(WorldgenData.normalize(id)));
+        final Carver carver = carvers.computeIfAbsent(carverKey,
+                key -> Values.decode(Carver.Definition.CODEC, environment.data().get(key)).compile());
         carversById.putIfAbsent(id, carver);
         return carver;
     }

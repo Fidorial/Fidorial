@@ -1,14 +1,21 @@
 package fr.euphyllia.fidorial.server.codecs;
 
+import com.google.common.base.Preconditions;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
+import fr.fidorial.registry.RegistryKey;
+import fr.fidorial.registry.TypedKey;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -33,6 +40,85 @@ public final class DispatchCodecs {
         public static <T, C extends T> Variant<T> of(final String id, final @Nullable String key, final boolean explicit, final Predicate<? super T> test, final MapCodec<C> codec) {
             return new Variant<>(id, key, explicit, test, (MapCodec<T>) codec);
         }
+    }
+
+    public record Typed<K, T>(TypedKey<K> type, Predicate<? super T> test, MapCodec<? extends T> codec) {
+        public static <K, T, C extends T> Typed<K, T> of(final TypedKey<K> type, final Class<C> valueType, final MapCodec<C> codec) {
+            return of(type, valueType, _ -> true, codec);
+        }
+
+        public static <K, T, C extends T> Typed<K, T> of(final TypedKey<K> type, final Class<C> valueType, final Predicate<? super C> test,
+                                                       final MapCodec<C> codec) {
+            Preconditions.checkArgument(codec != null, "No codec for %s. Has it not been initialized yet?", type);
+            return new Typed<>(type, value -> valueType.isInstance(value) && test.test(valueType.cast(value)), codec);
+        }
+    }
+
+    public static <K, T> Codec<T> byType(final RegistryKey<K> registry, final List<Typed<K, T>> variants) {
+        return byType(registry, "type", variants);
+    }
+
+    public static <K, T> Codec<T> byType(final RegistryKey<K> registry, final String typeKey, final List<Typed<K, T>> variants) {
+        final Map<TypedKey<K>, MapCodec<? extends T>> codecs = new HashMap<>();
+        for (final Typed<K, T> variant : variants) {
+            Preconditions.checkArgument(codecs.put(variant.type(), variant.codec()) == null, "Two variants have the type %s", variant.type());
+        }
+        return ReferenceCodecs.key(registry).partialDispatch(typeKey,
+                value -> {
+                    for (final Typed<K, T> variant : variants) {
+                        if (variant.test().test(value)) {
+                            return DataResult.success(variant.type());
+                        }
+                    }
+                    return DataResult.error(() -> "No type writes " + value);
+                },
+                type -> {
+                    final MapCodec<? extends T> codec = codecs.get(type);
+                    return codec != null
+                            ? DataResult.success(codec)
+                            : DataResult.error(() -> "Unknown type " + type.key().asString());
+                });
+    }
+
+    public record SingleKey<T>(String key, Predicate<? super T> test, Codec<T> codec) {
+        @SuppressWarnings("unchecked")
+        public static <T, C extends T> SingleKey<T> of(final String key, final Class<C> type, final Codec<C> codec) {
+            return new SingleKey<>(key, type::isInstance, (Codec<T>) codec);
+        }
+    }
+
+    public static <T> Codec<T> singleKey(final List<SingleKey<T>> variants) {
+        return new Codec<>() {
+            @Override
+            public <O> DataResult<Pair<T, O>> decode(final DynamicOps<O> ops, final O input) {
+                return ops.getMap(input).flatMap(map -> {
+                    final List<Pair<O, O>> entries = map.entries().toList();
+                    if (entries.size() != 1) {
+                        return DataResult.error(() -> "Expected a single field, got " + entries.size());
+                    }
+                    final Pair<O, O> entry = entries.getFirst();
+                    return ops.getStringValue(entry.getFirst()).flatMap(key -> {
+                        for (final SingleKey<T> variant : variants) {
+                            if (variant.key().equals(key)) {
+                                return variant.codec().parse(ops, entry.getSecond()).map(value -> Pair.of(value, input));
+                            }
+                        }
+                        return DataResult.error(() -> "Unknown field '" + key + "'");
+                    });
+                });
+            }
+
+            @Override
+            public <O> DataResult<O> encode(final T input, final DynamicOps<O> ops, final O prefix) {
+                for (final SingleKey<T> variant : variants) {
+                    if (variant.test().test(input)) {
+                        return variant.codec().encodeStart(ops, input)
+                                .flatMap(value -> ops.mergeToMap(prefix, ops.createString(variant.key()), value));
+                    }
+                }
+                return DataResult.error(() -> "Unsupported value: " + input);
+            }
+        };
     }
 
     public static <T> MapCodec<T> matcher(final String typeField, final List<Variant<T>> variants) {

@@ -1,15 +1,22 @@
 package fr.euphyllia.fidorial.server.world.generation.feature.kind;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
+import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.DispatchCodecs;
+import fr.euphyllia.fidorial.server.codecs.RecordCodec;
+import fr.euphyllia.fidorial.server.registry.data.worldgen.FeatureType;
+import fr.euphyllia.fidorial.server.registry.keys.worldgen.FeatureTypeKeys;
 import fr.euphyllia.fidorial.server.world.generation.feature.DecorationRegion;
 import fr.euphyllia.fidorial.server.world.generation.feature.Feature;
 import fr.euphyllia.fidorial.server.world.generation.feature.FeatureLibrary;
 import fr.euphyllia.fidorial.server.world.generation.feature.PlacedFeature;
+import fr.euphyllia.fidorial.server.world.generation.feature.PlacedReference;
 import fr.euphyllia.fidorial.server.world.generation.feature.StateFlags;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.fidorial.registry.keys.BlockTypeKeys;
+import fr.fidorial.world.block.BlockData;
 
-import java.util.Map;
+import java.util.List;
 
 /**
  * The features of the seas: icebergs, and the coral trees and claws grown from a coral block feature.
@@ -19,14 +26,44 @@ final class WaterKinds {
     private WaterKinds() {
     }
 
-    static void register(final Map<String, FeatureLibrary.Parser> parsers) {
-        parsers.put("iceberg", (library, data) -> new Iceberg(library.state(data.get("state"))));
-        parsers.put("coral_tree", WaterKinds::coralTree);
-        parsers.put("coral_claw", WaterKinds::coralClaw);
+    record IcebergConfig(BlockData state) implements Feature.Definition {
+        static final MapCodec<IcebergConfig> CODEC = RecordCodec.builder(IcebergConfig.class)
+                .required("state", IcebergConfig::state, BlockStateCodecs.STATE)
+                .buildMap();
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            return new Iceberg(library.state(state));
+        }
     }
 
-    private static Feature coralTree(final FeatureLibrary library, final JsonObject data) {
-        final PlacedFeature block = library.placedFeature(data.get("feature"));
+    /**
+     * A coral feature grown from a placed coral block feature, as the data describes it.
+     */
+    record CoralConfig(PlacedReference feature, boolean claw) implements Feature.Definition {
+        static final MapCodec<CoralConfig> TREE = codec(false);
+        static final MapCodec<CoralConfig> CLAW = codec(true);
+
+        private static MapCodec<CoralConfig> codec(final boolean claw) {
+            return RecordCodec.builder(CoralConfig.class)
+                    .required("feature", CoralConfig::feature, FeatureKinds.PLACED)
+                    .given(claw)
+                    .buildMap();
+        }
+
+        @Override
+        public Feature compile(final FeatureLibrary library) {
+            final PlacedFeature block = library.placed(feature);
+            return claw ? coralClaw(block) : coralTree(block);
+        }
+    }
+
+    static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
+            DispatchCodecs.Typed.of(FeatureTypeKeys.ICEBERG, IcebergConfig.class, IcebergConfig.CODEC),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.CORAL_TREE, CoralConfig.class, config -> !config.claw(), CoralConfig.TREE),
+            DispatchCodecs.Typed.of(FeatureTypeKeys.CORAL_CLAW, CoralConfig.class, CoralConfig::claw, CoralConfig.CLAW));
+
+    private static Feature coralTree(final PlacedFeature block) {
         return (region, random, x, y, z) -> {
             int px = x;
             int py = y;
@@ -62,8 +99,7 @@ final class WaterKinds {
         };
     }
 
-    private static Feature coralClaw(final FeatureLibrary library, final JsonObject data) {
-        final PlacedFeature block = library.placedFeature(data.get("feature"));
+    private static Feature coralClaw(final PlacedFeature block) {
         return (region, random, x, y, z) -> {
             if (!block.place(region, random, x, y, z, false)) {
                 return false;

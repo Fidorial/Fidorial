@@ -1,8 +1,5 @@
 package fr.euphyllia.fidorial.server.world.generation.material;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.block.BlockLookup;
 import fr.euphyllia.fidorial.server.world.generation.climate.BiomeClimate;
@@ -14,13 +11,17 @@ import fr.euphyllia.fidorial.server.world.generation.density.DensityProgram;
 import fr.euphyllia.fidorial.server.world.generation.noise.NoiseField;
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.PositionalRandom;
+import fr.euphyllia.fidorial.server.world.generation.value.HeightAnchor;
 import fr.euphyllia.fidorial.server.world.generation.value.Values;
+import fr.fidorial.registry.KeySet;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
+import fr.fidorial.world.biome.BiomeDefinition;
+import fr.fidorial.world.block.BlockData;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.HashSet;
@@ -60,7 +61,6 @@ public final class MaterialRules {
 
     private final WorldgenData data;
     private final DensityProgram program;
-    private final BlockLookup blocks;
     private final BiomeClimate climate;
     private final HeightContext heights;
     private final PositionalRandom worldRandom;
@@ -70,11 +70,10 @@ public final class MaterialRules {
     /**
      * @param context the context the compiled rules read
      */
-    public MaterialRules(final WorldgenData data, final DensityProgram program, final BlockLookup blocks, final BiomeClimate climate,
+    public MaterialRules(final WorldgenData data, final DensityProgram program, final BiomeClimate climate,
                          final PositionalRandom worldRandom, final MaterialContext context) {
         this.data = data;
         this.program = program;
-        this.blocks = blocks;
         this.climate = climate;
         this.heights = program.heights();
         this.worldRandom = worldRandom;
@@ -135,38 +134,39 @@ public final class MaterialRules {
     /**
      * {@return a rule: the identifier of a named rule, or an inline definition}
      */
-    public Rule rule(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            return rule(data.get(WorldgenData.Section.MATERIAL_RULE, element.getAsString()));
+    public Rule rule(final MaterialRuleDefinition definition) {
+        try {
+            return compile(definition);
+        } catch (final IllegalArgumentException invalid) {
+            warnOnce("A material rule is invalid, it places nothing: " + invalid.getMessage());
+            return () -> null;
         }
-        final JsonObject object = element.getAsJsonObject();
-        final String type = Values.type(object);
-        return switch (type) {
-            case "block" -> {
-                final BlockState state = blocks.parse(object.get("result_state"));
+    }
+
+    private Rule compile(final MaterialRuleDefinition definition) {
+        return switch (definition) {
+            case MaterialRuleDefinition.Named(final TypedKey<MaterialRuleDefinition> id) ->
+                    compile(Values.decode(MaterialRuleDefinition.CODEC, data.get(id)));
+            case MaterialRuleDefinition.Bandlands() -> () -> context.system().band(context.x, context.y, context.z);
+            case MaterialRuleDefinition.Block(final BlockData resultState) -> {
+                final BlockState state = BlockState.of(resultState);
                 yield () -> state;
             }
-            case "bandlands" -> () -> context.system().band(context.x, context.y, context.z);
-            case "sequence" -> sequence(object.getAsJsonArray("sequence"));
-            case "condition" -> {
-                final Condition condition = condition(object.get("if_true"));
-                final Rule then = rule(object.get("then_run"));
+            case MaterialRuleDefinition.Sequence(final List<MaterialRuleDefinition> sequence) -> sequence(sequence);
+            case MaterialRuleDefinition.Condition(final MaterialConditionDefinition ifTrue, final MaterialRuleDefinition thenRun) -> {
+                final Condition condition = condition(ifTrue);
+                final Rule then = compile(thenRun);
                 yield () -> condition.test() ? then.apply() : null;
             }
-            case "ore_vein" -> oreVein(object);
-            default -> {
-                warnOnce("The material rule type " + type + " is not supported, it places nothing");
-                yield () -> null;
-            }
+            case final MaterialRuleDefinition.OreVein vein -> oreVein(vein);
         };
     }
 
-    private Rule sequence(final JsonArray array) {
-        final List<Rule> rules = new ArrayList<>(array.size());
-        for (final JsonElement element : array) {
-            rules.add(rule(element));
+    private Rule sequence(final List<MaterialRuleDefinition> definitions) {
+        final Rule[] ordered = new Rule[definitions.size()];
+        for (int i = 0; i < ordered.length; i++) {
+            ordered[i] = compile(definitions.get(i));
         }
-        final Rule[] ordered = rules.toArray(Rule[]::new);
         if (ordered.length == 1) {
             return ordered[0];
         }
@@ -181,14 +181,14 @@ public final class MaterialRules {
         };
     }
 
-    private Rule oreVein(final JsonObject object) {
-        final BlockState ore = blocks.parse(object.get("ore_block"));
-        final BlockState rawOre = blocks.parse(object.get("raw_ore_block"));
-        final BlockState filler = blocks.parse(object.get("filler_block"));
-        final float rawChance = object.has("raw_ore_chance") ? object.get("raw_ore_chance").getAsFloat() : 0.02F;
-        final Density density = program.compile(object.get("density"));
-        final Density richness = program.compile(object.get("richness"));
-        final Density gap = program.compile(object.get("filler_gap"));
+    private Rule oreVein(final MaterialRuleDefinition.OreVein vein) {
+        final BlockState ore = BlockState.of(vein.oreBlock());
+        final BlockState rawOre = BlockState.of(vein.rawOreBlock());
+        final BlockState filler = BlockState.of(vein.fillerBlock());
+        final float rawChance = vein.rawOreChance();
+        final Density density = program.compile(vein.density());
+        final Density richness = program.compile(vein.richness());
+        final Density gap = program.compile(vein.fillerGap());
         final PositionalRandom random = worldRandom.named(ORE_RANDOM).splitPositional();
         return () -> {
             final int x = context.x;
@@ -248,88 +248,58 @@ public final class MaterialRules {
         abstract boolean compute();
     }
 
-    private Condition condition(final JsonElement element) {
-        if (element.isJsonPrimitive()) {
-            return condition(data.get(WorldgenData.Section.MATERIAL_CONDITION, element.getAsString()));
-        }
-        final JsonObject object = element.getAsJsonObject();
-        final String type = Values.type(object);
-        return switch (type) {
-            case "biome" -> biome(object.get("biome_is"));
-            case "noise_threshold" -> noiseThreshold(object);
-            case "vertical_gradient" -> verticalGradient(object);
-            case "y_above" -> {
-                final int anchor = heights.resolve(object.get("anchor"));
-                final int multiplier = object.get("surface_depth_multiplier").getAsInt();
-                final boolean addStone = object.has("add_stone_depth") && object.get("add_stone_depth").getAsBoolean();
+    private Condition condition(final MaterialConditionDefinition definition) {
+        return switch (definition) {
+            case MaterialConditionDefinition.Named(final TypedKey<MaterialConditionDefinition> id) ->
+                    condition(Values.decode(MaterialConditionDefinition.CODEC, data.get(id)));
+            case MaterialConditionDefinition.Biome(final KeySet<BiomeDefinition> biomeIs) -> biome(biomeIs);
+            case final MaterialConditionDefinition.NoiseThreshold threshold -> noiseThreshold(threshold);
+            case final MaterialConditionDefinition.VerticalGradient gradient -> verticalGradient(gradient);
+            case MaterialConditionDefinition.YAbove(final HeightAnchor anchor, final int multiplier, final boolean addStone) -> {
+                final int y = anchor.resolve(heights);
                 yield new BlockCondition() {
                     @Override
                     boolean compute() {
-                        return context.y + (addStone ? context.stoneAbove : 0) >= anchor + context.surfaceDepth * multiplier;
+                        return context.y + (addStone ? context.stoneAbove : 0) >= y + context.surfaceDepth * multiplier;
                     }
                 };
             }
-            case "water" -> {
-                final int offset = object.get("offset").getAsInt();
-                final int multiplier = object.get("surface_depth_multiplier").getAsInt();
-                final boolean addStone = object.has("add_stone_depth") && object.get("add_stone_depth").getAsBoolean();
-                yield new BlockCondition() {
-                    @Override
-                    boolean compute() {
-                        return context.waterHeight == Integer.MIN_VALUE
-                                || context.y + (addStone ? context.stoneAbove : 0) >= context.waterHeight + offset + context.surfaceDepth * multiplier;
-                    }
-                };
-            }
-            case "temperature" -> () -> climate.coldEnoughToSnow(context.biome(), context.x, context.y, context.z, context.system().seaLevel());
-            case "steep" -> new ColumnCondition() {
+            case MaterialConditionDefinition.Water(final int offset, final int multiplier, final boolean addStone) -> new BlockCondition() {
+                @Override
+                boolean compute() {
+                    return context.waterHeight == Integer.MIN_VALUE
+                            || context.y + (addStone ? context.stoneAbove : 0) >= context.waterHeight + offset + context.surfaceDepth * multiplier;
+                }
+            };
+            case MaterialConditionDefinition.Temperature() ->
+                    () -> climate.coldEnoughToSnow(context.biome(), context.x, context.y, context.z, context.system().seaLevel());
+            case MaterialConditionDefinition.Steep() -> new ColumnCondition() {
                 @Override
                 boolean compute() {
                     return context.gradientX <= -4 || context.gradientZ >= 4;
                 }
             };
-            case "not" -> {
-                final Condition inner = condition(object.has("invert") ? object.get("invert") : object.get("target"));
+            case MaterialConditionDefinition.Not(final MaterialConditionDefinition invert) -> {
+                final Condition inner = condition(invert);
                 yield () -> !inner.test();
             }
-            case "hole" -> new ColumnCondition() {
+            case MaterialConditionDefinition.Hole() -> new ColumnCondition() {
                 @Override
                 boolean compute() {
                     return context.surfaceDepth <= 0;
                 }
             };
-            case "above_preliminary_surface" -> () -> context.y >= context.minSurfaceLevel();
-            case "stone_depth" -> stoneDepth(object);
-            default -> {
-                warnOnce("The material condition type " + type + " is not supported, it is always false");
-                yield () -> false;
-            }
+            case MaterialConditionDefinition.AbovePreliminarySurface() -> () -> context.y >= context.minSurfaceLevel();
+            case final MaterialConditionDefinition.StoneDepth depth -> stoneDepth(depth);
         };
     }
 
-    private Condition biome(final JsonElement biomes) {
+    private Condition biome(final KeySet<BiomeDefinition> biomes) {
         final BitSet matching = new BitSet();
-        final List<String> ids = new ArrayList<>();
-        if (biomes.isJsonArray()) {
-            for (final JsonElement biome : biomes.getAsJsonArray()) {
-                ids.add(biome.getAsString());
-            }
-        } else {
-            ids.add(biomes.getAsString());
-        }
-        for (final String id : ids) {
-            if (id.startsWith("#")) {
-                for (final String member : data.tag(WorldgenData.Section.BIOME_TAG, id)) {
-                    final BiomeInfo info = context.system().biomes().find(member);
-                    if (info != null) {
-                        matching.set(info.index());
-                    }
-                }
-            } else {
-                final BiomeInfo info = context.system().biomes().find(id);
-                if (info != null) {
-                    matching.set(info.index());
-                }
+        for (final TypedKey<BiomeDefinition> biome : data.keys(biomes)) {
+            final BiomeInfo info = context.system().biomes().find(biome);
+            if (info != null) {
+                matching.set(info.index());
             }
         }
         return new BlockCondition() {
@@ -340,12 +310,11 @@ public final class MaterialRules {
         };
     }
 
-    private Condition noiseThreshold(final JsonObject object) {
-        final NoiseField noise = program.noise(Key.key(object.get("noise").getAsString()));
-        final double min = object.get("min_threshold").getAsDouble();
-        final double max = object.get("max_threshold").getAsDouble();
-        final boolean is3d = object.has("is_3d") && object.get("is_3d").getAsBoolean();
-        if (is3d) {
+    private Condition noiseThreshold(final MaterialConditionDefinition.NoiseThreshold threshold) {
+        final NoiseField noise = program.noise(threshold.noise());
+        final double min = threshold.minThreshold();
+        final double max = threshold.maxThreshold();
+        if (threshold.is3d()) {
             return new BlockCondition() {
                 @Override
                 boolean compute() {
@@ -364,10 +333,10 @@ public final class MaterialRules {
         };
     }
 
-    private Condition verticalGradient(final JsonObject object) {
-        final int trueAtAndBelow = heights.resolve(object.get("true_at_and_below"));
-        final int falseAtAndAbove = heights.resolve(object.get("false_at_and_above"));
-        final PositionalRandom random = worldRandom.named(Key.key(object.get("random_name").getAsString())).splitPositional();
+    private Condition verticalGradient(final MaterialConditionDefinition.VerticalGradient gradient) {
+        final int trueAtAndBelow = gradient.trueAtAndBelow().resolve(heights);
+        final int falseAtAndAbove = gradient.falseAtAndAbove().resolve(heights);
+        final PositionalRandom random = worldRandom.named(gradient.randomName()).splitPositional();
         return new BlockCondition() {
             @Override
             boolean compute() {
@@ -384,11 +353,11 @@ public final class MaterialRules {
         };
     }
 
-    private Condition stoneDepth(final JsonObject object) {
-        final int offset = object.get("offset").getAsInt();
-        final boolean addSurfaceDepth = object.get("add_surface_depth").getAsBoolean();
-        final int secondaryRange = object.get("secondary_depth_range").getAsInt();
-        final boolean ceiling = "ceiling".equals(object.get("surface_type").getAsString());
+    private Condition stoneDepth(final MaterialConditionDefinition.StoneDepth depth) {
+        final int offset = depth.offset();
+        final boolean addSurfaceDepth = depth.addSurfaceDepth();
+        final int secondaryRange = depth.secondaryDepthRange();
+        final boolean ceiling = depth.surfaceType() == MaterialConditionDefinition.StoneDepth.SurfaceType.CEILING;
         return new BlockCondition() {
             @Override
             boolean compute() {

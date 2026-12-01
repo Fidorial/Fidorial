@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.world.biome.BiomeDefinition;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -20,13 +21,13 @@ import java.util.function.Function;
 public final class BiomeTable {
 
     private final List<BiomeInfo> biomes;
-    private final Map<String, BiomeInfo> byId;
+    private final Map<TypedKey<BiomeDefinition>, BiomeInfo> byId;
 
     private BiomeTable(final List<BiomeInfo> biomes) {
         this.biomes = List.copyOf(biomes);
         this.byId = new HashMap<>();
         for (final BiomeInfo biome : biomes) {
-            byId.put(biome.key().key().asString(), biome);
+            byId.put(biome.key(), biome);
         }
     }
 
@@ -56,8 +57,12 @@ public final class BiomeTable {
         return biomes.get(index);
     }
 
+    public @Nullable BiomeInfo find(final TypedKey<BiomeDefinition> id) {
+        return byId.get(id);
+    }
+
     public @Nullable BiomeInfo find(final String id) {
-        return byId.get(WorldgenData.normalize(id));
+        return find(TypedKey.withRegistry(RegistryKey.BIOME, WorldgenData.normalize(id)));
     }
 
     public List<BiomeInfo> all() {

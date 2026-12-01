@@ -1,5 +1,7 @@
 package fr.euphyllia.fidorial.server.world.chunk;
 
+import com.mojang.serialization.Codec;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 
 import java.util.Arrays;
@@ -15,6 +17,8 @@ public enum Heightmap {
     OCEAN_FLOOR(3, false, false, state -> state.isTagged(BlockTypeTagKeys.BLOCKS_MOTION_IN_HEIGHTMAP)),
     MOTION_BLOCKING(4, true, false, state -> state.isFluid() || state.isTagged(BlockTypeTagKeys.BLOCKS_MOTION_IN_HEIGHTMAP)),
     MOTION_BLOCKING_NO_LEAVES(5, true, false, state -> state.isFluid() || state.isTagged(BlockTypeTagKeys.BLOCKS_MOTION_IN_HEIGHTMAP_NO_LEAVES));
+
+    public static final Codec<Heightmap> CODEC = CommonCodecs.byId(values(), Heightmap::name, "heightmap");
 
     public static final List<Heightmap> SENT_TO_CLIENTS = Arrays.stream(values()).filter(Heightmap::sentToClients).toList();
 

@@ -5,12 +5,16 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
+import fr.euphyllia.fidorial.server.registry.KeySetImpl;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
+import fr.fidorial.registry.KeySet;
 import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import net.kyori.adventure.key.Key;
+
+import java.util.List;
 
 /**
  * Codecs for {@link TypedKey} and {@link Reference}.
@@ -40,6 +44,26 @@ public final class ReferenceCodecs {
     }
 
     /**
+     * {@return a tag of {@code registry}, as a {@code namespace:value} string without {@code #}}
+     */
+    public static <T> Codec<TagKey<T>> tagId(final RegistryKey<T> registry) {
+        return CommonCodecs.KEY_CODEC.xmap(key -> TagKey.withRegistry(registry, key), TagKey::key);
+    }
+
+    /**
+     * {@return a set of keys of {@code registry}: a {@code #namespace:value} tag, a key, or a list of keys}
+     */
+    public static <T> Codec<KeySet<T>> keySet(final RegistryKey<T> registry) {
+        final Codec<List<TypedKey<T>>> keys = Codec.either(key(registry), key(registry).listOf()).xmap(
+                either -> either.map(List::of, list -> list),
+                list -> list.size() == 1 ? Either.left(list.getFirst()) : Either.right(list));
+        return Codec.either(tag(registry), keys).xmap(
+                either -> either.<KeySet<T>>map(KeySetImpl::ofTag, KeySetImpl::of),
+                set -> set.tag().<Either<TagKey<T>, List<TypedKey<T>>>>map(Either::left)
+                        .orElseGet(() -> Either.right(List.copyOf(set.keys()))));
+    }
+
+    /**
      * {@return a reference: a key string, or the value inline}
      *
      * @param inline the codec of a value given inline
@@ -49,7 +73,7 @@ public final class ReferenceCodecs {
                 either -> either.<Reference<T>>map(key -> key, Reference::inline),
                 reference -> switch (reference) {
                     case final TypedKey<T> key -> Either.left(key);
-                    case final Reference.Inline<T> value -> Either.right(value.value());
+                    case Reference.Inline<T>(final T value) -> Either.right(value);
                 });
     }
 
@@ -77,9 +101,9 @@ public final class ReferenceCodecs {
                 (buf, reference) -> {
                     switch (reference) {
                         case final TypedKey<T> key -> buf.writeVarInt(networkId(registry, key) + 1);
-                        case final Reference.Inline<T> value -> {
+                        case Reference.Inline<T>(final T value) -> {
                             buf.writeVarInt(0);
-                            inline.write(buf, value.value());
+                            inline.write(buf, value);
                         }
                     }
                 });

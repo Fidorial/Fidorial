@@ -1,25 +1,26 @@
 package fr.euphyllia.fidorial.server.world.structure.worldgen;
 
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
-import net.kyori.adventure.key.Key;
+import fr.euphyllia.fidorial.server.world.structure.pool.TemplatePool;
+import fr.fidorial.registry.TypedKey;
 
 import java.util.List;
 import java.util.Map;
 
 public sealed interface PoolAliasBinding {
 
-    void resolve(LegacyRandom random, Map<Key, Key> into);
+    void resolve(LegacyRandom random, Map<TypedKey<TemplatePool>, TypedKey<TemplatePool>> into);
 
-    record Direct(Key alias, Key target) implements PoolAliasBinding {
+    record Direct(TypedKey<TemplatePool> alias, TypedKey<TemplatePool> target) implements PoolAliasBinding {
         @Override
-        public void resolve(final LegacyRandom random, final Map<Key, Key> into) {
+        public void resolve(final LegacyRandom random, final Map<TypedKey<TemplatePool>, TypedKey<TemplatePool>> into) {
             into.put(alias, target);
         }
     }
 
-    record RandomTarget(Key alias, List<Key> targets, List<Integer> weights) implements PoolAliasBinding {
+    record RandomTarget(TypedKey<TemplatePool> alias, List<TypedKey<TemplatePool>> targets, List<Integer> weights) implements PoolAliasBinding {
         @Override
-        public void resolve(final LegacyRandom random, final Map<Key, Key> into) {
+        public void resolve(final LegacyRandom random, final Map<TypedKey<TemplatePool>, TypedKey<TemplatePool>> into) {
             final int index = pick(random, weights);
             if (index >= 0) {
                 into.put(alias, targets.get(index));
@@ -29,7 +30,7 @@ public sealed interface PoolAliasBinding {
 
     record RandomGroup(List<List<PoolAliasBinding>> groups, List<Integer> weights) implements PoolAliasBinding {
         @Override
-        public void resolve(final LegacyRandom random, final Map<Key, Key> into) {
+        public void resolve(final LegacyRandom random, final Map<TypedKey<TemplatePool>, TypedKey<TemplatePool>> into) {
             final int index = pick(random, weights);
             if (index >= 0) {
                 for (final PoolAliasBinding binding : groups.get(index)) {

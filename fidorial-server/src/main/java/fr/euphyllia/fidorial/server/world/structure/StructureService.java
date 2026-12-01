@@ -9,6 +9,8 @@ import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.generation.random.Seeds;
+import fr.euphyllia.fidorial.server.world.generation.value.HeightAnchor;
+import fr.euphyllia.fidorial.server.world.generation.value.HeightSource;
 import fr.euphyllia.fidorial.server.world.structure.gen.ColumnTarget;
 import fr.euphyllia.fidorial.server.world.structure.gen.StructureChunkGenerator;
 import fr.euphyllia.fidorial.server.world.structure.jigsaw.JigsawAssembler;
@@ -16,6 +18,7 @@ import fr.euphyllia.fidorial.server.world.structure.jigsaw.StructureStart;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
 import fr.euphyllia.fidorial.server.world.structure.place.StructurePiece;
+import fr.euphyllia.fidorial.server.world.structure.pool.TemplatePool;
 import fr.euphyllia.fidorial.server.world.structure.processor.ProcessorList;
 import fr.euphyllia.fidorial.server.world.structure.template.StructureTemplateImpl;
 import fr.euphyllia.fidorial.server.world.structure.worldgen.JigsawStructure;
@@ -23,6 +26,7 @@ import fr.euphyllia.fidorial.server.world.structure.worldgen.StructureDefinition
 import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainAdaptation;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
 import fr.fidorial.world.structure.Datapack;
@@ -167,15 +171,16 @@ public final class StructureService implements StructureManager {
                 .thenCompose(start -> placeStart((ServerWorld) world, structures, start));
     }
 
-    public CompletableFuture<Integer> placeJigsaw(final World world, final Position position, final Key pool,
+    public CompletableFuture<Integer> placeJigsaw(final World world, final Position position, final TypedKey<TemplatePool> pool,
                                                   final Key target, final int maxDepth) {
         final StructureChunkGenerator generator = generator(world);
         if (generator == null || registry.pool(pool) == null) {
-            return CompletableFuture.failedFuture(new IllegalArgumentException("Unknown pool " + pool.asString()));
+            return CompletableFuture.failedFuture(new IllegalArgumentException("Unknown pool " + pool.key().asString()));
         }
         final StructureGenerator structures = generator.structures();
-        final JigsawStructure synthetic = new JigsawStructure(pool, Set.of(), pool, target, Math.clamp(maxDepth, 0, 20),
-                (random, minY, height) -> position.blockY(), null, 128, 128, false, TerrainAdaptation.NONE, true, 0, 0, List.of());
+        final JigsawStructure synthetic = new JigsawStructure(pool.key(), Set.of(), pool, target, Math.clamp(maxDepth, 0, 20),
+                new HeightSource.Constant(new HeightAnchor.Absolute(position.blockY())), null, 128, 128, false,
+                TerrainAdaptation.NONE, true, 0, 0, List.of());
         return CompletableFuture.supplyAsync(() -> {
             final LegacyRandom random = new LegacyRandom(structures.terrain().seed()
                     ^ Seeds.ofPosition(position.blockX(), position.blockY(), position.blockZ()));

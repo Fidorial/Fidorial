@@ -2,6 +2,8 @@ package fr.euphyllia.fidorial.server.world.structure.template;
 
 import fr.euphyllia.fidorial.server.world.structure.math.Direction;
 import fr.euphyllia.fidorial.server.world.structure.math.Rotations;
+import fr.euphyllia.fidorial.server.world.structure.pool.TemplatePool;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.structure.StructureRotation;
 import net.kyori.adventure.key.Key;
 
@@ -13,7 +15,7 @@ public record JigsawInfo(
         Direction top,
         Key name,
         Key target,
-        Key pool,
+        TypedKey<TemplatePool> pool,
         boolean rollable,
         int placementPriority,
         int selectionPriority

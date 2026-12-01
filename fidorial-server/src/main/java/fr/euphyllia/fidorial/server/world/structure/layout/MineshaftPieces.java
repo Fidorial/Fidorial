@@ -5,7 +5,6 @@ import fr.euphyllia.fidorial.server.world.block.BlockSupport;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 import fr.euphyllia.fidorial.server.world.structure.BlockValidator;
-import fr.euphyllia.fidorial.server.world.structure.Keys;
 import fr.euphyllia.fidorial.server.world.structure.StructureBlocks;
 import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Direction;
@@ -15,9 +14,9 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.EntityTypeKeys;
 import fr.fidorial.world.BlockFace;
+import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.redstone.SupportType;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import org.jspecify.annotations.Nullable;
 
@@ -484,14 +483,14 @@ final class MineshaftPieces {
             BlockState spawner,
             CompoundBinaryTag spawnerData,
             Set<TypedKey<BlockType>> wood,
-            Set<Key> blocking
+            Set<TypedKey<BiomeDefinition>> blocking
     ) {
 
         /**
          * {@return the blocks of a mineshaft, {@code null} if one of them is unknown}
          */
         static @Nullable Blocks resolve(final BlockValidator validator, final MineshaftLayout.Kind kind,
-                                        final Set<Key> blocking) {
+                                        final Set<TypedKey<BiomeDefinition>> blocking) {
             final BlockState air = validator.resolve(BlockTypeKeys.CAVE_AIR, Map.of());
             final BlockState planks = validator.resolve(kind.planks(), Map.of());
             final BlockState log = validator.resolve(kind.log(), Map.of());
@@ -594,7 +593,7 @@ final class MineshaftPieces {
         final int middleX = (area.minX() + area.maxX()) / 2;
         final int middleY = (area.minY() + area.maxY()) / 2;
         final int middleZ = (area.minZ() + area.maxZ()) / 2;
-        if (blocks.blocking().contains(canvas.terrain().sourceBiome(middleX, middleY, middleZ).key())) {
+        if (blocks.blocking().contains(canvas.terrain().sourceBiome(middleX, middleY, middleZ))) {
             return true;
         }
         for (int x = area.minX(); x <= area.maxX(); x++) {
@@ -632,7 +631,7 @@ final class MineshaftPieces {
 
     private static boolean liquid(final PieceCanvas canvas, final int x, final int y, final int z) {
         final BlockState state = canvas.world(x, y, z);
-        return state != null && (state.name().equals(Keys.WATER) || state.name().equals(Keys.LAVA));
+        return state != null && (state.name().equals(BlockTypeKeys.WATER) || state.name().equals(BlockTypeKeys.LAVA));
     }
 
     /**
@@ -667,7 +666,7 @@ final class MineshaftPieces {
         for (int distance = 1; down || up; distance++) {
             if (down) {
                 final BlockState below = canvas.worldOrAir(wx, wy - distance, wz);
-                final boolean open = replaceable(below) && !below.name().equals(Keys.LAVA);
+                final boolean open = replaceable(below) && !below.name().equals(BlockTypeKeys.LAVA);
                 if (!open && BlockSupport.isFaceSturdy(below.data(), BlockFace.UP, SupportType.FULL)) {
                     for (int fill = wy - distance + 1; fill < wy; fill++) {
                         canvas.overwriteWorld(wx, fill, wz, blocks.log());
@@ -697,7 +696,7 @@ final class MineshaftPieces {
      * that grow in them
      */
     private static boolean replaceable(final BlockState state) {
-        return state.isAir() || state.name().equals(Keys.WATER) || state.name().equals(Keys.LAVA)
+        return state.isAir() || state.name().equals(BlockTypeKeys.WATER) || state.name().equals(BlockTypeKeys.LAVA)
                 || state.name().equals(BlockTypeKeys.GLOW_LICHEN) || state.name().equals(BlockTypeKeys.SEAGRASS)
                 || state.name().equals(BlockTypeKeys.TALL_SEAGRASS);
     }
