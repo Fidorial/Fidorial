@@ -295,7 +295,7 @@ val verifyRegistryDataset =
             if (missing.isNotEmpty()) {
                 throw GradleException(
                     "Registry dataset missing or empty: ${missing.joinToString()}. " +
-                            "Run ':fidorial-api:generateRegistries'.",
+                        "Run ':fidorial-api:generateRegistries'.",
                 )
             }
         }
