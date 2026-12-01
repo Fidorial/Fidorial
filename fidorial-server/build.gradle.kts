@@ -260,7 +260,7 @@ val testScenarios =
                 "--enable-native-access=ALL-UNNAMED",
                 "-DFidorial.logLevel=DEBUG",
                 // -PregionSectionShift=0: sections of a single chunk, so that every chunk border is a section border
-                providers.gradleProperty("regionSectionShift").orNull?.let { " $it" },
+                providers.gradleProperty("regionSectionShift").orNull?.let { "-DFidorial.regionSectionShift=$it" },
             )
         mainClass = "fr.euphyllia.fidorial.server.testing.ScenarioTestMain"
         args = listOf("fr.euphyllia.fidorial.server.tests", "fr.euphyllia.fidorial.testplugin.tests")
