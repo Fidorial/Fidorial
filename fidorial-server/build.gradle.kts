@@ -3,6 +3,7 @@ import com.github.spotbugs.snom.Effort
 import com.github.spotbugs.snom.SpotBugsTask
 import fr.euphyllia.fidorial.gradle.libraries.GenerateApiPackageIndexTask
 import fr.euphyllia.fidorial.gradle.libraries.PrepareBootstrapPayloadTask
+import fr.euphyllia.fidorial.gradle.libraries.VerifyBootstrapModuleTask
 import fr.fidorial.registrygen.task.GenerateBlockEntityTypeBlocksTask
 import fr.fidorial.registrygen.task.GenerateBlockStatesTask
 import fr.fidorial.registrygen.task.GenerateItemPropertiesTask
@@ -39,6 +40,7 @@ repositories {
 dependencies {
     apiSurface(projects.fidorialApi) {
         exclude(group = "net.kyori", module = "adventure-api")
+        exclude(group = "com.mojang", module = "brigadier")
     }
 
     implementation(libs.faststats.config)
@@ -101,11 +103,9 @@ tasks.spotbugsMain {
     }
 }
 
-tasks.jar {
-    manifest {
-        attributes(
-            "Main-Class" to "fr.euphyllia.fidorial.server.Main",
-        )
+tasks {
+    compileJava {
+        options.javaModuleMainClass = "fr.euphyllia.fidorial.server.Main"
     }
 }
 
@@ -162,6 +162,12 @@ val generateApiPackageIndex =
         group = "build"
         description = "Records which packages plugins must always load from the server."
         apiSurface.from(apiSurfaceResolvable)
+        apiSurface.from(
+            configurations.runtimeClasspath.map {
+                // patched dependencies that are a part of the API
+                it.filter { file -> file.name.startsWith("adventure-api-") || file.name.startsWith("brigadier-") }
+            },
+        )
         outputDirectory.set(layout.buildDirectory.dir("generated/fidorial-api-index"))
     }
 
@@ -177,12 +183,6 @@ val bootstrapPayload =
         runtime.setFrom(configurations.runtimeClasspath.map { it.incoming.artifacts })
 
         extraBundled.from(tasks.jar)
-
-        excludedModules.set(
-            setOf(
-                "com.mojang:brigadier",
-            ),
-        )
 
         pinSnapshots.set(false)
 
@@ -229,12 +229,11 @@ tasks.register<JavaExec>("run") {
     standardInput = System.`in`
     classpath(tasks.jar, configurations.runtimeClasspath)
     mainModule.set("fr.fidorial.server")
-    mainClass.set("fr.euphyllia.fidorial.server.Main")
     workingDir = project.file("run")
     jvmArgs(
         "--add-modules",
         "ALL-MODULE-PATH",
-        "--enable-native-access=ALL-UNNAMED",
+        "--illegal-native-access=allow", // not relevant for dev and the launcher auto-allows native access for loaded modules
         "-DFidorial.logLevel=TRACE",
         "-XX:+UnlockDiagnosticVMOptions",
         "-XX:+DebugNonSafepoints",
@@ -244,6 +243,25 @@ tasks.register<JavaExec>("run") {
         workingDir.mkdirs()
     }
 }
+
+val runLauncher =
+    tasks.register<JavaExec>("runLauncher") {
+        description = "Launches a test server using the bootstrap jar, like in production"
+        standardInput = System.`in`
+        classpath(bootstrapJar)
+        mainModule.set("fr.fidorial.bootstrap")
+        workingDir = project.file("run")
+        jvmArgs(
+            "--enable-native-access=fr.fidorial.bootstrap,ALL-UNNAMED",
+            "-DFidorial.logLevel=TRACE",
+            "-XX:+UnlockDiagnosticVMOptions",
+            "-XX:+DebugNonSafepoints",
+        )
+        dependsOn(":fidorial-test-plugin:deployToRun")
+        doFirst {
+            workingDir.mkdirs()
+        }
+    }
 
 val testScenarios =
     tasks.register<JavaExec>("testScenarios") {
@@ -301,7 +319,17 @@ val verifyRegistryDataset =
         }
     }
 
-tasks.named("check") { dependsOn(verifyRegistryDataset) }
+val verifyBootstrapModule =
+    tasks.register<VerifyBootstrapModuleTask>("verifyBootstrapModule") {
+        group = "verification"
+        description = "Verifies that the bootstrap contains the required JDK modules for the server to boot."
+        layer.from(tasks.jar, configurations.runtimeClasspath)
+        bootstrap.from(bootstrapLauncherResolvable)
+    }
+
+tasks.check {
+    dependsOn(verifyRegistryDataset, verifyBootstrapModule)
+}
 
 tasks.withType<GenerateBlockStatesTask>().configureEach {
     blockPackage.set("fr.fidorial.world.block")
