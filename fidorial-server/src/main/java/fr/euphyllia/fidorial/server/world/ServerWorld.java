@@ -82,6 +82,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -422,7 +423,7 @@ public final class ServerWorld implements World {
     }
 
     private ChunkColumn load(final int chunkX, final int chunkZ, final long key) throws IOException {
-        final ChunkColumn fromDisk = storage.load(dimension, chunkX, chunkZ, dimensionType.minY(), dimensionType.height());
+        final ChunkColumn fromDisk = readFromDisk(chunkX, chunkZ);
         final ChunkColumn column;
         if (fromDisk != null) {
             column = fromDisk;
@@ -440,6 +441,35 @@ public final class ServerWorld implements World {
             listener.chunkLoaded(this, column);
         }
         return column;
+    }
+
+    /**
+     * Reads a chunk from its region file. Like vanilla since 26.4-rc-1, a chunk that cannot be read, whatever the
+     * failure but an {@link Error}, is reported and generated again, and the new one is saved over it. Its data is
+     * copied first ({@link ChunkStorage#backupUnreadable}): if that copy fails, nothing is overwritten and the
+     * failure is thrown, the chunk staying unloaded.
+     *
+     * @return the chunk, or {@code null} if it is to be generated
+     */
+    private @Nullable ChunkColumn readFromDisk(final int chunkX, final int chunkZ) throws IOException {
+        try {
+            return storage.load(dimension, chunkX, chunkZ, dimensionType.minY(), dimensionType.height());
+        } catch (final IOException | RuntimeException failure) {
+            final Path copy;
+            try {
+                copy = storage.backupUnreadable(dimension, chunkX, chunkZ);
+            } catch (final IOException | RuntimeException backupFailure) {
+                failure.addSuppressed(backupFailure);
+                throw failure;
+            }
+            if (copy != null) {
+                LOGGER.error("Failed to load chunk {},{} in {}: generating it again, its data was copied to {}",
+                        chunkX, chunkZ, key(), copy, failure);
+            } else {
+                LOGGER.error("Failed to load chunk {},{} in {}: generating it again", chunkX, chunkZ, key(), failure);
+            }
+            return null;
+        }
     }
 
     public ForcedChunks forcedChunks() {

@@ -159,6 +159,24 @@ public final class RegionFile implements Closeable {
         }
     }
 
+    /**
+     * Reads the sectors allocated to a chunk as they are in the file, without decoding them, so that a chunk that
+     * cannot be read can still be copied. Sectors past the end of the file are left out.
+     *
+     * @return the bytes of its sectors, starting with its frame ({@code [length][compression byte][name, if
+     * custom][compressed data]}), or {@code null} if the file holds nothing for the chunk
+     */
+    public synchronized byte @Nullable [] rawSectors(final int chunkX, final int chunkZ) throws IOException {
+        final int i = RegionConstants.headerIndex(chunkX, chunkZ);
+        if (offsets[i] == 0 || sectorCounts[i] == 0) return null;
+        final long start = (long) offsets[i] * RegionConstants.SECTOR_BYTES;
+        final long available = Math.min((long) sectorCounts[i] * RegionConstants.SECTOR_BYTES, channel.size() - start);
+        if (available <= 0) return null;
+        final byte[] bytes = new byte[(int) available];
+        readFully(ByteBuffer.wrap(bytes), start);
+        return bytes;
+    }
+
     public void writeChunk(final int chunkX, final int chunkZ, final CompoundBinaryTag chunk,
                            final RegionCompression compression) throws IOException {
         final byte[] frame = buildFrame(compression,
