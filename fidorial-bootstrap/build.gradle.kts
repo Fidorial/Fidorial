@@ -5,12 +5,8 @@ plugins {
 
 description = "Zero-dependency launcher: resolves Fidorial's runtime libraries, then hands over to the server."
 
-tasks.jar {
-    manifest {
-        attributes(
-            "Automatic-Module-Name" to "fr.fidorial.bootstrap",
-        )
-    }
+tasks.compileJava {
+    options.javaModuleMainClass = "fr.euphyllia.fidorial.bootstrap.Main"
 }
 
 dependencies {

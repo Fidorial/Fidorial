@@ -6,20 +6,23 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.jar.JarFile;
 import java.util.zip.ZipEntry;
 
 public final class Main {
 
     private static final int MINIMUM_JAVA_FEATURE = 25;
-    private static final String SERVER_MAIN_CLASS = "fr.euphyllia.fidorial.server.Main";
+    private static final String SERVER_MAIN_MODULE = "fr.fidorial.server";
+    private static final Set<String> READ_AUTOMATIC_MODULES = Set.of("fr.fidorial", SERVER_MAIN_MODULE);
     private static final String LIBRARIES_LIST = BundledJars.DIRECTORY + "libraries.list";
     private static final String REPOSITORIES_LIST = BundledJars.DIRECTORY + "repositories.list";
 
     private Main() {
     }
 
-    public static void main(final String[] args) {
+    // TODO: noop currently; either a separate entrypoint compiled for older jvms or a multi-release jar
+    static void main(final String[] args) {
         if (Runtime.version().feature() < MINIMUM_JAVA_FEATURE) {
             System.err.println("Fidorial requires Java " + MINIMUM_JAVA_FEATURE
                     + " or newer, but this JVM is Java " + Runtime.version().feature()
@@ -45,7 +48,7 @@ public final class Main {
         final Path self = SelfJar.locate();
         if (self == null) {
             throw new BootstrapException("the launcher must run from a jar; "
-                    + "use `./gradlew :fidorial-server:run` for a classpath dev session");
+                    + "use `./gradlew :fidorial-server:run` for a dev session");
         }
 
         final Path librariesDir = Paths
@@ -54,10 +57,10 @@ public final class Main {
                 .normalize();
         Files.createDirectories(librariesDir);
 
-        final List<Path> classpath = new ArrayList<>();
+        final List<Path> modulePath = new ArrayList<>();
 
         try (final JarFile jar = new JarFile(self.toFile())) {
-            classpath.addAll(BundledJars.extract(jar, librariesDir));
+            modulePath.addAll(BundledJars.extract(jar, librariesDir));
 
             final List<Artifact> external;
             final ZipEntry entry = jar.getEntry(LIBRARIES_LIST);
@@ -79,12 +82,12 @@ public final class Main {
             }
 
             final LibraryStore store = new LibraryStore(librariesDir, repositories);
-            classpath.addAll(store.resolve(external, "librar" + (external.size() == 1 ? "y" : "ies")));
+            modulePath.addAll(store.resolve(external, "librar" + (external.size() == 1 ? "y" : "ies")));
 
             System.setProperty("fidorial.libraries.dir", librariesDir.toString());
             System.setProperty("fidorial.libraries.repositories", String.join(",", repositories));
         }
 
-        Launcher.launch(classpath, SERVER_MAIN_CLASS, args);
+        Launcher.launch(modulePath, SERVER_MAIN_MODULE, READ_AUTOMATIC_MODULES, args);
     }
 }
