@@ -18,10 +18,10 @@ import static fr.euphyllia.fidorial.server.VersionConstants.MINECRAFT_VERSION_ID
  */
 public record KnownPack(Key identifier, String version) {
 
-    public static final NetworkCodec<PacketBuffer, KnownPack> NETWORK_CODEC = NetworkRecordCodec.builder(KnownPack.class, PacketBuffer.class)
-            .required("identifier", KnownPack::identifier, CommonNetworkCodecs.StringLikeCodecs.SPLIT_KEY)
-            .required("version", KnownPack::version, CommonNetworkCodecs.StringLikeCodecs.STRING)
-            .build();
+    public static final NetworkCodec<PacketBuffer, KnownPack> NETWORK_CODEC = NetworkRecordCodec.builder()
+            .required(KnownPack::identifier, CommonNetworkCodecs.StringLikeCodecs.SPLIT_KEY)
+            .required(KnownPack::version, CommonNetworkCodecs.StringLikeCodecs.STRING)
+            .build(KnownPack::new);
 
     /**
      * The default vanilla datapack; versioned by the MC version

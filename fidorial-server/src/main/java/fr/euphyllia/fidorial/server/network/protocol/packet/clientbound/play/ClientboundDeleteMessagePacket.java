@@ -5,19 +5,19 @@ import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPack
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
-import org.jspecify.annotations.Nullable;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Delete_Message
-public record ClientboundDeleteMessagePacket(int cacheId, byte @Nullable [] signature) implements ClientboundPacket<ClientboundDeleteMessagePacket> {
+public record ClientboundDeleteMessagePacket(ClientboundPlayerChatPacket.PackedSignature message) implements ClientboundPacket<ClientboundDeleteMessagePacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDeleteMessagePacket> CODEC = NetworkEncoder.member(ClientboundDeleteMessagePacket::encode);
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDeleteMessagePacket> CODEC = NetworkEncoder
+            .field(ClientboundPlayerChatPacket.PackedSignature.CODEC, ClientboundDeleteMessagePacket::message);
 
     public static ClientboundDeleteMessagePacket cached(final int cacheId) {
-        return new ClientboundDeleteMessagePacket(cacheId, null);
+        return new ClientboundDeleteMessagePacket(ClientboundPlayerChatPacket.PackedSignature.cached(cacheId));
     }
 
     public static ClientboundDeleteMessagePacket full(final byte[] signature) {
-        return new ClientboundDeleteMessagePacket(-1, signature);
+        return new ClientboundDeleteMessagePacket(ClientboundPlayerChatPacket.PackedSignature.full(signature));
     }
 
     @Override
@@ -28,14 +28,5 @@ public record ClientboundDeleteMessagePacket(int cacheId, byte @Nullable [] sign
     @Override
     public NetworkEncoder<CodecAwarePacketBuffer, ClientboundDeleteMessagePacket> codec() {
         return CODEC;
-    }
-
-    private void encode(final CodecAwarePacketBuffer buf) {
-        if (signature != null) {
-            buf.writeVarInt(0);
-            buf.writeRawBytes(signature);
-        } else {
-            buf.writeVarInt(cacheId + 1);
-        }
     }
 }

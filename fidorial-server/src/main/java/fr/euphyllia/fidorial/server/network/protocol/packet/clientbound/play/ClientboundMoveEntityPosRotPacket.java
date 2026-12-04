@@ -10,7 +10,7 @@ import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Update_Entity_Position_and_Rotation
 public record ClientboundMoveEntityPosRotPacket(
-        int entityId, PositionData.DeltaVec3D delta, PositionData.AngleRotation rotation, boolean onGround)
+        int entityId, boolean onGround, PositionData.DeltaVec3D delta, PositionData.AngleRotation rotation)
         implements ClientboundPacket<ClientboundMoveEntityPosRotPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundMoveEntityPosRotPacket> CODEC = NetworkEncoder

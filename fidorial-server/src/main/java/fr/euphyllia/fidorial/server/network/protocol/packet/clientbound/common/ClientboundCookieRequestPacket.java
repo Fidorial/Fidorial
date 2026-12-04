@@ -12,11 +12,11 @@ import net.kyori.adventure.key.Key;
  * Asks the client for the cookie stored under {@code key}; it answers with a cookie response, empty when
  * it has no such cookie. Exists in the login, configuration and play phases.
  *
- * @param name the packet identifier for the current connection phase
  * @param key  the identifier of the cookie
+ * @param name the packet identifier for the current connection phase
  * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Cookie_Request_(login)">Cookie Request</a>
  */
-public record ClientboundCookieRequestPacket(Key name, Key key) implements ClientboundPacket<ClientboundCookieRequestPacket> {
+public record ClientboundCookieRequestPacket(Key key, Key name) implements ClientboundPacket<ClientboundCookieRequestPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundCookieRequestPacket> CODEC = NetworkEncoder
             .field(StringLikeCodecs.KEY, ClientboundCookieRequestPacket::key);

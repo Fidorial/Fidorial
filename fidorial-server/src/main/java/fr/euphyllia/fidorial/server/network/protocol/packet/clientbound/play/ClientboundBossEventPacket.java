@@ -12,6 +12,7 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 import java.util.UUID;
+import java.util.function.Function;
 
 public sealed interface ClientboundBossEventPacket extends ClientboundPacket<ClientboundBossEventPacket> {
 
@@ -22,17 +23,16 @@ public sealed interface ClientboundBossEventPacket extends ClientboundPacket<Cli
      * The id, then the operation's own encoder, which starts with the operation id.
      */
     @SuppressWarnings("ClassInitializationDeadlock") // the subtypes' codecs are only read when writing, not on init
-    NetworkEncoder<CodecAwarePacketBuffer, ClientboundBossEventPacket> CODEC = (buf, packet) -> {
-        PrimitiveCodecs.UUID.write(buf, packet.id());
-        switch (packet) {
-            case final Add add -> Add.CODEC.write(buf, add);
-            case final Remove remove -> Remove.CODEC.write(buf, remove);
-            case final UpdateProgress update -> UpdateProgress.CODEC.write(buf, update);
-            case final UpdateName update -> UpdateName.CODEC.write(buf, update);
-            case final UpdateStyle update -> UpdateStyle.CODEC.write(buf, update);
-            case final UpdateProperties update -> UpdateProperties.CODEC.write(buf, update);
-        }
-    };
+    NetworkEncoder<CodecAwarePacketBuffer, ClientboundBossEventPacket> CODEC = NetworkEncoder
+            .field(PrimitiveCodecs.UUID, ClientboundBossEventPacket::id)
+            .then(NetworkEncoder.dispatch((final ClientboundBossEventPacket packet) -> switch (packet) {
+                case final Add _ -> Add.CODEC;
+                case final Remove _ -> Remove.CODEC;
+                case final UpdateProgress _ -> UpdateProgress.CODEC;
+                case final UpdateName _ -> UpdateName.CODEC;
+                case final UpdateStyle _ -> UpdateStyle.CODEC;
+                case final UpdateProperties _ -> UpdateProperties.CODEC;
+            }), Function.identity());
 
     UUID id();
 
@@ -46,8 +46,8 @@ public sealed interface ClientboundBossEventPacket extends ClientboundPacket<Cli
         return CODEC;
     }
 
-    record Add(UUID id, Component title, float progress, BossBar.Color color,
-               BossBar.Overlay overlay, int flags) implements ClientboundBossEventPacket {
+    record Add(Component title, float progress, BossBar.Color color, BossBar.Overlay overlay,
+               int flags, UUID id) implements ClientboundBossEventPacket {
 
         static final NetworkEncoder<CodecAwarePacketBuffer, Add> CODEC = NetworkEncoder
                 .constant(PrimitiveCodecs.VAR_INT, 0)
@@ -63,21 +63,21 @@ public sealed interface ClientboundBossEventPacket extends ClientboundPacket<Cli
         static final NetworkEncoder<CodecAwarePacketBuffer, Remove> CODEC = NetworkEncoder.constant(PrimitiveCodecs.VAR_INT, 1);
     }
 
-    record UpdateProgress(UUID id, float progress) implements ClientboundBossEventPacket {
+    record UpdateProgress(float progress, UUID id) implements ClientboundBossEventPacket {
 
         static final NetworkEncoder<CodecAwarePacketBuffer, UpdateProgress> CODEC = NetworkEncoder
                 .constant(PrimitiveCodecs.VAR_INT, 2)
                 .then(PrimitiveCodecs.FLOAT, UpdateProgress::progress);
     }
 
-    record UpdateName(UUID id, Component title) implements ClientboundBossEventPacket {
+    record UpdateName(Component title, UUID id) implements ClientboundBossEventPacket {
 
         static final NetworkEncoder<CodecAwarePacketBuffer, UpdateName> CODEC = NetworkEncoder
                 .constant(PrimitiveCodecs.VAR_INT, 3)
                 .then(TextCodecs.COMPONENT, UpdateName::title);
     }
 
-    record UpdateStyle(UUID id, BossBar.Color color, BossBar.Overlay overlay) implements ClientboundBossEventPacket {
+    record UpdateStyle(BossBar.Color color, BossBar.Overlay overlay, UUID id) implements ClientboundBossEventPacket {
 
         static final NetworkEncoder<CodecAwarePacketBuffer, UpdateStyle> CODEC = NetworkEncoder
                 .constant(PrimitiveCodecs.VAR_INT, 4)
@@ -85,7 +85,7 @@ public sealed interface ClientboundBossEventPacket extends ClientboundPacket<Cli
                 .then(OVERLAY, UpdateStyle::overlay);
     }
 
-    record UpdateProperties(UUID id, int flags) implements ClientboundBossEventPacket {
+    record UpdateProperties(int flags, UUID id) implements ClientboundBossEventPacket {
 
         static final NetworkEncoder<CodecAwarePacketBuffer, UpdateProperties> CODEC = NetworkEncoder
                 .constant(PrimitiveCodecs.VAR_INT, 5)

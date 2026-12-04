@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.codecs.networking;
 
+import io.netty.handler.codec.DecoderException;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -32,6 +33,12 @@ public interface NetworkCodec<B, T extends @Nullable Object> extends NetworkEnco
         };
     }
 
+    /// This codec writes nothing and always reads {@code value}.
+    static <B, T extends @Nullable Object> NetworkCodec<B, T> unit(final T value) {
+        return of(_ -> value, (_, _) -> {
+        });
+    }
+
     /**
      * This codec on a more specific buffer, e.g. a {@code PacketBuffer} codec inside a
      * {@code RegistryPacketBuffer} one.
@@ -44,6 +51,17 @@ public interface NetworkCodec<B, T extends @Nullable Object> extends NetworkEnco
         return of(buf -> to.apply(read(buf)), (buf, value) -> write(buf, from.apply(value)));
     }
 
+    /// Reads fail when {@code test} rejects the value.
+    default NetworkCodec<B, T> validate(final Predicate<? super T> test, final Function<? super T, String> message) {
+        return of(buf -> {
+            final T value = read(buf);
+            if (!test.test(value)) {
+                throw new DecoderException(message.apply(value));
+            }
+            return value;
+        }, this::write);
+    }
+
     /**
      * A size followed by the elements.
      */
@@ -54,7 +72,7 @@ public interface NetworkCodec<B, T extends @Nullable Object> extends NetworkEnco
                     if (size < 0 || size > maxSize) {
                         throw new IllegalArgumentException("list size " + size + " out of range [0, " + maxSize + "]");
                     }
-                    final List<T> values = new ArrayList<>(size);
+                    final List<T> values = new ArrayList<>(Math.min(size, 256));
                     for (int i = 0; i < size; i++) {
                         values.add(read(buf));
                     }

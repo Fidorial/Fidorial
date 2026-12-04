@@ -1,6 +1,5 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.entity;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -8,6 +7,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.selector.EntitySelectorParser;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.util.ExceptionFactory;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
@@ -120,22 +121,13 @@ public record EntityArgument<R>(
 
         private static final int SINGLE = 1;
         private static final int PLAYERS_ONLY = 2;
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = CommonNetworkCodecs.PrimitiveCodecs.UNSIGNED_BYTE.xmap(
+                flags -> new Spec((flags & SINGLE) != 0, (flags & PLAYERS_ONLY) != 0),
+                spec -> (spec.single() ? SINGLE : 0) | (spec.playersOnly() ? PLAYERS_ONLY : 0));
 
         @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-            buf.writeByte((spec.single() ? SINGLE : 0) | (spec.playersOnly() ? PLAYERS_ONLY : 0));
-        }
-
-        @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            final int flags = buf.readByte();
-            return new Spec((flags & SINGLE) != 0, (flags & PLAYERS_ONLY) != 0);
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
-            json.addProperty("single", spec.single());
-            json.addProperty("players_only", spec.playersOnly());
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
@@ -148,11 +140,6 @@ public record EntityArgument<R>(
             @Override
             public EntityArgument<?> instantiate() {
                 return new EntityArgument<>(single, playersOnly, _ -> true, Function.identity());
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<EntityArgument<?>, ?> type() {
-                return new Info();
             }
         }
     }

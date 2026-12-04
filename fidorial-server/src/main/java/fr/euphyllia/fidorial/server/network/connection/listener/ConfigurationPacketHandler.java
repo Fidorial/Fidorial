@@ -217,12 +217,12 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
         }
         for (final ResourcePackInfo pack : request.packs()) {
             connection.send(new ClientboundResourcePackPushPacket(
-                    ConfigurationClientboundPackets.RESOURCE_PACK_PUSH,
                     pack.id(),
                     pack.uri().toString(),
                     pack.hash(),
                     request.required(),
-                    request.prompt()));
+                    request.prompt(),
+                    ConfigurationClientboundPackets.RESOURCE_PACK_PUSH));
         }
         return true;
     }

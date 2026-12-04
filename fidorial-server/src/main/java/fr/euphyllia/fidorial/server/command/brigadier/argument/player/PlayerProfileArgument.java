@@ -1,6 +1,5 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.player;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -9,6 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.entity.EntityArgument;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.entity.EntitySelector;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.selector.EntitySelectorParser;
@@ -158,22 +158,17 @@ public class PlayerProfileArgument<T> implements ArgumentType<T> {
 
     public static final class Info implements ArgumentTypeRegistrar<PlayerProfileArgument<?>, Info.Spec> {
 
-        @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-        }
+        private static final Spec SPEC = new Spec();
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = NetworkCodec.unit(SPEC);
 
         @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            return new Spec();
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
         public Spec access(final PlayerProfileArgument<?> argument) {
-            return new Spec();
+            return SPEC;
         }
 
         public record Spec() implements ArgumentTypeRegistrar.Spec<PlayerProfileArgument<?>> {
@@ -181,11 +176,6 @@ public class PlayerProfileArgument<T> implements ArgumentType<T> {
             @Override
             public PlayerProfileArgument<?> instantiate() {
                 return PlayerProfileArgument.playerProfile();
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<PlayerProfileArgument<?>, ?> type() {
-                return new Info();
             }
         }
     }

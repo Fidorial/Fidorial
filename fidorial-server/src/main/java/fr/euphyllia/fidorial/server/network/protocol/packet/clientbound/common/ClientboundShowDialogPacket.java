@@ -1,7 +1,9 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.common;
 
 import fr.euphyllia.fidorial.server.codecs.api.dialog.DialogCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
+import fr.euphyllia.fidorial.server.codecs.networking.RegistryNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.fidorial.dialog.Dialog;
@@ -15,13 +17,15 @@ import java.util.Objects;
 /**
  * Opens a dialog on the client.
  *
- * @param name   the packet identifier for the current connection phase
  * @param dialog the dialog to open; a reference is sent as its network ID in the dialog registry
+ * @param name   the packet identifier for the current connection phase
  * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Show_Dialog">Show Dialog</a>
  */
-public record ClientboundShowDialogPacket(Key name, Dialog dialog) implements ClientboundPacket<ClientboundShowDialogPacket> {
+public record ClientboundShowDialogPacket(Dialog dialog, Key name) implements ClientboundPacket<ClientboundShowDialogPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundShowDialogPacket> CODEC = NetworkEncoder.member(ClientboundShowDialogPacket::encode);
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundShowDialogPacket> CODEC = RegistryNetworkCodecs
+            .referenceEncoder(RegistryKey.DIALOG, PrimitiveCodecs.NBT.comap(DialogCodecs::toNbt))
+            .comap(packet -> DialogCodecs.toReference(packet.dialog()));
 
     public ClientboundShowDialogPacket {
         Objects.requireNonNull(name, "name");
@@ -36,7 +40,7 @@ public record ClientboundShowDialogPacket(Key name, Dialog dialog) implements Cl
      * @return the packet
      */
     public static ClientboundShowDialogPacket inline(final Key name, final DialogDefinition dialog) {
-        return new ClientboundShowDialogPacket(name, dialog);
+        return new ClientboundShowDialogPacket(dialog, name);
     }
 
     /**
@@ -47,21 +51,11 @@ public record ClientboundShowDialogPacket(Key name, Dialog dialog) implements Cl
      * @return the packet
      */
     public static ClientboundShowDialogPacket reference(final Key name, final DialogReference reference) {
-        return new ClientboundShowDialogPacket(name, reference);
+        return new ClientboundShowDialogPacket(reference, name);
     }
 
     @Override
     public NetworkEncoder<CodecAwarePacketBuffer, ClientboundShowDialogPacket> codec() {
         return CODEC;
-    }
-
-    private void encode(final CodecAwarePacketBuffer buf) {
-        switch (dialog) {
-            case final DialogReference reference -> buf.writeVarInt(buf.registries().registry(RegistryKey.DIALOG).networkId(reference.key()) + 1);
-            case final DialogDefinition definition -> {
-                buf.writeVarInt(0);
-                buf.writeNbt(DialogCodecs.toNbt(definition));
-            }
-        }
     }
 }

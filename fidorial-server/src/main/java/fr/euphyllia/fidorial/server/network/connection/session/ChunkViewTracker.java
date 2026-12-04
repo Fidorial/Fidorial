@@ -125,7 +125,7 @@ public final class ChunkViewTracker implements ChunkViewSource {
         if (toForget != null) {
             for (int i = 0; i < toForget.size(); i++) {
                 final long key = toForget.getLong(i);
-                connection.send(new ClientboundForgetLevelChunkPacket((int) (key >> 32), (int) key));
+                connection.send(new ClientboundForgetLevelChunkPacket((int) key, (int) (key >> 32)));
             }
         }
     }

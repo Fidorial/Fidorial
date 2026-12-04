@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play;
 
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
@@ -22,7 +23,10 @@ import net.kyori.adventure.key.Key;
  */
 public record ClientboundContainerSetDataPacket(int windowId, int property, int value) implements ClientboundPacket<ClientboundContainerSetDataPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundContainerSetDataPacket> CODEC = NetworkEncoder.member(ClientboundContainerSetDataPacket::encode);
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundContainerSetDataPacket> CODEC = NetworkEncoder
+            .field(PrimitiveCodecs.VAR_INT, ClientboundContainerSetDataPacket::windowId)
+            .then(PrimitiveCodecs.SHORT_INT, ClientboundContainerSetDataPacket::property)
+            .then(PrimitiveCodecs.SHORT_INT, ClientboundContainerSetDataPacket::value);
 
     @Override
     public Key name() {
@@ -32,11 +36,5 @@ public record ClientboundContainerSetDataPacket(int windowId, int property, int 
     @Override
     public NetworkEncoder<CodecAwarePacketBuffer, ClientboundContainerSetDataPacket> codec() {
         return CODEC;
-    }
-
-    private void encode(final CodecAwarePacketBuffer buf) {
-        buf.writeVarInt(windowId);
-        buf.writeShort(property);
-        buf.writeShort(value);
     }
 }

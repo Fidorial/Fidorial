@@ -1,6 +1,8 @@
 package fr.euphyllia.fidorial.server.world;
 
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.ChunkData;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LightData;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
 import fr.euphyllia.fidorial.server.world.block.blockentity.BlockEntity;
@@ -23,7 +25,9 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.IntSupplier;
 import java.util.function.ToIntFunction;
@@ -85,26 +89,19 @@ public final class ChunkNetworkSerializer {
         };
     }
 
-    public void writeChunk(final PacketBuffer p, final ByteBufAllocator alloc, final ChunkColumn chunk, final boolean hasSkylight) {
-        p.writeInt(chunk.chunkX());
-        p.writeInt(chunk.chunkZ());
-        writeHeightmaps(p, chunk);
-
-        final ByteBuf sections = alloc.buffer();
+    public ChunkData chunkData(final ChunkColumn chunk) {
+        final ByteBuf sections = ByteBufAllocator.DEFAULT.buffer();
         try {
             final PacketBuffer sp = new PacketBuffer(sections);
             for (final ChunkSection section : chunk.sections()) {
                 writeSection(sp, section);
             }
-            p.writeVarInt(sections.readableBytes());
-            p.nettyBuf().writeBytes(sections);
+            final byte[] data = new byte[sections.readableBytes()];
+            sections.readBytes(data);
+            return new ChunkData(heightmaps(chunk), data, blockEntities(chunk));
         } finally {
             sections.release();
         }
-
-        writeBlockEntities(p, chunk);
-
-        writeLightData(p, chunk, hasSkylight);
     }
 
     /**
@@ -115,13 +112,12 @@ public final class ChunkNetworkSerializer {
      * {@code minecraft:block_entity_type} protocol ID as a VarInt, and the block
      * entity NBT stripped of its X, Y and Z values.</p>
      */
-    private void writeBlockEntities(final PacketBuffer p, final ChunkColumn chunk) {
-
-        final List<BlockEntity> encodable = new ArrayList<>();
-
+    private List<ChunkData.BlockEntityInfo> blockEntities(final ChunkColumn chunk) {
+        final List<ChunkData.BlockEntityInfo> encodable = new ArrayList<>();
         for (final BlockEntity blockEntity : chunk.blockEntities()) {
             if (blockEntityTypes.networkId(blockEntity.type()) >= 0) {
-                encodable.add(blockEntity);
+                encodable.add(new ChunkData.BlockEntityInfo(blockEntity.packedXz(), blockEntity.y(), blockEntity.type(),
+                        SERVER_SIDE_DATA.contains(blockEntity.type()) ? null : blockEntity.data()));
             } else {
                 LOGGER.warn("Skipping block entity with unknown type '{}' at {},{},{} in chunk {},{}.",
                         blockEntity.type(),
@@ -132,29 +128,18 @@ public final class ChunkNetworkSerializer {
                         chunk.chunkZ());
             }
         }
-
-        p.writeVarInt(encodable.size());
-
-        for (final BlockEntity blockEntity : encodable) {
-            p.writeByte(blockEntity.packedXz());
-            p.writeShort(blockEntity.y());
-            final int networkId = blockEntityTypes.networkId(blockEntity.type());
-            p.writeVarInt(networkId);
-            p.writeNbt(SERVER_SIDE_DATA.contains(blockEntity.type()) ? null : blockEntity.data());
-            LOGGER.debug("BlockEntity : {} protocolId : {}", blockEntity.type(), networkId);
-        }
+        return encodable;
     }
 
-    private void writeHeightmaps(final PacketBuffer p, final ChunkColumn chunk) {
+    private static Map<Heightmap, long[]> heightmaps(final ChunkColumn chunk) {
         if (BIKINI_BOTTOM) {
-            p.writeVarInt(0);
-            return;
+            return Map.of();
         }
-        p.writeVarInt(Heightmap.SENT_TO_CLIENTS.size());
+        final Map<Heightmap, long[]> heightmaps = new EnumMap<>(Heightmap.class);
         for (final Heightmap type : Heightmap.SENT_TO_CLIENTS) {
-            p.writeVarInt(type.networkId());
-            p.writeLongArray(chunk.heightmap(type));
+            heightmaps.put(type, chunk.heightmap(type));
         }
+        return heightmaps;
     }
 
     private void writeSection(final PacketBuffer sp, final ChunkSection section) {
@@ -187,7 +172,7 @@ public final class ChunkNetworkSerializer {
         }
     }
 
-    public void writeLightData(final PacketBuffer p, final ChunkColumn chunk, final boolean hasSkylight) {
+    public LightData lightData(final ChunkColumn chunk, final boolean hasSkylight) {
         final int worldSections = chunk.sectionCount();
         final int lightSections = worldSections + 2;
         final int topIndex = lightSections - 1;
@@ -213,7 +198,7 @@ public final class ChunkNetworkSerializer {
                         setBit(emptySkyMask, i);
                     } else {
                         setBit(skyMask, i);
-                        skyArrays.add(sky);
+                        skyArrays.add(sky == ChunkLightData.FULL_LIGHT ? sky : sky.clone());
                     }
                 }
             }
@@ -224,27 +209,12 @@ public final class ChunkNetworkSerializer {
                     setBit(emptyBlockMask, i);
                 } else {
                     setBit(blockMask, i);
-                    blockArrays.add(block);
+                    blockArrays.add(block.clone());
                 }
             }
         }
 
-        p.writeBitSet(skyMask);
-        p.writeBitSet(blockMask);
-        p.writeBitSet(emptySkyMask);
-        p.writeBitSet(emptyBlockMask);
-
-        p.writeVarInt(skyArrays.size());
-        for (final byte[] array : skyArrays) {
-            p.writeVarInt(ChunkLightData.SECTION_BYTES);
-            p.writeRawBytes(array);
-        }
-
-        p.writeVarInt(blockArrays.size());
-        for (final byte[] array : blockArrays) {
-            p.writeVarInt(ChunkLightData.SECTION_BYTES);
-            p.writeRawBytes(array);
-        }
+        return new LightData(skyMask, blockMask, emptySkyMask, emptyBlockMask, skyArrays, blockArrays);
     }
 
     private static void setBit(final long[] words, final int bit) {

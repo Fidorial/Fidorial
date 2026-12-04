@@ -873,8 +873,8 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return ClientboundSetEntityMetadataPacket.of(entityId(), metadataEntries().toArray(ClientboundSetEntityMetadataPacket.Entry[]::new));
     }
 
-    protected List<ClientboundSetEntityMetadataPacket.Entry> metadataEntries() {
-        final List<ClientboundSetEntityMetadataPacket.Entry> entries = new ArrayList<>();
+    protected List<ClientboundSetEntityMetadataPacket.Entry<?>> metadataEntries() {
+        final List<ClientboundSetEntityMetadataPacket.Entry<?>> entries = new ArrayList<>();
         entries.add(ClientboundSetEntityMetadataPacket.Entry.ofByte(MD_FLAGS,
                 (critical ? FLAG_CRITICAL : 0) | (throughBlocks ? FLAG_THROUGH_BLOCKS : 0)));
         entries.add(ClientboundSetEntityMetadataPacket.Entry.ofByte(MD_PIERCE_LEVEL, piercing));

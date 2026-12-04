@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play;
 
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
@@ -11,7 +12,9 @@ public record ClientboundDebugSamplePacket(long fullTick, long tick, long tasks,
 
     private static final int TICK_TIME = 0;
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDebugSamplePacket> CODEC = NetworkEncoder.member(ClientboundDebugSamplePacket::encode);
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDebugSamplePacket> CODEC = NetworkEncoder
+            .field(PrimitiveCodecs.LONG_ARRAY, ClientboundDebugSamplePacket::sample)
+            .thenConstant(PrimitiveCodecs.VAR_INT, TICK_TIME);
 
     @Override
     public Key name() {
@@ -23,8 +26,7 @@ public record ClientboundDebugSamplePacket(long fullTick, long tick, long tasks,
         return CODEC;
     }
 
-    private void encode(final CodecAwarePacketBuffer buf) {
-        buf.writeLongArray(new long[]{fullTick, tick, tasks, idle});
-        buf.writeVarInt(TICK_TIME);
+    private long[] sample() {
+        return new long[]{fullTick, tick, tasks, idle};
     }
 }

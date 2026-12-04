@@ -109,7 +109,7 @@ public final class LoginPacketHandler implements LoginPacketListener {
 
     private static GameProfile offlineProfile(final String username) {
         final UUID uuid = UUID.nameUUIDFromBytes(("OfflinePlayer:" + username).getBytes(StandardCharsets.UTF_8));
-        return new GameProfile(uuid, username, UUID.randomUUID(), List.of());
+        return new GameProfile(uuid, username, List.of(), UUID.randomUUID());
     }
 
     private void sendVelocityForwardingRequest() {

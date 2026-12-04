@@ -18,12 +18,16 @@ import java.util.function.ObjIntConsumer;
  * }
  * </pre>
  */
-// NullAway loses the nullness of type arguments through wildcards and lambdas
-@SuppressWarnings("NullAway")
 @FunctionalInterface
 public interface NetworkEncoder<B, T extends @Nullable Object> {
 
     void write(B buf, T value);
+
+    /// The encoder writes nothing.
+    static <B, R> NetworkEncoder<B, R> unit() {
+        return (_, _) -> {
+        };
+    }
 
     /**
      * One field of {@code R}.
@@ -44,6 +48,12 @@ public interface NetworkEncoder<B, T extends @Nullable Object> {
      */
     static <B, R> NetworkEncoder<B, R> member(final BiConsumer<? super R, ? super B> writer) {
         return (buf, value) -> writer.accept(value, buf);
+    }
+
+    /// The encoder writes each value with the encoder {@code encoder} picks for it.
+    @SuppressWarnings("unchecked")
+    static <B, T> NetworkEncoder<B, T> dispatch(final Function<? super T, ? extends NetworkEncoder<? super B, ? extends T>> encoder) {
+        return (buf, value) -> ((NetworkEncoder<? super B, T>) encoder.apply(value)).write(buf, value);
     }
 
     /**

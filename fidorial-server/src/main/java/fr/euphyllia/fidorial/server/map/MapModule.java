@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.map;
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.lifecycle.Quietly;
@@ -11,9 +12,8 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundMapItemDataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundRemoveEntitiesPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackWriter;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
-import fr.euphyllia.fidorial.server.registry.ServerRegistries;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.blockentity.BlockEntity;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
@@ -549,7 +549,6 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
 
         // a hanging entity is placed from the block it takes up and its direction, given as the data
         final ItemStack item = view.item();
-        final ServerRegistries registries = server.registries().serverRegistries();
         player.connection().send(new ClientboundAddEntityPacket(
                 entityId,
                 UUID.randomUUID(),
@@ -565,9 +564,8 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
                 ClientboundSetEntityMetadataPacket.Entry.ofByte(METADATA_ENTITY_FLAGS,
                         invisible ? ENTITY_FLAG_INVISIBLE : 0),
                 ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_FRAME_DIRECTION, METADATA_TYPE_DIRECTION,
-                        buf -> buf.writeVarInt(facing.ordinal())),
-                ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_FRAME_ITEM, METADATA_TYPE_SLOT,
-                        buf -> ItemStackWriter.writeSlot(buf, item, registries))));
+                        PrimitiveCodecs.VAR_INT, facing.ordinal()),
+                ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_FRAME_ITEM, METADATA_TYPE_SLOT, ItemStackNetworkCodecs.SLOT, item)));
         return frame;
     }
 

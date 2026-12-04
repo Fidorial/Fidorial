@@ -10,7 +10,7 @@ import net.kyori.adventure.key.Key;
 // used when registries are updated to resync their contents to clients
 public record ClientboundStartConfigurationPacket() implements ClientboundPacket<ClientboundStartConfigurationPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundStartConfigurationPacket> CODEC = (_, _) -> {};
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundStartConfigurationPacket> CODEC = NetworkEncoder.unit();
 
     @Override
     public Key name() {
