@@ -49,24 +49,6 @@ public sealed class PacketBuffer permits CodecAwarePacketBuffer {
         return this;
     }
 
-    public PacketBuffer writeBitSet(final BitSet bitSet) {
-        final long[] words = bitSet.toLongArray();
-        writeVarInt(words.length);
-        for (final long word : words) {
-            writeLong(word);
-        }
-        return this;
-    }
-
-    public BitSet readBitSet() {
-        final int length = readVarInt();
-        final long[] words = new long[length];
-        for (int i = 0; i < length; i++) {
-            words[i] = readLong();
-        }
-        return BitSet.valueOf(words);
-    }
-
     public BitSet readFixedBitSet(final int bits) {
         final int bytes = (bits + 7) / 8;
 
@@ -317,13 +299,17 @@ public sealed class PacketBuffer permits CodecAwarePacketBuffer {
         return this;
     }
 
+    public BinaryTag readNbt(final int maxBytes) {
+        return NbtIo.readNbt(buf, maxBytes);
+    }
+
     public PacketBuffer writeRawBytes(final byte[] data) {
         buf.writeBytes(data);
         return this;
     }
 
     public PacketBuffer writeAngle(final float degrees) {
-        buf.writeByte((int) (degrees * 256f / 360f));
+        buf.writeByte((int) Math.floor(degrees * 256f / 360f));
         return this;
     }
 
@@ -373,7 +359,7 @@ public sealed class PacketBuffer permits CodecAwarePacketBuffer {
 
         final long flags = packed & 0b111L;
         final long scale = (flags & 0b100L) != 0
-                ? ((long) readVarInt() << 2) | (flags & 0b11L)
+                ? ((readVarInt() & 0xFFFFFFFFL) << 2) | (flags & 0b11L)
                 : flags;
 
         return new double[]{

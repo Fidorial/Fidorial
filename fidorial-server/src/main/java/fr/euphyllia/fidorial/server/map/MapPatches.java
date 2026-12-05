@@ -90,7 +90,7 @@ final class MapPatches {
             for (int y = 0; y < height; y++) {
                 System.arraycopy(wanted, (b[2] + y) * SIZE + b[0], colors, y * width, width);
             }
-            patches.add(new MapPatch(b[0], b[2], width, height, colors));
+            patches.add(new MapPatch(width, height, b[0], b[2], colors));
         }
         return patches;
     }

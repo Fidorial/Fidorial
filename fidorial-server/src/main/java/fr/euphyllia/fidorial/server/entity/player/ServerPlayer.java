@@ -1167,33 +1167,33 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         final BossBar.Listener listener = new BossBar.Listener() {
             @Override
             public void bossBarProgressChanged(final BossBar bar, final float old, final float now) {
-                connection.send(new ClientboundBossEventPacket.UpdateProgress(id, now));
+                connection.send(new ClientboundBossEventPacket.UpdateProgress(now, id));
             }
 
             @Override
             public void bossBarNameChanged(final BossBar bar, final Component old, final Component now) {
-                connection.send(new ClientboundBossEventPacket.UpdateName(id, now));
+                connection.send(new ClientboundBossEventPacket.UpdateName(now, id));
             }
 
             @Override
             public void bossBarColorChanged(final BossBar bar, final BossBar.Color old, final BossBar.Color now) {
-                connection.send(new ClientboundBossEventPacket.UpdateStyle(id, now, bar.overlay()));
+                connection.send(new ClientboundBossEventPacket.UpdateStyle(now, bar.overlay(), id));
             }
 
             @Override
             public void bossBarOverlayChanged(final BossBar bar, final BossBar.Overlay old, final BossBar.Overlay now) {
-                connection.send(new ClientboundBossEventPacket.UpdateStyle(id, bar.color(), now));
+                connection.send(new ClientboundBossEventPacket.UpdateStyle(bar.color(), now, id));
             }
 
             @Override
             public void bossBarFlagsChanged(final BossBar ba, final Set<BossBar.Flag> added, final Set<BossBar.Flag> removed) {
-                connection.send(new ClientboundBossEventPacket.UpdateProperties(id, encodeFlags(ba.flags())));
+                connection.send(new ClientboundBossEventPacket.UpdateProperties(encodeFlags(ba.flags()), id));
             }
         };
         activeBossBars.put(bar, new BossBarEntry(id, listener));
         bar.addListener(listener);
-        connection.send(new ClientboundBossEventPacket.Add(id, bar.name(), bar.progress(),
-                bar.color(), bar.overlay(), encodeFlags(bar.flags())));
+        connection.send(new ClientboundBossEventPacket.Add(bar.name(), bar.progress(), bar.color(),
+                bar.overlay(), encodeFlags(bar.flags()), id));
     }
 
     @Override

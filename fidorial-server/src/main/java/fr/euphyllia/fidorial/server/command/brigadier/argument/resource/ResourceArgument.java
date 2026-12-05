@@ -1,6 +1,5 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.resource;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -9,6 +8,8 @@ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.StringLikeCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.util.ExceptionFactory;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.util.KeyReader;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
@@ -68,45 +69,26 @@ public final class ResourceArgument<T> implements ArgumentType<T> {
         return registryKey;
     }
 
-    public static final class Info<T> implements ArgumentTypeRegistrar<ResourceArgument<T>, Info<T>.Spec> {
+    public static final class Info<T> implements ArgumentTypeRegistrar<ResourceArgument<T>, Info.Spec<T>> {
+
+        private final NetworkCodec<PacketBuffer, Spec<T>> codec =
+                StringLikeCodecs.KEY.xmap(key -> new Spec<>(RegistryKey.of(key)), spec -> spec.registryKey().key());
 
         @Override
-        public Spec access(final ResourceArgument<T> argument) {
-            return new Spec(argument.registryKey());
+        public NetworkCodec<PacketBuffer, Spec<T>> codec() {
+            return codec;
         }
 
         @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-            buf.writeRegistryKey(spec.registryKey);
+        public Spec<T> access(final ResourceArgument<T> argument) {
+            return new Spec<>(argument.registryKey());
         }
 
-        @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            final Key key = buf.readKey();
-            return new Spec(RegistryKey.of(key));
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
-            json.addProperty("registry", spec.registryKey.key().asString());
-        }
-
-        public final class Spec implements ArgumentTypeRegistrar.Spec<ResourceArgument<T>> {
-
-            private final RegistryKey<T> registryKey;
-
-            public Spec(final RegistryKey<T> registryKey) {
-                this.registryKey = registryKey;
-            }
+        public record Spec<V>(RegistryKey<V> registryKey) implements ArgumentTypeRegistrar.Spec<ResourceArgument<V>> {
 
             @Override
-            public ResourceArgument<T> instantiate() {
+            public ResourceArgument<V> instantiate() {
                 return ResourceArgument.resource(registryKey);
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<ResourceArgument<T>, ?> type() {
-                return Info.this;
             }
         }
     }

@@ -1,6 +1,5 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.item;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -9,6 +8,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.util.ExceptionFactory;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.util.KeyReader;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
@@ -91,33 +91,23 @@ public final class ItemPredicateArgument<T> implements ArgumentType<T> {
 
     public static final class Info implements ArgumentTypeRegistrar<ItemPredicateArgument<?>, Info.Spec> {
 
-        @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-        }
+        private static final Spec SPEC = new Spec();
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = NetworkCodec.unit(SPEC);
 
         @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            return new Spec();
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
         public Spec access(final ItemPredicateArgument<?> argument) {
-            return new Spec();
+            return SPEC;
         }
 
         public record Spec() implements ArgumentTypeRegistrar.Spec<ItemPredicateArgument<?>> {
             @Override
             public ItemPredicateArgument<?> instantiate() {
                 return ItemPredicateArgument.itemPredicate();
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<ItemPredicateArgument<?>, ?> type() {
-                return new Info();
             }
         }
     }

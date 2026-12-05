@@ -176,8 +176,8 @@ public final class TridentEntity extends ArrowProjectileEntity implements Triden
     }
 
     @Override
-    protected List<ClientboundSetEntityMetadataPacket.Entry> metadataEntries() {
-        final List<ClientboundSetEntityMetadataPacket.Entry> entries = super.metadataEntries();
+    protected List<ClientboundSetEntityMetadataPacket.Entry<?>> metadataEntries() {
+        final List<ClientboundSetEntityMetadataPacket.Entry<?>> entries = super.metadataEntries();
         entries.add(ClientboundSetEntityMetadataPacket.Entry.ofByte(MD_LOYALTY, loyalty));
         final ItemEnchantments enchantments = pickupItem().getOrDefault(DataComponentTypes.ENCHANTMENTS, ItemEnchantments.EMPTY);
         final boolean foil = pickupItem().getOrDefault(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, !enchantments.isEmpty());

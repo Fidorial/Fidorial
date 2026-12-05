@@ -4,7 +4,7 @@ import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.Primit
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackWriter;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.fidorial.item.ItemStack;
 import net.kyori.adventure.key.Key;
@@ -23,7 +23,7 @@ public record ClientboundSetPlayerInventoryPacket(int slot, ItemStack stack)
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetPlayerInventoryPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundSetPlayerInventoryPacket::slot)
-            .then(ItemStackWriter.SLOT, ClientboundSetPlayerInventoryPacket::stack);
+            .then(ItemStackNetworkCodecs.SLOT, ClientboundSetPlayerInventoryPacket::stack);
 
     @Override
     public Key name() {

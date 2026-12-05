@@ -8,7 +8,7 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Unload_Chunk
-public record ClientboundForgetLevelChunkPacket(int chunkX, int chunkZ) implements ClientboundPacket<ClientboundForgetLevelChunkPacket> {
+public record ClientboundForgetLevelChunkPacket(int chunkZ, int chunkX) implements ClientboundPacket<ClientboundForgetLevelChunkPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundForgetLevelChunkPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.INT, ClientboundForgetLevelChunkPacket::chunkZ)

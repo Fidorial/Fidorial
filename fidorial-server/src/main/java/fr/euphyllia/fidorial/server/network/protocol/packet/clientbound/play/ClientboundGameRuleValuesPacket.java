@@ -1,5 +1,7 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play;
 
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.StringLikeCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
@@ -11,7 +13,8 @@ import java.util.Map;
 
 public record ClientboundGameRuleValuesPacket(Map<Key, String> values) implements ClientboundPacket<ClientboundGameRuleValuesPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundGameRuleValuesPacket> CODEC = NetworkEncoder.member(ClientboundGameRuleValuesPacket::encode);
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundGameRuleValuesPacket> CODEC = NetworkEncoder
+            .field(PrimitiveCodecs.prefixedMap(StringLikeCodecs.KEY, StringLikeCodecs.STRING), ClientboundGameRuleValuesPacket::values);
 
     public ClientboundGameRuleValuesPacket {
         values = new LinkedHashMap<>(values);
@@ -25,13 +28,5 @@ public record ClientboundGameRuleValuesPacket(Map<Key, String> values) implement
     @Override
     public NetworkEncoder<CodecAwarePacketBuffer, ClientboundGameRuleValuesPacket> codec() {
         return CODEC;
-    }
-
-    private void encode(final CodecAwarePacketBuffer buf) {
-        buf.writeVarInt(values.size());
-        for (final Map.Entry<Key, String> entry : values.entrySet()) {
-            buf.writeKey(entry.getKey());
-            buf.writeString(entry.getValue());
-        }
     }
 }

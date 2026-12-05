@@ -8,7 +8,7 @@ import net.kyori.adventure.key.Key;
 
 public record ClientboundFinishConfigurationPacket() implements ClientboundPacket<ClientboundFinishConfigurationPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundFinishConfigurationPacket> CODEC = (_, _) -> {};
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundFinishConfigurationPacket> CODEC = NetworkEncoder.unit();
 
     @Override
     public Key name() {

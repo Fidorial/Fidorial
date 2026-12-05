@@ -14,12 +14,12 @@ import java.util.UUID;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Add_Resource_Pack
 public record ClientboundResourcePackPushPacket(
-        Key packetName,
         UUID id,
         String url,
         String hash,
         boolean forced,
-        @Nullable Component promptMessage
+        @Nullable Component promptMessage,
+        Key packetName
 ) implements ClientboundPacket<ClientboundResourcePackPushPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundResourcePackPushPacket> CODEC = NetworkEncoder

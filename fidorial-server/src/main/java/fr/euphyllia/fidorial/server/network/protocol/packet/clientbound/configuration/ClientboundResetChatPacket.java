@@ -9,7 +9,7 @@ import net.kyori.adventure.key.Key;
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Reset_Chat
 public record ClientboundResetChatPacket() implements ClientboundPacket<ClientboundResetChatPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundResetChatPacket> CODEC = (_, _) -> {};
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundResetChatPacket> CODEC = NetworkEncoder.unit();
 
     @Override
     public Key name() {

@@ -31,8 +31,8 @@ public final class ArrowEntity extends ArrowProjectileEntity implements Arrow {
     }
 
     @Override
-    protected List<ClientboundSetEntityMetadataPacket.Entry> metadataEntries() {
-        final List<ClientboundSetEntityMetadataPacket.Entry> entries = super.metadataEntries();
+    protected List<ClientboundSetEntityMetadataPacket.Entry<?>> metadataEntries() {
+        final List<ClientboundSetEntityMetadataPacket.Entry<?>> entries = super.metadataEntries();
         entries.add(ClientboundSetEntityMetadataPacket.Entry.varInt(MD_COLOR, NO_COLOR));
         return entries;
     }

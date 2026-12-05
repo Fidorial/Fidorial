@@ -259,7 +259,7 @@ public final class CommandTreeSerializer {
             return;
         }
 
-        registrar.serialize(spec, buf);
+        registrar.codec().write(buf, spec);
     }
 
     private static boolean isRestricted(final CommandNode<CommandSource> node) {

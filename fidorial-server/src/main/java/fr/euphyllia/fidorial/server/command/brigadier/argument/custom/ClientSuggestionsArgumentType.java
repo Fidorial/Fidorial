@@ -1,14 +1,13 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.custom;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.command.CommandSource;
@@ -96,23 +95,17 @@ public final class ClientSuggestionsArgumentType<T> implements ArgumentType<T>, 
 
     public static final class Info implements ArgumentTypeRegistrar<ClientSuggestionsArgumentType<?>, Info.Spec> {
 
-        @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-            buf.writeVarInt(StringArgumentType.StringType.SINGLE_WORD.ordinal());
-        }
+        private static final Spec SPEC = new Spec();
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = NetworkCodec.unit(SPEC);
 
         @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            return new Spec();
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
         public Spec access(final ClientSuggestionsArgumentType<?> argument) {
-            return new Spec();
+            return SPEC;
         }
 
         public record Spec() implements ArgumentTypeRegistrar.Spec<ClientSuggestionsArgumentType<?>> {
@@ -121,11 +114,6 @@ public final class ClientSuggestionsArgumentType<T> implements ArgumentType<T>, 
             public ClientSuggestionsArgumentType<?> instantiate() {
                 throw new UnsupportedOperationException(
                         "ClientSuggestionsArgumentType cannot be reconstructed from network data");
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<ClientSuggestionsArgumentType<?>, ?> type() {
-                return new Info();
             }
         }
     }

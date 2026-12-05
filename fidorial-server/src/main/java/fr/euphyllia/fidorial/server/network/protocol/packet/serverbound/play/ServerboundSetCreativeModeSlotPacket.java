@@ -2,7 +2,7 @@ package fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play;
 
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkDecoder;
 import fr.euphyllia.fidorial.server.network.protocol.packet.listener.PlayPacketListener;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackReader;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.protocol.PacketListener;
@@ -22,7 +22,7 @@ public record ServerboundSetCreativeModeSlotPacket(short slot, ItemStack stack)
         final short slot = buf.readShort();
 
         try {
-            final ItemStack stack = ItemStackReader.readSlot(buf, buf.registries());
+            final ItemStack stack = ItemStackNetworkCodecs.LENGTH_PREFIXED_SLOT.read(buf);
             return new ServerboundSetCreativeModeSlotPacket(slot, stack);
         } catch (final RuntimeException e) {
             LOGGER.warn("Unreadable creative slot {}, treating it as empty: {}", slot, e.getMessage());

@@ -4,7 +4,7 @@ import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.Primit
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackWriter;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.item.ItemStack;
@@ -36,8 +36,8 @@ public record ClientboundContainerSetContentPacket(
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundContainerSetContentPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundContainerSetContentPacket::windowId)
             .then(PrimitiveCodecs.VAR_INT, ClientboundContainerSetContentPacket::stateId)
-            .then(ItemStackWriter.SLOT.listOf(PacketBuffer::writeVarInt), ClientboundContainerSetContentPacket::slots)
-            .then(ItemStackWriter.SLOT, ClientboundContainerSetContentPacket::carried); // cursor
+            .then(ItemStackNetworkCodecs.SLOT.listOf(PacketBuffer::writeVarInt), ClientboundContainerSetContentPacket::slots)
+            .then(ItemStackNetworkCodecs.SLOT, ClientboundContainerSetContentPacket::carried); // cursor
 
     public ClientboundContainerSetContentPacket {
         slots = List.copyOf(slots);

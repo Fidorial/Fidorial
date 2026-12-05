@@ -1,12 +1,15 @@
 package fr.euphyllia.fidorial.server.debug;
 
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DebugSubscription;
 import org.jspecify.annotations.Nullable;
 
 public record DebugChannel<T>(TypedKey<DebugSubscription> key, int networkId, Scope scope, @Nullable NetworkCodec<PacketBuffer, T> codec) {
+
+    public static final NetworkEncoder<PacketBuffer, DebugChannel<?>> CODEC = NetworkEncoder.member((channel, buf) -> buf.writeVarInt(channel.networkId()));
 
     public enum Scope {
         ENTITY,

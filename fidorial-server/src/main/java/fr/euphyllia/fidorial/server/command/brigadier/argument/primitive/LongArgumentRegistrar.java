@@ -1,35 +1,19 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.primitive;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.arguments.LongArgumentType;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
-import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.NumberFlags;
+import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.BoundedNumberCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 
 public final class LongArgumentRegistrar
         implements ArgumentTypeRegistrar<LongArgumentType, LongArgumentRegistrar.Spec> {
 
-    @Override
-    public void serialize(final Spec spec, final PacketBuffer buf) {
-        final boolean hasMin = spec.min() != Long.MIN_VALUE;
-        final boolean hasMax = spec.max() != Long.MAX_VALUE;
-        buf.writeByte(NumberFlags.create(hasMin, hasMax));
-        if (hasMin) buf.writeLong(spec.min());
-        if (hasMax) buf.writeLong(spec.max());
-    }
+    private static final NetworkCodec<PacketBuffer, Spec> CODEC = BoundedNumberCodecs.longs(Spec::min, Spec::max, Spec::new);
 
     @Override
-    public Spec deserialize(final PacketBuffer buf) {
-        final byte flags = buf.readByte();
-        final long min = NumberFlags.hasMin(flags) ? buf.readLong() : Long.MIN_VALUE;
-        final long max = NumberFlags.hasMax(flags) ? buf.readLong() : Long.MAX_VALUE;
-        return new Spec(min, max);
-    }
-
-    @Override
-    public void serializeJson(final Spec spec, final JsonObject json) {
-        if (spec.min() != Long.MIN_VALUE) json.addProperty("min", spec.min());
-        if (spec.max() != Long.MAX_VALUE) json.addProperty("max", spec.max());
+    public NetworkCodec<PacketBuffer, Spec> codec() {
+        return CODEC;
     }
 
     @Override
@@ -41,11 +25,6 @@ public final class LongArgumentRegistrar
         @Override
         public LongArgumentType instantiate() {
             return LongArgumentType.longArg(min, max);
-        }
-
-        @Override
-        public ArgumentTypeRegistrar<LongArgumentType, ?> type() {
-            return new LongArgumentRegistrar();
         }
     }
 }

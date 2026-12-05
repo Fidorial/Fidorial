@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.entity.mob.monster.enderman;
 
 import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.combat.DamageSourceFactoryImpl;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
@@ -418,10 +419,10 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
                 ClientboundSetEntityMetadataPacket.Entry.ofBoolean(MD_STARED_AT, staredAt)));
     }
 
-    private ClientboundSetEntityMetadataPacket.Entry carriedBlockEntry() {
+    private ClientboundSetEntityMetadataPacket.Entry<?> carriedBlockEntry() {
         final BlockState carried = carriedBlock;
         final int id = carried == null ? NO_BLOCK_STATE : server().registries().blockStates().networkId(carried);
-        return ClientboundSetEntityMetadataPacket.Entry.raw(MD_CARRIED_BLOCK, TYPE_OPTIONAL_BLOCK_STATE, buffer -> buffer.writeVarInt(id));
+        return ClientboundSetEntityMetadataPacket.Entry.raw(MD_CARRIED_BLOCK, TYPE_OPTIONAL_BLOCK_STATE, PrimitiveCodecs.VAR_INT, id);
     }
 
     private void setCreepy(final boolean creepy) {

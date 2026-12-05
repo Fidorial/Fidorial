@@ -791,12 +791,12 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
         for (final ResourcePackInfo pack : request.packs()) {
             send(new ClientboundResourcePackPushPacket(
-                    pushName,
                     pack.id(),
                     pack.uri().toString(),
                     pack.hash(),
                     request.required(),
-                    request.prompt()));
+                    request.prompt(),
+                    pushName));
         }
     }
 
@@ -817,7 +817,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         final Key popName = isInPlayState()
                 ? PlayClientboundPackets.RESOURCE_PACK_POP
                 : ConfigurationClientboundPackets.RESOURCE_PACK_POP;
-        send(new ClientboundResourcePackPopPacket(popName, id));
+        send(new ClientboundResourcePackPopPacket(id, popName));
     }
 
     public void notifyResourcePackResponse(final UUID id, final ResourcePackStatus status) {
@@ -867,7 +867,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
         final Key packetKey = isInPlayState() ? PlayClientboundPackets.TRANSFER : ConfigurationClientboundPackets.TRANSFER;
         LOGGER.debug("Transferring {} to {}:{}", username == null ? "<unknown>" : username, host, port);
-        send(new ClientboundTransferPacket(packetKey, host, port, Map.of()));
+        send(new ClientboundTransferPacket(host, port, Map.of(), packetKey));
         return true;
     }
 
@@ -885,7 +885,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             return false;
         }
         final Key packetKey = isInPlayState() ? PlayClientboundPackets.STORE_COOKIE : ConfigurationClientboundPackets.STORE_COOKIE;
-        send(new ClientboundStoreCookiePacket(packetKey, key, payload));
+        send(new ClientboundStoreCookiePacket(key, payload, packetKey));
         return true;
     }
 
@@ -922,7 +922,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             case PLAY -> PlayClientboundPackets.COOKIE_REQUEST;
             case HANDSHAKE, STATUS, MOCK_PLAY -> null;
         };
-        final @Nullable ChannelFuture written = packetKey == null ? null : write(new ClientboundCookieRequestPacket(packetKey, key), false);
+        final @Nullable ChannelFuture written = packetKey == null ? null : write(new ClientboundCookieRequestPacket(key, packetKey), false);
         if (written == null) {
             // Closed, or between two phases: the client would never answer.
             abandonCookieRequest(key, request);
@@ -1017,7 +1017,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             return false;
         }
         final Key packetKey = isInPlayState() ? PlayClientboundPackets.CUSTOM_PAYLOAD : ConfigurationClientboundPackets.CUSTOM_PAYLOAD;
-        send(new ClientboundCustomPayloadPacket(packetKey, channel, data));
+        send(new ClientboundCustomPayloadPacket(channel, data, packetKey));
         return true;
     }
 
@@ -1149,7 +1149,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     public void sendPostEffects(final SequencedCollection<Key> postEffects) {
         if (!isInPlayState() && !(this.state == ConnectionState.CONFIGURATION)) return;
         final Key packetKey = isInPlayState() ? PlayClientboundPackets.POST_EFFECTS : ConfigurationClientboundPackets.POST_EFFECTS;
-        send(new ClientboundPostEffectsPacket(packetKey, postEffects));
+        send(new ClientboundPostEffectsPacket(postEffects, packetKey));
     }
 
     public void sendCommands(final CommandSource source) {

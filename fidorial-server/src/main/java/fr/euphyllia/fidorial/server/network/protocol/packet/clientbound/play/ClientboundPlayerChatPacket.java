@@ -1,10 +1,15 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play;
 
 import fr.euphyllia.fidorial.server.chat.FilterType;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.StringLikeCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.TextCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.ChatTypeNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import net.kyori.adventure.chat.ChatType;
@@ -13,10 +18,10 @@ import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
+import java.util.BitSet;
 import java.util.List;
 import java.util.UUID;
-
-import static fr.euphyllia.fidorial.server.network.protocol.packet.util.ChatTypeCodec.writeChatType;
+import java.util.function.Function;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Player_Chat_Message
 public record ClientboundPlayerChatPacket(
@@ -34,15 +39,44 @@ public record ClientboundPlayerChatPacket(
         ServerPlayer player
 ) implements ClientboundPacket<ClientboundPlayerChatPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundPlayerChatPacket> CODEC = NetworkEncoder.member(ClientboundPlayerChatPacket::encode);
+    private static final NetworkEncoder<PacketBuffer, FilterType> FILTER_TYPE = NetworkEncoder
+            .field(PrimitiveCodecs.VAR_INT, (final FilterType type) -> switch (type) {
+                case FilterType.PassThrough _ -> 0;
+                case FilterType.FullyFiltered _ -> 1;
+                case FilterType.PartiallyFiltered _ -> 2;
+            })
+            .then(PrimitiveCodecs.unprefixedNullable(PrimitiveCodecs.BIT_SET), ClientboundPlayerChatPacket::mask);
 
-    public record PackedSignature(int cacheId, byte @Nullable [] signature) {
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundPlayerChatPacket> CODEC = NetworkEncoder
+            .field(PrimitiveCodecs.VAR_INT, ClientboundPlayerChatPacket::globalIndex)
+            .then(PrimitiveCodecs.UUID, ClientboundPlayerChatPacket::sender)
+            .then(PrimitiveCodecs.VAR_INT, ClientboundPlayerChatPacket::index)
+            .then(PrimitiveCodecs.prefixedNullable(PackedSignature.SIGNATURE), ClientboundPlayerChatPacket::signature)
+            .then(StringLikeCodecs.STRING, ClientboundPlayerChatPacket::content)
+            .then(PrimitiveCodecs.LONG.comap(Instant::toEpochMilli), ClientboundPlayerChatPacket::timestamp)
+            .then(PrimitiveCodecs.LONG, ClientboundPlayerChatPacket::salt)
+            .then(PackedSignature.CODEC.listOf(PacketBuffer::writeVarInt), ClientboundPlayerChatPacket::lastSeen)
+            .then(PrimitiveCodecs.prefixedNullable(TextCodecs.COMPONENT), ClientboundPlayerChatPacket::unsignedContent)
+            .then(FILTER_TYPE, ClientboundPlayerChatPacket::filterType)
+            .then(ChatTypeNetworkCodecs.bound(ClientboundPlayerChatPacket::chatType, ClientboundPlayerChatPacket::player), Function.identity());
+
+    public record PackedSignature(byte @Nullable [] signature, int cacheId) {
+        static final NetworkCodec<PacketBuffer, byte[]> SIGNATURE = PrimitiveCodecs.fixedByteArray(256);
+
+        public static final NetworkEncoder<PacketBuffer, PackedSignature> CODEC = NetworkEncoder
+                .field(PrimitiveCodecs.VAR_INT, PackedSignature::id)
+                .then(PrimitiveCodecs.unprefixedNullable(SIGNATURE), PackedSignature::signature);
+
         public static PackedSignature cached(final int cacheId) {
-            return new PackedSignature(cacheId, null);
+            return new PackedSignature(null, cacheId);
         }
 
         public static PackedSignature full(final byte[] signature) {
-            return new PackedSignature(-1, signature);
+            return new PackedSignature(signature, -1);
+        }
+
+        private int id() {
+            return signature != null ? 0 : cacheId + 1;
         }
     }
 
@@ -56,47 +90,7 @@ public record ClientboundPlayerChatPacket(
         return CODEC;
     }
 
-    private void encode(final CodecAwarePacketBuffer buf) {
-        buf.writeVarInt(globalIndex);
-        buf.writeUuid(sender);
-        buf.writeVarInt(index);
-
-        buf.writeBoolean(signature != null);
-        if (signature != null) {
-            buf.writeRawBytes(signature);
-        }
-
-        buf.writeString(content);
-        buf.writeLong(timestamp.toEpochMilli());
-        buf.writeLong(salt);
-
-        buf.writeVarInt(lastSeen.size());
-        for (final PackedSignature packed : lastSeen) {
-            if (packed.signature() != null) {
-                buf.writeVarInt(0);
-                buf.writeRawBytes(packed.signature());
-            } else {
-                buf.writeVarInt(packed.cacheId() + 1);
-            }
-        }
-
-        buf.writeBoolean(unsignedContent != null);
-        if (unsignedContent != null) {
-            buf.writeComponent(unsignedContent);
-        }
-
-        writeFilterType(buf, filterType);
-        writeChatType(buf, chatType, player);
-    }
-
-    private static void writeFilterType(final PacketBuffer buf, final FilterType type) {
-        switch (type) {
-            case FilterType.PassThrough _ -> buf.writeVarInt(0);
-            case FilterType.FullyFiltered _ -> buf.writeVarInt(1);
-            case FilterType.PartiallyFiltered(final var bits) -> {
-                buf.writeVarInt(2);
-                buf.writeBitSet(bits);
-            }
-        }
+    private static @Nullable BitSet mask(final FilterType type) {
+        return type instanceof FilterType.PartiallyFiltered(final BitSet mask) ? mask : null;
     }
 }

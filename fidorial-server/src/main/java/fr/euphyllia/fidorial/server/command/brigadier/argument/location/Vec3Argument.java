@@ -1,12 +1,14 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.location;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkRecordCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.command.argument.resolvers.PositionResolver;
@@ -60,19 +62,13 @@ public final class Vec3Argument implements ArgumentType<PositionResolver> {
 
     public static final class Info implements ArgumentTypeRegistrar<Vec3Argument, Info.Spec> {
 
-        @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-            buf.writeBoolean(spec.centerCorrect());
-        }
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = NetworkRecordCodec.builder()
+                .required(Spec::centerCorrect, PrimitiveCodecs.BOOL)
+                .build(Spec::new);
 
         @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            return new Spec(buf.readBoolean());
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
-            json.addProperty("center_correct", spec.centerCorrect());
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
@@ -85,11 +81,6 @@ public final class Vec3Argument implements ArgumentType<PositionResolver> {
             @Override
             public Vec3Argument instantiate() {
                 return new Vec3Argument(centerCorrect);
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<Vec3Argument, ?> type() {
-                return new Info();
             }
         }
     }

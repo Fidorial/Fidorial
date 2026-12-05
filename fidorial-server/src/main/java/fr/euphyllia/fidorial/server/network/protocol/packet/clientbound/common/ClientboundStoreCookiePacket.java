@@ -14,12 +14,12 @@ import net.kyori.adventure.key.Key;
  * Stores a cookie on the client, under {@code key}. The client keeps it for the current session only,
  * through transfers to other servers. Exists in the configuration and play phases.
  *
- * @param name    the packet identifier for the current connection phase
  * @param key     the identifier of the cookie
  * @param payload the content of the cookie, at most {@link Player#MAX_COOKIE_SIZE} bytes
+ * @param name    the packet identifier for the current connection phase
  * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Store_Cookie_(configuration)">Store Cookie</a>
  */
-public record ClientboundStoreCookiePacket(Key name, Key key, byte[] payload)
+public record ClientboundStoreCookiePacket(Key key, byte[] payload, Key name)
         implements ClientboundPacket<ClientboundStoreCookiePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundStoreCookiePacket> CODEC = NetworkEncoder

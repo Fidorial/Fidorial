@@ -1,5 +1,7 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play;
 
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.StringLikeCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
@@ -13,7 +15,10 @@ public record ClientboundStopSoundPacket(
         @Nullable Key sound
 ) implements ClientboundPacket<ClientboundStopSoundPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundStopSoundPacket> CODEC = NetworkEncoder.member(ClientboundStopSoundPacket::encode);
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundStopSoundPacket> CODEC = NetworkEncoder
+            .field(PrimitiveCodecs.UNSIGNED_BYTE, ClientboundStopSoundPacket::flags)
+            .then(PrimitiveCodecs.unprefixedNullable(PrimitiveCodecs.enumByOrdinal(Sound.Source.class)), ClientboundStopSoundPacket::source)
+            .then(PrimitiveCodecs.unprefixedNullable(StringLikeCodecs.KEY), ClientboundStopSoundPacket::sound);
 
     @Override
     public Key name() {
@@ -25,20 +30,7 @@ public record ClientboundStopSoundPacket(
         return CODEC;
     }
 
-    private void encode(final CodecAwarePacketBuffer buf) {
-        int flags = 0;
-        if (source != null) {
-            flags |= 0x01;
-        }
-        if (sound != null) {
-            flags |= 0x02;
-        }
-        buf.writeByte(flags);
-        if (source != null) {
-            buf.writeVarInt(source.ordinal());
-        }
-        if (sound != null) {
-            buf.writeKey(sound);
-        }
+    private int flags() {
+        return (source != null ? 0x01 : 0) | (sound != null ? 0x02 : 0);
     }
 }

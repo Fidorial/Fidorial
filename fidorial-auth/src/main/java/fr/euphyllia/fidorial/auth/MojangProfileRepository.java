@@ -179,7 +179,7 @@ public final class MojangProfileRepository {
         return new GameProfile(
                 undash(json.get("id").getAsString()),
                 json.get("name").getAsString(),
-                UUID.randomUUID(),
-                List.copyOf(properties));
+                List.copyOf(properties),
+                UUID.randomUUID());
     }
 }

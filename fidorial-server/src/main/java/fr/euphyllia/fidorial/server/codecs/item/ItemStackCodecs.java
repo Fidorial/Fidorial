@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.codecs.item;
 
 import com.mojang.datafixers.util.Pair;
+import com.mojang.datafixers.util.Unit;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
@@ -14,6 +15,7 @@ import fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs;
 import fr.euphyllia.fidorial.server.codecs.adventure.NbtCodecs;
 import fr.euphyllia.fidorial.server.codecs.item.component.WrittenBookTexts;
 import fr.euphyllia.fidorial.server.combat.ChargedProjectiles;
+import fr.fidorial.item.ItemDefinition;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.item.component.ItemEnchantments;
 import fr.fidorial.item.component.ItemLore;
@@ -26,6 +28,8 @@ import fr.fidorial.item.data.DataComponentType;
 import fr.fidorial.item.data.DataComponentTypes;
 import fr.fidorial.item.data.TypedDataComponentValue;
 import fr.fidorial.registry.RegistryKey;
+import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.Item;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.DataComponentValue;
@@ -48,6 +52,8 @@ public final class ItemStackCodecs {
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ItemStackCodecs.class);
     public static final String REMOVED_PREFIX = "!";
     private static final Map<DataComponentType<?>, Codec<?>> CODECS = new LinkedHashMap<>();
+    private static final Map<DataComponentType<?>, Codec<?>> PERSISTED = new LinkedHashMap<>();
+    private static final Codec<Unit> REMOVED = MapCodec.unitCodec(Unit.INSTANCE);
 
     public static final Codec<ItemLore> LORE_CODEC = ComponentCodecs.COMPONENT_CODEC
             .listOf()
@@ -141,56 +147,24 @@ public final class ItemStackCodecs {
         register(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, SUSPICIOUS_STEW_EFFECTS_CODEC);
     }
 
-    public static final Codec<DataComponentMap> COMPONENT_MAP_CODEC = new Codec<>() {
-
-        @Override
-        public <T> DataResult<Pair<DataComponentMap, T>> decode(final DynamicOps<T> ops, final T input) {
-
-            return ops.getMapValues(input).map(entries -> {
-
-                final DataComponentMap.Builder builder = DataComponentMap.builder();
-
-                entries.forEach(entry -> {
-                    final Optional<String> name = ops.getStringValue(entry.getFirst()).result();
-                    if (name.isEmpty()) {
-                        LOGGER.warn("Skipping component with a non-string key");
-                        return;
-                    }
-                    decodeEntry(ops, builder, name.get(), entry.getSecond());
-                });
-
-                return Pair.of(builder.build(), ops.empty());
-            });
-        }
-
-        @Override
-        public <T> DataResult<T> encode(final DataComponentMap input, final DynamicOps<T> ops, final T prefix) {
-
-            final RecordBuilder<T> record = ops.mapBuilder();
-
-            for (final Map.Entry<DataComponentType<?>, Object> entry : input.entries()) {
-                final DataComponentType<?> type = entry.getKey();
-
-                if (!type.persistent()) {
-                    continue;
+    /// A component to set, or with [#REMOVED_PREFIX] one to remove.
+    private static final Codec<ComponentKey> COMPONENT_KEY = Codec.STRING.comapFlatMap(
+            raw -> {
+                final boolean removed = raw.startsWith(REMOVED_PREFIX);
+                final String key = removed ? raw.substring(REMOVED_PREFIX.length()) : raw;
+                if (!Key.parseable(key)) {
+                    return DataResult.error(() -> "Unparseable component key: " + raw);
                 }
+                final DataComponentType<?> type = ServerComponents.byKey(Key.key(key));
+                return type == null ? DataResult.error(() -> "Unmodelled component: " + raw) : DataResult.success(new ComponentKey(type, removed));
+            },
+            key -> (key.removed() ? REMOVED_PREFIX : "") + key.type().key().key().asString());
 
-                final Codec<?> codec = CODECS.get(type);
-                if (codec == null) {
-                    LOGGER.debug("Not persisting component {}: no NBT codec", type);
-                    continue;
-                }
+    private static final Codec<Map<ComponentKey, Object>> COMPONENT_ENTRIES = Codec.dispatchedMap(COMPONENT_KEY, ItemStackCodecs::componentCodec);
 
-                record.add(type.key().key().asString(), encodeErased(ops, type, codec, entry.getValue()));
-            }
-
-            for (final DataComponentType<?> removed : input.removedTypes()) {
-                record.add(REMOVED_PREFIX + removed.key().key().asString(), ops.emptyMap());
-            }
-
-            return record.build(prefix);
-        }
-    };
+    public static final Codec<DataComponentMap> COMPONENT_MAP_CODEC = COMPONENT_ENTRIES
+            .promotePartial(message -> LOGGER.warn("Dropping components on load: {}", message))
+            .xmap(ItemStackCodecs::components, ItemStackCodecs::persistedComponents);
 
     /**
      * The {@code components} of an item hover event: a component patch, in the format of
@@ -266,12 +240,22 @@ public final class ItemStackCodecs {
                 .xmap(ChargedProjectiles::new, ChargedProjectiles::items));
     }
 
+    /// An item a datapack defines under {@code key}: the item the client renders, then the components every stack of it starts with.
+    public static Codec<ItemDefinition> itemDefinition(final TypedKey<Item> key) {
+        return RecordCodec.builder(ItemDefinition.class)
+                .given(key)
+                .required("network_type", ItemDefinition::networkType, ReferenceCodecs.key(RegistryKey.ITEM))
+                .field("components", ItemDefinition::components, COMPONENT_MAP_CODEC, DataComponentMap.EMPTY)
+                .build();
+    }
+
     private ItemStackCodecs() {
         throw new UnsupportedOperationException("ItemStackCodecs cannot be instantiated.");
     }
 
     private static <T> void register(final DataComponentType<T> type, final Codec<T> codec) {
         CODECS.put(type, codec);
+        PERSISTED.put(type, persisted(type, codec));
     }
 
     @SuppressWarnings("unchecked")
@@ -352,79 +336,64 @@ public final class ItemStackCodecs {
         }
     }
 
-    private static <T> void decodeEntry(final DynamicOps<T> ops,
-                                        final DataComponentMap.Builder builder,
-                                        final String rawKey,
-                                        final T value) {
+    private static Codec<?> componentCodec(final ComponentKey key) {
+        if (key.removed()) {
+            return REMOVED;
+        }
+        final Codec<?> codec = PERSISTED.get(key.type());
+        return codec == null ? REMOVED.validate(_ -> DataResult.error(() -> "No NBT codec for " + key.type())) : codec;
+    }
 
-        if (rawKey.startsWith(REMOVED_PREFIX)) {
-            final String stripped = rawKey.substring(REMOVED_PREFIX.length());
-            final DataComponentType<?> removed = lookup(stripped);
-            if (removed != null) {
-                builder.remove(removed);
+    /// Writes {@code {}} for a value that fails to encode, rather than failing the whole map.
+    private static <V> Codec<V> persisted(final DataComponentType<?> type, final Codec<V> codec) {
+        return codec.mapResult(new Codec.ResultFunction<>() {
+            @Override
+            public <T> DataResult<Pair<V, T>> apply(final DynamicOps<T> ops, final T input, final DataResult<Pair<V, T>> decoded) {
+                return decoded;
             }
-            return;
-        }
 
-        final DataComponentType<?> type = lookup(rawKey);
-        if (type == null) {
-            return;
-        }
-
-        final Codec<?> codec = CODECS.get(type);
-        if (codec == null) {
-            LOGGER.warn("Dropping component {} on load: no NBT codec", rawKey);
-            return;
-        }
-
-        decodeInto(ops, builder, type, codec, value);
+            @Override
+            public <T> DataResult<T> coApply(final DynamicOps<T> ops, final V input, final DataResult<T> encoded) {
+                return DataResult.success(encoded.resultOrPartial(message -> LOGGER.warn("Failed to encode component {}: {}", type, message)).orElseGet(ops::emptyMap));
+            }
+        });
     }
 
-    /**
-     * Ties the two wildcards together so the decoded value and the component agree.
-     */
-    @SuppressWarnings("unchecked")
-    private static <T, V> void decodeInto(final DynamicOps<T> ops,
-                                          final DataComponentMap.Builder builder,
-                                          final DataComponentType<V> type,
-                                          final Codec<?> codec,
-                                          final T value) {
-
-        final DataResult<Pair<V, T>> decoded = ((Codec<V>) codec).decode(ops, value);
-        final Optional<Pair<V, T>> result = decoded.result();
-
-        if (result.isEmpty()) {
-            LOGGER.warn("Dropping component {} on load: {}", type,
-                    decoded.error().map(DataResult.Error::message).orElse("unknown error"));
-            return;
-        }
-
-        builder.set(type, result.get().getFirst());
+    private static DataComponentMap components(final Map<ComponentKey, ?> entries) {
+        final DataComponentMap.Builder builder = DataComponentMap.builder();
+        entries.forEach((key, value) -> {
+            if (key.removed()) {
+                builder.remove(key.type());
+            } else {
+                set(builder, key.type(), value);
+            }
+        });
+        return builder.build();
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T, V> T encodeErased(final DynamicOps<T> ops,
-                                         final DataComponentType<V> type,
-                                         final Codec<?> codec,
-                                         final Object value) {
-
-        return ((Codec<V>) codec)
-                .encodeStart(ops, type.valueType().cast(value))
-                .resultOrPartial(message -> LOGGER.warn("Failed to encode component {}: {}", type, message))
-                .orElseGet(ops::emptyMap);
+    private static <V> void set(final DataComponentMap.Builder builder, final DataComponentType<V> type, final Object value) {
+        builder.set(type, type.valueType().cast(value));
     }
 
-    private static @Nullable DataComponentType<?> lookup(final String rawKey) {
-
-        if (!Key.parseable(rawKey)) {
-            LOGGER.warn("Skipping unparseable component key: {}", rawKey);
-            return null;
+    private static Map<ComponentKey, Object> persistedComponents(final DataComponentMap components) {
+        final Map<ComponentKey, Object> entries = new LinkedHashMap<>();
+        for (final Map.Entry<DataComponentType<?>, Object> entry : components.entries()) {
+            final DataComponentType<?> type = entry.getKey();
+            if (!type.persistent()) {
+                continue;
+            }
+            if (!CODECS.containsKey(type)) {
+                LOGGER.debug("Not persisting component {}: no NBT codec", type);
+                continue;
+            }
+            entries.put(new ComponentKey(type, false), entry.getValue());
         }
-
-        final DataComponentType<?> type = ServerComponents.byKey(Key.key(rawKey));
-        if (type == null) {
-            LOGGER.warn("Skipping unmodelled component: {}", rawKey);
+        for (final DataComponentType<?> removed : components.removedTypes()) {
+            entries.put(new ComponentKey(removed, true), Unit.INSTANCE);
         }
-        return type;
+        return entries;
+    }
+
+    private record ComponentKey(DataComponentType<?> type, boolean removed) {
     }
 }

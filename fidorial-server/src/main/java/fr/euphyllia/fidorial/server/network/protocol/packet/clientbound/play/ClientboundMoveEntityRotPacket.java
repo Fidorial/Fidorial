@@ -9,7 +9,7 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Update_Entity_Rotation
-public record ClientboundMoveEntityRotPacket(int entityId, PositionData.AngleRotation rotation, boolean onGround)
+public record ClientboundMoveEntityRotPacket(int entityId, boolean onGround, PositionData.AngleRotation rotation)
         implements ClientboundPacket<ClientboundMoveEntityRotPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundMoveEntityRotPacket> CODEC = NetworkEncoder

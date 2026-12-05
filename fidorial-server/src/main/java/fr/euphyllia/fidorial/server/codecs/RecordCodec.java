@@ -9,6 +9,7 @@ import com.mojang.serialization.RecordBuilder;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -236,7 +237,9 @@ public final class RecordCodec {
                        final @Nullable Function<R, DataResult<R>> validator) {
             this.typeName = typeName;
             this.fields = fields;
-            this.constructor = constructor;
+            this.constructor = constructor.asFixedArity()
+                    .asSpreader(Object[].class, fields.size())
+                    .asType(MethodType.methodType(Object.class, Object[].class));
             this.validator = validator;
         }
 
@@ -295,7 +298,7 @@ public final class RecordCodec {
         @SuppressWarnings("unchecked")
         private DataResult<R> construct(final Object[] arguments) {
             try {
-                return DataResult.success((R) constructor.invokeWithArguments(arguments));
+                return DataResult.success((R) constructor.invokeExact(arguments));
             } catch (final Throwable t) {
                 return DataResult.error(() -> "Could not create " + typeName + ": " + t);
             }

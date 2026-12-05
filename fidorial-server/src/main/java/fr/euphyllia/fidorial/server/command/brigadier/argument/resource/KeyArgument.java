@@ -1,9 +1,9 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.resource;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.util.KeyReader;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
@@ -22,33 +22,23 @@ public final class KeyArgument implements ArgumentType<Key> {
 
     public static final class Info implements ArgumentTypeRegistrar<KeyArgument, Info.Spec> {
 
-        @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-        }
+        private static final Spec SPEC = new Spec();
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = NetworkCodec.unit(SPEC);
 
         @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            return new Spec();
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
         public Spec access(final KeyArgument argument) {
-            return new Spec();
+            return SPEC;
         }
 
         public record Spec() implements ArgumentTypeRegistrar.Spec<KeyArgument> {
             @Override
             public KeyArgument instantiate() {
                 return KeyArgument.key();
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<KeyArgument, ?> type() {
-                return new Info();
             }
         }
     }

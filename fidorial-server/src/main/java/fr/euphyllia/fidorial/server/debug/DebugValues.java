@@ -4,7 +4,6 @@ import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkRecordCodec;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
-import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Position;
 
 import java.util.List;
@@ -14,7 +13,6 @@ import static fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs
 import static fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs.FLOAT;
 import static fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs.INT;
 import static fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs.VAR_INT;
-import static fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs.VEC3D;
 import static fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs.prefixedList;
 import static fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.StringLikeCodecs.STRING;
 import static fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.StringLikeCodecs.string;
@@ -33,9 +31,9 @@ public final class DebugValues {
     public record GoalSelectorInfo(List<Entry> goals) {
 
         public static final NetworkCodec<PacketBuffer, GoalSelectorInfo> CODEC =
-                NetworkRecordCodec.builder(GoalSelectorInfo.class, PacketBuffer.class)
-                        .required("goals", GoalSelectorInfo::goals, prefixedList(Entry.CODEC, MAX_LIST_SIZE))
-                        .build();
+                NetworkRecordCodec.builder()
+                        .required(GoalSelectorInfo::goals, prefixedList(Entry.CODEC, MAX_LIST_SIZE))
+                        .build(GoalSelectorInfo::new);
 
         public GoalSelectorInfo {
             goals = List.copyOf(goals);
@@ -45,11 +43,11 @@ public final class DebugValues {
 
             private static final int MAX_NAME_LENGTH = 255;
 
-            public static final NetworkCodec<PacketBuffer, Entry> CODEC = NetworkRecordCodec.builder(Entry.class, PacketBuffer.class)
-                    .required("priority", Entry::priority, VAR_INT)
-                    .required("running", Entry::running, BOOL)
-                    .required("name", Entry::name, string(MAX_NAME_LENGTH))
-                    .build();
+            public static final NetworkCodec<PacketBuffer, Entry> CODEC = NetworkRecordCodec.builder()
+                    .required(Entry::priority, VAR_INT)
+                    .required(Entry::running, BOOL)
+                    .required(Entry::name, string(MAX_NAME_LENGTH))
+                    .build(Entry::new);
 
             public Entry {
                 name = name.length() > MAX_NAME_LENGTH ? name.substring(0, MAX_NAME_LENGTH) : name;
@@ -71,16 +69,16 @@ public final class DebugValues {
             float maxNodeDistance
     ) {
 
-        public static final NetworkCodec<PacketBuffer, PathInfo> CODEC = NetworkRecordCodec.builder(PathInfo.class, PacketBuffer.class)
-                .required("reached", PathInfo::reached, BOOL)
-                .required("next_node_index", PathInfo::nextNodeIndex, INT)
-                .required("target", PathInfo::target, BLOCK_POS)
-                .required("nodes", PathInfo::nodes, prefixedList(Node.CODEC, MAX_LIST_SIZE))
-                .required("target_nodes", PathInfo::targetNodes, prefixedList(Node.CODEC, MAX_LIST_SIZE))
-                .required("open_set", PathInfo::openSet, prefixedList(Node.CODEC, MAX_LIST_SIZE))
-                .required("closed_set", PathInfo::closedSet, prefixedList(Node.CODEC, MAX_LIST_SIZE))
-                .required("max_node_distance", PathInfo::maxNodeDistance, FLOAT)
-                .build();
+        public static final NetworkCodec<PacketBuffer, PathInfo> CODEC = NetworkRecordCodec.builder()
+                .required(PathInfo::reached, BOOL)
+                .required(PathInfo::nextNodeIndex, INT)
+                .required(PathInfo::target, BLOCK_POS)
+                .required(PathInfo::nodes, prefixedList(Node.CODEC, MAX_LIST_SIZE))
+                .required(PathInfo::targetNodes, prefixedList(Node.CODEC, MAX_LIST_SIZE))
+                .required(PathInfo::openSet, prefixedList(Node.CODEC, MAX_LIST_SIZE))
+                .required(PathInfo::closedSet, prefixedList(Node.CODEC, MAX_LIST_SIZE))
+                .required(PathInfo::maxNodeDistance, FLOAT)
+                .build(PathInfo::new);
 
         public PathInfo {
             nodes = List.copyOf(nodes);
@@ -93,16 +91,16 @@ public final class DebugValues {
 
             public static final int WALKABLE = 2;
 
-            public static final NetworkCodec<PacketBuffer, Node> CODEC = NetworkRecordCodec.builder(Node.class, PacketBuffer.class)
-                    .required("x", Node::x, INT)
-                    .required("y", Node::y, INT)
-                    .required("z", Node::z, INT)
-                    .required("walked_distance", Node::walkedDistance, FLOAT)
-                    .required("cost_malus", Node::costMalus, FLOAT)
-                    .required("closed", Node::closed, BOOL)
-                    .required("path_type", Node::pathType, VAR_INT)
-                    .required("f", Node::f, FLOAT)
-                    .build();
+            public static final NetworkCodec<PacketBuffer, Node> CODEC = NetworkRecordCodec.builder()
+                    .required(Node::x, INT)
+                    .required(Node::y, INT)
+                    .required(Node::z, INT)
+                    .required(Node::walkedDistance, FLOAT)
+                    .required(Node::costMalus, FLOAT)
+                    .required(Node::closed, BOOL)
+                    .required(Node::pathType, VAR_INT)
+                    .required(Node::f, FLOAT)
+                    .build(Node::new);
 
             public static Node walkable(final Position pos) {
                 return new Node(pos.blockX(), pos.blockY(), pos.blockZ(), 0f, 0f, false, WALKABLE, 0f);
@@ -116,36 +114,36 @@ public final class DebugValues {
     public record StructuresInfo(List<Structure> structures) {
 
         public static final NetworkCodec<PacketBuffer, StructuresInfo> CODEC =
-                NetworkRecordCodec.builder(StructuresInfo.class, PacketBuffer.class)
-                        .required("structures", StructuresInfo::structures, prefixedList(Structure.CODEC, MAX_LIST_SIZE))
-                        .build();
+                NetworkRecordCodec.builder()
+                        .required(StructuresInfo::structures, prefixedList(Structure.CODEC, MAX_LIST_SIZE))
+                        .build(StructuresInfo::new);
 
         public StructuresInfo {
             structures = List.copyOf(structures);
         }
 
-        public record Bounds(BlockPosition min, BlockPosition max) {
+        public record Bounds(Position min, Position max) {
 
-            public static final NetworkCodec<PacketBuffer, Bounds> CODEC = NetworkRecordCodec.builder(Bounds.class, PacketBuffer.class)
-                    .required("min", Bounds::min, BLOCK_POS)
-                    .required("max", Bounds::max, BLOCK_POS)
-                    .build();
+            public static final NetworkCodec<PacketBuffer, Bounds> CODEC = NetworkRecordCodec.builder()
+                    .required(Bounds::min, BLOCK_POS)
+                    .required(Bounds::max, BLOCK_POS)
+                    .build(Bounds::new);
         }
 
         public record Piece(Bounds bounds, boolean start) {
 
-            public static final NetworkCodec<PacketBuffer, Piece> CODEC = NetworkRecordCodec.builder(Piece.class, PacketBuffer.class)
-                    .required("bounds", Piece::bounds, Bounds.CODEC)
-                    .required("start", Piece::start, BOOL)
-                    .build();
+            public static final NetworkCodec<PacketBuffer, Piece> CODEC = NetworkRecordCodec.builder()
+                    .required(Piece::bounds, Bounds.CODEC)
+                    .required(Piece::start, BOOL)
+                    .build(Piece::new);
         }
 
         public record Structure(Bounds bounds, List<Piece> pieces) {
 
-            public static final NetworkCodec<PacketBuffer, Structure> CODEC = NetworkRecordCodec.builder(Structure.class, PacketBuffer.class)
-                    .required("bounds", Structure::bounds, Bounds.CODEC)
-                    .required("pieces", Structure::pieces, prefixedList(Piece.CODEC, MAX_LIST_SIZE))
-                    .build();
+            public static final NetworkCodec<PacketBuffer, Structure> CODEC = NetworkRecordCodec.builder()
+                    .required(Structure::bounds, Bounds.CODEC)
+                    .required(Structure::pieces, prefixedList(Piece.CODEC, MAX_LIST_SIZE))
+                    .build(Structure::new);
 
             public Structure {
                 pieces = List.copyOf(pieces);
@@ -175,22 +173,22 @@ public final class DebugValues {
 
         public static final int NO_ANGER_LEVEL = -1; // sent for everything except warden
 
-        public static final NetworkCodec<PacketBuffer, BrainInfo> CODEC = NetworkRecordCodec.builder(BrainInfo.class, PacketBuffer.class)
-                .required("name", BrainInfo::name, STRING)
-                .required("profession", BrainInfo::profession, STRING)
-                .required("xp", BrainInfo::xp, INT)
-                .required("health", BrainInfo::health, FLOAT)
-                .required("max_health", BrainInfo::maxHealth, FLOAT)
-                .required("inventory", BrainInfo::inventory, STRING)
-                .required("wants_golem", BrainInfo::wantsGolem, BOOL)
-                .required("anger_level", BrainInfo::angerLevel, INT)
-                .required("activities", BrainInfo::activities, prefixedList(STRING, MAX_LIST_SIZE))
-                .required("behaviors", BrainInfo::behaviors, prefixedList(STRING, MAX_LIST_SIZE))
-                .required("memories", BrainInfo::memories, prefixedList(STRING, MAX_LIST_SIZE))
-                .required("gossips", BrainInfo::gossips, prefixedList(STRING, MAX_LIST_SIZE))
-                .required("pois", BrainInfo::pois, prefixedList(BLOCK_POS, MAX_LIST_SIZE))
-                .required("potential_pois", BrainInfo::potentialPois, prefixedList(BLOCK_POS, MAX_LIST_SIZE))
-                .build();
+        public static final NetworkCodec<PacketBuffer, BrainInfo> CODEC = NetworkRecordCodec.builder()
+                .required(BrainInfo::name, STRING)
+                .required(BrainInfo::profession, STRING)
+                .required(BrainInfo::xp, INT)
+                .required(BrainInfo::health, FLOAT)
+                .required(BrainInfo::maxHealth, FLOAT)
+                .required(BrainInfo::inventory, STRING)
+                .required(BrainInfo::wantsGolem, BOOL)
+                .required(BrainInfo::angerLevel, INT)
+                .required(BrainInfo::activities, prefixedList(STRING, MAX_LIST_SIZE))
+                .required(BrainInfo::behaviors, prefixedList(STRING, MAX_LIST_SIZE))
+                .required(BrainInfo::memories, prefixedList(STRING, MAX_LIST_SIZE))
+                .required(BrainInfo::gossips, prefixedList(STRING, MAX_LIST_SIZE))
+                .required(BrainInfo::pois, prefixedList(BLOCK_POS, MAX_LIST_SIZE))
+                .required(BrainInfo::potentialPois, prefixedList(BLOCK_POS, MAX_LIST_SIZE))
+                .build(BrainInfo::new);
 
         public BrainInfo {
             activities = List.copyOf(activities);
@@ -234,9 +232,9 @@ public final class DebugValues {
     public record GameEventInfo(int event, PositionData.Vec3D position) {
 
         public static final NetworkCodec<PacketBuffer, GameEventInfo> CODEC =
-                NetworkRecordCodec.builder(GameEventInfo.class, PacketBuffer.class)
-                        .required("event", GameEventInfo::event, VAR_INT)
-                        .required("position", GameEventInfo::position, VEC3D)
-                        .build();
+                NetworkRecordCodec.builder()
+                        .required(GameEventInfo::event, VAR_INT)
+                        .required(GameEventInfo::position, PositionData.Vec3D.CODEC)
+                        .build(GameEventInfo::new);
     }
 }

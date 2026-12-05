@@ -9,7 +9,7 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Update_Entity_Position
-public record ClientboundMoveEntityPosPacket(int entityId, PositionData.DeltaVec3D delta, boolean onGround)
+public record ClientboundMoveEntityPosPacket(int entityId, boolean onGround, PositionData.DeltaVec3D delta)
         implements ClientboundPacket<ClientboundMoveEntityPosPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundMoveEntityPosPacket> CODEC = NetworkEncoder

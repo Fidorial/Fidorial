@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.entity.mob.creature;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
@@ -62,10 +63,10 @@ public final class FarmAnimalVariants {
      * {@return the entity data entry of a variant}: the id of its registry entry, under the id of
      * the serializer of that registry
      */
-    public static <T> ClientboundSetEntityMetadataPacket.Entry metadata(final int index, final int serializerId,
+    public static <T> ClientboundSetEntityMetadataPacket.Entry<?> metadata(final int index, final int serializerId,
                                                                  final RegistryKey<T> registry, final TypedKey<T> variant) {
         final int id = FidorialServer.getInstance().registries().registry(registry).networkId(variant);
-        return ClientboundSetEntityMetadataPacket.Entry.raw(index, serializerId, buffer -> buffer.writeVarInt(id));
+        return ClientboundSetEntityMetadataPacket.Entry.raw(index, serializerId, PrimitiveCodecs.VAR_INT, id);
     }
 
     /**

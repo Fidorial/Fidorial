@@ -1,16 +1,13 @@
 package fr.euphyllia.fidorial.server.command.brigadier.packet.registry;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.arguments.ArgumentType;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 
 public interface ArgumentTypeRegistrar<T extends ArgumentType<?>, I extends ArgumentTypeRegistrar.Spec<T>> {
 
-    void serialize(I spec, PacketBuffer buf);
-
-    I deserialize(PacketBuffer buf);
-
-    void serializeJson(I spec, JsonObject value);
+    /// The codec sends the properties of an argument after its network id.
+    NetworkCodec<PacketBuffer, I> codec();
 
     I access(T argument);
 
@@ -28,7 +25,5 @@ public interface ArgumentTypeRegistrar<T extends ArgumentType<?>, I extends Argu
     interface Spec<T extends ArgumentType<?>> {
 
         T instantiate();
-
-        ArgumentTypeRegistrar<T, ?> type();
     }
 }

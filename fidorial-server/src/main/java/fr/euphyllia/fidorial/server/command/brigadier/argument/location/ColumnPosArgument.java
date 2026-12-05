@@ -1,12 +1,12 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.location;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.command.argument.resolvers.ColumnPositionResolver;
@@ -53,33 +53,23 @@ public final class ColumnPosArgument implements ArgumentType<ColumnPositionResol
 
     public static final class Info implements ArgumentTypeRegistrar<ColumnPosArgument, Info.Spec> {
 
-        @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-        }
+        private static final Spec SPEC = new Spec();
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = NetworkCodec.unit(SPEC);
 
         @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            return new Spec();
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
         public Spec access(final ColumnPosArgument argument) {
-            return new Spec();
+            return SPEC;
         }
 
         public record Spec() implements ArgumentTypeRegistrar.Spec<ColumnPosArgument> {
             @Override
             public ColumnPosArgument instantiate() {
                 return ColumnPosArgument.columnPos();
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<ColumnPosArgument, ?> type() {
-                return new Info();
             }
         }
     }

@@ -1,21 +1,19 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.generic;
 
 import com.google.common.base.Preconditions;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import com.mojang.serialization.JsonOps;
-import fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.StringLikeCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.TextCodecs;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkRecordCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.util.ExceptionFactory;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
-import io.netty.handler.codec.EncoderException;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -66,32 +64,14 @@ public record PatternArgument(Pattern pattern, @Nullable Component errorMessage)
 
     public static final class Info implements ArgumentTypeRegistrar<PatternArgument, Info.Spec> {
 
-        @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-            buf.writeString(spec.pattern().pattern());
-            final Component message = spec.errorMessage();
-            buf.writeBoolean(message != null);
-            if (message != null) {
-                buf.writeComponent(message);
-            }
-        }
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = NetworkRecordCodec.builder()
+                .required(Spec::pattern, StringLikeCodecs.STRING.xmap(Pattern::compile, Pattern::pattern))
+                .required(Spec::errorMessage, PrimitiveCodecs.prefixedNullable(TextCodecs.COMPONENT))
+                .build(Spec::new);
 
         @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            final Pattern pattern = Pattern.compile(buf.readString(StringLikeCodecs.MAX_STRING_LENGTH));
-            final Component message = buf.readBoolean() ? buf.readComponent(TextCodecs.MAX_COMPONENT_BYTES) : null;
-            return new Spec(pattern, message);
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
-            json.addProperty("pattern", spec.pattern().pattern());
-            final Component message = spec.errorMessage();
-            if (message != null) {
-                final JsonElement parsed = ComponentCodecs.COMPONENT_CODEC.encodeStart(JsonOps.INSTANCE, message)
-                        .getOrThrow(msg -> new EncoderException("Failed to encode Component: " + msg));
-                json.add("error_message", parsed);
-            }
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
@@ -104,11 +84,6 @@ public record PatternArgument(Pattern pattern, @Nullable Component errorMessage)
             @Override
             public PatternArgument instantiate() {
                 return new PatternArgument(pattern, errorMessage);
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<PatternArgument, ?> type() {
-                return new Info();
             }
         }
     }

@@ -9,13 +9,14 @@ import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.BinaryTag;
+import org.jspecify.annotations.Nullable;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Custom_Click_Action
-public record ServerboundCustomClickActionPacket(Key id, BinaryTag payload) implements ServerboundPacket {
+public record ServerboundCustomClickActionPacket(Key id, @Nullable BinaryTag payload) implements ServerboundPacket {
 
     private static final int MAX_PAYLOAD_BYTES = 65536;
 
-    private static final NetworkDecoder<PacketBuffer, BinaryTag> PAYLOAD = buf -> buf.readSizedNbt(MAX_PAYLOAD_BYTES);
+    private static final NetworkDecoder<PacketBuffer, @Nullable BinaryTag> PAYLOAD = buf -> buf.readSizedOptionalNbt(MAX_PAYLOAD_BYTES);
 
     public static final NetworkDecoder<PacketBuffer, ServerboundCustomClickActionPacket> DECODER = NetworkDecoder.composite(
             StringLikeCodecs.KEY,
