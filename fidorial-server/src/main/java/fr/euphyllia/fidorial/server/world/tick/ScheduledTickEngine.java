@@ -266,6 +266,8 @@ public final class ScheduledTickEngine implements RegionTickHandler {
                         runner.run(world, tick.position(), tick.type());
                     } catch (final RuntimeException exception) {
                         LOGGER.error("The tick of {} failed at {} in {}", tick.type(), tick.position(), world.key(), exception);
+                    } finally {
+                        queue.ran(tick);
                     }
                 }
             } finally {

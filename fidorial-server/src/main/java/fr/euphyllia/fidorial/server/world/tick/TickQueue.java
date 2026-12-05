@@ -47,6 +47,7 @@ final class TickQueue<T> {
 
     /**
      * Takes the ticks due by a game time, at most {@code max} of them, in the order they run.
+     * Saving still sees them until {@link #ran} is called for each.
      */
     List<Scheduled<T>> takeDue(final long now, final int max) {
         final List<Scheduled<T>> due = new ArrayList<>();
@@ -55,10 +56,6 @@ final class TickQueue<T> {
             queue.poll();
             final Target<T> target = next.target();
             pending.remove(target);
-            byChunk.computeIfPresent(next.position().chunk().key(), (_, inChunk) -> {
-                inChunk.remove(target);
-                return inChunk.isEmpty() ? null : inChunk;
-            });
             collected.add(target);
             due.add(next);
         }
@@ -66,10 +63,21 @@ final class TickQueue<T> {
     }
 
     /**
-     * Marks a tick taken by {@link #takeDue} as run, or about to.
+     * Marks a tick taken by {@link #takeDue} as about to run.
      */
     void running(final Scheduled<T> tick) {
         collected.remove(tick.target());
+    }
+
+    /**
+     * Marks a tick taken by {@link #takeDue} as run: saving no longer sees it, unless the same
+     * tick was scheduled again meanwhile.
+     */
+    void ran(final Scheduled<T> tick) {
+        byChunk.computeIfPresent(tick.position().chunk().key(), (_, inChunk) -> {
+            inChunk.remove(tick.target(), tick);
+            return inChunk.isEmpty() ? null : inChunk;
+        });
     }
 
     /**
