@@ -11,6 +11,7 @@ import fr.euphyllia.fidorial.server.world.chunk.ChunkSection;
 import fr.euphyllia.fidorial.server.world.chunk.Heightmap;
 import fr.euphyllia.fidorial.server.world.chunk.PalettedContainer;
 import fr.euphyllia.fidorial.server.world.light.ChunkLightData;
+import fr.euphyllia.fidorial.server.world.light.LightChanges;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.BlockEntityType;
 import fr.fidorial.registry.keys.BiomeKeys;
@@ -25,6 +26,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import java.util.function.IntSupplier;
 import java.util.function.ToIntFunction;
 
@@ -38,6 +40,8 @@ public final class ChunkNetworkSerializer {
     private final NetworkEncoder<PacketBuffer, PalettedContainer<TypedKey<BiomeDefinition>>> biomeStates;
 
     private static final TypedKey<BiomeDefinition> FALLBACK_BIOME = BiomeKeys.PLAINS;
+
+    private static final IntPredicate EVERY_SECTION = _ -> true;
 
     /**
      * The block entities clients are told nothing of but their type, as in vanilla: what a chest or
@@ -187,12 +191,41 @@ public final class ChunkNetworkSerializer {
         }
     }
 
+    /**
+     * Writes the light of a whole chunk, as the chunk packet carries it.
+     *
+     * @param p           where to write
+     * @param chunk       the chunk
+     * @param hasSkylight whether the dimension has sky light
+     */
     public void writeLightData(final PacketBuffer p, final ChunkColumn chunk, final boolean hasSkylight) {
+        writeLight(p, chunk, hasSkylight, EVERY_SECTION, EVERY_SECTION, true);
+    }
+
+    /**
+     * Writes the light of the sections that changed, for a light update: the others are in none
+     * of the masks, so the client keeps the light it has for them.
+     *
+     * @param p           where to write
+     * @param chunk       the chunk
+     * @param hasSkylight whether the dimension has sky light
+     * @param changes     the sections that changed
+     */
+    public void writeLightData(final PacketBuffer p, final ChunkColumn chunk, final boolean hasSkylight,
+                               final LightChanges changes) {
+        // the section above the world is always full of sky light: the client has it already
+        writeLight(p, chunk, hasSkylight, changes::skyChanged, changes::blockChanged, false);
+    }
+
+    private void writeLight(final PacketBuffer p, final ChunkColumn chunk, final boolean hasSkylight,
+                            final IntPredicate skySections, final IntPredicate blockSections,
+                            final boolean aboveWorld) {
         final int worldSections = chunk.sectionCount();
         final int lightSections = worldSections + 2;
         final int topIndex = lightSections - 1;
 
         final ChunkLightData light = chunk.lightData();
+        final ChunkLightData.ColumnTops tops = light.columnTops();
 
         final long[] skyMask = new long[(lightSections + 63) >> 6];
         final long[] blockMask = new long[skyMask.length];
@@ -204,11 +237,13 @@ public final class ChunkNetworkSerializer {
 
         for (int i = 0; i < lightSections; i++) {
             if (hasSkylight && i == topIndex) {
-                setBit(skyMask, i);
-                skyArrays.add(ChunkLightData.FULL_LIGHT);
+                if (aboveWorld) {
+                    setBit(skyMask, i);
+                    skyArrays.add(ChunkLightData.FULL_LIGHT);
+                }
             } else if (hasSkylight) {
-                if (i != 0) { // below world so no light
-                    final byte[] sky = light.materializeSkySection(i - 1);
+                if (i != 0 && skySections.test(i - 1)) { // below world so no light
+                    final byte[] sky = light.materializeSkySection(i - 1, tops);
                     if (sky == null) {
                         setBit(emptySkyMask, i);
                     } else {
@@ -218,7 +253,7 @@ public final class ChunkNetworkSerializer {
                 }
             }
 
-            if (!(i == 0) && !(i == topIndex)) { // vanilla seems not to send any mask if it's a boundary
+            if (!(i == 0) && !(i == topIndex) && blockSections.test(i - 1)) { // vanilla seems not to send any mask if it's a boundary
                 final byte[] block = light.sectionArray(LightType.BLOCK, i - 1);
                 if (block == null || ChunkLightData.isAllZero(block)) {
                     setBit(emptyBlockMask, i);
