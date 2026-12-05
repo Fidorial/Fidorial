@@ -4,12 +4,10 @@ import ca.spottedleaf.concurrentutil.collection.MultiThreadedQueue;
 import ca.spottedleaf.concurrentutil.executor.PrioritisedExecutor;
 import ca.spottedleaf.concurrentutil.executor.thread.BalancedPrioritisedThreadPool;
 import ca.spottedleaf.concurrentutil.util.Priority;
-import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLightUpdatePacket;
 import fr.euphyllia.fidorial.server.util.ConcurrentLongSet;
-import fr.euphyllia.fidorial.server.world.ChunkNetworkSerializer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
-import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.light.FloodFillLightEngine;
+import fr.euphyllia.fidorial.server.world.light.LightBroadcaster;
 import fr.euphyllia.fidorial.server.world.light.LightEnginePool;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Position;
@@ -50,7 +48,7 @@ public class LightUpdateDispatcher {
     private final Map<Key, ChunkRegionScheduler> regionSchedulers = new ConcurrentHashMap<>();
 
     private final AtomicInteger lightThreadId = new AtomicInteger(0);
-    private final ChunkNetworkSerializer serializer;
+    private final LightBroadcaster broadcaster;
     private final Function<Key, @Nullable ServerWorld> worldLookup;
 
     private final Map<Key, WorldLightState> states = new ConcurrentHashMap<>();
@@ -62,7 +60,7 @@ public class LightUpdateDispatcher {
 
     public LightUpdateDispatcher(
             final int lightWorkers,
-            final ChunkNetworkSerializer serializer,
+            final LightBroadcaster broadcaster,
             final Function<Key, @Nullable ServerWorld> worldLookup
     ) {
         this.lightWorkers = lightWorkers;
@@ -74,7 +72,7 @@ public class LightUpdateDispatcher {
         );
         this.lightExecutor = lightPool.createOrderedStreamGroup().createExecutor();
         this.lightPool.adjustThreadCount(Math.max(1, lightWorkers));
-        this.serializer = serializer;
+        this.broadcaster = broadcaster;
         this.worldLookup = worldLookup;
         LOGGER.info("Light pool started with {} workers", lightWorkers);
     }
@@ -198,7 +196,7 @@ public class LightUpdateDispatcher {
                         for (final BlockPosition p : positions) {
                             dirtyChunks.addAll(serverWorld.checkBlockLight(p.blockX(), p.blockY(), p.blockZ(), engine));
                         }
-                        broadcastLight(serverWorld, dirtyChunks);
+                        broadcaster.markChanged(world, dirtyChunks);
                     } catch (final InterruptedException e) {
                         Thread.currentThread().interrupt();
                     } finally {
@@ -287,7 +285,7 @@ public class LightUpdateDispatcher {
             FloodFillLightEngine engine = null;
             try {
                 engine = pool.acquire();
-                broadcastLight(serverWorld, serverWorld.relightChunks(subBatch, engine));
+                broadcaster.markChanged(world, serverWorld.relightChunks(subBatch, engine));
             } catch (final InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (final Throwable t) {
@@ -297,20 +295,6 @@ public class LightUpdateDispatcher {
                 decrement(world, subBatch.toLongArray());
             }
         }, Priority.NORMAL);
-    }
-
-    private void broadcastLight(final ServerWorld serverWorld, final LongSet dirtyChunks) {
-        final LongIterator it = dirtyChunks.iterator();
-        while (it.hasNext()) {
-            final long key = it.nextLong();
-            if (!serverWorld.isViewed(key)) continue;
-            final ChunkColumn column = serverWorld.loadedColumn((int) (key >> 32), (int) key);
-            if (column == null) {
-                continue;
-            }
-            serverWorld.sendToChunkViewers(key,
-                    new ClientboundLightUpdatePacket(serializer, column, serverWorld.dimensionType().hasSkylight()));
-        }
     }
 
     private void scheduleBlocks(final Key world) {

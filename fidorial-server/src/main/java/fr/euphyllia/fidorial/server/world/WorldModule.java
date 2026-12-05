@@ -30,6 +30,7 @@ import fr.euphyllia.fidorial.server.world.generation.NoiseTerrainService;
 import fr.euphyllia.fidorial.server.world.generation.block.BlockLookup;
 import fr.euphyllia.fidorial.server.world.generation.climate.EndBiomes;
 import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
+import fr.euphyllia.fidorial.server.world.light.LightBroadcaster;
 import fr.euphyllia.fidorial.server.world.redstone.InertRedstoneEngine;
 import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.euphyllia.fidorial.server.world.storage.LevelData;
@@ -99,6 +100,7 @@ public final class WorldModule implements ServerModule, WorldManager {
     private final ServerTickRates tickRates;
     private final BossBarRegistry bossBars;
     private final ChunkNetworkSerializer chunkSerializer;
+    private final LightBroadcaster lightBroadcaster;
     private final LightUpdateDispatcher light;
     private final BlockEditService blockEdits;
     private final ThreadedRegionRegionizer regionizer;
@@ -134,8 +136,9 @@ public final class WorldModule implements ServerModule, WorldManager {
                 registries.blockStates(), registries.registry(RegistryKey.BIOME),
                 registries.registry(RegistryKey.BLOCK_ENTITY_TYPE)
         );
+        this.lightBroadcaster = new LightBroadcaster(chunkSerializer, manager::world);
         this.light = new LightUpdateDispatcher(
-                config.threading().lightWorkers(), chunkSerializer, manager::world);
+                config.threading().lightWorkers(), lightBroadcaster, manager::world);
         this.blockEdits = new BlockEditService(
                 registries.blockStates(),
                 (world, pos, stateId) -> world.sendToChunkViewers(
@@ -284,6 +287,7 @@ public final class WorldModule implements ServerModule, WorldManager {
         Quietly.run("bossbars", bossBars::close);
         Quietly.run("day/night cycle", dayNight::close);
         Quietly.run("light engine", light::shutdown);
+        Quietly.run("light broadcast", lightBroadcaster::shutdown);
         Quietly.run("structures", structures::shutdown);
     }
 

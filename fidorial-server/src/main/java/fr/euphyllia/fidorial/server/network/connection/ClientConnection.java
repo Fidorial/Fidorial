@@ -96,15 +96,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.SequencedCollection;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
@@ -113,6 +116,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ClientConnection.class);
 
     private static final Executor VIRTUAL_THREAD_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
+    private static final int MAX_PACKETS_PER_DRAIN = 1024;
 
     private static final int KEEP_ALIVE_INTERVAL_SECONDS = 10;
     private static final int LATENCY_SMOOTHING = 3;
@@ -164,6 +168,13 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     private volatile long pendingKeepAliveId;
     private volatile int latencyMillis;
+
+    /**
+     * Packets sent from outside the event loop, written in one go and flushed once, instead of one
+     * event loop task and one flush (a system call) per packet.
+     */
+    private final Queue<QueuedPacket> outbound = new ConcurrentLinkedQueue<>();
+    private final AtomicBoolean outboundScheduled = new AtomicBoolean();
 
     public ClientConnection(final FidorialServer server) {
         this.server = server;
@@ -220,9 +231,13 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     public void send(final ClientboundPacket<?> packet, final boolean bypassRejection) {
         if (context().channel().eventLoop().inEventLoop()) {
+            writeQueued(); // the packets queued before this one go first
             sendNow(packet, bypassRejection);
         } else {
-            execute(() -> sendNow(packet, bypassRejection));
+            outbound.add(new QueuedPacket(packet, bypassRejection));
+            if (outboundScheduled.compareAndSet(false, true)) {
+                execute(this::drainOutbound);
+            }
         }
     }
 
@@ -231,6 +246,49 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         if (future != null) {
             future.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
         }
+    }
+
+    /**
+     * Writes the packets queued from other threads, then flushes them once. Runs on the event loop.
+     */
+    private void drainOutbound() {
+        // cleared first: a packet queued from now on schedules another drain
+        outboundScheduled.set(false);
+        if (writeQueued()) {
+            context().flush();
+        }
+        // the event loop does its other work between two batches
+        if (!outbound.isEmpty() && outboundScheduled.compareAndSet(false, true)) {
+            execute(this::drainOutbound);
+        }
+    }
+
+    /**
+     * Writes, without flushing them, the packets queued from other threads: at most
+     * {@value #MAX_PACKETS_PER_DRAIN} of them. Runs on the event loop.
+     *
+     * @return whether any packet was written
+     */
+    private boolean writeQueued() {
+        boolean written = false;
+        int count = 0;
+        QueuedPacket queued;
+        while (count < MAX_PACKETS_PER_DRAIN && (queued = outbound.poll()) != null) {
+            count++;
+            try {
+                final ChannelFuture future = write(queued.packet(), queued.bypassRejection(), false);
+                if (future != null) {
+                    future.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+                    written = true;
+                }
+            } catch (final Throwable t) {
+                LOGGER.error("Packet {} could not be sent to {}", queued.packet().name(), username, t);
+            }
+        }
+        return written;
+    }
+
+    private record QueuedPacket(ClientboundPacket<?> packet, boolean bypassRejection) {
     }
 
     public void sendAndClose(final ClientboundPacket<?> packet) {
@@ -242,6 +300,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             execute(() -> sendAndClose(packet, bypassRejection));
             return;
         }
+        writeQueued(); // the packets queued before this one go first
         final ChannelFuture future = write(packet, bypassRejection);
         if (future != null) {
             future.addListener(ChannelFutureListener.CLOSE);
@@ -265,6 +324,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     }
 
     private @Nullable ChannelFuture write(final ClientboundPacket<?> packet, final boolean bypassRejection) {
+        return write(packet, bypassRejection, true);
+    }
+
+    private @Nullable ChannelFuture write(final ClientboundPacket<?> packet, final boolean bypassRejection, final boolean flush) {
         if (!isActive() || state == ConnectionState.MOCK_PLAY) {
             return null;
         }
@@ -284,7 +347,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             out.release();
             throw t;
         }
-        return context().writeAndFlush(out);
+        return flush ? context().writeAndFlush(out) : context().write(out);
     }
 
     public void close() {
