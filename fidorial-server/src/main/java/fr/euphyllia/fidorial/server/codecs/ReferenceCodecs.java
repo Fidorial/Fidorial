@@ -4,6 +4,8 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
+import fr.euphyllia.fidorial.server.codecs.networking.RegistryNetworkCodecs;
+import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.euphyllia.fidorial.server.registry.KeySetImpl;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
@@ -91,22 +93,8 @@ public final class ReferenceCodecs {
      *
      * @param inline the codec of a value given inline
      */
-    public static <T> NetworkCodec<PacketBuffer, Reference<T>> networkReference(
-            final ServerRegistry<T> registry, final NetworkCodec<PacketBuffer, T> inline) {
-        return NetworkCodec.of(
-                buf -> {
-                    final int id = buf.readVarInt();
-                    return id == 0 ? Reference.inline(inline.read(buf)) : byNetworkId(registry, id - 1);
-                },
-                (buf, reference) -> {
-                    switch (reference) {
-                        case final TypedKey<T> key -> buf.writeVarInt(networkId(registry, key) + 1);
-                        case Reference.Inline<T>(final T value) -> {
-                            buf.writeVarInt(0);
-                            inline.write(buf, value);
-                        }
-                    }
-                });
+    public static <T> NetworkCodec<CodecAwarePacketBuffer, Reference<T>> networkReference(final ServerRegistry<T> registry, final NetworkCodec<CodecAwarePacketBuffer, T> inline) {
+        return RegistryNetworkCodecs.reference(registry.registryKey(), inline);
     }
 
     private static <T> int networkId(final ServerRegistry<T> registry, final TypedKey<T> key) {

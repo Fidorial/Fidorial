@@ -1,42 +1,28 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play;
 
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.ChunkData;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LightData;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
-import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.euphyllia.fidorial.server.world.ChunkNetworkSerializer;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.ByteBufAllocator;
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Chunk_Data_and_Update_Light
-public final class ClientboundLevelChunkWithLightPacket implements ClientboundPacket<ClientboundLevelChunkWithLightPacket> {
+public record ClientboundLevelChunkWithLightPacket(int chunkX, int chunkZ, ChunkData chunk, LightData light)
+        implements ClientboundPacket<ClientboundLevelChunkWithLightPacket> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundLevelChunkWithLightPacket> CODEC = NetworkEncoder.member(ClientboundLevelChunkWithLightPacket::encode);
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundLevelChunkWithLightPacket> CODEC = NetworkEncoder
+            .field(PrimitiveCodecs.INT, ClientboundLevelChunkWithLightPacket::chunkX)
+            .then(PrimitiveCodecs.INT, ClientboundLevelChunkWithLightPacket::chunkZ)
+            .then(ChunkData.CODEC, ClientboundLevelChunkWithLightPacket::chunk)
+            .then(LightData.CODEC, ClientboundLevelChunkWithLightPacket::light);
 
-    private final byte[] payload;
-
-    public ClientboundLevelChunkWithLightPacket(
-            final ChunkNetworkSerializer serializer, final ChunkColumn column, final boolean hasSkylight) {
-        this(serializer, column, ByteBufAllocator.DEFAULT, hasSkylight);
-    }
-
-    public ClientboundLevelChunkWithLightPacket(
-            final ChunkNetworkSerializer serializer,
-            final ChunkColumn column,
-            final ByteBufAllocator allocator,
-            final boolean hasSkylight) {
-
-        final ByteBuf scratch = allocator.buffer();
-        try {
-            serializer.writeChunk(new PacketBuffer(scratch), allocator, column, hasSkylight);
-            this.payload = new byte[scratch.readableBytes()];
-            scratch.readBytes(this.payload);
-        } finally {
-            scratch.release();
-        }
+    public ClientboundLevelChunkWithLightPacket(final ChunkNetworkSerializer serializer, final ChunkColumn column, final boolean hasSkylight) {
+        this(column.chunkX(), column.chunkZ(), serializer.chunkData(column), serializer.lightData(column, hasSkylight));
     }
 
     @Override
@@ -47,9 +33,5 @@ public final class ClientboundLevelChunkWithLightPacket implements ClientboundPa
     @Override
     public NetworkEncoder<CodecAwarePacketBuffer, ClientboundLevelChunkWithLightPacket> codec() {
         return CODEC;
-    }
-
-    private void encode(final CodecAwarePacketBuffer buf) {
-        buf.writeRawBytes(payload);
     }
 }

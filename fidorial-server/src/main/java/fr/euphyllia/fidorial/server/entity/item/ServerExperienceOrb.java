@@ -535,7 +535,7 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
                     ? PositionData.DeltaVec3D.between(new PositionData.Vec3D(sentX, sentY, sentZ), currentVec)
                     : null;
             if (delta != null) {
-                sendToTrackers(new ClientboundMoveEntityPosPacket(entityId(), delta, onGround));
+                sendToTrackers(new ClientboundMoveEntityPosPacket(entityId(), onGround, delta));
                 sentX += delta.x() / 4096.0;
                 sentY += delta.y() / 4096.0;
                 sentZ += delta.z() / 4096.0;

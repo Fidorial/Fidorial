@@ -16,7 +16,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMotionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundTakeItemEntityPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackWriter;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
@@ -680,8 +680,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     private ClientboundSetEntityMetadataPacket itemMetadata() {
         final ItemStack stack = item;
         return ClientboundSetEntityMetadataPacket.of(entityId(),
-                ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_ITEM, METADATA_TYPE_SLOT,
-                        buf -> ItemStackWriter.writeSlot(buf, stack, FidorialServer.getInstance().registries().serverRegistries())));
+                ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_ITEM, METADATA_TYPE_SLOT, ItemStackNetworkCodecs.SLOT, stack));
     }
 
     private void syncItem() {
@@ -707,7 +706,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
                     ? PositionData.DeltaVec3D.between(new PositionData.Vec3D(sentX, sentY, sentZ), currentVec)
                     : null;
             if (delta != null) {
-                sendToTrackers(new ClientboundMoveEntityPosPacket(entityId(), delta, onGround));
+                sendToTrackers(new ClientboundMoveEntityPosPacket(entityId(), onGround, delta));
                 sentX += delta.x() / 4096.0;
                 sentY += delta.y() / 4096.0;
                 sentZ += delta.z() / 4096.0;

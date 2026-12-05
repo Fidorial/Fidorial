@@ -255,9 +255,9 @@ public final class PlayPacketHandler implements PlayPacketListener {
             for (final ServerPlayer other : server.players().online()) {
                 if (other == player) continue;
                 connection.send(new ClientboundPlayerInfoUpdatePacket(
-                        other.profile(), other.gameMode().id(), other.ping(), other.connection().chatSession()));
+                        other.profile(), other.connection().chatSession(), other.gameMode().id(), other.ping()));
                 other.connection().send(new ClientboundPlayerInfoUpdatePacket(
-                        player.profile(), player.gameMode().id(), player.ping(), connection.chatSession()));
+                        player.profile(), connection.chatSession(), player.gameMode().id(), player.ping()));
             }
             // Before the join event, so that the proxy knows the channels of the plugins answering it.
             connection.sendChannelList(PluginMessenger.REGISTER, server.network().messaging().channels());
@@ -373,17 +373,17 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 player.entityId(),
                 worldManager().levelData().hardcore,
                 dimensions,
-                worldId(),
+                config.general().viewDistance(),
+                config.general().viewDistance(),
+                serverWorld().gameRuleValues().getBoolean(GameRuleKeys.REDUCED_DEBUG_INFO),
+                !serverWorld().gameRuleValues().getBoolean(GameRuleKeys.IMMEDIATE_RESPAWN),
+                serverWorld().gameRuleValues().getBoolean(GameRuleKeys.LIMITED_CRAFTING),
                 dimensionType,
-                config.general().viewDistance(),
-                config.general().viewDistance(),
+                worldId(),
                 player.gameMode().id(),
                 describeGenerator(serverWorld()) instanceof ChunkGeneratorConfig.Flat,
                 config.network().onlineMode(),
-                config.network().enforceSecureChat(),
-                serverWorld().gameRuleValues().getBoolean(GameRuleKeys.REDUCED_DEBUG_INFO),
-                !serverWorld().gameRuleValues().getBoolean(GameRuleKeys.IMMEDIATE_RESPAWN),
-                serverWorld().gameRuleValues().getBoolean(GameRuleKeys.LIMITED_CRAFTING)));
+                config.network().enforceSecureChat()));
         connection.send(new ClientboundPlayerInfoUpdatePacket(
                 player.profile(), player.gameMode().id(), player.ping()));
         connection.send(player.abilitiesPacket());
@@ -668,8 +668,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
             }
 
             final SignedChatSession established = new SignedChatSession(
-                    packet.sessionId(), sessionKey, packet.publicKey(), packet.keySignature(),
-                    Instant.ofEpochMilli(packet.publicKeyExpiresAt()));
+                    packet.sessionId(), Instant.ofEpochMilli(packet.publicKeyExpiresAt()),
+                    packet.publicKey(), packet.keySignature(), sessionKey);
             connection.setChatSession(established);
             LOGGER.debug("{} established chat session {}", player.name(), packet.sessionId());
 
@@ -1456,11 +1456,11 @@ public final class PlayPacketHandler implements PlayPacketListener {
 
                     final TypedKey<DimensionTypeDefinition> dimensionType = target.generator.dimensionType().key();
                     connection.send(new ClientboundRespawnPacket(
-                            target.dimension().id(),
                             dimensionType,
+                            target.dimension().id(),
                             teleporting.gameMode().id(),
-                            ClientboundRespawnPacket.KEEP_ALL,
-                            describeGenerator(target) instanceof ChunkGeneratorConfig.Flat));
+                            describeGenerator(target) instanceof ChunkGeneratorConfig.Flat,
+                            ClientboundRespawnPacket.KEEP_ALL));
                     connection.send(teleporting.abilitiesPacket());
                     connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_WAITING_FOR_CHUNKS, 0f));
                     openChunkView(target, destChunk);
@@ -1731,11 +1731,11 @@ public final class PlayPacketHandler implements PlayPacketListener {
 
         final TypedKey<DimensionTypeDefinition> dimensionType = world.generator.dimensionType().key();
         connection.send(new ClientboundRespawnPacket(
-                world.dimension().id(),
                 dimensionType,
+                world.dimension().id(),
                 player.gameMode().id(),
-                ClientboundRespawnPacket.KEEP_NOTHING,
-                describeGenerator(world) instanceof ChunkGeneratorConfig.Flat));
+                describeGenerator(world) instanceof ChunkGeneratorConfig.Flat,
+                ClientboundRespawnPacket.KEEP_NOTHING));
         connection.send(player.abilitiesPacket());
         player.sendHealth();
         player.resendAttributeBases();

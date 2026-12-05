@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Remove_Resource_Pack
-public record ClientboundResourcePackPopPacket(Key packetName, @Nullable UUID id) implements ClientboundPacket<ClientboundResourcePackPopPacket> {
+public record ClientboundResourcePackPopPacket(@Nullable UUID id, Key packetName) implements ClientboundPacket<ClientboundResourcePackPopPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundResourcePackPopPacket> CODEC =
             NetworkEncoder.field(PrimitiveCodecs.prefixedNullable(PrimitiveCodecs.UUID), ClientboundResourcePackPopPacket::id);

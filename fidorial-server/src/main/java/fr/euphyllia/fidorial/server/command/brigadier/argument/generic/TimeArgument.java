@@ -1,6 +1,5 @@
 package fr.euphyllia.fidorial.server.command.brigadier.argument.generic;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -9,9 +8,10 @@ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.util.ExceptionFactory;
 import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.ArgumentTypeRegistrar;
-import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.NumberFlags;
+import fr.euphyllia.fidorial.server.command.brigadier.packet.registry.BoundedNumberCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.annotation.SinceMinecraft;
 
@@ -94,27 +94,11 @@ public record TimeArgument(int minimum, int maximum) implements ArgumentType<Int
 
     public static final class Info implements ArgumentTypeRegistrar<TimeArgument, Info.Spec> {
 
-        @Override
-        public void serialize(final Spec spec, final PacketBuffer buf) {
-            final boolean hasMin = spec.minimum() != Integer.MIN_VALUE;
-            final boolean hasMax = spec.maximum() != Integer.MAX_VALUE;
-            buf.writeByte(NumberFlags.create(hasMin, hasMax));
-            if (hasMin) buf.writeInt(spec.minimum());
-            if (hasMax) buf.writeInt(spec.maximum());
-        }
+        private static final NetworkCodec<PacketBuffer, Spec> CODEC = BoundedNumberCodecs.ints(Spec::minimum, Spec::maximum, Spec::new);
 
         @Override
-        public Spec deserialize(final PacketBuffer buf) {
-            final byte flags = buf.readByte();
-            final int min = NumberFlags.hasMin(flags) ? buf.readInt() : Integer.MIN_VALUE;
-            final int max = NumberFlags.hasMax(flags) ? buf.readInt() : Integer.MAX_VALUE;
-            return new Spec(min, max);
-        }
-
-        @Override
-        public void serializeJson(final Spec spec, final JsonObject json) {
-            if (spec.minimum() != Integer.MIN_VALUE) json.addProperty("min", spec.minimum());
-            if (spec.maximum() != Integer.MAX_VALUE) json.addProperty("max", spec.maximum());
+        public NetworkCodec<PacketBuffer, Spec> codec() {
+            return CODEC;
         }
 
         @Override
@@ -127,11 +111,6 @@ public record TimeArgument(int minimum, int maximum) implements ArgumentType<Int
             @Override
             public TimeArgument instantiate() {
                 return TimeArgument.time(minimum, maximum);
-            }
-
-            @Override
-            public ArgumentTypeRegistrar<TimeArgument, ?> type() {
-                return new Info();
             }
         }
     }

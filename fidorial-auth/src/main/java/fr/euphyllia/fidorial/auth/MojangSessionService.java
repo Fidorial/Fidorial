@@ -66,8 +66,8 @@ public final class MojangSessionService {
         return Optional.of(new GameProfile(
                 uuid,
                 name,
-                UUID.randomUUID(),
-                List.copyOf(props)
+                List.copyOf(props),
+                UUID.randomUUID()
         ));
     }
 }

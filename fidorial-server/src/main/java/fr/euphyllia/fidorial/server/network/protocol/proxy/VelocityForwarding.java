@@ -81,7 +81,7 @@ public class VelocityForwarding {
                 properties.add(new GameProfile.Property(name, value, sig));
             }
 
-            return new ForwardedData(address, new GameProfile(uuid, username, uuid, properties));
+            return new ForwardedData(address, new GameProfile(uuid, username, properties, uuid));
         } catch (final ForwardingException e) {
             throw e;
         } catch (final Exception e) {

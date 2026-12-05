@@ -236,16 +236,23 @@ public final class DialogCodecs {
                 Either::left);
     }
 
+    public static Dialog fromReference(final Reference<DialogDefinition> reference) {
+        return switch (reference) {
+            case final TypedKey<DialogDefinition> key -> Dialog.reference(key);
+            case final Reference.Inline<DialogDefinition> inline -> inline.value();
+        };
+    }
+
+    public static Reference<DialogDefinition> toReference(final Dialog dialog) {
+        return switch (dialog) {
+            case final DialogReference reference -> reference.key();
+            case final DialogDefinition definition -> Reference.inline(definition);
+        };
+    }
+
     private static Codec<Dialog> eitherReferenceOr(final Codec<DialogDefinition> definition) {
-        return ReferenceCodecs.reference(RegistryKey.DIALOG, definition).xmap(
-                reference -> switch (reference) {
-                    case final TypedKey<DialogDefinition> key -> Dialog.reference(key);
-                    case final Reference.Inline<DialogDefinition> inline -> inline.value();
-                },
-                dialog -> switch (dialog) {
-                    case final DialogReference reference -> reference.key();
-                    case final DialogDefinition inline -> Reference.inline(inline);
-                });
+        return ReferenceCodecs.reference(RegistryKey.DIALOG, definition)
+                .xmap(DialogCodecs::fromReference, DialogCodecs::toReference);
     }
 
     private static String actionName(final DialogAction action) {

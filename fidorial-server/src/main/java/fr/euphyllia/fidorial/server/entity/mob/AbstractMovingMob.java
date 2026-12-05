@@ -237,7 +237,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         sendToTrackers(ClientboundSetEntityMetadataPacket.of(entityId(), mobFlagsEntry()));
     }
 
-    private ClientboundSetEntityMetadataPacket.Entry mobFlagsEntry() {
+    private ClientboundSetEntityMetadataPacket.Entry<?> mobFlagsEntry() {
         return ClientboundSetEntityMetadataPacket.Entry.ofByte(MD_MOB_FLAGS, aggressive ? MOB_FLAG_AGGRESSIVE : 0);
     }
 
@@ -979,18 +979,18 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
             }
             if (rotated) {
                 sendToTrackers(new ClientboundMoveEntityPosRotPacket(
-                        entityId(), delta, new PositionData.AngleRotation(yaw, pitch), onGround));
+                        entityId(), onGround, delta, new PositionData.AngleRotation(yaw, pitch)));
                 sentYaw = yaw;
                 sentPitch = pitch;
             } else {
-                sendToTrackers(new ClientboundMoveEntityPosPacket(entityId(), delta, onGround));
+                sendToTrackers(new ClientboundMoveEntityPosPacket(entityId(), onGround, delta));
             }
 
             sentX += delta.x() / 4096.0;
             sentY += delta.y() / 4096.0;
             sentZ += delta.z() / 4096.0;
         } else if (rotated) {
-            sendToTrackers(new ClientboundMoveEntityRotPacket(entityId(), new PositionData.AngleRotation(yaw, pitch), onGround));
+            sendToTrackers(new ClientboundMoveEntityRotPacket(entityId(), onGround, new PositionData.AngleRotation(yaw, pitch)));
             sentYaw = yaw;
             sentPitch = pitch;
         }

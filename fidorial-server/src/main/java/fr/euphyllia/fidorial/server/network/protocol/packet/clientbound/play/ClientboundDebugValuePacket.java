@@ -1,27 +1,47 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play;
 
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
 import fr.euphyllia.fidorial.server.debug.DebugChannel;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
+import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.math.BlockPosition;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Function;
+
 public record ClientboundDebugValuePacket<T>(Target target, DebugChannel<T> channel, @Nullable T value) implements ClientboundPacket<ClientboundDebugValuePacket<?>> {
 
-    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDebugValuePacket<?>> CODEC = ClientboundDebugValuePacket::encode;
+    private static final NetworkEncoder<PacketBuffer, ClientboundDebugValuePacket<?>> VALUE =
+            NetworkEncoder.member(ClientboundDebugValuePacket::writeValue);
+
+    public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDebugValuePacket<?>> CODEC = NetworkEncoder
+            .field(Target.CODEC, ClientboundDebugValuePacket<?>::target)
+            .then(DebugChannel.CODEC, ClientboundDebugValuePacket<?>::channel)
+            .then(VALUE, Function.identity());
 
     public sealed interface Target {
+        NetworkEncoder<PacketBuffer, Target> CODEC = NetworkEncoder.dispatch((final Target target) -> switch (target) {
+            case final Entity _ -> Entity.CODEC;
+            case final Chunk _ -> Chunk.CODEC;
+            case final Block _ -> Block.CODEC;
+        });
 
         record Entity(int id) implements Target {
+            static final NetworkEncoder<PacketBuffer, Entity> CODEC = NetworkEncoder.field(PrimitiveCodecs.VAR_INT, Entity::id);
         }
 
-        record Chunk(int x, int z) implements Target {
+        record Chunk(int z, int x) implements Target {
+            static final NetworkEncoder<PacketBuffer, Chunk> CODEC = NetworkEncoder
+                    .field(PrimitiveCodecs.INT, Chunk::z)
+                    .then(PrimitiveCodecs.INT, Chunk::x);
         }
 
         record Block(BlockPosition pos) implements Target {
+            static final NetworkEncoder<PacketBuffer, Block> CODEC = NetworkEncoder.field(PrimitiveCodecs.BLOCK_POS, Block::pos);
         }
     }
 
@@ -41,7 +61,7 @@ public record ClientboundDebugValuePacket<T>(Target target, DebugChannel<T> chan
     }
 
     public static <T> ClientboundDebugValuePacket<T> chunk(final int chunkX, final int chunkZ, final DebugChannel<T> channel, final @Nullable T value) {
-        return new ClientboundDebugValuePacket<>(new Target.Chunk(chunkX, chunkZ), channel, value);
+        return new ClientboundDebugValuePacket<>(new Target.Chunk(chunkZ, chunkX), channel, value);
     }
 
     public static <T> ClientboundDebugValuePacket<T> block(final BlockPosition pos, final DebugChannel<T> channel, final @Nullable T value) {
@@ -62,20 +82,10 @@ public record ClientboundDebugValuePacket<T>(Target target, DebugChannel<T> chan
         return CODEC;
     }
 
-    private static <T> void encode(final CodecAwarePacketBuffer buf, final ClientboundDebugValuePacket<T> packet) {
-        switch (packet.target()) {
-            case final Target.Entity entity -> buf.writeVarInt(entity.id());
-            case final Target.Chunk chunk -> {
-                buf.writeInt(chunk.z());
-                buf.writeInt(chunk.x());
-            }
-            case final Target.Block block -> buf.writePosition(block.pos().blockX(), block.pos().blockY(), block.pos().blockZ());
-        }
-        final T value = packet.value();
-        buf.writeVarInt(packet.channel().networkId());
+    private void writeValue(final PacketBuffer buf) {
         buf.writeBoolean(value != null);
         if (value != null) {
-            packet.channel().valueCodec().write(buf, value);
+            channel.valueCodec().write(buf, value);
         }
     }
 }

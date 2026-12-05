@@ -15,7 +15,7 @@ import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Respawn
 @NeedsToBeRevisited("Sends stubs for some fields")
-public record ClientboundRespawnPacket(Key dimensionKey, TypedKey<DimensionTypeDefinition> dimensionType, int gameMode, int dataToKeep, boolean isFlat)
+public record ClientboundRespawnPacket(TypedKey<DimensionTypeDefinition> dimensionType, Key dimensionKey, int gameMode, boolean isFlat, int dataToKeep)
         implements ClientboundPacket<ClientboundRespawnPacket> {
 
     /**
@@ -46,8 +46,8 @@ public record ClientboundRespawnPacket(Key dimensionKey, TypedKey<DimensionTypeD
             .thenConstant(PrimitiveCodecs.VAR_INT, 63) // sea level
             .then(PrimitiveCodecs.UNSIGNED_BYTE, ClientboundRespawnPacket::dataToKeep);
 
-    public ClientboundRespawnPacket(final Key dimensionKey, final TypedKey<DimensionTypeDefinition> dimensionType, final int gameMode, final boolean isFlat) {
-        this(dimensionKey, dimensionType, gameMode, KEEP_NOTHING, isFlat);
+    public ClientboundRespawnPacket(final TypedKey<DimensionTypeDefinition> dimensionType, final Key dimensionKey, final int gameMode, final boolean isFlat) {
+        this(dimensionType, dimensionKey, gameMode, isFlat, KEEP_NOTHING);
     }
 
     @Override

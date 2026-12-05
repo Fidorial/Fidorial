@@ -19,17 +19,17 @@ public record ClientboundLoginPacket(
         int entityId,
         boolean isHardcore,
         Key[] dimensions,
-        Key dimensionKey,
-        TypedKey<DimensionTypeDefinition> dimensionType,
         int viewDistance,
         int simulationDistance,
+        boolean reducedDebugInfo,
+        boolean enableRespawnScreen,
+        boolean doLimitedCrafting,
+        TypedKey<DimensionTypeDefinition> dimensionType,
+        Key dimensionKey,
         int gameMode,
         boolean isFlat,
         boolean onlineMode,
-        boolean enforcesSecureChat,
-        boolean reducedDebugInfo,
-        boolean enableRespawnScreen,
-        boolean doLimitedCrafting
+        boolean enforcesSecureChat
 ) implements ClientboundPacket<ClientboundLoginPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundLoginPacket> CODEC = NetworkEncoder
