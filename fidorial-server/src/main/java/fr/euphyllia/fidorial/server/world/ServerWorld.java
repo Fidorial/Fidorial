@@ -642,8 +642,10 @@ public final class ServerWorld implements World {
      */
     private void save(final ChunkColumn chunk) throws IOException {
         final WorldScheduledTicks scheduled = ticks;
-        storage.save(dimension, chunk,
-                scheduled == null ? ChunkTicks.NONE : scheduled.ticks().pendingIn(this, chunk.chunkX(), chunk.chunkZ()));
+        final ChunkTicks pending = scheduled == null
+                ? ChunkTicks.NONE
+                : scheduled.ticks().pendingIn(this, chunk.chunkX(), chunk.chunkZ());
+        storage.save(dimension, chunk, pending);
     }
 
     public void markDirty(final int chunkX, final int chunkZ) {
