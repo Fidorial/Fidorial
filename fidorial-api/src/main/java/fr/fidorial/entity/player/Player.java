@@ -19,6 +19,8 @@ import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Attribute;
 import fr.fidorial.registry.keys.AttributeKeys;
 import fr.fidorial.world.World;
+import fr.fidorial.world.portal.PortalEngine;
+import fr.fidorial.world.portal.PortalType;
 import net.kyori.adventure.bossbar.BossBarViewer;
 import net.kyori.adventure.identity.Identified;
 import net.kyori.adventure.identity.Identity;
@@ -433,7 +435,7 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
      * {@linkplain PortalType#rollsCredits rolls them}, never again
      * afterwards. Saved with the data of the player.
      *
-     * @see ortalEngine#rollCredits
+     * @see PortalEngine#rollCredits
      * @since 0.1.0
      */
     boolean hasSeenCredits();
