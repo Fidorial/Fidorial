@@ -6,13 +6,13 @@ import fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.item.data.ItemStackData;
 import fr.euphyllia.fidorial.server.lifecycle.Quietly;
 import fr.euphyllia.fidorial.server.lifecycle.ServerModule;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundAddEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundMapItemDataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundRemoveEntitiesPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.blockentity.BlockEntity;
@@ -565,7 +565,7 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
                         invisible ? ENTITY_FLAG_INVISIBLE : 0),
                 ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_FRAME_DIRECTION, METADATA_TYPE_DIRECTION,
                         PrimitiveCodecs.VAR_INT, facing.ordinal()),
-                ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_FRAME_ITEM, METADATA_TYPE_SLOT, ItemStackNetworkCodecs.SLOT, item)));
+                ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_FRAME_ITEM, METADATA_TYPE_SLOT, ItemStackData.SLOT, item)));
         return frame;
     }
 

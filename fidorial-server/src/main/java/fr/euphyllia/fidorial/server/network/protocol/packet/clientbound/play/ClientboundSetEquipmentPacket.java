@@ -2,9 +2,9 @@ package fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play;
 
 import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkEncoder;
+import fr.euphyllia.fidorial.server.item.data.ItemStackData;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.PlayClientboundPackets;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.item.ItemStack;
@@ -69,7 +69,7 @@ public record ClientboundSetEquipmentPacket(int entityId, Map<EquipmentSlot, Ite
             }
             left--;
             buf.writeByte(left > 0 ? slot.ordinal() | MORE_FOLLOW : slot.ordinal());
-            ItemStackNetworkCodecs.SLOT.write(buf, stack);
+            ItemStackData.SLOT.write(buf, stack);
         }
     }
 }

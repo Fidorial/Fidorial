@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.player.PlayerPickupItemEventImpl;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
+import fr.euphyllia.fidorial.server.item.data.ItemStackData;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundAddEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityPositionSyncPacket;
@@ -16,7 +17,6 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMotionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundTakeItemEntityPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.ItemStackNetworkCodecs;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
@@ -681,7 +681,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     private ClientboundSetEntityMetadataPacket itemMetadata() {
         final ItemStack stack = item;
         return ClientboundSetEntityMetadataPacket.of(entityId(),
-                ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_ITEM, METADATA_TYPE_SLOT, ItemStackNetworkCodecs.SLOT, stack));
+                ClientboundSetEntityMetadataPacket.Entry.raw(METADATA_ITEM, METADATA_TYPE_SLOT, ItemStackData.SLOT, stack));
     }
 
     private void syncItem() {

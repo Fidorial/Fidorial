@@ -3,7 +3,7 @@ package fr.euphyllia.fidorial.server.codecs.container;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import fr.euphyllia.fidorial.server.codecs.item.ItemStackCodecs;
+import fr.euphyllia.fidorial.server.item.data.ItemStackData;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.DataFixerType;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.registry.DataFixersRegistry;
 import fr.fidorial.inventory.Container;
@@ -29,6 +29,8 @@ public final class ContainerCodecs {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ContainerCodecs.class);
 
+    private static final Codec<ItemStack> ITEM = ItemStackData.ITEM_STACK_FIELDS.data().codec();
+
     private ContainerCodecs() {
     }
 
@@ -37,7 +39,7 @@ public final class ContainerCodecs {
 
     private static final MapCodec<SlotEntry> SLOT_ENTRY_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.BYTE.fieldOf("Slot").forGetter(e -> (byte) e.slot()),
-            ItemStackCodecs.ITEM_CODEC.forGetter(SlotEntry::stack)
+            ItemStackData.ITEM_STACK_FIELDS.data().forGetter(SlotEntry::stack)
     ).apply(instance, (slot, stack) -> new SlotEntry(slot & 0xFF, stack)));
 
     public static <C extends Container> Codec<C> containerCodec(final Supplier<C> factory) {
@@ -95,12 +97,12 @@ public final class ContainerCodecs {
     }
 
     public static Optional<ItemStack> readItem(final BinaryTag tag) {
-        return ItemStackCodecs.ITEM_CODEC.codec().parse(BinaryTagOps.binaryTagOps(), tag)
+        return ITEM.parse(BinaryTagOps.binaryTagOps(), tag)
                 .resultOrPartial(msg -> LOGGER.warn("Dropped invalid item: {}", msg));
     }
 
     public static BinaryTag writeItem(final ItemStack stack) throws IOException {
-        return ItemStackCodecs.ITEM_CODEC.codec().encodeStart(BinaryTagOps.binaryTagOps(), stack)
+        return ITEM.encodeStart(BinaryTagOps.binaryTagOps(), stack)
                 .getOrThrow(msg -> new IOException("Failed to encode item: " + msg));
     }
 }
