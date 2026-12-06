@@ -40,17 +40,21 @@ public final class VanillaGameRules {
         final List<GameRuleDefinition> rules = new ArrayList<>(List.of(
                 ofBoolean(GameRuleKeys.ADVANCE_TIME, true, true),
                 ofBoolean(GameRuleKeys.ADVANCE_WEATHER, true, true),
+                ofBoolean(GameRuleKeys.ALLOW_ENTERING_NETHER_USING_PORTALS, true, true),
                 ofBoolean(GameRuleKeys.DROWNING_DAMAGE, true, true),
                 ofBoolean(GameRuleKeys.BLOCK_DROPS, true, true), // partial
                 ofBoolean(GameRuleKeys.FALL_DAMAGE, true, true),
                 ofBoolean(GameRuleKeys.FIRE_DAMAGE, true, true),
                 ofBoolean(GameRuleKeys.FREEZE_DAMAGE, true, true),
+                ofBoolean(GameRuleKeys.GLOBAL_SOUND_EVENTS, true, true), // read by the effects of the portal files
                 ofBoolean(GameRuleKeys.IMMEDIATE_RESPAWN, false, true),
                 ofBoolean(GameRuleKeys.KEEP_INVENTORY, false, true),
                 ofBoolean(GameRuleKeys.LAVA_SOURCE_CONVERSION, false, true),
                 ofInteger(GameRuleKeys.MAX_BLOCK_MODIFICATIONS, 32_768, 1, MAX, true),
                 ofBoolean(GameRuleKeys.MOB_GRIEFING, true, true),
                 ofBoolean(GameRuleKeys.NATURAL_HEALTH_REGENERATION, true, true),
+                ofInteger(GameRuleKeys.PLAYERS_NETHER_PORTAL_CREATIVE_DELAY, 0, 0, MAX, true),
+                ofInteger(GameRuleKeys.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY, 80, 0, MAX, true),
                 ofBoolean(GameRuleKeys.PVP, true, true),
                 ofInteger(GameRuleKeys.RANDOM_TICK_SPEED, 3, 0, MAX, true),
                 ofBoolean(GameRuleKeys.REDUCED_DEBUG_INFO, false, true),
@@ -58,7 +62,6 @@ public final class VanillaGameRules {
                 ofBoolean(GameRuleKeys.WATER_SOURCE_CONVERSION, true, true),
 
 
-                ofBoolean(GameRuleKeys.ALLOW_ENTERING_NETHER_USING_PORTALS, true, false), // no portals
                 ofBoolean(GameRuleKeys.BLOCK_EXPLOSION_DROP_DECAY, true, false), // no block loot tables yet
                 ofBoolean(GameRuleKeys.COMMAND_BLOCK_OUTPUT, true, false), // no command blocks
                 ofBoolean(GameRuleKeys.COMMAND_BLOCKS_WORK, true, false), // no command blocks
@@ -67,7 +70,6 @@ public final class VanillaGameRules {
                 ofBoolean(GameRuleKeys.ENTITY_DROPS, true, false), // no breakable non-mob entities yet
                 ofInteger(GameRuleKeys.FIRE_SPREAD_RADIUS_AROUND_PLAYER, 128, -1, MAX, false), // no fire ticks
                 ofBoolean(GameRuleKeys.FORGIVE_DEAD_PLAYERS, true, false), // no neutral mob anger
-                ofBoolean(GameRuleKeys.GLOBAL_SOUND_EVENTS, true, false), // no boss spawn sounds
                 ofBoolean(GameRuleKeys.LIMITED_CRAFTING, false, false), // no crafting
                 ofBoolean(GameRuleKeys.LOCATOR_BAR, true, false), // no waypoints
                 ofBoolean(GameRuleKeys.LOG_ADMIN_COMMANDS, true, false), // no admin broadcast
@@ -79,8 +81,6 @@ public final class VanillaGameRules {
                 ofBoolean(GameRuleKeys.MOB_DROPS, true, false), // no mob loot tables yet
                 ofBoolean(GameRuleKeys.MOB_EXPLOSION_DROP_DECAY, true, false), // no mob loot tables yet
                 ofBoolean(GameRuleKeys.PLAYER_MOVEMENT_CHECK, true, false), // no movement checks
-                ofInteger(GameRuleKeys.PLAYERS_NETHER_PORTAL_CREATIVE_DELAY, 0, 0, MAX, false), // no portals
-                ofInteger(GameRuleKeys.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY, 80, 0, MAX, false), // no portals
                 ofInteger(GameRuleKeys.PLAYERS_SLEEPING_PERCENTAGE, 100, 0, MAX, false), // no beds
                 ofBoolean(GameRuleKeys.PROJECTILES_CAN_BREAK_BLOCKS, true, false), // no projectiles
                 ofBoolean(GameRuleKeys.RAIDS, true, false), // no raids

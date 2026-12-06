@@ -1,9 +1,18 @@
 package fr.euphyllia.fidorial.server.tests;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundContainerSetContentPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundRespawnPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetHeldSlotPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundUpdateMobEffectPacket;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.player.Player;
+import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.keys.ItemKeys;
+import fr.fidorial.registry.keys.MobEffectKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.World;
@@ -36,6 +45,53 @@ public final class PlayerTests {
                 .waitUntil(() -> player.location().equals(destination),
                         "Expected player at " + destination + " in the destination world but was at " + player.location())
                 .build();
+    }
+
+    /**
+     * The respawn packet of a change of world gives the client a new player, empty: what it forgot is
+     * sent again after it, the inventory, the slot held and the effects.
+     */
+    @ScenarioTest(timeoutTicks = 60)
+    public static void crossWorldTeleportResendsWhatTheClientForgets(final ScenarioTestHelper helper) {
+        final World destinationWorld = crossWorldDestination();
+        final ServerPlayer player = (ServerPlayer) helper.summonPlayer("Remembering", Location.of(helper.world(), 0.5, 65, 0.5, 0f, 0f),
+                GameMode.SURVIVAL);
+        final Location destination = Location.of(destinationWorld, 9.5, 70, 9.5, 0f, 0f);
+        final AtomicReference<CompletableFuture<Boolean>> teleport = new AtomicReference<>();
+        helper.sequence()
+                .execute(() -> {
+                    player.inventory().set(3, ItemStack.of(ItemKeys.DIAMOND, 5));
+                    player.setSelectedSlot(3);
+                    player.addEffect(FidorialServer.getInstance().registries().effects().builder(MobEffectKeys.NIGHT_VISION)
+                            .duration(600).build());
+                    player.connection().mockRecord();
+                    teleport.set(player.teleport(destination));
+                })
+                .waitUntil(() -> teleport.get().isDone(), "Expected teleport to complete")
+                .execute(() -> {
+                    helper.assertTrue(teleport.get().join(), "Expected teleport to succeed");
+                    final List<ClientboundPacket<?>> sent = player.connection().mockRecorded();
+                    final List<ClientboundPacket<?>> after = sent.subList(Math.max(0, indexOf(sent, ClientboundRespawnPacket.class)), sent.size());
+                    helper.assertTrue(indexOf(sent, ClientboundRespawnPacket.class) >= 0, "The change of world should send a respawn packet");
+                    helper.assertTrue(after.stream().anyMatch(packet -> packet instanceof final ClientboundContainerSetContentPacket contents
+                                    && contents.windowId() == 0
+                                    && contents.slots().stream().anyMatch(stack -> stack.id().equals(ItemKeys.DIAMOND) && stack.count() == 5)),
+                            "The inventory should be sent again after the respawn packet");
+                    helper.assertTrue(after.stream().anyMatch(packet -> packet instanceof final ClientboundSetHeldSlotPacket held && held.slot() == 3),
+                            "The slot held should be sent again after the respawn packet");
+                    helper.assertTrue(after.stream().anyMatch(ClientboundUpdateMobEffectPacket.class::isInstance),
+                            "The effects should be sent again after the respawn packet");
+                })
+                .build();
+    }
+
+    private static int indexOf(final List<ClientboundPacket<?>> packets, final Class<?> type) {
+        for (int index = 0; index < packets.size(); index++) {
+            if (type.isInstance(packets.get(index))) {
+                return index;
+            }
+        }
+        return -1;
     }
 
     @ScenarioTest(timeoutTicks = 20)

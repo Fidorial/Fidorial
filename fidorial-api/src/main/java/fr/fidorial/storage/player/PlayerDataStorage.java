@@ -10,8 +10,8 @@ import java.io.IOException;
 import java.util.UUID;
 
 /**
- * Persistence backend for the game mode, abilities, respawn point, last position and experience of
- * players.
+ * Persistence backend for the game mode, abilities, respawn point, last position, experience and credits
+ * of players.
  *
  * <p>The server registers a default implementation as a {@linkplain ServiceRegistry
  * service}; plugins may replace it, for instance to store players in a database.</p>
@@ -60,6 +60,7 @@ public interface PlayerDataStorage {
      * @param respawnLocation the position the player respawns at, or {@code null} for the world spawn
      * @param lastLocation    the position the player was last at, or {@code null} if never saved
      * @param experience      the experience of the player
+     * @param seenCredits     whether the player watched the credits
      * @since 0.1.0
      */
     record PlayerData(
@@ -67,7 +68,8 @@ public interface PlayerDataStorage {
             PlayerAbilities abilities,
             @Nullable Location respawnLocation,
             @Nullable Location lastLocation,
-            Experience experience
+            Experience experience,
+            boolean seenCredits
     ) {
     }
 

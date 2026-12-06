@@ -320,6 +320,14 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
         return !isDead() && !isRemoved();
     }
 
+    /**
+     * {@return {@code true} if a portal may take this entity}: a living entity must be alive
+     */
+    @Override
+    public boolean canUsePortal() {
+        return isAlive();
+    }
+
     public final boolean isDying() {
         return deathTicks.get() >= 0;
     }

@@ -19,4 +19,12 @@ public final class EnderDragon extends AbstractMob implements Category.Monster {
     public boolean isFireImmune() {
         return true;
     }
+
+    /**
+     * {@return {@code false}}: the dragon never goes through a portal
+     */
+    @Override
+    public boolean canUsePortal() {
+        return false;
+    }
 }

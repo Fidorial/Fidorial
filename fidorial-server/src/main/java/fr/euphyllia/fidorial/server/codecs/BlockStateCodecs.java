@@ -107,6 +107,19 @@ public final class BlockStateCodecs {
     }
 
     /**
+     * {@return {@code true} if a state has every value named, by property name}: a property unknown to
+     * its block never matches
+     */
+    public static boolean holds(final BlockData data, final Map<String, String> names) {
+        for (final Map.Entry<String, String> entry : names.entrySet()) {
+            if (!entry.getValue().equals(valueName(data, entry.getKey()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Like vanilla, a property unknown to the block or given a value it lacks keeps its current value.
      */
     public static BlockData withNames(final BlockData data, final Map<String, String> names) {

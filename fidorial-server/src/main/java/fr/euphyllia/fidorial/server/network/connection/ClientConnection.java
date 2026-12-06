@@ -175,6 +175,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
      */
     private final Queue<QueuedPacket> outbound = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean outboundScheduled = new AtomicBoolean();
+    /**
+     * The packets sent to a mock connection while it keeps them; used by scenario tests.
+     */
+    private volatile @Nullable Queue<ClientboundPacket<?>> mockRecorded;
 
     public ClientConnection(final FidorialServer server) {
         this.server = server;
@@ -328,7 +332,14 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     }
 
     private @Nullable ChannelFuture write(final ClientboundPacket<?> packet, final boolean bypassRejection, final boolean flush) {
-        if (!isActive() || state == ConnectionState.MOCK_PLAY) {
+        if (state == ConnectionState.MOCK_PLAY) {
+            final Queue<ClientboundPacket<?>> recording = mockRecorded;
+            if (recording != null) {
+                recording.add(packet);
+            }
+            return null;
+        }
+        if (!isActive()) {
             return null;
         }
 
@@ -574,7 +585,8 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
                                 new PlayerDataStorage.Experience(
                                         disconnecting.experienceLevel(),
                                         disconnecting.experienceProgress(),
-                                        disconnecting.totalExperience())));
+                                        disconnecting.totalExperience()),
+                                disconnecting.hasSeenCredits()));
                 LOGGER.debug("Inventory + Ender Chest and data for {} saved", disconnecting.name());
             } catch (final Exception e) {
                 LOGGER.error("Unable to save inventory for {}", disconnecting.name(), e);
@@ -741,6 +753,24 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             play.openChunkView((ServerWorld) player.world(), player.chunk());
             server.events().post(new PlayerJoinEvent(player));
         }
+    }
+
+    /**
+     * Starts keeping the packets sent to the mock connection, forgetting those kept before; used by
+     * scenario tests
+     */
+    public void mockRecord() {
+        Preconditions.checkState(state == ConnectionState.MOCK_PLAY, "Only a mock connection keeps the packets sent to it");
+        mockRecorded = new ConcurrentLinkedQueue<>();
+    }
+
+    /**
+     * The packets sent to the mock connection since it started keeping them; used by scenario tests
+     * @return the packets, in the order they were sent
+     */
+    public List<ClientboundPacket<?>> mockRecorded() {
+        final Queue<ClientboundPacket<?>> recorded = mockRecorded;
+        return recorded == null ? List.of() : List.copyOf(recorded);
     }
 
     public void mockDisconnect() {

@@ -58,6 +58,8 @@ public class NbtPlayerDataStorage implements PlayerDataStorage {
     private static final String XP_PROGRESS = "XpP";
     private static final String XP_TOTAL = "XpTotal";
 
+    private static final String SEEN_CREDITS = "seenCredits";
+
     private final Path dataDir;
     private final boolean gzip;
 
@@ -93,7 +95,7 @@ public class NbtPlayerDataStorage implements PlayerDataStorage {
         if (!Files.isRegularFile(file)) {
             return new PlayerData(defaultGameMode, ServerPlayer.withGameModeDefaults(defaultGameMode, PlayerAbilities.DEFAULT), null, null, new Experience(
                     0, 0, 0
-            ));
+            ), false);
         }
 
         final CompoundBinaryTag root = DataFixersRegistry.update(DataFixerType.PLAYER, tryReadNamed(file), false);
@@ -154,7 +156,8 @@ public class NbtPlayerDataStorage implements PlayerDataStorage {
                 Math.clamp(root.getFloat(XP_PROGRESS, 0f), 0f, 1f),
                 Math.max(0, root.getInt(XP_TOTAL, 0)));
 
-        return new PlayerData(resolvedMode, abilities, respawnLocation, location, experience);
+        return new PlayerData(resolvedMode, abilities, respawnLocation, location, experience,
+                root.getBoolean(SEEN_CREDITS, false));
     }
 
     private CompoundBinaryTag tryReadNamed(final Path file) throws IOException {
@@ -175,6 +178,7 @@ public class NbtPlayerDataStorage implements PlayerDataStorage {
         root.putInt(XP_LEVEL, data.experience().level());
         root.putFloat(XP_PROGRESS, data.experience().progress());
         root.putInt(XP_TOTAL, data.experience().total());
+        root.putBoolean(SEEN_CREDITS, data.seenCredits());
 
         final Location respawnLocation = data.respawnLocation();
         if (respawnLocation != null) {

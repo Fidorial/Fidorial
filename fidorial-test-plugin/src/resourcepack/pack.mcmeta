@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Fidorial TestPlugin: the Aether portal",
+    "min_format": 104,
+    "max_format": 104
+  }
+}

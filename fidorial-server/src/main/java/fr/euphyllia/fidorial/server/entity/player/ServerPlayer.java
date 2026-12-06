@@ -155,6 +155,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private static final double SNEAKING_EYE_HEIGHT = 1.27;
     private static final double HALF_WIDTH = 0.3;
     private static final double HEIGHT = 1.8;
+    private static final double SNEAKING_HEIGHT = 1.5;
     private static final int VOID_MARGIN = 64;
     /** A player takes one orb every other tick. */
     private static final int TAKE_EXPERIENCE_DELAY_TICKS = 2;
@@ -195,6 +196,11 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private volatile boolean sneaking;
     private volatile boolean falling;
     private volatile boolean awaitingRespawn;
+    private volatile boolean seenCredits;
+    /**
+     * Whether the credits roll for this player: they stay out of the game meanwhile.
+     */
+    private volatile boolean watchingCredits;
     private volatile AtomicInteger experienceLevel = new AtomicInteger(0);
     private volatile AtomicReference<Float> experienceProgress = new AtomicReference<>(0.0f);
     private volatile AtomicInteger totalExperience = new AtomicInteger(0);
@@ -555,6 +561,28 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         this.sneaking = sneaking;
     }
 
+    /**
+     * {@return {@code true} if a portal may take this player}: alive, not waiting to respawn and not
+     * watching the credits; a spectator goes through portal blocks without touching them
+     */
+    @Override
+    public boolean canUsePortal() {
+        return super.canUsePortal() && !awaitingRespawn && !watchingCredits && gameMode != GameMode.SPECTATOR;
+    }
+
+    @Override
+    public double hitboxWidth() {
+        return HALF_WIDTH * 2.0;
+    }
+
+    /**
+     * {@return the height of this player}, lower while they sneak
+     */
+    @Override
+    public double hitboxHeight() {
+        return sneaking ? SNEAKING_HEIGHT : HEIGHT;
+    }
+
     public double fallDistance() {
         return fallDistance;
     }
@@ -613,6 +641,31 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     public void setAwaitingRespawn(final boolean awaitingRespawn) {
         this.awaitingRespawn = awaitingRespawn;
+    }
+
+    @Override
+    public boolean hasSeenCredits() {
+        return seenCredits;
+    }
+
+    @Override
+    public void setSeenCredits(final boolean seen) {
+        this.seenCredits = seen;
+    }
+
+    @Override
+    public boolean isWatchingCredits() {
+        return watchingCredits;
+    }
+
+    /**
+     * Starts or ends the credits of this player: while they roll, the player stays out of the game,
+     * neither ticking nor hurt.
+     *
+     * @param watching {@code true} once the credits roll, {@code false} once they are closed
+     */
+    public void setWatchingCredits(final boolean watching) {
+        this.watchingCredits = watching;
     }
 
     @Override
@@ -936,6 +989,24 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         experienceDirty = true;
     }
 
+    /**
+     * Vanilla's {@code sendAllPlayerInfo} and {@code sendActivePlayerEffects}: a respawn packet, sent
+     * for a death or for a change of world, gives the client a new player, which keeps none of the
+     * inventory, the slot held, the experience or the effects of the old one; they are sent again. A
+     * window still open on this side is closed, the client having none any more.
+     */
+    public void resendAfterRespawn() {
+        if (containerMenu != inventoryMenu) {
+            doCloseContainer();
+        }
+        inventoryMenu.sendAllDataToRemote();
+        connection.send(new ClientboundSetHeldSlotPacket(selectedSlot));
+        resendExperience();
+        for (final MobEffectInstance effect : activeEffects()) {
+            sendEffect(effect);
+        }
+    }
+
     public void resetOnRespawn() {
         setHealth(maxHealth());
         setAbsorptionAmount(0f);
@@ -955,6 +1026,10 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     protected void onEffectUpdated(final MobEffectInstance effect) {
+        sendEffect(effect);
+    }
+
+    private void sendEffect(final MobEffectInstance effect) {
         final int id = effectNetworkId(effect);
         if (id >= 0) {
             connection.send(ClientboundUpdateMobEffectPacket.of(entityId(), id, effect));
@@ -1001,7 +1076,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
             ticksSinceLastAttack.incrementAndGet();
         }
         syncEquipment();
-        if (isDead() || awaitingRespawn) {
+        if (isDead() || awaitingRespawn || watchingCredits) {
             if (itemUse.isUsing()) {
                 itemUse.stop();
             }

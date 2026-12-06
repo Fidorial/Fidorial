@@ -651,7 +651,7 @@ public final class CombatEngine implements CombatService {
             return false;
         }
         if (victim instanceof final ServerPlayer player
-                && (player.isAwaitingRespawn()
+                && (player.isAwaitingRespawn() || player.isWatchingCredits()
                 || (player.isInvulnerableToDamage() && !source.is(DamageTypeTagKeys.BYPASSES_INVULNERABILITY)))) {
             return false;
         }

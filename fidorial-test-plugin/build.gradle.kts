@@ -42,3 +42,18 @@ val deployToRun =
             destination.resolve("TestPlugin.jar").delete()
         }
     }
+
+val resourcePack =
+    tasks.register<Zip>("resourcePack") {
+        group = "build"
+        description = "Packs the resources the portals of the test plugin are drawn with"
+        from(layout.projectDirectory.dir("src/resourcepack"))
+        archiveFileName.set("TestPlugin-resources.zip")
+        destinationDirectory.set(layout.buildDirectory.dir("resourcepack"))
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+
+tasks.assemble {
+    dependsOn(resourcePack)
+}

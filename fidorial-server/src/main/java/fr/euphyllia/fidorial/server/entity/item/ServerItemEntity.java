@@ -500,7 +500,8 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
                 return false;
             }
         }
-        return true;
+        // an item falls into a portal block, whatever its shape, to go through it
+        return !FidorialServer.isInitialized() || FidorialServer.getInstance().registries().portals().typeOf(state) == null;
     }
 
     private boolean burnsIn(final BlockState state) {

@@ -428,6 +428,35 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
     boolean isAwaitingRespawn();
 
     /**
+     * {@return {@code true} once this player watched the credits}: they roll the first time the
+     * player steps into a portal whose type
+     * {@linkplain PortalType#rollsCredits rolls them}, never again
+     * afterwards. Saved with the data of the player.
+     *
+     * @see ortalEngine#rollCredits
+     * @since 0.1.0
+     */
+    boolean hasSeenCredits();
+
+    /**
+     * Marks this player as having watched the credits, or not: a player who has not rolls them the
+     * next time they step into a portal whose type rolls them.
+     *
+     * @param seen {@code true} to keep the credits from rolling for this player
+     * @since 0.1.0
+     */
+    void setSeenCredits(boolean seen);
+
+    /**
+     * {@return {@code true} while the credits roll for this player}: they stay where they are, out of
+     * reach, until their client closes the credits and they go through the portal they stepped
+     * into
+     *
+     * @since 0.1.0
+     */
+    boolean isWatchingCredits();
+
+    /**
      * Respawns this player, exactly as if they had clicked the button on the death screen.
      *
      * <p>The respawn is queued on the region owning the player and happens on the next tick, so it

@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.entity;
 
+import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
@@ -8,8 +9,10 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.portal.PortalProgress;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.EntityType;
+import fr.fidorial.entity.mob.Mob;
 import fr.fidorial.math.Location;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
@@ -33,6 +36,12 @@ public abstract class AbstractEntity implements Entity {
     private final AtomicBoolean removed = new AtomicBoolean(false);
     private UUID uuid;
     private volatile Location location;
+    private volatile int portalCooldown;
+    /**
+     * What the built-in portal engine keeps of this entity going through a portal, {@code null}
+     * while it stands in none; only touched by the thread owning the entity.
+     */
+    private @Nullable PortalProgress portalProgress;
 
     private final EntityTaskQueue tasks = new EntityTaskQueue(this);
 
@@ -218,6 +227,59 @@ public abstract class AbstractEntity implements Entity {
                 location.yaw(),
                 false));
         server().entities().tracker().update(this, server().players().online());
+    }
+
+    @Override
+    public final int portalCooldown() {
+        return portalCooldown;
+    }
+
+    @Override
+    public final void setPortalCooldown(final int ticks) {
+        Preconditions.checkArgument(ticks >= 0, "The portal cooldown of an entity must not be negative, got %s", ticks);
+        this.portalCooldown = ticks;
+    }
+
+    /**
+     * {@return what the built-in portal engine keeps of this entity going through a portal},
+     * {@code null} while it stands in none
+     */
+    public final @Nullable PortalProgress portalProgress() {
+        return portalProgress;
+    }
+
+    /**
+     * Keeps what the built-in portal engine follows of this entity going through a portal. Called by
+     * the thread owning the entity.
+     *
+     * @param progress the state, {@code null} once the entity is done with portals
+     */
+    public final void setPortalProgress(final @Nullable PortalProgress progress) {
+        this.portalProgress = progress;
+    }
+
+    /**
+     * {@return {@code true} if a portal may take this entity}: one that is still there; a living
+     * entity must be alive
+     */
+    public boolean canUsePortal() {
+        return !isRemoved();
+    }
+
+    /**
+     * {@return the width of the hitbox of this entity, in blocks}: that of its type, or that of the
+     * mob as it is now, a baby being smaller
+     */
+    public double hitboxWidth() {
+        return this instanceof final Mob mob ? mob.width() : type.width();
+    }
+
+    /**
+     * {@return the height of the hitbox of this entity, in blocks}: that of its type, or that of the
+     * mob as it is now, a baby being smaller
+     */
+    public double hitboxHeight() {
+        return this instanceof final Mob mob ? mob.height() : type.height();
     }
 
     @Override
