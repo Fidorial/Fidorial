@@ -23,6 +23,8 @@ import fr.euphyllia.fidorial.server.world.farming.FidorialFarmingRegistry;
 import fr.euphyllia.fidorial.server.world.fluid.BubbleColumnBlock;
 import fr.euphyllia.fidorial.server.world.fluid.FluidBlock;
 import fr.euphyllia.fidorial.server.world.loot.BlockLootTables;
+import fr.euphyllia.fidorial.server.world.portal.BuiltinPortals;
+import fr.euphyllia.fidorial.server.world.portal.FidorialPortalRegistry;
 import fr.euphyllia.fidorial.server.world.redstone.FidorialRedstoneRegistry;
 import fr.fidorial.entity.mob.MobRegistry;
 import fr.fidorial.permission.PermissionRegistry;
@@ -43,7 +45,7 @@ import java.nio.file.Path;
 /**
  * Game data: the registries, filled with the vanilla data as soon as the module is built so that
  * commands can use them, then with the data packs on load; and the content defined in code: blocks,
- * items, mobs, effects, permissions, recipes, redstone and farming behaviours and translations.
+ * items, mobs, effects, permissions, recipes, redstone, farming behaviours, portals and translations.
  *
  * <p>This is the server's implementation of the {@link GameRegistries} API.</p>
  */
@@ -66,6 +68,7 @@ public final class RegistryModule implements ServerModule, GameRegistries {
             new FidorialRecipeRegistry((tag, item) -> registries.registry(RegistryKey.ITEM).isTagged(item, tag));
     private final FidorialRedstoneRegistry redstone = new FidorialRedstoneRegistry();
     private final FidorialFarmingRegistry farming = new FidorialFarmingRegistry();
+    private final FidorialPortalRegistry portals = new FidorialPortalRegistry(registries);
     private volatile DatapackContents datapacks = DatapackContents.empty();
 
     /**
@@ -90,6 +93,7 @@ public final class RegistryModule implements ServerModule, GameRegistries {
     @Override
     public void load() {
         bootstrapFarming();
+        BuiltinPortals.register(portals);
         translations.load();
 
         try {
@@ -152,6 +156,7 @@ public final class RegistryModule implements ServerModule, GameRegistries {
         recipes.unregisterAll(plugin);
         redstone.detachAll(plugin);
         farming.detachAll(plugin);
+        portals.unregisterAll(plugin);
     }
 
     @Override
@@ -213,6 +218,11 @@ public final class RegistryModule implements ServerModule, GameRegistries {
     @Override
     public FidorialFarmingRegistry farming() {
         return farming;
+    }
+
+    @Override
+    public FidorialPortalRegistry portals() {
+        return portals;
     }
 
     @Override

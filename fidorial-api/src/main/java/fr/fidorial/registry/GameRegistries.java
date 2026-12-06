@@ -12,6 +12,8 @@ import fr.fidorial.world.farming.FarmingBehaviour;
 import fr.fidorial.world.farming.FarmingRegistry;
 import fr.fidorial.world.generation.GeneratedChunk;
 import fr.fidorial.world.generation.WorldGenerator;
+import fr.fidorial.world.portal.PortalRegistry;
+import fr.fidorial.world.portal.PortalType;
 import fr.fidorial.world.redstone.RedstoneBehaviour;
 import fr.fidorial.world.redstone.RedstoneRegistry;
 import org.jetbrains.annotations.Contract;
@@ -148,6 +150,18 @@ public interface GameRegistries {
      */
     @Contract(pure = true)
     FarmingRegistry farming();
+
+    /**
+     * Gets the server-wide portal registry.
+     *
+     * <p>Where the {@linkplain PortalType kinds of portals} in effect are: those the data packs
+     * define, and those plugins {@linkplain PortalRegistry#register register}.</p>
+     *
+     * @return the portal registry
+     * @since 0.1.0
+     */
+    @Contract(pure = true)
+    PortalRegistry portals();
 
     /**
      * Gets the server-wide permission registry.

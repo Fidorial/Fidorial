@@ -33,9 +33,12 @@ import fr.euphyllia.fidorial.server.world.light.FloodFillLightEngine;
 import fr.euphyllia.fidorial.server.world.light.LightAccess;
 import fr.euphyllia.fidorial.server.world.light.LightEngine;
 import fr.euphyllia.fidorial.server.world.light.WorldLightManager;
+import fr.euphyllia.fidorial.server.world.portal.PortalIndex;
+import fr.euphyllia.fidorial.server.world.portal.PortalPois;
 import fr.euphyllia.fidorial.server.world.storage.ChunkStorage;
 import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.euphyllia.fidorial.server.world.storage.EntityRegionStorage;
+import fr.euphyllia.fidorial.server.world.storage.PoiRegionStorage;
 import fr.euphyllia.fidorial.server.world.tick.ChunkTicks;
 import fr.euphyllia.fidorial.server.world.tick.ScheduledTickEngine;
 import fr.euphyllia.fidorial.server.world.tick.WorldScheduledTicks;
@@ -86,12 +89,14 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 public final class ServerWorld implements World {
 
@@ -120,6 +125,7 @@ public final class ServerWorld implements World {
     private final ForcedChunks forcedChunks;
     private final GameRuleOverrides gameRuleValues;
     private final WorldWeather weather;
+    private final PortalIndex portalIndex;
     private volatile WorldConfiguration configuration;
     private final WorldPaths paths;
     // how far past the chunks a player sees the generator keeps what it prepared: two chunks of decorations, and
@@ -148,6 +154,8 @@ public final class ServerWorld implements World {
             final long seed,
             final ChunkStorage storage,
             final EntityRegionStorage entityStorage,
+            final PoiRegionStorage poiStorage,
+            final Supplier<PortalPois> portalPois,
             final AnvilEntitySerializer entitySerializer,
             final ChunkGenerator generator,
             final BlockStateRegistry blockStates,
@@ -176,6 +184,7 @@ public final class ServerWorld implements World {
         this.forcedChunks = new ForcedChunks(dimension.id(), scheduler);
         this.gameRuleValues = new GameRuleOverrides(dimension.id(), baseGameRules);
         this.weather = new WorldWeather(dimension.id(), weatherState, dimensionType.hasSkylight());
+        this.portalIndex = new PortalIndex(dimension, poiStorage, portalPois);
     }
 
     public void setEntityBridge(final IntSupplier entityIdSupplier, final EntitySpawnBridge entityBridge) {
@@ -434,6 +443,7 @@ public final class ServerWorld implements World {
         // the region around takes the chunk in before anything can find it loaded, and unload it
         scheduler.addChunk(key(), chunkX, chunkZ);
         loaded.put(key, column);
+        portalIndex.chunkLoaded(column);
         ensureEntitiesLoaded(chunkX, chunkZ);
         ensureLight(column, chunkX, chunkZ);
         final ChunkLoadListener listener = chunkLoadListener;
@@ -478,6 +488,21 @@ public final class ServerWorld implements World {
 
     public GameRuleOverrides gameRuleValues() {
         return gameRuleValues;
+    }
+
+    /**
+     * {@return where the portal blocks of this world are}
+     */
+    public PortalIndex portalIndex() {
+        return portalIndex;
+    }
+
+    /**
+     * Writes the portal blocks that changed since the last save, and forgets those of the chunks no
+     * longer loaded.
+     */
+    public void savePortals() {
+        portalIndex.save(loaded::containsKey);
     }
 
     @Override
@@ -675,6 +700,13 @@ public final class ServerWorld implements World {
             column.setBlock(x & 15, y, z & 15, state, null);
         }
         markDirty(x >> 4, z >> 4);
+        final PortalPois pois = portalIndex.pois();
+        if (!pois.isEmpty()) {
+            final String poi = pois.of(state);
+            if (!Objects.equals(pois.of(previous), poi)) {
+                portalIndex.blockChanged(x, y, z, poi);
+            }
+        }
         final TypedKey<BlockEntityType> placed = state.blockEntityType();
         final BlockEntityListener listener = blockEntityListener;
         if (placed != null && listener != null && !previous.name().equals(state.name())) {

@@ -17,6 +17,7 @@ import fr.euphyllia.fidorial.testplugin.enchantment.TestEnchantments;
 import fr.euphyllia.fidorial.testplugin.farming.TestFarming;
 import fr.euphyllia.fidorial.testplugin.mob.BullMobs;
 import fr.euphyllia.fidorial.testplugin.mob.CompanionMobs;
+import fr.euphyllia.fidorial.testplugin.portal.TestPortals;
 import fr.euphyllia.fidorial.testplugin.pregen.PregenTask;
 import fr.euphyllia.fidorial.testplugin.recipe.TestRecipes;
 import fr.euphyllia.fidorial.testplugin.terrain.TestBiomes;
@@ -60,11 +61,19 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jspecify.annotations.Nullable;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class TestPlugin implements Plugin {
+
+    /**
+     * The system property giving where the resource pack drawing the portals of the plugin is
+     * hosted, once built by {@code ./gradlew :fidorial-test-plugin:resourcePack}: pushed to the
+     * players joining with the other pack when set.
+     */
+    public static final String PORTAL_PACK_PROPERTY = "fidorial.test.resource-pack";
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
@@ -75,7 +84,7 @@ public final class TestPlugin implements Plugin {
     public @Nullable Server server;
     private @Nullable PluginContext context;
     private volatile @Nullable PregenTask task;
-    private @Nullable ResourcePackRequest resourcePackRequest;
+    private volatile @Nullable ResourcePackRequest resourcePackRequest;
     private boolean forceDisablePlugin = false;
 
     public PregenTask getTask() {
@@ -137,6 +146,7 @@ public final class TestPlugin implements Plugin {
         registerCommands();
         TestRecipes.register(server.registries().recipes(), this, logger);
         TestFarming.register(server.registries().farming(), context.events(), this, logger);
+        TestPortals.register(server.registries().portals(), context, this, logger);
         TestPluginTranslations.register(context);
         createResourcePack();
 
@@ -160,6 +170,7 @@ public final class TestPlugin implements Plugin {
         TestEnchantments.unregisterAll(server.registries(), this);
         TestRecipes.unregisterAll(server.registries().recipes(), this);
         TestFarming.unregisterAll(server.registries().farming(), this);
+        TestPortals.unregisterAll(server.registries().portals(), this);
         TestPluginTranslations.unregister();
     }
 
@@ -173,8 +184,30 @@ public final class TestPlugin implements Plugin {
                 URI.create("https://download.mc-packs.net/pack/afcc460c660db5a960e987a23f8f7257177620b3.zip"),
                 "afcc460c660db5a960e987a23f8f7257177620b3");
 
-        this.resourcePackRequest = ResourcePackRequest.resourcePackRequest()
-                .packs(pack)
+        this.resourcePackRequest = resourcePackRequest(pack);
+
+        final String portalPack = System.getProperty(PORTAL_PACK_PROPERTY);
+        if (portalPack == null || portalPack.isBlank()) {
+            return;
+        }
+        // its hash is worked out once downloaded: the players joining before get the other pack alone
+        ResourcePackInfo.resourcePackInfo()
+                .id(UUID.fromString("5f1b9a3e-7c2d-4e8a-9b6f-ae7e4e2c0d31"))
+                .uri(URI.create(portalPack))
+                .computeHashAndBuild()
+                .thenAccept(portals -> {
+                    this.resourcePackRequest = resourcePackRequest(pack, portals);
+                    logger.info("[TestPlugin] The portal resource pack {} is pushed to the players joining", portalPack);
+                })
+                .exceptionally(failure -> {
+                    logger.warn("[TestPlugin] The portal resource pack {} could not be read", portalPack, failure);
+                    return null;
+                });
+    }
+
+    private static ResourcePackRequest resourcePackRequest(final ResourcePackInfo... packs) {
+        return ResourcePackRequest.resourcePackRequest()
+                .packs(List.of(packs))
                 .required(false)
                 .prompt(MiniMessage.miniMessage().deserialize(
                         "<gradient:blue:white:red>[TestPlugin] Try out our custom post-effect resource pack!</gradient>"))
@@ -232,8 +265,9 @@ public final class TestPlugin implements Plugin {
 
             final var chatType = TestChatTypes.ARRIVAL.bind(player.displayName());
             server.players().online().forEach(viewer -> viewer.sendMessage(Component.text("Hi!"), chatType));
-            if (resourcePackRequest != null) {
-                player.sendResourcePacks(resourcePackRequest);
+            final ResourcePackRequest packs = resourcePackRequest;
+            if (packs != null) {
+                player.sendResourcePacks(packs);
             }
 //            final int totalExp = player.totalExperience();
 //            player.giveExperience(totalExp + 1);

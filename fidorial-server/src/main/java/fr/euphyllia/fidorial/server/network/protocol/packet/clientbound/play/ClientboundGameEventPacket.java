@@ -14,6 +14,7 @@ public record ClientboundGameEventPacket(int event, float value) implements Clie
     public static final int END_RAINING = 1;
     public static final int BEGIN_RAINING = 2;
     public static final int CHANGE_GAME_MODE = 3;
+    public static final int WIN_GAME = 4;
     public static final int RAIN_LEVEL_CHANGE = 7;
     public static final int THUNDER_LEVEL_CHANGE = 8;
     public static final int IMMEDIATE_RESPAWN = 11;

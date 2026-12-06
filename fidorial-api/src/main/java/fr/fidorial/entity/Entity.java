@@ -5,6 +5,7 @@ import fr.fidorial.math.Location;
 import fr.fidorial.scheduler.SchedulerSource;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
+import fr.fidorial.world.portal.PortalType;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -129,5 +130,37 @@ public interface Entity extends HoverEventSource<HoverEvent.ShowEntity>, Sound.E
      */
     default CompletableFuture<Boolean> teleport(final Entity target) {
         return teleport(target.location());
+    }
+
+    /**
+     * {@return how many game ticks this entity still waits before a portal takes it}
+     *
+     * <p>An entity coming out of a portal waits the {@linkplain PortalType#cooldown(Entity) cooldown}
+     * of its type, and standing in a portal while it waits starts it over: it only travels again once
+     * it stepped out of the portal long enough. Saved with the entities of a chunk; a player joining
+     * waits none.</p>
+     *
+     * @since 0.1.0
+     */
+    int portalCooldown();
+
+    /**
+     * Sets how many game ticks this entity waits before a portal takes it. Change it from the thread
+     * owning the entity.
+     *
+     * @param ticks the cooldown, {@code 0} to let portals take it right away
+     * @throws IllegalArgumentException if {@code ticks} is negative
+     * @since 0.1.0
+     */
+    void setPortalCooldown(int ticks);
+
+    /**
+     * {@return {@code true} while this entity waits its {@linkplain #portalCooldown() portal
+     * cooldown}}
+     *
+     * @since 0.1.0
+     */
+    default boolean isOnPortalCooldown() {
+        return portalCooldown() > 0;
     }
 }

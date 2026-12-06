@@ -44,6 +44,11 @@ public class AnvilEntitySerializer {
      */
     private static final short UNLIMITED_ITEM_AGE = Short.MIN_VALUE;
 
+    /**
+     * How many game ticks the entity still waits before a portal takes it.
+     */
+    private static final String PORTAL_COOLDOWN = "PortalCooldown";
+
     private final int dataVersion;
 
     public AnvilEntitySerializer() {
@@ -196,6 +201,7 @@ public class AnvilEntitySerializer {
         c.putFloat("FallDistance", 0f);
         c.putShort("Fire", (short) -20);
         c.putShort("Air", (short) 300);
+        c.putInt(PORTAL_COOLDOWN, entity.portalCooldown());
 
         if (entity instanceof final LivingEntity living) {
             c.putFloat("Health", living.health());
@@ -253,13 +259,22 @@ public class AnvilEntitySerializer {
         final float pitch = floatAt(rot, 1);
         final Location location = Location.of(world, x, y, z, yaw, pitch);
 
+        final AbstractEntity entity;
         if (type == EntityTypes.ITEM) {
-            return readItemEntity(c, location, idAllocator);
+            entity = readItemEntity(c, location, idAllocator);
+        } else if (type == EntityTypes.EXPERIENCE_ORB) {
+            entity = readExperienceOrb(c, location, idAllocator);
+        } else {
+            entity = readMob(c, type, location, idAllocator);
         }
-        if (type == EntityTypes.EXPERIENCE_ORB) {
-            return readExperienceOrb(c, location, idAllocator);
+        if (entity != null) {
+            entity.setPortalCooldown(Math.max(0, c.getInt(PORTAL_COOLDOWN, 0)));
         }
+        return entity;
+    }
 
+    private static AbstractMob readMob(final CompoundBinaryTag c, final EntityType type, final Location location,
+                                       final IntSupplier idAllocator) {
         final AbstractMob mob = MobFactories.create(type, idAllocator.getAsInt(), location);
 
         final int[] uuid = c.getIntArray("UUID");

@@ -15,10 +15,12 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
 import fr.euphyllia.fidorial.server.world.gamerule.GameRuleOverrides;
 import fr.euphyllia.fidorial.server.world.generation.NoiseWorldGenerator;
+import fr.euphyllia.fidorial.server.world.portal.PortalPois;
 import fr.euphyllia.fidorial.server.world.storage.ChunkStorage;
 import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.euphyllia.fidorial.server.world.storage.EntityRegionStorage;
 import fr.euphyllia.fidorial.server.world.storage.LevelData;
+import fr.euphyllia.fidorial.server.world.storage.PoiRegionStorage;
 import fr.euphyllia.fidorial.server.world.storage.RegionRecompressor;
 import fr.euphyllia.fidorial.server.world.storage.WorldPathsImpl;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.WorldFileFixer;
@@ -50,6 +52,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 public final class ServerWorldManager implements AutoCloseable {
 
@@ -61,11 +64,13 @@ public final class ServerWorldManager implements AutoCloseable {
     private final LevelData levelData;
     private final ChunkStorage storage;
     private final EntityRegionStorage entityStorage;
+    private final PoiRegionStorage poiStorage;
     private final AnvilEntitySerializer entitySerializer;
     private final ThreadedRegionRegionizer scheduler;
     private final Map<Key, ServerWorld> worlds = new ConcurrentHashMap<>();
     private volatile @Nullable LightUpdateDispatcher lightDispatcher;
     private volatile ServerWorld.@Nullable ChunkLoadListener chunkLoadListener;
+    private volatile Supplier<PortalPois> portalPois = () -> PortalPois.NONE;
     private volatile ServerWorld.@Nullable BlockEntityListener blockEntityListener;
     private volatile @Nullable ScheduledTickEngine ticks;
     private final BlockStateRegistry blockStates;
@@ -83,6 +88,7 @@ public final class ServerWorldManager implements AutoCloseable {
             final LevelData levelData,
             final ChunkStorage storage,
             final EntityRegionStorage entityStorage,
+            final PoiRegionStorage poiStorage,
             final AnvilEntitySerializer entitySerializer,
             final BlockStateRegistry blockStates,
             final ThreadedRegionRegionizer scheduler,
@@ -92,6 +98,7 @@ public final class ServerWorldManager implements AutoCloseable {
         this.levelData = levelData;
         this.storage = storage;
         this.entityStorage = entityStorage;
+        this.poiStorage = poiStorage;
         this.entitySerializer = entitySerializer;
         this.blockStates = blockStates;
         this.scheduler = scheduler;
@@ -126,9 +133,11 @@ public final class ServerWorldManager implements AutoCloseable {
         final ChunkStorage storage = new ChunkStorage(paths, serializer, BlockState.defaultOf(BlockTypeKeys.AIR), BiomeKeys.PLAINS, compression);
 
         final EntityRegionStorage entityStorage = new EntityRegionStorage(paths, compression);
+        final PoiRegionStorage poiStorage = new PoiRegionStorage(paths, compression);
         final AnvilEntitySerializer entitySerializer = new AnvilEntitySerializer();
 
-        return new ServerWorldManager(paths, levelData, storage, entityStorage, entitySerializer, blockStates, scheduler, configurations);
+        return new ServerWorldManager(paths, levelData, storage, entityStorage, poiStorage, entitySerializer, blockStates,
+                scheduler, configurations);
     }
 
     public ServerWorld registerDimension(final Dimension dim, final ChunkGenerator generator) {
@@ -156,7 +165,8 @@ public final class ServerWorldManager implements AutoCloseable {
                 : structureService.wrap(dim.id(), generator, seed, configuration.gameplay()::generateStructures);
         levelData.generators.put(dim.id(), new LevelData.DimensionGenerator(dim, effective.describeForSave()));
         final boolean overworld = Dimension.OVERWORLD.id().equals(dim.id());
-        final ServerWorld world = new ServerWorld(dim, seed, storage, entityStorage, entitySerializer, effective, blockStates,
+        final ServerWorld world = new ServerWorld(dim, seed, storage, entityStorage, poiStorage, this::portalPois, entitySerializer,
+                effective, blockStates,
                 scheduler, levelData.gameRules, overworld ? levelData.weather : new WeatherState(), configuration,
                 paths.forDimension(dim));
         if (chunkLoader != null) {
@@ -327,6 +337,19 @@ public final class ServerWorldManager implements AutoCloseable {
         }
     }
 
+    /**
+     * Sets where the worlds read which portal blocks they record, and under which name.
+     *
+     * @param pois the points of interest the portal types in effect record
+     */
+    public void setPortalPois(final Supplier<PortalPois> pois) {
+        this.portalPois = pois;
+    }
+
+    private PortalPois portalPois() {
+        return portalPois.get();
+    }
+
     public void setChunkLoadListener(final ServerWorld.ChunkLoadListener listener) {
         this.chunkLoadListener = listener;
         for (final ServerWorld world : worlds.values()) {
@@ -474,6 +497,7 @@ public final class ServerWorldManager implements AutoCloseable {
             levelData.setWorldTime(world.dimension().id(), cycle.worldAge(), cycle.time(), cycle.doDaylightCycle());
             levelData.write(paths.dataDir(), paths.levelDat());
             world.saveAll();
+            world.savePortals();
             saveForcedChunks(world);
             saveGameRuleOverrides(world);
             saveWeather(world);
@@ -550,6 +574,7 @@ public final class ServerWorldManager implements AutoCloseable {
         levelData.write(paths.dataDir(), paths.levelDat());
         for (final ServerWorld w : worlds.values()) {
             w.saveAll();
+            w.savePortals();
             saveForcedChunks(w);
             saveGameRuleOverrides(w);
             saveWeather(w);
@@ -579,6 +604,7 @@ public final class ServerWorldManager implements AutoCloseable {
     public void saveDirty() throws IOException {
         for (final ServerWorld w : worlds.values()) {
             w.saveDirty();
+            w.savePortals();
             saveForcedChunks(w);
             saveGameRuleOverrides(w);
             saveWeather(w);
@@ -589,5 +615,6 @@ public final class ServerWorldManager implements AutoCloseable {
     public void close() throws IOException {
         saveAll();
         storage.close();
+        poiStorage.close();
     }
 }

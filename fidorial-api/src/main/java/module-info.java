@@ -1,11 +1,13 @@
+import fr.fidorial.plugin.Plugin;
+import fr.fidorial.plugin.PluginContext;
 import org.jspecify.annotations.NullMarked;
 
 /**
  * Public API for writing Fidorial plugins.
  *
  * <p>Fidorial has no Forge, no Fabric and no Mixin. A plugin implements
- * {@link fr.fidorial.plugin.Plugin}, receives a
- * {@link fr.fidorial.plugin.PluginContext} on load, then <em>subscribes to
+ * {@link Plugin}, receives a
+ * {@link PluginContext} on load, then <em>subscribes to
  * events</em> and <em>registers services</em> from there.
  *
  * <h2>Getting started</h2>
@@ -22,6 +24,9 @@ import org.jspecify.annotations.NullMarked;
  *   engine driving them</li>
  *   <li>{@link fr.fidorial.world.farming} — soil, the plants growing on it, and the engine making
  *   them grow</li>
+ *   <li>{@link fr.fidorial.world.portal} — portals: their types, read from the data packs or
+ *   registered by plugins, their frames, and the engine sending entities from one world to the
+ *   other</li>
  * </ul>
  *
  * <h2>Threading</h2>
@@ -31,7 +36,7 @@ import org.jspecify.annotations.NullMarked;
  * {@linkplain fr.fidorial.scheduler scheduler}.
  *
  * <h2>Nullability</h2>
- * <p>This module is {@link org.jspecify.annotations.NullMarked}: every type is
+ * <p>This module is {@link NullMarked}: every type is
  * non-null unless explicitly annotated {@code @Nullable}.
  *
  * @see <a href="https://fidorial.euphyllia.moe">Documentation</a>
@@ -57,6 +62,7 @@ module fr.fidorial {
     exports fr.fidorial.event.farming;
     exports fr.fidorial.event.mob;
     exports fr.fidorial.event.player;
+    exports fr.fidorial.event.portal;
     exports fr.fidorial.event.redstone;
     exports fr.fidorial.event.server;
     exports fr.fidorial.event;
@@ -83,6 +89,7 @@ module fr.fidorial {
     exports fr.fidorial.world.block.property;
     exports fr.fidorial.world.fluid;
     exports fr.fidorial.world.generation;
+    exports fr.fidorial.world.portal;
     exports fr.fidorial.world.redstone;
     exports fr.fidorial.world.structure;
     exports fr.fidorial.world.tick;

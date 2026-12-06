@@ -25,6 +25,14 @@ public final class Wither extends AbstractMob implements Category.Monster {
     }
 
     /**
+     * {@return {@code false}}: the wither never goes through a portal
+     */
+    @Override
+    public boolean canUsePortal() {
+        return false;
+    }
+
+    /**
      * {@return {@code true} once this wither is down to half its health or less}: it wears its armor,
      * as the client draws it from the health alone
      */

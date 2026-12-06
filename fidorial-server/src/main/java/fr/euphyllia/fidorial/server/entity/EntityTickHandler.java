@@ -7,6 +7,7 @@ import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.ServerWorldManager;
 import fr.fidorial.scheduler.RegionTickHandler;
+import fr.fidorial.world.portal.PortalEngine;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
@@ -37,6 +38,7 @@ public final class EntityTickHandler implements RegionTickHandler {
         final EntityTracker tracker = server.entities().tracker();
         final List<ServerPlayer> players = server.players().online();
         final boolean gameTick = ThreadedRegionRegionizer.isGameTick();
+        final PortalEngine portals = server.worlds().portals();
 
         for (final AbstractEntity entity : world.entityManager().inSection(sectionX, sectionZ)) {
             if (entity.isRemoved()) {
@@ -52,6 +54,12 @@ public final class EntityTickHandler implements RegionTickHandler {
                 }
             } catch (final Throwable t) {
                 LOGGER.error("Error during tick of {}", entity, t);
+            }
+            try {
+                // after the entity moved: the portal blocks it stands in now count from the next tick
+                portals.tick(entity);
+            } catch (final Throwable t) {
+                LOGGER.error("Error during the portal tick of {}", entity, t);
             }
             if (!players.isEmpty() && EntityTracker.shouldUpdate(entity, currentTick)) {
                 try {

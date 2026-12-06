@@ -326,6 +326,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
         final PlayerDataStorage.Experience experience = data.experience();
         created.restoreExperience(experience.level(), experience.progress(), experience.total());
+        created.setSeenCredits(data.seenCredits());
         return created;
     }
 
@@ -361,7 +362,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
             LOGGER.error("Chargement des donnees de {} impossible, valeurs par defaut utilisees", profile.name(), e);
             final GameMode mode = worldOrDisconnect().configuration().gameplay().defaultGameMode();
             final PlayerDataStorage.Experience emptyExperience = new PlayerDataStorage.Experience(0, 0, 0);
-            return new PlayerDataStorage.PlayerData(mode, ServerPlayer.withGameModeDefaults(mode, PlayerAbilities.DEFAULT), null, null, emptyExperience);
+            return new PlayerDataStorage.PlayerData(mode, ServerPlayer.withGameModeDefaults(mode, PlayerAbilities.DEFAULT), null, null, emptyExperience,
+                    false);
         }
     }
 
@@ -746,8 +748,9 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final BlockFace clickedFace = BlockFace.byId(packet.face());
         final int slot = packet.hand() == 0 ? acting.selectedSlot() : PlayerInventory.OFF_HAND;
         final FarmingWorld farming = server.worlds().farming().world(world);
-        if (farming.useItem(acting, slot, clicked, clickedFace)) {
-            // a hoe tilled or a fertilizer took: the item is worn or used up
+        if (farming.useItem(acting, slot, clicked, clickedFace)
+                || server.worlds().portals().useItem(acting, slot, clicked, clickedFace)) {
+            // a hoe tilled, a fertilizer took, or an item opened or filled a portal: the item is worn or used up
             acting.updateInventory();
             acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), packet.hand() == 0, SwingAnimation.DEFAULT));
             return;
@@ -1460,8 +1463,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
                             target.dimension().id(),
                             teleporting.gameMode().id(),
                             describeGenerator(target) instanceof ChunkGeneratorConfig.Flat,
-                            ClientboundRespawnPacket.KEEP_ALL));
+                            ClientboundRespawnPacket.KEEP_ALL,
+                            teleporting.portalCooldown()));
                     connection.send(teleporting.abilitiesPacket());
+                    teleporting.resendAfterRespawn();
                     connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_WAITING_FOR_CHUNKS, 0f));
                     openChunkView(target, destChunk);
                     sendTeleport(teleporting, location);
@@ -1605,7 +1610,13 @@ public final class PlayPacketHandler implements PlayPacketListener {
     public void handleClientCommand(final ServerboundClientCommandPacket packet) {
         LOGGER.debug("{} sent client_command action={}", playerOrThrow().name(), packet.action());
         if (packet.action() == ServerboundClientCommandPacket.PERFORM_RESPAWN) {
-            respawn(PlayerRespawnEvent.Cause.DEATH_SCREEN);
+            final ServerPlayer player = playerOrThrow();
+            if (player.isWatchingCredits()) {
+                // the client closed the credits: the player goes through the portal they stepped into
+                server.worlds().portals().closeCredits(player);
+            } else {
+                respawn(PlayerRespawnEvent.Cause.DEATH_SCREEN);
+            }
         } else if (packet.action() == ServerboundClientCommandPacket.REQUEST_GAMERULE_VALUES) {
             sendGameRuleValues();
         }
@@ -1739,6 +1750,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         connection.send(player.abilitiesPacket());
         player.sendHealth();
         player.resendAttributeBases();
+        player.resendAfterRespawn();
         connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_WAITING_FOR_CHUNKS, 0f));
 
         final CompletableFuture<Boolean> moved = new CompletableFuture<>();

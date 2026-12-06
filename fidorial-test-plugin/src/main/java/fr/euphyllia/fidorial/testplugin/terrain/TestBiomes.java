@@ -166,9 +166,25 @@ public final class TestBiomes {
             .addAmbientParticle(AmbientParticle.of(Key.key("ash"), 0.015F))
             .build();
 
+    /**
+     * The floating islands of the Aether: pale grass, no rain.
+     */
+    public static final BiomeDefinition AETHER_HIGHLANDS = BiomeDefinition
+            .builder(TypedKey.withRegistry(RegistryKey.BIOME, "fidorial:aether_highlands"))
+            .temperature(0.8F)
+            .downfall(0.0F)
+            .hasPrecipitation(false)
+            .effects(effects -> effects
+                    .waterColor(0x3F76E4)
+                    .grassColor(0xA8F0C8)
+                    .foliageColor(0xA8F0C8))
+            .skyColor(0xC0C0FF)
+            .fogColor(0xE6EEFF)
+            .build();
+
     private static final List<BiomeDefinition> ALL =
             List.of(VOLCANIC_PLAINS, FROZEN_PEAKS, TOXIC_RIVER, CRYSTAL_SHORE,
-                    ASHEN_WASTELAND, TOXIC_CRATERS, MOLTEN_CRATERS, RUBBLE_FLATS, IRRADIATED_RIDGES);
+                    ASHEN_WASTELAND, TOXIC_CRATERS, MOLTEN_CRATERS, RUBBLE_FLATS, IRRADIATED_RIDGES, AETHER_HIGHLANDS);
 
     private TestBiomes() {
         throw new UnsupportedOperationException("TestBiomes cannot be instantiated.");

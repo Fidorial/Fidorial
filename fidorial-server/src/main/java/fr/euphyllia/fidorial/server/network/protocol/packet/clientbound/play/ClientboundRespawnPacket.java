@@ -15,7 +15,8 @@ import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Respawn
 @NeedsToBeRevisited("Sends stubs for some fields")
-public record ClientboundRespawnPacket(TypedKey<DimensionTypeDefinition> dimensionType, Key dimensionKey, int gameMode, boolean isFlat, int dataToKeep)
+public record ClientboundRespawnPacket(TypedKey<DimensionTypeDefinition> dimensionType, Key dimensionKey, int gameMode, boolean isFlat, int dataToKeep,
+                                       int portalCooldown)
         implements ClientboundPacket<ClientboundRespawnPacket> {
 
     /**
@@ -42,12 +43,13 @@ public record ClientboundRespawnPacket(TypedKey<DimensionTypeDefinition> dimensi
             .thenConstant(PrimitiveCodecs.VAR_INT, 0) // previous game mode (0 = undefined)
             .then(PrimitiveCodecs.BOOL, ClientboundRespawnPacket::isFlat)
             .thenConstant(PrimitiveCodecs.BOOL, false) // has death location
-            .thenConstant(PrimitiveCodecs.VAR_INT, 0) // portal cooldown ticks
+            .then(PrimitiveCodecs.VAR_INT, ClientboundRespawnPacket::portalCooldown) // ticks before a portal takes the player
             .thenConstant(PrimitiveCodecs.VAR_INT, 63) // sea level
             .then(PrimitiveCodecs.UNSIGNED_BYTE, ClientboundRespawnPacket::dataToKeep);
 
-    public ClientboundRespawnPacket(final TypedKey<DimensionTypeDefinition> dimensionType, final Key dimensionKey, final int gameMode, final boolean isFlat) {
-        this(dimensionType, dimensionKey, gameMode, isFlat, KEEP_NOTHING);
+    public ClientboundRespawnPacket(final TypedKey<DimensionTypeDefinition> dimensionType, final Key dimensionKey, final int gameMode,
+                                    final boolean isFlat, final int dataToKeep) {
+        this(dimensionType, dimensionKey, gameMode, isFlat, dataToKeep, 0);
     }
 
     @Override

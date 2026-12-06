@@ -31,6 +31,7 @@ import fr.euphyllia.fidorial.server.world.generation.block.BlockLookup;
 import fr.euphyllia.fidorial.server.world.generation.climate.EndBiomes;
 import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.euphyllia.fidorial.server.world.light.LightBroadcaster;
+import fr.euphyllia.fidorial.server.world.portal.FidorialPortalEngine;
 import fr.euphyllia.fidorial.server.world.redstone.InertRedstoneEngine;
 import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.euphyllia.fidorial.server.world.storage.LevelData;
@@ -61,6 +62,7 @@ import fr.fidorial.world.farming.FarmingEngine;
 import fr.fidorial.world.farming.FarmingWorld;
 import fr.fidorial.world.fluid.FluidManager;
 import fr.fidorial.world.generation.NoiseTerrains;
+import fr.fidorial.world.portal.PortalEngine;
 import fr.fidorial.world.redstone.RedstoneBehaviour;
 import fr.fidorial.world.redstone.RedstoneEngine;
 import fr.fidorial.world.redstone.RedstoneWorld;
@@ -78,7 +80,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The worlds and everything that runs on them: weather, day/night cycle, light, fluids, redstone,
- * farming, block edits, structures, game rules and boss bars.
+ * farming, portals, block edits, structures, game rules and boss bars.
  *
  * <p>This is the server's implementation of the {@link WorldManager} API.</p>
  */
@@ -106,6 +108,7 @@ public final class WorldModule implements ServerModule, WorldManager {
     private final ThreadedRegionRegionizer regionizer;
     private final InertRedstoneEngine redstone;
     private final FidorialFarmingEngine farming;
+    private final FidorialPortalEngine portals;
     private final TickingBlockEntities tickingBlockEntities;
     private final AtomicBoolean unloadingChunks = new AtomicBoolean(false);
     private final long generationCacheNanos;
@@ -152,12 +155,14 @@ public final class WorldModule implements ServerModule, WorldManager {
         this.farming = new FidorialFarmingEngine(
                 manager, regionizer, registries.blockStates(), registries.farming(), blockEdits,
                 registries.serverRegistries(), online::players);
+        this.portals = new FidorialPortalEngine(regionizer, blockEdits, scheduler.chunkWorker()::execute, registries.portals());
 
         // Wiring that cannot go through constructors (circular references). Done before plugins
         // load, so that a world created by a plugin is complete.
         manager.setStructureService(structures);
         manager.setChunkLoader(scheduler.chunkWorker());
         manager.setLightDispatcher(light);
+        manager.setPortalPois(registries.portals()::pois);
         manager.setChunkLoadListener((world, column) -> {
             ticks.resume(world, column);
             tickingBlockEntities.resume(world, column);
@@ -172,7 +177,7 @@ public final class WorldModule implements ServerModule, WorldManager {
         fluids.setDebugEvents(debug.gameEvents());
         blockEdits.setDebugEvents(debug.gameEvents());
         blockEdits.setRedstoneNotifier(this::redstoneBlockChanged);
-        blockEdits.setChangeListener(this::farmingBlockChanged);
+        blockEdits.setChangeListener(this::blockChanged);
         gameRules.addListener(this::syncGameRule);
     }
 
@@ -235,6 +240,7 @@ public final class WorldModule implements ServerModule, WorldManager {
         services.provide(StructureManager.class, structures);
         services.provide(RedstoneEngine.class, redstone);
         services.provide(FarmingEngine.class, farming);
+        services.provide(PortalEngine.class, portals);
     }
 
     @Override
@@ -436,6 +442,20 @@ public final class WorldModule implements ServerModule, WorldManager {
         return farming;
     }
 
+    /**
+     * {@return the portal engine in effect: the one a plugin provides, the server's otherwise}
+     */
+    public PortalEngine portals() {
+        return services.find(PortalEngine.class).orElse(portals);
+    }
+
+    /**
+     * {@return the portal engine of the server, whether or not a plugin provides another one}
+     */
+    public FidorialPortalEngine builtInPortals() {
+        return portals;
+    }
+
     private void tickFarming(final Key world, final int sectionX, final int sectionZ, final long currentTick) {
         if (!ThreadedRegionRegionizer.isGameTick()) {
             return; // frozen: plants wait
@@ -471,9 +491,14 @@ public final class WorldModule implements ServerModule, WorldManager {
         }
     }
 
-    private void farmingBlockChanged(final ServerWorld world, final BlockPosition pos, final BlockState previous,
-                                     final BlockState current) {
+    /**
+     * Tells the engines in effect that a block changed, once redstone followed up on it: the plants
+     * around stand or fall, then the portals around open or close.
+     */
+    private void blockChanged(final ServerWorld world, final BlockPosition pos, final BlockState previous,
+                              final BlockState current) {
         farming().world(world).blockChanged(pos, previous.data(), current.data());
+        portals().blockChanged(world, pos, previous.data(), current.data());
     }
 
     private void redstoneBlockChanged(final ServerWorld world, final BlockPosition pos, final BlockState previous,

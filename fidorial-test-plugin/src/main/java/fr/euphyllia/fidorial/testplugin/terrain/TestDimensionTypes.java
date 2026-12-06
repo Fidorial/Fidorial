@@ -152,8 +152,34 @@ public final class TestDimensionTypes {
             )
             .build();
 
+    /**
+     * The world the Aether portal leads to: floating islands under a pale sky, at the scale of the
+     * overworld.
+     */
+    public static final DimensionTypeDefinition AETHER = DimensionTypeDefinition
+            .builder(TypedKey.withRegistry(RegistryKey.DIMENSION_TYPE, "fidorial:aether"))
+            .coordinateScale(1.0)
+            .hasSkylight(true)
+            .hasCeiling(false)
+            .hasEnderDragonFight(false)
+            .ambientLight(0.1F)
+            .hasFixedTime(false)
+            .monsterSpawnBlockLightLimit(0)
+            .monsterSpawnLightLevel(IntProvider.constant(0))
+            .logicalHeight(256)
+            .bounds(0, 256)
+            .infiniburn(BlockTypeTagKeys.INFINIBURN_OVERWORLD)
+            .defaultClock(WorldClockKeys.OVERWORLD)
+            .addTimeline(TimelineReference.tag(TimelineTagKeys.IN_OVERWORLD))
+            .attributes(attributes -> attributes
+                    .respawnAnchorWorks(false)
+                    .skyColor(0xC0C0FF)
+                    .fogColor(0xE6EEFF)
+            )
+            .build();
+
     private static final List<DimensionTypeDefinition> ALL =
-            List.of(VOLCANIC_DEPTHS, FROZEN_VOID, SKYLANDS, TOXIC_SWAMPLAND, IRRADIATED_WASTELAND);
+            List.of(VOLCANIC_DEPTHS, FROZEN_VOID, SKYLANDS, TOXIC_SWAMPLAND, IRRADIATED_WASTELAND, AETHER);
 
     private TestDimensionTypes() {
         throw new UnsupportedOperationException("TestDimensionTypes cannot be instantiated.");
