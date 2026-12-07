@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.codecs.networking;
 
 import io.netty.handler.codec.DecoderException;
+import io.netty.handler.codec.EncoderException;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ public interface NetworkCodec<B, T extends @Nullable Object> extends NetworkEnco
 
     /**
      * This codec on a more specific buffer, e.g. a {@code PacketBuffer} codec inside a
-     * {@code RegistryPacketBuffer} one.
+     * {@code CodecAwarePacketBuffer} one.
      */
     default <S extends B> NetworkCodec<S, T> narrow() {
         return of(this::read, this::write);
@@ -79,6 +80,9 @@ public interface NetworkCodec<B, T extends @Nullable Object> extends NetworkEnco
                     return List.copyOf(values);
                 },
                 (buf, values) -> {
+                    if (values.size() > maxSize) {
+                        throw new EncoderException("list size " + values.size() + " above " + maxSize);
+                    }
                     writeSize.accept(buf, values.size());
                     for (final T value : values) {
                         write(buf, value);

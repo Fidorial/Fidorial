@@ -33,6 +33,7 @@ public record SwingAnimation(SwingAnimationType type, int duration) {
      * @since 0.1.0
      */
     public enum SwingAnimationType {
+        NONE,
         WHACK,
         STAB
     }

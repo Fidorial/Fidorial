@@ -1,6 +1,5 @@
 package fr.euphyllia.fidorial.server.entity.mob.creature.cow;
 
-import fr.euphyllia.fidorial.server.codecs.item.ItemStackCodecs;
 import fr.euphyllia.fidorial.server.entity.Category;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
@@ -8,6 +7,7 @@ import fr.euphyllia.fidorial.server.entity.mob.AbstractAnimal;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.mob.MobShearEventImpl;
 import fr.euphyllia.fidorial.server.item.SuspiciousFlowers;
+import fr.euphyllia.fidorial.server.item.data.DataComponentTypesImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
@@ -256,7 +256,7 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         tag.putString("Type", savedName(variant));
         final SuspiciousStewEffects effects = stewEffects;
         if (effects != null) {
-            ItemStackCodecs.SUSPICIOUS_STEW_EFFECTS_CODEC.encodeStart(BinaryTagOps.binaryTagOps(), effects)
+            DataComponentTypesImpl.SUSPICIOUS_STEW_EFFECTS.data().encodeStart(BinaryTagOps.binaryTagOps(), effects)
                     .result().ifPresent(saved -> tag.put("stew_effects", saved));
         }
     }
@@ -268,7 +268,7 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         final BinaryTag saved = tag.get("stew_effects");
         this.stewEffects = saved == null
                 ? null
-                : ItemStackCodecs.SUSPICIOUS_STEW_EFFECTS_CODEC.parse(BinaryTagOps.binaryTagOps(), saved).result().orElse(null);
+                : DataComponentTypesImpl.SUSPICIOUS_STEW_EFFECTS.data().parse(BinaryTagOps.binaryTagOps(), saved).result().orElse(null);
     }
 
     /**
