@@ -28,7 +28,7 @@ import java.util.function.UnaryOperator;
  * An item identifier, a count, and a patch over that item's default components.
  *
  * @param id         the item identifier, e.g. {@code minecraft:diamond_sword}
- * @param count      how many; {@code 0} or less means {@linkplain #isEmpty() empty}
+ * @param count      how many, at most {@value #MAX_COUNT}; {@code 0} or less means {@linkplain #isEmpty() empty}
  * @param components the patch over the item's defaults
  * @since 0.1.0
  */
@@ -40,8 +40,16 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
      */
     public static final ItemStack EMPTY = new ItemStack(ItemKeys.AIR, 0, DataComponentMap.EMPTY);
 
+    /**
+     * The most items a stack can hold, whatever the maximum stack size of its item.
+     *
+     * @since 0.1.0
+     */
+    public static final int MAX_COUNT = 99;
+
     public ItemStack {
         Preconditions.checkArgument(id != null, "The ID of an item stack must not be null");
+        Preconditions.checkArgument(count <= MAX_COUNT, "An item stack holds at most %s items, got %s", MAX_COUNT, count);
         Preconditions.checkArgument(components != null, "The components of an item stack must not be null");
     }
 
@@ -213,6 +221,7 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
     /**
      * @param newCount the new count
      * @return a new stack, or this one when the count is unchanged
+     * @throws IllegalArgumentException if {@code newCount} is above {@link #MAX_COUNT}
      */
     public ItemStack withCount(final int newCount) {
         return newCount == count ? this : new ItemStack(id, newCount, components);
@@ -221,6 +230,7 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
     /**
      * @param delta how much to add to the count; may be negative
      * @return a new stack, clamped at {@code 0}
+     * @throws IllegalArgumentException if the new count is above {@link #MAX_COUNT}
      */
     public ItemStack plus(final int delta) {
         return withCount(Math.max(0, count + delta));

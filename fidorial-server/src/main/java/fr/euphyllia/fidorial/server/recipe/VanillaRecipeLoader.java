@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import fr.euphyllia.fidorial.server.codecs.item.ItemStackCodecs;
+import fr.euphyllia.fidorial.server.item.data.ItemStackData;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.item.data.DataComponentMap;
 import fr.fidorial.item.data.DataComponentTypes;
@@ -204,15 +204,15 @@ public final class VanillaRecipeLoader {
         if (json.has("components")) {
             final JsonObject raw = json.getAsJsonObject("components");
             for (final String name : raw.keySet()) {
-                final String stripped = name.startsWith(ItemStackCodecs.REMOVED_PREFIX)
-                        ? name.substring(ItemStackCodecs.REMOVED_PREFIX.length())
+                final String stripped = name.startsWith(ItemStackData.REMOVED_PREFIX)
+                        ? name.substring(ItemStackData.REMOVED_PREFIX.length())
                         : name;
                 if (!DataComponentTypes.isModelled(TypedKey.withRegistry(RegistryKey.DATA_COMPONENT_TYPE, stripped))) {
                     // Making the item without it would hand out something else than vanilla does.
                     return null;
                 }
             }
-            components = ItemStackCodecs.COMPONENT_MAP_CODEC.parse(JsonOps.INSTANCE, raw)
+            components = ItemStackData.COMPONENTS.data().parse(JsonOps.INSTANCE, raw)
                     .getOrThrow(message -> new IllegalArgumentException("invalid result components: " + message));
         }
         return new ItemStack(id, count, components);
