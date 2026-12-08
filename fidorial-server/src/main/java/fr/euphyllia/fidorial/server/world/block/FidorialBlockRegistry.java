@@ -1,7 +1,6 @@
 package fr.euphyllia.fidorial.server.world.block;
 
 import fr.euphyllia.fidorial.server.registry.data.BlockStateIds;
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.util.ConcurrentInt2ObjectMap;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.block.BlockBehaviour;
@@ -57,8 +56,6 @@ public final class FidorialBlockRegistry implements BlockRegistry {
         return byNetworkId.get(networkId);
     }
 
-    // TODO: do sth about this - prismarine data doesn't take into account things like respawn_anchor charges changing the light emission
-    // we need to manually register behaviours for such cases for now, we'll need to register custom behaviours for blocks anyway in their respective classes
     @Override
     public Optional<BlockBehaviour> behaviour(final TypedKey<BlockType> key) {
         final BlockBehaviour explicit = behaviours.get(key);
@@ -69,7 +66,7 @@ public final class FidorialBlockRegistry implements BlockRegistry {
             return Optional.empty();
         }
         return Optional.of(fallbackBehaviours.computeIfAbsent(key,
-                k -> SimpleBlock.of(k, BlockStateLightProperties.opacity(k), BlockStateLightProperties.emission(k))));
+                SimpleBlock::vanilla));
     }
 
     @Override

@@ -1,7 +1,7 @@
 package fr.euphyllia.fidorial.server.world.block.redstone;
 
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.world.block.SimpleBlock;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.block.BlockBehaviour;
@@ -41,12 +41,12 @@ abstract class PoweredOpenable implements BlockBehaviour, RedstoneBehaviour {
 
     @Override
     public final int lightEmission(final BlockData data) {
-        return BlockStateLightProperties.emission(key);
+        return BlockLight.emission(data);
     }
 
     @Override
     public final int lightOpacity(final BlockData data) {
-        return BlockStateLightProperties.opacity(key);
+        return BlockLight.opacity(data);
     }
 
     @Override

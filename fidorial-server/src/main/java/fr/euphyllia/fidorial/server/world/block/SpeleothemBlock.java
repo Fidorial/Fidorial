@@ -1,7 +1,7 @@
 package fr.euphyllia.fidorial.server.world.block;
 
 import com.google.common.base.Preconditions;
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.fidorial.annotation.SinceMinecraft;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
@@ -83,11 +83,11 @@ public class SpeleothemBlock implements BlockBehaviour {
 
     @Override
     public int lightEmission(final BlockData data) {
-        return BlockStateLightProperties.emission(key);
+        return BlockLight.emission(data);
     }
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return BlockStateLightProperties.opacity(key);
+        return BlockLight.opacity(data);
     }
 }

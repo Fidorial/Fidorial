@@ -1,6 +1,6 @@
 package fr.euphyllia.fidorial.server.world.block.redstone;
 
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.euphyllia.fidorial.server.world.redstone.RedstoneEvents;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
@@ -70,7 +70,7 @@ public final class ObserverBlock implements BlockBehaviour, RedstoneBehaviour {
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return BlockStateLightProperties.opacity(KEY);
+        return BlockLight.opacity(data);
     }
 
     @Override

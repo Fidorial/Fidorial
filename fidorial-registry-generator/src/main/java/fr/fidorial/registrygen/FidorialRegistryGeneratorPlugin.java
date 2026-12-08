@@ -2,6 +2,7 @@ package fr.fidorial.registrygen;
 
 import fr.fidorial.registrygen.task.DownloadPrismarineDataTask;
 import fr.fidorial.registrygen.task.GenerateBlockCollisionTask;
+import fr.fidorial.registrygen.task.GenerateBlockLightTask;
 import fr.fidorial.registrygen.task.GenerateBlockEntityTypeBlocksTask;
 import fr.fidorial.registrygen.task.DownloadServerJarTask;
 import fr.fidorial.registrygen.task.GenerateBlockItemsTask;
@@ -66,6 +67,7 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
     public static final String REGISTRY_VALUES_TASK_NAME = "generateRegistryValues";
     public static final String BLOCK_SUPPORT_TASK_NAME = "generateBlockSupport";
     public static final String BLOCK_COLLISION_TASK_NAME = "generateBlockCollision";
+    public static final String BLOCK_LIGHT_TASK_NAME = "generateBlockLight";
     public static final String BLOCK_ITEMS_TASK_NAME = "generateBlockItems";
     public static final String BLOCK_ENTITY_TYPE_BLOCKS_TASK_NAME = "generateBlockEntityTypeBlocks";
     public static final String WORLDGEN_TASK_NAME = "generateWorldgen";
@@ -116,7 +118,8 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
                 blockEntityTypeBlocksTask, itemCombatTask, worldgenTask);
 
         final TaskProvider<GenerateBlockPropertiesTask> blockPropertiesTask = registerBlockPropertiesTask(project, extension, reportsTask);
-        project.getTasks().named("generateAll").configure(task -> task.dependsOn(blockPropertiesTask));
+        final TaskProvider<GenerateBlockLightTask> blockLightTask = registerBlockLightTask(project, extension, prismarineTask);
+        project.getTasks().named("generateAll").configure(task -> task.dependsOn(blockPropertiesTask, blockLightTask));
     }
 
     private static TaskProvider<GenerateBlockPropertiesTask> registerBlockPropertiesTask(final Project project,
@@ -637,6 +640,31 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
                     .flatMap(_ -> prismarineTask.flatMap(DownloadPrismarineDataTask::getDataDirectory))
                     .map(dir -> dir.file("blocks.json")));
             task.getBlockCollisionDataset().set(extension.getBlockCollisionDataset());
+        });
+    }
+
+    private static TaskProvider<GenerateBlockLightTask> registerBlockLightTask(final Project project,
+                                                                               final FidorialRegistryGeneratorExtension extension,
+                                                                               final TaskProvider<DownloadPrismarineDataTask> prismarineTask) {
+
+        return project.getTasks().register(BLOCK_LIGHT_TASK_NAME, GenerateBlockLightTask.class, task -> {
+            task.setGroup("fidorial registry generation");
+            task.setDescription("Writes how much light every block state emits and stops.");
+            task.dependsOn(prismarineTask);
+
+            task.onlyIf("fidorialRegistryGenerator.blockLightDataset is set",
+                    _ -> extension.getBlockLightDataset().isPresent() && extension.getPrismarineMinecraftData().isPresent());
+
+            // older data versions have no lightProperties.json: the task then reads the blocks report alone.
+            // A file collection resolves its providers with the task graph, onlyIf or not: none without data.
+            task.getPrismarineLightProperties().from(extension.getPrismarineMinecraftData()
+                    .flatMap(_ -> prismarineTask.flatMap(DownloadPrismarineDataTask::getDataDirectory))
+                    .map(dir -> List.of(dir.file("lightProperties.json")))
+                    .orElse(List.of()));
+            task.getPrismarineBlocksReport().set(extension.getPrismarineMinecraftData()
+                    .flatMap(_ -> prismarineTask.flatMap(DownloadPrismarineDataTask::getDataDirectory))
+                    .map(dir -> dir.file("blocks.json")));
+            task.getBlockLightDataset().set(extension.getBlockLightDataset());
         });
     }
 

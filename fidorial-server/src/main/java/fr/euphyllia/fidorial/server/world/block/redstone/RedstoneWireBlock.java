@@ -1,8 +1,8 @@
 package fr.euphyllia.fidorial.server.world.block.redstone;
 
 import alternate.current.wire.WireHandler;
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.world.block.BlockSupport;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.euphyllia.fidorial.server.world.redstone.Faces;
 import fr.euphyllia.fidorial.server.world.redstone.RedstoneEvents;
 import fr.euphyllia.fidorial.server.world.redstone.ServerRedstoneWorld;
@@ -266,12 +266,12 @@ public final class RedstoneWireBlock implements BlockBehaviour, RedstoneBehaviou
 
     @Override
     public int lightEmission(final BlockData data) {
-        return BlockStateLightProperties.emission(KEY);
+        return BlockLight.emission(data);
     }
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return BlockStateLightProperties.opacity(KEY);
+        return BlockLight.opacity(data);
     }
 
     @Override

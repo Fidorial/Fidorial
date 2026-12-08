@@ -1,7 +1,7 @@
 package fr.euphyllia.fidorial.server.world.block.redstone;
 
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.world.block.BlockSupport;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.euphyllia.fidorial.server.world.redstone.Faces;
 import fr.euphyllia.fidorial.server.world.redstone.RedstoneEvents;
 import fr.euphyllia.fidorial.server.world.redstone.ServerRedstoneWorld;
@@ -91,12 +91,12 @@ abstract class DiodeBlock implements BlockBehaviour, RedstoneBehaviour {
 
     @Override
     public int lightEmission(final BlockData data) {
-        return BlockStateLightProperties.emission(key);
+        return BlockLight.emission(data);
     }
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return BlockStateLightProperties.opacity(key);
+        return BlockLight.opacity(data);
     }
 
     @Override

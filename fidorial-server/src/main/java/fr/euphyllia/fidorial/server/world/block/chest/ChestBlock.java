@@ -5,9 +5,9 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.inventory.BlockChestInventory;
 import fr.euphyllia.fidorial.server.inventory.ChestMenu;
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.ContainerBlocks;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.euphyllia.fidorial.server.world.redstone.Faces;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.inventory.Container;
@@ -268,12 +268,12 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
 
     @Override
     public int lightEmission(final BlockData data) {
-        return BlockStateLightProperties.emission(key);
+        return BlockLight.emission(data);
     }
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return BlockStateLightProperties.opacity(key);
+        return BlockLight.opacity(data);
     }
 
     @Override
