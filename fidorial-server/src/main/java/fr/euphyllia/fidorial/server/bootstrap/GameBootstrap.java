@@ -22,6 +22,7 @@ import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
 import fr.euphyllia.fidorial.server.world.block.farming.BuiltinFarming;
 import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
 import fr.euphyllia.fidorial.server.world.chunk.BlockStates;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.registry.DataFixersRegistry;
 import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.item.ItemDefaults;
@@ -124,6 +125,7 @@ public final class GameBootstrap {
         Blocks.bootstrap(registry);
         BlockSupport.bootstrap(registry);
         BlockCollision.bootstrap(registry);
+        BlockLight.bootstrap(registry);
         BlockItems.bootstrap();
         BlockMining.bootstrap();
         ItemCombatData.bootstrap();

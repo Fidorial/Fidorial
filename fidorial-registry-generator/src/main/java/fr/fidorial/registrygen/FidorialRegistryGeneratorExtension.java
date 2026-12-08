@@ -108,6 +108,12 @@ public abstract class FidorialRegistryGeneratorExtension {
     public abstract RegularFileProperty getBlockCollisionDataset();
 
     /**
+     * Where the {@code generateBlockLight} task writes how much light every block state emits and
+     * stops. The task only runs when this and {@link #getPrismarineMinecraftData()} are set.
+     */
+    public abstract RegularFileProperty getBlockLightDataset();
+
+    /**
      * Where the {@code generateLootTables} task writes the vanilla loot table dataset. The task
      * only runs when this is set, and needs {@code "--server"} among the data generator arguments.
      */

@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.inventory.EnderChestMenu;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
@@ -59,7 +60,7 @@ public final class EnderChestBlock implements BlockBehaviour {
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return 0;
+        return BlockLight.opacity(data);
     }
 
     /**

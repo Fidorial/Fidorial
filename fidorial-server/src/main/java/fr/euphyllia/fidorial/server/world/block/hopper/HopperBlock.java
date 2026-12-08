@@ -4,9 +4,9 @@ import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.inventory.BlockHopperInventory;
 import fr.euphyllia.fidorial.server.inventory.HopperMenu;
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.ContainerBlocks;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.euphyllia.fidorial.server.world.redstone.RedstoneEvents;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.inventory.HopperInventory;
@@ -116,12 +116,12 @@ public final class HopperBlock implements BlockBehaviour, RedstoneBehaviour {
 
     @Override
     public int lightEmission(final BlockData data) {
-        return BlockStateLightProperties.emission(KEY);
+        return BlockLight.emission(data);
     }
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return BlockStateLightProperties.opacity(KEY);
+        return BlockLight.opacity(data);
     }
 
     /**

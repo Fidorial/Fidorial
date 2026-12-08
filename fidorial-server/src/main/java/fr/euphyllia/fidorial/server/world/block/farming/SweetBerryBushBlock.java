@@ -2,9 +2,9 @@ package fr.euphyllia.fidorial.server.world.block.farming;
 
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
-import fr.euphyllia.fidorial.server.registry.data.BlockStateLightProperties;
 import fr.euphyllia.fidorial.server.world.farming.FarmingEffects;
 import fr.euphyllia.fidorial.server.world.farming.ServerFarmingWorld;
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
@@ -61,12 +61,12 @@ public final class SweetBerryBushBlock implements BlockBehaviour, FarmingBehavio
 
     @Override
     public int lightEmission(final BlockData data) {
-        return BlockStateLightProperties.emission(KEY);
+        return BlockLight.emission(data);
     }
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return BlockStateLightProperties.opacity(KEY);
+        return BlockLight.opacity(data);
     }
 
     /**

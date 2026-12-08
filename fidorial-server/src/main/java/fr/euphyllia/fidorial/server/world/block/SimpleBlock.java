@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.block;
 
+import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockBehaviour;
@@ -17,6 +18,11 @@ import org.jspecify.annotations.Nullable;
 import java.util.Objects;
 
 public final class SimpleBlock implements BlockBehaviour {
+
+    /**
+     * Light that follows the state, see {@link BlockLight}.
+     */
+    private static final int PER_STATE = -1;
 
     private final TypedKey<BlockType> key;
     private final int opacity;
@@ -40,6 +46,13 @@ public final class SimpleBlock implements BlockBehaviour {
         return new SimpleBlock(key, opacity, emission);
     }
 
+    /**
+     * {@return a block that emits and stops light as vanilla does in each of its states, see {@link BlockLight}}
+     */
+    public static SimpleBlock vanilla(final TypedKey<BlockType> key) {
+        return new SimpleBlock(key, PER_STATE, PER_STATE);
+    }
+
     @Override
     public BlockType type() {
         return Objects.requireNonNull(Blocks.type(key));
@@ -47,12 +60,12 @@ public final class SimpleBlock implements BlockBehaviour {
 
     @Override
     public int lightOpacity(final BlockData data) {
-        return opacity;
+        return opacity == PER_STATE ? BlockLight.opacity(data) : opacity;
     }
 
     @Override
     public int lightEmission(final BlockData data) {
-        return emission;
+        return emission == PER_STATE ? BlockLight.emission(data) : emission;
     }
 
     @Override

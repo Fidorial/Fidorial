@@ -53,7 +53,10 @@ public final class BlockLightProperties {
                 resolved.behaviour().lightOpacity(resolved.data()),
                 resolved.behaviour().lightEmission(resolved.data()));
 
-        state.setLightProperties(props);
+        // until BlockLight is bootstrapped, this is the light of the default state of the block: not kept
+        if (BlockLight.bootstrapped()) {
+            state.setLightProperties(props);
+        }
         return props;
     }
 
