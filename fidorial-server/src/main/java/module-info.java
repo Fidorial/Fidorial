@@ -26,6 +26,7 @@ module fr.fidorial.server {
     requires io.netty.transport.unix.common;
     requires io.netty.transport;
     requires java.management;
+    requires java.net.http;
     requires java.sql;
     requires net.kyori.adventure.api;
     requires net.kyori.adventure.key;

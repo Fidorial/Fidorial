@@ -23,6 +23,7 @@ import fr.euphyllia.fidorial.server.registry.RegistryModule;
 import fr.euphyllia.fidorial.server.schedulers.WorkerModule;
 import fr.euphyllia.fidorial.server.service.SimpleServiceRegistry;
 import fr.euphyllia.fidorial.server.status.FidorialServerListing;
+import fr.euphyllia.fidorial.server.update.UpdateCheckerModule;
 import fr.euphyllia.fidorial.server.world.WorldModule;
 import fr.fidorial.Server;
 import fr.fidorial.command.ConsoleCommandSender;
@@ -70,6 +71,7 @@ public final class FidorialServer implements Server {
     private final CommandModule commands;
     private final NetworkModule network;
     private final PluginModule plugins;
+    private final UpdateCheckerModule updates;
 
     private volatile @Nullable Iterable<? extends Audience> audiences;
 
@@ -110,6 +112,7 @@ public final class FidorialServer implements Server {
             commands = modules.add(new CommandModule(this, headless, registries, services));
             network = modules.add(new NetworkModule(this, config, headless, registries));
             plugins = modules.add(new PluginModule(this, config, events, services, registries, network.messaging()));
+            updates = modules.add(new UpdateCheckerModule(this, config.updateChecker(), headless));
         } catch (final Throwable t) {
             modules.shutdown(); // releases the threads of the modules already built
             throw t;
@@ -302,6 +305,10 @@ public final class FidorialServer implements Server {
 
     public TelemetryModule telemetry() {
         return telemetry;
+    }
+
+    public UpdateCheckerModule updates() {
+        return updates;
     }
 
     @Override

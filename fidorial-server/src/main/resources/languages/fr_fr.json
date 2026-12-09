@@ -62,6 +62,17 @@
   "command.plugins.phase.load" : "le chargement",
   "command.plugins.phase.enable" : "l'activation",
 
+  "command.version.running" : "Ce serveur tourne sous <gold>Fidorial <arg:0></gold> pour Minecraft <arg:1>",
+  "command.version.protocol" : "Protocole <arg:0>",
+  "command.version.checking" : "<gray>Recherche de mises à jour...",
+  "update.newer-build" : "<yellow>Le build <arg:1> de Fidorial pour Minecraft <arg:0> est disponible</yellow> <gray>(ce serveur est au build <arg:2>)</gray>. Téléchargement : <arg:3>",
+  "update.newer-minecraft" : "<aqua>Fidorial est aussi disponible pour Minecraft <arg:0></aqua> <gray>(build <arg:1>)</gray>, ce qui change la version de Minecraft dont les joueurs ont besoin. Téléchargement : <arg:2>",
+  "update.up-to-date" : "<green>Ce serveur a le dernier build de Fidorial pour Minecraft <arg:0></green> <gray>(build <arg:1>)",
+  "update.failed" : "<red>Impossible de chercher les mises à jour : <arg:0>",
+  "update.disabled" : "<gray>La recherche de mises à jour est désactivée (update-checker.enabled dans config/fidorial.yaml).",
+  "update.local" : "<gray>C'est un build local, qui n'est pas comparé aux builds publiés. Ils sont listés sur <arg:0>",
+  "update.download.hover" : "Ouvrir la page de téléchargement",
+
   "command.weather.current" : "Météo actuelle dans <arg:1> : <arg:0>",
   "command.weather.usage" : "Utilisation : /<arg:0> [clear|rain|thunder] [durée en secondes]",
   "command.weather.invalidduration" : "Durée non valide : <arg:0>",
