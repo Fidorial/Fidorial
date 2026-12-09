@@ -6,7 +6,7 @@
     <em>Fidorial est un projet indépendant, non affilié, associé ou approuvé par Mojang Studios ou Microsoft. Minecraft est une marque de Mojang Studios, propriété de Microsoft.</em>
 </p>
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.4_release_candidate_2-purple.svg)](https://github.com/Euphillya/Fidorial)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.4-blue.svg)](https://github.com/Euphillya/Fidorial)
 [![Java](https://img.shields.io/badge/Java-25+-orange.svg)](https://www.oracle.com/java/)
 [![Licence](https://img.shields.io/badge/license-MIT%20%2F%20GPLv3-blue)](LICENCE.md)
 [![Serveurs](https://img.shields.io/endpoint?url=https%3A%2F%2Ffaststats.dev%2Fapi%2Fshields%2Ffidorial%3Fmetric%3Dservers&style=flat)](https://faststats.dev/project/fidorial)
@@ -30,8 +30,7 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 
 **Protocole & réseau**
 
-- Implémentation maison de Minecraft **26.4 Release Candidate 2** (protocole **1073742177**) : handshake, status, login,
-  configuration, play
+- Implémentation de Minecraft **26.4** (protocole **778**) : handshake, status, login, configuration, play
 - Authentification Mojang, chiffrement et compression des paquets ; mode hors-ligne pour les tests
 - Velocity modern forwarding (`proxy-mode=VELOCITY`)
 - Netty avec transports epoll, kqueue et io_uring optionnel
@@ -40,7 +39,11 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 
 - Plusieurs mondes, persistance au format Anvil (region files, NBT), chargement asynchrone des chunks et streaming
   autour des joueurs
-- Overworld généré à partir de bruit : terrain modelé par des fonctions de densité, biomes multi-bruit, aquifères, règles de surface, sculpteurs, minerais, arbres, plantes, géodes, concrétions, crevasses et glace ; les plugins l'interrogent via le service `NoiseTerrains` ou fournissent leur propre `WorldGenerator` (Développé avec Claude AI, l'algorithme complet est dérivé de minecraft.wiki, mais n'est pas comme en vanilla). Aucune structure ne sera ajoutée à Fidorial pour des raisons de droits d'auteur. Si vous souhaitez en ajouter, vous devez créer un datapack vous-même.
+- Overworld généré à partir de bruit : terrain modelé par des fonctions de densité, biomes multi-bruit, aquifères,
+  règles de surface, sculpteurs, minerais, arbres, plantes, géodes, concrétions, crevasses et glace ; les plugins
+  l'interrogent via le service `NoiseTerrains` ou fournissent leur propre `WorldGenerator` (Développé avec Claude AI,
+  l'algorithme complet est dérivé de minecraft.wiki, mais n'est pas comme en vanilla). Aucune structure ne sera ajoutée
+  à Fidorial pour des raisons de droits d'auteur. Si vous souhaitez en ajouter, vous devez créer un datapack vous-même.
 - Pose et casse de blocs, block entities, conteneurs, ender chests, coffres (piégés et en cuivre compris) qui
   s'assemblent en grands coffres, et tonneaux de 1 à 6 rangées réglées par monde (le choix des rangées est inspiré
   de Purpur), avec comparateurs et loot tables, explosions
@@ -98,11 +101,11 @@ L'API est publiée sur [repo.euphyllia.moe](https://repo.euphyllia.moe) et fourn
 
 ```kotlin
 repositories {
-  maven("https://repo.euphyllia.moe/repository/maven-public/")
+    maven("https://repo.euphyllia.moe/repository/maven-public/")
 }
 
 dependencies {
-  compileOnly("fr.fidorial:fidorial-api:26.4-rc-1-build.+")
+    compileOnly("fr.fidorial:fidorial-api:26.4-rc-1-build.+")
 }
 ```
 

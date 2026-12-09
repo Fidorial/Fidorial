@@ -6,7 +6,7 @@
     <em>Fidorial is an independent project, not affiliated with, associated with, or endorsed by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios, owned by Microsoft.</em>
   </p>
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.4_release_candidate_2-purple.svg)](https://github.com/Euphillya/Fidorial)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.4-blue.svg)](https://github.com/Euphillya/Fidorial)
 [![Java](https://img.shields.io/badge/Java-25+-orange.svg)](https://www.oracle.com/java/)
 [![Licence](https://img.shields.io/badge/license-MIT%20%2F%20GPLv3-blue)](LICENCE.md)
 [![Servers](https://img.shields.io/endpoint?url=https%3A%2F%2Ffaststats.dev%2Fapi%2Fshields%2Ffidorial%3Fmetric%3Dservers&style=flat)](https://faststats.dev/project/fidorial)
@@ -30,8 +30,7 @@ so a plugin can swap an entire subsystem without patching a single line of serve
 
 **Protocol & network**
 
-- Hand-written implementation of Minecraft **26.4 Release Candidate 2** (protocol **1073742177**): handshake, status, login,
-  configuration, play
+- Hand-written implementation of Minecraft **26.4** (protocol **778**): handshake, status, login, configuration, play
 - Mojang authentication, packet encryption and compression; offline mode for testing
 - Velocity modern forwarding (`proxy-mode=VELOCITY`)
 - Netty with epoll, kqueue and optional io_uring transports
@@ -39,14 +38,19 @@ so a plugin can swap an entire subsystem without patching a single line of serve
 **World**
 
 - Multiple worlds, Anvil persistence (region files, NBT), asynchronous chunk loading and streaming around players
-- Noise-generated overworld: terrain modeled by density functions, multi-noise biomes, aquifers, surface rules, sculptors, ores, trees, plants, geodes, concretions, crevasses, and ice; plugins query it via the `NoiseTerrains` service or provide their own `WorldGenerator` (developed with Claude AI, the complete algorithm is derived from minecraft.wiki but is not the same as in vanilla). No structures will be added to Fidorial due to copyright reasons. If you wish to add any, you must create a datapack yourself.
+- Noise-generated overworld: terrain modeled by density functions, multi-noise biomes, aquifers, surface rules,
+  sculptors, ores, trees, plants, geodes, concretions, crevasses, and ice; plugins query it via the `NoiseTerrains`
+  service or provide their own `WorldGenerator` (developed with Claude AI, the complete algorithm is derived from
+  minecraft.wiki but is not the same as in vanilla). No structures will be added to Fidorial due to copyright reasons.
+  If you wish to add any, you must create a datapack yourself.
 - Block placement and breaking, block entities, containers, ender chests, chests (trapped and copper ones
   included) joining into large chests, and barrels of 1 to 6 rows set per world (choosing the rows is inspired by
   Purpur), with comparators and loot tables, explosions
 - Water and lava simulation: sources, downward-first flow, per-fluid drop-off, obsidian and cobblestone interaction
 - Block and sky light engine
 - Redstone: dust, torches, repeaters, comparators, observers, levers, buttons, lamps, doors, pistons and sticky
-  pistons (slime and honey blocks, quasi-connectivity, block dropping) and more, in vanilla update order; [Alternate Current](https://github.com/SpaceWalkerRS/alternate-current) can drive the dust instead,
+  pistons (slime and honey blocks, quasi-connectivity, block dropping) and more, in vanilla update
+  order; [Alternate Current](https://github.com/SpaceWalkerRS/alternate-current) can drive the dust instead,
   per world (`redstone.dust-implementation` in the world configuration), and plugins observe or cancel what redstone
   does through events
 - Day/night cycle and vanilla-style weather, both persisted in `level.dat`
@@ -94,11 +98,11 @@ The API is published on [repo.euphyllia.moe](https://repo.euphyllia.moe) and pro
 
 ```kotlin
 repositories {
-  maven("https://repo.euphyllia.moe/repository/maven-public/")
+    maven("https://repo.euphyllia.moe/repository/maven-public/")
 }
 
 dependencies {
-  compileOnly("fr.fidorial:fidorial-api:26.4-rc-1-build.+")
+    compileOnly("fr.fidorial:fidorial-api:26.4-rc-1-build.+")
 }
 ```
 
