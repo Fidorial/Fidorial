@@ -49,8 +49,9 @@ so a plugin can swap an entire subsystem without patching a single line of serve
 - Water and lava simulation: sources, downward-first flow, per-fluid drop-off, obsidian and cobblestone interaction
 - Block and sky light engine
 - Redstone: dust, torches, repeaters, comparators, observers, levers, buttons, lamps, doors, pistons and sticky
-  pistons (slime and honey blocks, quasi-connectivity, block dropping) and more, in vanilla update
-  order; [Alternate Current](https://github.com/SpaceWalkerRS/alternate-current) can drive the dust instead,
+  pistons (slime and honey blocks, quasi-connectivity, block dropping), dispensers and droppers (the behaviour of each
+  item read from the `minecraft:dispense_behavior` registry: dropping, shooting arrows and ice balls, shearing,
+  equipping, growing plants, filling the container they face) and more, in vanilla update order; [Alternate Current](https://github.com/SpaceWalkerRS/alternate-current) can drive the dust instead,
   per world (`redstone.dust-implementation` in the world configuration), and plugins observe or cancel what redstone
   does through events
 - Day/night cycle and vanilla-style weather, both persisted in `level.dat`

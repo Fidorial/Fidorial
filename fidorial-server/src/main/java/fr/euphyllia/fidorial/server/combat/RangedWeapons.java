@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.entity.projectile.ArrowEntity;
 import fr.euphyllia.fidorial.server.entity.projectile.ArrowProjectileEntity;
+import fr.euphyllia.fidorial.server.entity.projectile.IceBallEntity;
 import fr.euphyllia.fidorial.server.entity.projectile.SpectralArrowEntity;
 import fr.euphyllia.fidorial.server.entity.projectile.TridentEntity;
 import fr.euphyllia.fidorial.server.events.entity.EntityShootProjectileEventImpl;
@@ -33,11 +34,11 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The items a player uses rather than swings: a shield they raise, a bow they draw, a crossbow
- * they load then shoot, a trident they ready then throw.
+ * they load then shoot, a trident they ready then throw, an ice ball they throw at once.
  *
  * <p>Using starts when the player presses the use key and lasts as long as they hold it; their
  * client then tells the server they let go. Other players see the item raised from the hand
- * states of the player.</p>
+ * states of the player. An ice ball flies as soon as the use key is pressed.</p>
  */
 public final class RangedWeapons {
 
@@ -53,6 +54,8 @@ public final class RangedWeapons {
     private static final double TRIDENT_SPEED = 2.5;
     private static final int TRIDENT_MIN_USE_TICKS = 10;
     private static final double INACCURACY = 1.0;
+    private static final double ICE_BALL_SPEED = 1.5;
+    private static final float ICE_BALL_THROW_VOLUME = 0.5f;
     private static final double SHOT_BELOW_EYES = 0.1;
 
     private final FidorialServer server;
@@ -115,7 +118,34 @@ public final class RangedWeapons {
             }
             return true;
         }
+        if (stack.id().equals(ItemKeys.ICE_BALL)) {
+            throwIceBall(player, hand, stack);
+            return true;
+        }
         return false;
+    }
+
+    /**
+     * Throws an ice ball where the player looks, as a snowball is thrown: from just under their
+     * eyes, at 1.5 blocks per tick, a little off their aim. One ice ball of the stack is used up,
+     * unless the player is in creative mode.
+     */
+    private void throwIceBall(final ServerPlayer player, final EquipmentSlot hand, final ItemStack stack) {
+        final IceBallEntity ball = new IceBallEntity(server.entities().ids().allocate(), shotFrom(player), player,
+                0.0, 0.0, 0.0);
+        final Location at = player.location();
+        final double[] look = Hitboxes.look(at.yaw(), at.pitch());
+        ball.launch(look[0], look[1], look[2], ICE_BALL_SPEED, INACCURACY);
+        if (server.events().post(new EntityShootProjectileEventImpl(player, stack, ball, 1.0f)).isCancelled()) {
+            player.updateInventory();
+            return;
+        }
+        server.entities().spawn(ball);
+        combat.playAt(player, SoundEventKeys.ENTITY_ICE_BALL_THROW.key(), ICE_BALL_THROW_VOLUME,
+                0.4f / (ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f));
+        if (player.gameMode() != GameMode.CREATIVE) {
+            ItemWear.setEquipment(player, hand, stack.count() <= 1 ? ItemStack.EMPTY : stack.withCount(stack.count() - 1));
+        }
     }
 
     private static void start(final ServerPlayer player, final EquipmentSlot hand, final ItemStack stack) {

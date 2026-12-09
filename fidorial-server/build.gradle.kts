@@ -389,6 +389,10 @@ fidorialRegistryGenerator {
         layout.projectDirectory.file("src/generated/resources/fidorial-data/item_combat.json"),
     )
 
+    itemDispenseDataset.set(
+        layout.projectDirectory.file("src/generated/resources/fidorial-data/item_dispense.json"),
+    )
+
     blockSupportDataset.set(
         layout.projectDirectory.file("src/generated/resources/fidorial-data/block_support.json"),
     )

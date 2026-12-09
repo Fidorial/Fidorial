@@ -19,6 +19,7 @@ import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.block.BarrelBlock;
 import fr.euphyllia.fidorial.server.world.block.blockentity.BlockEntity;
 import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
+import fr.euphyllia.fidorial.server.world.block.dispenser.DispenserBlock;
 import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
@@ -51,6 +52,7 @@ import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.gamerule.WorldGameRules;
 import fr.fidorial.inventory.BarrelInventory;
 import fr.fidorial.inventory.ChestInventory;
+import fr.fidorial.inventory.DispenserInventory;
 import fr.fidorial.inventory.HopperInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
@@ -766,6 +768,11 @@ public final class ServerWorld implements World {
     @Override
     public Optional<HopperInventory> hopperAt(final BlockPosition position) {
         return HopperBlock.inventoryAt(this, position);
+    }
+
+    @Override
+    public Optional<DispenserInventory> dispenserAt(final BlockPosition position) {
+        return DispenserBlock.inventoryAt(this, position);
     }
 
     /**

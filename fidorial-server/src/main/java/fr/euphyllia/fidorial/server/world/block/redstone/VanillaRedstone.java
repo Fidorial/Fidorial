@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.world.block.redstone;
 import fr.euphyllia.fidorial.server.world.block.BarrelBlock;
 import fr.euphyllia.fidorial.server.world.block.chest.ChestBlock;
 import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
+import fr.euphyllia.fidorial.server.world.block.dispenser.DispenserBlock;
 import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
 import fr.euphyllia.fidorial.server.world.redstone.FidorialRedstoneRegistry;
 import fr.fidorial.registry.Registry;
@@ -66,6 +67,9 @@ public final class VanillaRedstone {
         }
         registry.attachVanilla(BarrelBlock.KEY, BarrelBlock.INSTANCE);
         registry.attachVanilla(HopperBlock.KEY, HopperBlock.INSTANCE);
+        for (final DispenserBlock dispenser : DispenserBlock.ALL) {
+            registry.attachVanilla(dispenser.key(), dispenser);
+        }
         registry.attachVanilla(PoweredNoteBlock.KEY, PoweredNoteBlock.INSTANCE);
         registry.attachVanilla(BlockTypeKeys.PISTON, PistonBaseBlock.NORMAL);
         registry.attachVanilla(BlockTypeKeys.STICKY_PISTON, PistonBaseBlock.STICKY);

@@ -51,8 +51,9 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
   interaction obsidienne/cobblestone
 - Moteur de lumière (blocs et ciel)
 - Redstone : poudre, torches, répéteurs, comparateurs, observateurs, leviers, boutons, lampes, portes, pistons et
-  pistons collants (blocs de slime et de miel, quasi-connectivité, lâcher de bloc) et plus, dans l'ordre de mise à
-  jour vanilla ; [Alternate Current](https://github.com/SpaceWalkerRS/alternate-current) peut piloter
+  pistons collants (blocs de slime et de miel, quasi-connectivité, lâcher de bloc), distributeurs et droppers (le
+  comportement de chaque item lu dans le registre `minecraft:dispense_behavior` : lâcher, tirer flèches et ice balls,
+  tondre, équiper, faire pousser, remplir le conteneur visé) et plus, dans l'ordre de mise à jour vanilla ; [Alternate Current](https://github.com/SpaceWalkerRS/alternate-current) peut piloter
   la poudre à la place, monde par monde (`redstone.dust-implementation` dans la configuration du monde), et les plugins
   observent ou annulent ce que fait la redstone via des événements
 - Cycle jour/nuit et météo façon vanilla, tous deux persistés dans le `level.dat`

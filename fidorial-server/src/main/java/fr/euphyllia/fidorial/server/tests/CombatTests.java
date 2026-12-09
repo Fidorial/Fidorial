@@ -18,6 +18,8 @@ import fr.euphyllia.fidorial.server.entity.projectile.TridentEntity;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.effect.MobEffectInstance;
+import fr.fidorial.event.Subscription;
+import fr.fidorial.event.entity.EntityShootProjectileEvent;
 import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemStack;
@@ -376,5 +378,56 @@ public final class CombatTests {
         approx(helper, powered.health(), health, "A powered wither keeps its health");
         helper.assertTrue(combat().damage(powered, DamageSourceFactoryImpl.INSTANCE.generic(), 2f),
                 "Anything else still hurts a powered wither");
+    }
+
+    private static List<IceBallEntity> iceBallsOf(final ScenarioTestHelper helper, final ServerPlayer thrower) {
+        return entities(helper, IceBallEntity.class, ball -> ball.owner() == thrower);
+    }
+
+    @ScenarioTest(timeoutTicks = 20)
+    public static void aPlayerThrowsAnIceBallWhereTheyLook(final ScenarioTestHelper helper) {
+        final ServerPlayer thrower = player(helper, "Thrower", 0.5, 0.5, 0f);
+        thrower.setHeldItem(ItemStack.of(ItemKeys.ICE_BALL, 3));
+        helper.assertTrue(combat().items().use(thrower, EquipmentSlot.MAIN_HAND), "Using an ice ball should throw it");
+        final List<IceBallEntity> balls = iceBallsOf(helper, thrower);
+        helper.assertTrue(balls.size() == 1, "One ice ball should fly, got " + balls.size());
+        final IceBallEntity ball = balls.getFirst();
+        helper.assertTrue(ball.velocityZ() > 1.4 && Math.abs(ball.velocityX()) < 0.1,
+                "A player looking south throws the ice ball south at 1.5 blocks per tick, got ("
+                        + ball.velocityX() + ", " + ball.velocityY() + ", " + ball.velocityZ() + ")");
+        approx(helper, (float) ball.location().y(), (float) (FLOOR + thrower.eyeHeight() - 0.1),
+                "An ice ball leaves from just under the eyes of the thrower");
+        helper.assertTrue(thrower.heldItem().equals(ItemStack.of(ItemKeys.ICE_BALL, 2)),
+                "Throwing an ice ball uses one up, left " + thrower.heldItem());
+
+        final ServerPlayer creative = (ServerPlayer) helper.summonPlayer("CreativeThrower",
+                Location.of(helper.world(), 4.5, FLOOR, 0.5, 0f, 0f), GameMode.CREATIVE);
+        creative.setHeldItem(ItemStack.of(ItemKeys.ICE_BALL, 1));
+        helper.assertTrue(combat().items().use(creative, EquipmentSlot.MAIN_HAND), "A creative player throws ice balls too");
+        helper.assertTrue(iceBallsOf(helper, creative).size() == 1
+                        && creative.heldItem().equals(ItemStack.of(ItemKeys.ICE_BALL, 1)),
+                "A creative player keeps the ice ball they throw");
+    }
+
+    @ScenarioTest(timeoutTicks = 20)
+    public static void aCancelledThrowKeepsTheIceBallInHand(final ScenarioTestHelper helper) {
+        final ServerPlayer thrower = player(helper, "Refused", 0.5, 0.5, 0f);
+        final Subscription subscription = server().events().subscribe(EntityShootProjectileEvent.class, event -> {
+            if (event.shooter() == thrower) {
+                helper.assertTrue(event.projectile() instanceof IceBallEntity
+                                && event.weapon().id().equals(ItemKeys.ICE_BALL),
+                        "The event should carry the ice ball and the stack it is thrown from");
+                event.setCancelled(true);
+            }
+        });
+        try {
+            thrower.setHeldItem(ItemStack.of(ItemKeys.ICE_BALL, 2));
+            helper.assertTrue(combat().items().use(thrower, EquipmentSlot.MAIN_HAND), "Using an ice ball is handled");
+            helper.assertTrue(iceBallsOf(helper, thrower).isEmpty(), "A cancelled throw sends no ice ball");
+            helper.assertTrue(thrower.heldItem().equals(ItemStack.of(ItemKeys.ICE_BALL, 2)),
+                    "A cancelled throw keeps the ice ball in hand");
+        } finally {
+            subscription.unsubscribe();
+        }
     }
 }

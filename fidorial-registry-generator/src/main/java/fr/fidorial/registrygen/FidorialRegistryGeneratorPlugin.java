@@ -14,6 +14,7 @@ import fr.fidorial.registrygen.task.GenerateBlockSupportTask;
 import fr.fidorial.registrygen.task.GenerateEntityPropertiesTask;
 import fr.fidorial.registrygen.task.GenerateEntityTypesTask;
 import fr.fidorial.registrygen.task.GenerateFrozenRegistriesTask;
+import fr.fidorial.registrygen.task.GenerateItemDispenseTask;
 import fr.fidorial.registrygen.task.GenerateItemPropertiesTask;
 import fr.fidorial.registrygen.task.GenerateLootTablesTask;
 import fr.fidorial.registrygen.task.GeneratePacketsTask;
@@ -64,6 +65,7 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
     public static final String LOOT_TABLES_TASK_NAME = "generateLootTables";
     public static final String BLOCK_MINING_TASK_NAME = "generateBlockMining";
     public static final String ITEM_COMBAT_TASK_NAME = "generateItemCombat";
+    public static final String ITEM_DISPENSE_TASK_NAME = "generateItemDispense";
     public static final String REGISTRY_VALUES_TASK_NAME = "generateRegistryValues";
     public static final String BLOCK_SUPPORT_TASK_NAME = "generateBlockSupport";
     public static final String BLOCK_COLLISION_TASK_NAME = "generateBlockCollision";
@@ -103,6 +105,7 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
         final TaskProvider<GenerateLootTablesTask> lootTablesTask = registerLootTablesTask(project, extension, reportsTask);
         final TaskProvider<GenerateBlockMiningTask> blockMiningTask = registerBlockMiningTask(project, extension, reportsTask, prismarineTask);
         final TaskProvider<GenerateItemCombatTask> itemCombatTask = registerItemCombatTask(project, extension, reportsTask);
+        final TaskProvider<GenerateItemDispenseTask> itemDispenseTask = registerItemDispenseTask(project, extension, reportsTask);
         final TaskProvider<GenerateRegistryValuesTask> registryValuesTask = registerRegistryValuesTask(project, extension, reportsTask);
         final TaskProvider<GenerateBlockSupportTask> blockSupportTask =
                 registerBlockSupportTask(project, extension, reportsTask, prismarineTask);
@@ -115,7 +118,7 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
         registerLifecycleTask(project, registriesTask, packetsTask, blockStatesTask, itemPropertiesTask,
                 entityTypesTask, entityPropertiesTask, frozenRegistriesTask, recipesTask, lootTablesTask,
                 blockMiningTask, registryValuesTask, blockSupportTask, blockCollisionTask, blockItemsTask,
-                blockEntityTypeBlocksTask, itemCombatTask, worldgenTask);
+                blockEntityTypeBlocksTask, itemCombatTask, itemDispenseTask, worldgenTask);
 
         final TaskProvider<GenerateBlockPropertiesTask> blockPropertiesTask = registerBlockPropertiesTask(project, extension, reportsTask);
         final TaskProvider<GenerateBlockLightTask> blockLightTask = registerBlockLightTask(project, extension, prismarineTask);
@@ -498,6 +501,7 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
                                               final TaskProvider<GenerateBlockItemsTask> blockItemsTask,
                                               final TaskProvider<GenerateBlockEntityTypeBlocksTask> blockEntityTypeBlocksTask,
                                               final TaskProvider<GenerateItemCombatTask> itemCombatTask,
+                                              final TaskProvider<GenerateItemDispenseTask> itemDispenseTask,
                                               final TaskProvider<GenerateWorldgenTask> worldgenTask) {
 
         project.getTasks().register("generateAll", task -> {
@@ -507,7 +511,7 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
                     entityTypesTask, entityPropertiesTask, frozenRegistriesTask, recipesTask,
                     lootTablesTask, blockMiningTask, registryValuesTask, blockSupportTask,
                     blockCollisionTask, blockItemsTask, blockEntityTypeBlocksTask, itemCombatTask,
-                    worldgenTask);
+                    itemDispenseTask, worldgenTask);
         });
     }
 
@@ -594,6 +598,27 @@ public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
                             .map(dir -> dir.file("generated/reports/items.json")));
 
             task.getItemCombatDataset().set(extension.getItemCombatDataset());
+        });
+    }
+
+    private static TaskProvider<GenerateItemDispenseTask> registerItemDispenseTask(final Project project,
+                                                                                   final FidorialRegistryGeneratorExtension extension,
+                                                                                   final TaskProvider<GenerateReportsTask> reportsTask) {
+
+        return project.getTasks().register(ITEM_DISPENSE_TASK_NAME, GenerateItemDispenseTask.class, task -> {
+            task.setGroup("fidorial registry generation");
+            task.setDescription("Writes the default dispense behaviour of every item into the dataset dispensers read.");
+            task.dependsOn(reportsTask);
+
+            task.onlyIf("fidorialRegistryGenerator.itemDispenseDataset is set", _ -> extension.getItemDispenseDataset().isPresent());
+
+            task.getItemComponentsReports().from(
+                    reportsTask.flatMap(GenerateReportsTask::getDataDirectory)
+                            .map(dir -> dir.dir("generated/reports/minecraft/components/item")),
+                    reportsTask.flatMap(GenerateReportsTask::getDataDirectory)
+                            .map(dir -> dir.file("generated/reports/items.json")));
+
+            task.getItemDispenseDataset().set(extension.getItemDispenseDataset());
         });
     }
 

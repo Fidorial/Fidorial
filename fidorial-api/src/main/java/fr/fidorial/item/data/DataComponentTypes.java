@@ -131,6 +131,14 @@ public class DataComponentTypes {
     public static final DataComponentType<SuspiciousStewEffects> SUSPICIOUS_STEW_EFFECTS =
             register(DataComponentTypeKeys.SUSPICIOUS_STEW_EFFECTS, SuspiciousStewEffects.class);
 
+    /**
+     * What a dispenser does with this item: the key of an entry of the
+     * {@code minecraft:dispense_behavior} registry, such as {@code minecraft:default_projectile}.
+     * Every item has one by default. Kept on the server only.
+     */
+    public static final DataComponentType<Key> DISPENSE_BEHAVIOR =
+            register(DataComponentTypeKeys.DISPENSE_BEHAVIOR, Key.class);
+
     private DataComponentTypes() {
         throw new UnsupportedOperationException("DataComponentTypes cannot be instantiated.");
     }

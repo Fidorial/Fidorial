@@ -411,6 +411,38 @@ public final class ServerFarmingWorld implements FarmingWorld {
         return false;
     }
 
+    /**
+     * Feeds a plant with a fertilizer a dispenser dispenses: like a player does, the event fired
+     * having no player, the particles shown when the plant took it.
+     */
+    @Override
+    public boolean fertilize(final BlockPosition position, final ItemStack fertilizer) {
+        if (fertilizer.isEmpty() || !owns(position) || !engine.registry().isFertilizer(fertilizer.id())) {
+            return false;
+        }
+        final BlockData state = blockAt(position);
+        if (state == null) {
+            return false;
+        }
+        final FarmingBehaviour behaviour = engine.registry().behaviourOrNull(state.key());
+        if (behaviour == null) {
+            return false;
+        }
+        try {
+            if (!behaviour.canFertilize(this, position, state)
+                    || !FarmingEvents.fertilize(world, position, state, null, fertilizer)) {
+                return false;
+            }
+            behaviour.fertilize(this, position, state);
+        } catch (final RuntimeException exception) {
+            fail(state, "was fertilized", position, exception);
+            return true;
+        }
+        FarmingEffects.levelEvent(world, FarmingEffects.FERTILIZER_USE, position, FarmingEffects.FERTILIZER_PARTICLES);
+        FarmingEffects.gameEvent(world, GameEventKeys.ITEM_INTERACT_FINISH, position);
+        return true;
+    }
+
     private boolean fertilize(final Player player, final int slot, final ItemStack held, final BlockPosition position,
                               final BlockData state) {
         final FarmingBehaviour behaviour = engine.registry().behaviourOrNull(state.key());

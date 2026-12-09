@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.world.storage.datafixers.DataFixer;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.DataFixerBuilder;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.DataFixerType;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.minecraft.V26_4.chunk.V5119;
+import fr.euphyllia.fidorial.server.world.storage.datafixers.minecraft.V26_4.chunk.V5123;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.minecraft.V26_4.entity.V5125_1;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.minecraft.V26_4.item.V5125;
 
@@ -16,7 +17,7 @@ public final class DataFixers {
     public static DataFixer buildDataFixers() {
         return new DataFixerBuilder()
                 .addFixer(DataFixerType.CHUNK, new V5119())
-                // 26.4-snapshot-6
+                .addFixer(DataFixerType.CHUNK, new V5123())
                 .addFixer(DataFixerType.ITEM_STACK, new V5125())
                 .addFixer(DataFixerType.ENTITY, new V5125_1())
                 .nestList(DataFixerType.BLOCK_ENTITY, "Items", DataFixerType.ITEM_STACK)
