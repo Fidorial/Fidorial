@@ -43,49 +43,89 @@ public final class V5125 extends DataConverter<MapType, MapType> {
     /**
      * Upgrades a stored item stack in place.
      *
+     * <p>The maps and lists read out of a stack are copies: whatever changed in them is written back
+     * into the stack, level by level.</p>
+     *
      * @param itemStack the stack, {@code null} is ignored
+     * @return {@code true} if the stack changed
      */
-    public static void upgrade(final @Nullable MapType itemStack) {
+    public static boolean upgrade(final @Nullable MapType itemStack) {
         if (itemStack == null) {
-            return;
+            return false;
         }
         final MapType components = itemStack.getMap(COMPONENTS, null);
         if (components == null) {
-            return;
+            return false;
         }
 
+        boolean changed = false;
         final MapType equippable = components.getMap(EQUIPPABLE, null);
         if (equippable != null) {
-            setIfAbsent(equippable, EQUIP_SOUND, DEFAULT_EQUIP_SOUND);
-            setIfAbsent(equippable, SHEARING_SOUND, DEFAULT_SHEARING_SOUND);
+            final boolean equipSound = setIfAbsent(equippable, EQUIP_SOUND, DEFAULT_EQUIP_SOUND);
+            final boolean shearingSound = setIfAbsent(equippable, SHEARING_SOUND, DEFAULT_SHEARING_SOUND);
+            if (equipSound || shearingSound) {
+                components.setMap(EQUIPPABLE, equippable);
+                changed = true;
+            }
         }
         final MapType consumable = components.getMap(CONSUMABLE, null);
-        if (consumable != null) {
-            setIfAbsent(consumable, CONSUME_SOUND, DEFAULT_CONSUME_SOUND);
+        if (consumable != null && setIfAbsent(consumable, CONSUME_SOUND, DEFAULT_CONSUME_SOUND)) {
+            components.setMap(CONSUMABLE, consumable);
+            changed = true;
         }
 
         // [{slot, item}, ...]
         final ListType container = components.getListUnchecked(CONTAINER, null);
         if (container != null) {
+            boolean slotsChanged = false;
             for (int i = 0, len = container.size(); i < len; ++i) {
                 final MapType slot = container.getMap(i, null);
-                if (slot != null) {
-                    upgrade(slot.getMap("item", null));
+                if (slot == null) {
+                    continue;
                 }
+                final MapType item = slot.getMap("item", null);
+                if (item != null && upgrade(item)) {
+                    slot.setMap("item", item);
+                    container.setMap(i, slot);
+                    slotsChanged = true;
+                }
+            }
+            if (slotsChanged) {
+                components.setList(CONTAINER, container);
+                changed = true;
             }
         }
         // [stack, ...]
         final ListType bundle = components.getListUnchecked(BUNDLE_CONTENTS, null);
         if (bundle != null) {
+            boolean stacksChanged = false;
             for (int i = 0, len = bundle.size(); i < len; ++i) {
-                upgrade(bundle.getMap(i, null));
+                final MapType stack = bundle.getMap(i, null);
+                if (stack != null && upgrade(stack)) {
+                    bundle.setMap(i, stack);
+                    stacksChanged = true;
+                }
+            }
+            if (stacksChanged) {
+                components.setList(BUNDLE_CONTENTS, bundle);
+                changed = true;
             }
         }
+
+        if (changed) {
+            itemStack.setMap(COMPONENTS, components);
+        }
+        return changed;
     }
 
-    private static void setIfAbsent(final MapType component, final String field, final String sound) {
-        if (!component.hasKey(field)) {
-            component.setString(field, sound);
+    /**
+     * {@return {@code true} if the field was missing, and is now set to the sound}
+     */
+    private static boolean setIfAbsent(final MapType component, final String field, final String sound) {
+        if (component.hasKey(field)) {
+            return false;
         }
+        component.setString(field, sound);
+        return true;
     }
 }

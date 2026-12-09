@@ -240,6 +240,24 @@ public interface FarmingWorld extends BlockGetter {
     boolean useItem(Player player, int slot, BlockPosition position, BlockFace face);
 
     /**
+     * Feeds the plant at a position with a fertilizer no player holds, as a dispenser does: the
+     * plant grows when the {@link FarmingRegistry} knows the item as a fertilizer and the plant
+     * takes it.
+     *
+     * <p>The server calls it when a dispenser dispenses a fertilizer at the block it faces. Taking
+     * the item out of wherever it was is left to the caller. By default, nothing grows: an engine
+     * provided by a plugin implements it to let dispensers fertilize its plants.</p>
+     *
+     * @param position   the block fed
+     * @param fertilizer the item it is fed with
+     * @return {@code true} if the plant took the fertilizer, and one of it is used up
+     * @since 0.1.0
+     */
+    default boolean fertilize(final BlockPosition position, final ItemStack fertilizer) {
+        return false;
+    }
+
+    /**
      * Tells the engine an entity landed on a block after a fall, so that the
      * {@linkplain FarmingBehaviour#entityLanded behaviour} of the block reacts.
      *

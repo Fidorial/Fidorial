@@ -44,6 +44,8 @@ public final class V4996 extends DataConverter<MapType, MapType> {
         }
 
         components.setMap("minecraft:pot_decorations", replacement);
+        // the components read are a copy: they go back into the stack once changed
+        itemStack.setMap("components", components);
         return itemStack;
     }
 }

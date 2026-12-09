@@ -1,5 +1,5 @@
 /**
- * Projectiles: arrows shot by bows and crossbows, and thrown tridents.
+ * Projectiles: arrows shot by bows, crossbows and dispensers, thrown tridents, and thrown ice balls.
  *
  * @since 0.1.0
  */

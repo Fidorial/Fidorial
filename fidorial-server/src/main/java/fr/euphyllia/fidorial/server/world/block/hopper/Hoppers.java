@@ -103,6 +103,23 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
     }
 
     /**
+     * Puts items into the container of the block at a position, the way a hopper pushes them: a
+     * dropper does so with the items it drops. Nothing goes into a block removed meanwhile.
+     *
+     * <p>No hopper event is fired: no hopper moves the items.</p>
+     *
+     * @param world    the world of the block
+     * @param position where the block is
+     * @param stack    the items
+     * @return what did not fit, empty when every item did; {@code null} when the block keeps no
+     *         items a hopper moves, has no block entity, or its chunk is not loaded
+     */
+    public static @Nullable ItemStack insertInto(final ServerWorld world, final BlockPosition position, final ItemStack stack) {
+        final HopperContainers.Target target = HopperContainers.at(world, position, null);
+        return target == null ? null : HopperContainers.insert(target.container(), stack);
+    }
+
+    /**
      * Forgets the cooldown of the hopper at a position, removed or unloaded.
      */
     @Override

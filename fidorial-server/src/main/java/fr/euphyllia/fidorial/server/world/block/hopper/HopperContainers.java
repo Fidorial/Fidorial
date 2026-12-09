@@ -6,7 +6,9 @@ import fr.euphyllia.fidorial.server.world.block.BarrelBlock;
 import fr.euphyllia.fidorial.server.world.block.ContainerBlocks;
 import fr.euphyllia.fidorial.server.world.block.CrafterBlock;
 import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
+import fr.euphyllia.fidorial.server.world.block.dispenser.DispenserBlock;
 import fr.fidorial.inventory.Container;
+import fr.fidorial.inventory.DispenserInventory;
 import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
@@ -19,7 +21,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The containers a hopper moves items into and out of: a chest, the two halves of a large chest
- * seen as one, a barrel, another hopper, or a crafter; and how items go into them.
+ * seen as one, a barrel, another hopper, a crafter, a dispenser or a dropper; and how items go into
+ * them.
  *
  * <p>Like vanilla, items go into the slots in order: each one takes what it can, an empty slot a
  * whole stack, a slot holding the same item what it lacks to be full. A crafter spreads them over
@@ -64,6 +67,7 @@ final class HopperContainers {
             case BARREL -> BarrelBlock.inventory(world, position);
             case HOPPER -> HopperBlock.inventory(world, position);
             case CRAFTER -> new CrafterSlots(world, position);
+            case DISPENSER -> DispenserBlock.of(state.key()).inventory(world, position);
         };
         return new Target(kind, blocks, container);
     }
@@ -89,6 +93,9 @@ final class HopperContainers {
         if (state.key().equals(CrafterBlock.KEY)) {
             return Kind.CRAFTER;
         }
+        if (DispenserBlock.of(state.key()) != null) {
+            return Kind.DISPENSER;
+        }
         return null;
     }
 
@@ -102,6 +109,7 @@ final class HopperContainers {
             case BARREL -> world.configuration().blocks().barrel().rows() * 9;
             case HOPPER -> 5;
             case CRAFTER -> 9;
+            case DISPENSER -> DispenserInventory.SIZE;
         };
     }
 
@@ -243,7 +251,8 @@ final class HopperContainers {
         CHEST,
         BARREL,
         HOPPER,
-        CRAFTER
+        CRAFTER,
+        DISPENSER
     }
 
     /**

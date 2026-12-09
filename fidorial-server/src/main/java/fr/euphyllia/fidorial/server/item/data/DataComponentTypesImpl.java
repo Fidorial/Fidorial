@@ -119,6 +119,10 @@ public final class DataComponentTypesImpl {
     public static final Codec<MapItemDecorations> MAP_DECORATIONS = registerData(DataComponentTypes.MAP_DECORATIONS,
             Codec.unboundedMap(Codec.STRING, MAP_DECORATION).xmap(entries -> new MapItemDecorations(Map.copyOf(entries)), MapItemDecorations::entries));
 
+    /// Stored only, as in vanilla: what a dispenser does with an item is never sent. Only the key of a registry entry
+    /// is read, not a list of behaviours written inline.
+    public static final Codec<Key> DISPENSE_BEHAVIOR = registerData(DataComponentTypes.DISPENSE_BEHAVIOR, KEY.data());
+
     public static final UniformCodec<ItemEnchantments> ENCHANTMENTS = register(DataComponentTypes.ENCHANTMENTS, ITEM_ENCHANTMENTS);
 
     public static final UniformCodec<ItemEnchantments> STORED_ENCHANTMENTS = register(DataComponentTypes.STORED_ENCHANTMENTS, ITEM_ENCHANTMENTS);

@@ -52,8 +52,8 @@ public final class ContainerBlocks {
     }
 
     /**
-     * {@return the slots a block keeps at a position, a chest, a barrel or a hopper; empty for any
-     * other block, or when its chunk is not loaded}
+     * {@return the slots a block keeps at a position, a chest, a barrel, a hopper, a dispenser or a
+     * dropper; empty for any other block, or when its chunk is not loaded}
      */
     public static Optional<? extends BlockInventory> inventoryAt(final ServerWorld world, final BlockPosition position) {
         final Optional<? extends BlockInventory> chest = world.chestAt(position);
@@ -61,7 +61,11 @@ public final class ContainerBlocks {
             return chest;
         }
         final Optional<? extends BlockInventory> barrel = world.barrelAt(position);
-        return barrel.isPresent() ? barrel : world.hopperAt(position);
+        if (barrel.isPresent()) {
+            return barrel;
+        }
+        final Optional<? extends BlockInventory> hopper = world.hopperAt(position);
+        return hopper.isPresent() ? hopper : world.dispenserAt(position);
     }
 
     /**

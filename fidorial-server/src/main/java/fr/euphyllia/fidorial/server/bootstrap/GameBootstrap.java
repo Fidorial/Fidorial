@@ -19,6 +19,8 @@ import fr.euphyllia.fidorial.server.world.block.FidorialBlockRegistry;
 import fr.euphyllia.fidorial.server.world.block.IcicleBlock;
 import fr.euphyllia.fidorial.server.world.block.SpeleothemBlock;
 import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
+import fr.euphyllia.fidorial.server.world.block.dispenser.DispenseBehaviors;
+import fr.euphyllia.fidorial.server.world.block.dispenser.DispenserBlock;
 import fr.euphyllia.fidorial.server.world.block.farming.BuiltinFarming;
 import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
 import fr.euphyllia.fidorial.server.world.chunk.BlockStates;
@@ -129,6 +131,7 @@ public final class GameBootstrap {
         BlockItems.bootstrap();
         BlockMining.bootstrap();
         ItemCombatData.bootstrap();
+        DispenseBehaviors.bootstrap();
         registerBlockBehaviours(registry);
         LOGGER.debug("{} blocks defined in code", registry.definedCount());
         return registry;
@@ -141,6 +144,7 @@ public final class GameBootstrap {
         ChestBlocks.ALL.forEach(registry::register);
         registry.register(BarrelBlock.INSTANCE);
         registry.register(HopperBlock.INSTANCE);
+        DispenserBlock.ALL.forEach(registry::register);
         registry.register(ClusterBlock.AMETHYST_CLUSTER);
         registry.register(ClusterBlock.LARGE_AMETHYST_BUD);
         registry.register(ClusterBlock.MEDIUM_AMETHYST_BUD);

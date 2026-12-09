@@ -8,8 +8,8 @@ import fr.fidorial.item.ItemStack;
 
 /**
  * Fired when an entity shoots or throws a projectile with an item, such as an arrow with a bow or
- * a crossbow, or a trident, before the projectile enters the world. Cancelling it keeps the
- * projectile out of the world, and the item and its ammunition untouched.
+ * a crossbow, a trident, or an ice ball, before the projectile enters the world. Cancelling it
+ * keeps the projectile out of the world, and the item and its ammunition untouched.
  *
  * @since 0.1.0
  */
@@ -23,7 +23,8 @@ public interface EntityShootProjectileEvent extends Event, Cancellable {
     LivingEntity shooter();
 
     /**
-     * {@return the item shooting the projectile: the bow, the crossbow or the trident}
+     * {@return the item shooting the projectile: the bow, the crossbow, the trident or the stack of
+     * ice balls}
      *
      * @since 0.1.0
      */

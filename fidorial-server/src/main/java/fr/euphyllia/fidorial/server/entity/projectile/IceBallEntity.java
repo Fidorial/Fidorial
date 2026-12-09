@@ -16,6 +16,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.GameMode;
+import fr.fidorial.entity.projectile.IceBall;
 import fr.fidorial.math.Location;
 import fr.fidorial.sound.SoundEvents;
 import net.kyori.adventure.sound.Sound;
@@ -30,7 +31,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * <p>It is never saved with the chunk: an ice ball only lives for a few seconds.</p>
  */
-public final class IceBallEntity extends AbstractEntity {
+public final class IceBallEntity extends AbstractEntity implements IceBall {
 
     private static final double DAMAGE_PER_SPEED = 1.3;
 
@@ -43,8 +44,15 @@ public final class IceBallEntity extends AbstractEntity {
     private static final double HIT_MARGIN = 0.125;
     private static final int MAX_LIFETIME_TICKS = 200;
 
+    /**
+     * How far off its aim a thrown item may fly, per unit of inaccuracy, along each axis.
+     */
+    private static final double INACCURACY_UNIT = 0.0172275;
 
-    /** Entity event of a thrown item breaking: the client plays the break particles. */
+
+    /**
+     * Entity event of a thrown item breaking: the client plays the break particles.
+     */
     private static final byte ENTITY_EVENT_BREAK = 3;
 
     private final @Nullable AbstractLivingEntity owner;
@@ -55,7 +63,7 @@ public final class IceBallEntity extends AbstractEntity {
     private int age;
 
     public IceBallEntity(final int entityId, final Location location, final @Nullable AbstractLivingEntity owner,
-                   final double velocityX, final double velocityY, final double velocityZ) {
+                         final double velocityX, final double velocityY, final double velocityZ) {
         super(entityId, UUID.randomUUID(), EntityTypes.ICE_BALL, location);
         this.owner = owner;
         this.velocityX = velocityX;
@@ -63,8 +71,57 @@ public final class IceBallEntity extends AbstractEntity {
         this.velocityZ = velocityZ;
     }
 
+    @Override
     public @Nullable AbstractLivingEntity owner() {
         return owner;
+    }
+
+    @Override
+    public double velocityX() {
+        return velocityX;
+    }
+
+    @Override
+    public double velocityY() {
+        return velocityY;
+    }
+
+    @Override
+    public double velocityZ() {
+        return velocityZ;
+    }
+
+    @Override
+    public void setVelocity(final double x, final double y, final double z) {
+        this.velocityX = x;
+        this.velocityY = y;
+        this.velocityZ = z;
+    }
+
+    /**
+     * Throws the ice ball along a direction, as any thrown item: at {@code speed} blocks per tick,
+     * off its aim by up to {@value #INACCURACY_UNIT} times {@code inaccuracy} along each axis.
+     *
+     * @param x          the direction along the x axis
+     * @param y          the direction along the y axis
+     * @param z          the direction along the z axis
+     * @param speed      the speed, in blocks per tick
+     * @param inaccuracy how far off its aim it may fly, {@code 0} to fly straight
+     */
+    public void launch(final double x, final double y, final double z, final double speed, final double inaccuracy) {
+        final double length = Math.sqrt(x * x + y * y + z * z);
+        if (length < 1.0E-7) {
+            return;
+        }
+        final ThreadLocalRandom random = ThreadLocalRandom.current();
+        final double spread = INACCURACY_UNIT * inaccuracy;
+        setVelocity((x / length + triangle(random, spread)) * speed,
+                (y / length + triangle(random, spread)) * speed,
+                (z / length + triangle(random, spread)) * speed);
+    }
+
+    private static double triangle(final ThreadLocalRandom random, final double deviation) {
+        return deviation * (random.nextDouble() - random.nextDouble());
     }
 
     @Override
@@ -132,6 +189,7 @@ public final class IceBallEntity extends AbstractEntity {
     /**
      * {@return the damage of a hit right now, rounded up from its speed}
      */
+    @Override
     public float damage() {
         return (float) Math.ceil(speed() * DAMAGE_PER_SPEED);
     }
