@@ -14,6 +14,7 @@ public final class DefaultPermissions {
     public static final String ROOT = "fidorial";
     public static final String COMMAND_ROOT = ROOT + ".command";
     public static final String DEBUG_SUBSCRIPTIONS = ROOT + ".debug.subscriptions";
+    public static final String UPDATE_NOTIFICATIONS = ROOT + ".updates.notify";
 
     private DefaultPermissions() {
     }
@@ -57,6 +58,7 @@ public final class DefaultPermissions {
                 command("tpsbar", "Toggle a live bar showing the TPS, MSPT, ping, memory and thread load."),
                 command("tpsbar.others", "Toggle the TPS bar of other players."),
                 command("transfer", "Send players to another server."),
+                command("version", "Show the version of the server and whether a newer build is available."),
                 command("weather", "Change the weather."),
                 command("whitelist", "Manage the whitelist."),
                 command("posteffect", "Manage the active post effects on a player."),
@@ -64,7 +66,9 @@ public final class DefaultPermissions {
                 PermissionDefinition.operatorOnly("spark.*", "Every spark subcommand."),
                 PermissionDefinition.operatorOnly(
                         "minecraft.command.selector", "Use entity selectors (@a, @p, @e, @s)."),
-                PermissionDefinition.operatorOnly(DEBUG_SUBSCRIPTIONS, "Use the client debug renderers.")));
+                PermissionDefinition.operatorOnly(DEBUG_SUBSCRIPTIONS, "Use the client debug renderers."),
+                PermissionDefinition.operatorOnly(UPDATE_NOTIFICATIONS,
+                        "Be told when joining that a newer Fidorial build is available.")));
         registry.defineAll(EnderChestRows.permissions());
     }
 

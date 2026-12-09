@@ -37,7 +37,8 @@ public record ServerConfiguration(
         @Nullable ResourcePackRequest resourcePack,
         CodeOfConduct codeOfConduct,
         Spark spark,
-        EnderChest enderChest
+        EnderChest enderChest,
+        UpdateChecker updateChecker
 ) {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ServerConfiguration.class);
@@ -249,6 +250,21 @@ public record ServerConfiguration(
                 .build();
     }
 
+    public record UpdateChecker(boolean enabled, boolean newerMinecraft) {
+        static final UpdateChecker DEFAULTS = new UpdateChecker(true, true);
+
+        static final Codec<UpdateChecker> CODEC = configRecord(UpdateChecker.class, DEFAULTS)
+                .field("enabled", UpdateChecker::enabled, commented(Codec.BOOL, """
+                        Whether to look on GitHub for new Fidorial builds, at startup then every 6 hours
+                        The console, and the players granted fidorial.updates.notify (operators) when they join,
+                        are told where to download them. Local builds never look"""))
+                .field("newer-minecraft", UpdateChecker::newerMinecraft, commented(Codec.BOOL, """
+                        Whether to also tell about the builds for a newer Minecraft version than the server runs,
+                        which players need a newer client to join. A newer build for the same Minecraft version is
+                        always told. /version shows both anyway"""))
+                .build();
+    }
+
     private record ResourcePackSection(Optional<URI> url, String hash, Optional<UUID> id, boolean required, Component prompt) {
 
         private static final ResourcePackSection DISABLED = new ResourcePackSection(
@@ -297,7 +313,7 @@ public record ServerConfiguration(
 
     public static final ServerConfiguration DEFAULTS = new ServerConfiguration(
             Network.DEFAULTS, Status.DEFAULTS, General.DEFAULTS, WorldSettings.DEFAULTS, Threading.DEFAULTS,
-            null, CodeOfConduct.DEFAULTS, Spark.DEFAULTS, EnderChest.DEFAULTS);
+            null, CodeOfConduct.DEFAULTS, Spark.DEFAULTS, EnderChest.DEFAULTS, UpdateChecker.DEFAULTS);
 
     public static final Codec<ServerConfiguration> CODEC = configRecord(ServerConfiguration.class, DEFAULTS)
             .field("network", ServerConfiguration::network, commented(Network.CODEC,
@@ -320,6 +336,8 @@ public record ServerConfiguration(
                     "The built-in spark profiler"))
             .field("ender-chest", ServerConfiguration::enderChest, commented(EnderChest.CODEC,
                     "The size of the ender chests of players, chosen by permission"))
+            .field("update-checker", ServerConfiguration::updateChecker, commented(UpdateChecker.CODEC,
+                    "Notices of new Fidorial builds, with the link to https://www.fidorial.moe/download/"))
             .build();
 
     public static ServerConfiguration load() throws IOException {

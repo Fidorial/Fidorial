@@ -73,6 +73,9 @@ so a plugin can swap an entire subsystem without patching a single line of serve
 - Plugin API based on JPMS modules, with [Adventure](https://docs.advntr.dev/) for all text
 - Scenario test harness running against a real server
 - Pseudonymous metrics via [FastStats](https://faststats.dev/project/fidorial/minecraft-plugin)
+- Update notices: the console and operators are told when a newer build for the same Minecraft version, or a
+  build for a newer Minecraft version, is out on the [download page](https://www.fidorial.moe/download/); `/version`
+  (`/ver`) checks on demand, and `update-checker` in `config/fidorial.yaml` turns it off
 
 ## Getting started
 

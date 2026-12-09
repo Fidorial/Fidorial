@@ -76,6 +76,10 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 - API de plugins basée sur les modules JPMS, avec [Adventure](https://docs.advntr.dev/) pour tout le texte
 - Harnais de tests scénario exécutés contre un vrai serveur
 - Métriques pseudonyme via [FastStats](https://faststats.dev/project/fidorial/minecraft-plugin)
+- Avis de mise à jour : la console et les opérateurs sont prévenus quand un build plus récent pour la même version
+  de Minecraft, ou un build pour une version de Minecraft plus récente, sort sur la
+  [page de téléchargement](https://www.fidorial.moe/download/) ; `/version` (`/ver`) vérifie à la demande, et
+  `update-checker` dans `config/fidorial.yaml` le désactive
 
 ## Démarrage
 
