@@ -12,11 +12,11 @@ import org.gradle.api.tasks.PathSensitive;
 import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
+import javax.inject.Inject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import javax.inject.Inject;
 
 /**
  * Bundles the world generation data dumped by the data generator of the game into the dataset the noise based
@@ -37,6 +37,7 @@ public abstract class GenerateWorldgenTask extends DefaultTask {
 
     @OutputFile
     public abstract RegularFileProperty getWorldgenDataset();
+
     @Inject
     public GenerateWorldgenTask() {
     }

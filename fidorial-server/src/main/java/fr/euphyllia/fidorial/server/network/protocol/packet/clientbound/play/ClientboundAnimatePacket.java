@@ -13,7 +13,8 @@ import net.kyori.adventure.key.Key;
  *
  * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Entity_Animation">Entity Animation</a></p>
  */
-public record ClientboundAnimatePacket(int entityId, int action) implements ClientboundPacket<ClientboundAnimatePacket> {
+public record ClientboundAnimatePacket(int entityId,
+                                       int action) implements ClientboundPacket<ClientboundAnimatePacket> {
     /**
      * Only a player can wake up: the client takes the entity of this action for a player.
      */

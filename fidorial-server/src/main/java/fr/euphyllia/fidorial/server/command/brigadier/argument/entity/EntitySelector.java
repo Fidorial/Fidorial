@@ -179,7 +179,8 @@ public record EntitySelector(
 
     private void sort(final List<Entity> entities, final @Nullable Location origin) {
         switch (sort) {
-            case ARBITRARY -> { }
+            case ARBITRARY -> {
+            }
             case RANDOM -> Collections.shuffle(entities);
             case NEAREST, FURTHEST -> {
                 if (origin == null) {

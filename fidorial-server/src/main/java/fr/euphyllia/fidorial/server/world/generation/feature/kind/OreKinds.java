@@ -50,7 +50,8 @@ final class OreKinds {
     /**
      * An ore feature, as the data describes it, either kind.
      */
-    record Config(List<Replacement> targets, int size, float discardChanceOnAirExposure, boolean scattered) implements Feature.Definition {
+    record Config(List<Replacement> targets, int size, float discardChanceOnAirExposure,
+                  boolean scattered) implements Feature.Definition {
         static final MapCodec<Config> VEIN = codec(false);
         static final MapCodec<Config> SCATTERED = codec(true);
 

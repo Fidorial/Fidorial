@@ -87,8 +87,8 @@ public final class Targeting {
      * around where the player looks, the narrower the further away, and nothing solid stands between
      * the eyes of the player and the point
      *
-     * @param cone   how far from where the player looks the point may lie, one block away
-     * @param gazeY  the height of the point looked at, in the world
+     * @param cone  how far from where the player looks the point may lie, one block away
+     * @param gazeY the height of the point looked at, in the world
      */
     public static boolean isLookedAt(final ServerPlayer player, final Entity entity, final double cone, final double gazeY) {
         if (!(player.world() instanceof final ServerWorld world) || !world.equals(entity.world())) {

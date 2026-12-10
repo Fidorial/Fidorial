@@ -13,10 +13,10 @@ import fr.fidorial.protocol.ServerboundPacket;
  *
  * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Interact">Interact</a></p>
  *
- * @param entityId the entity being used
- * @param hand     {@link #HAND_MAIN} or {@link #HAND_OFF}
- * @param relativePosition   the hit position relative to the target
- * @param sneaking whether the player was holding the sneak key, which suppresses most interactions
+ * @param entityId         the entity being used
+ * @param hand             {@link #HAND_MAIN} or {@link #HAND_OFF}
+ * @param relativePosition the hit position relative to the target
+ * @param sneaking         whether the player was holding the sneak key, which suppresses most interactions
  */
 public record ServerboundInteractPacket(
         int entityId, int hand, PositionData.VelocityVec3D relativePosition, boolean sneaking)

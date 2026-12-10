@@ -1093,7 +1093,9 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
 
         private final Object tpsLock = new Object();
         private final TickData tickData = new TickData(TPS_WINDOW_NS);
-        /** The same ticks without the tasks run between them, to tell the two apart. */
+        /**
+         * The same ticks without the tasks run between them, to tell the two apart.
+         */
         private final TickData tickOnlyData = new TickData(TPS_WINDOW_NS);
         private long previousTickStart = TimeUtil.DEADLINE_NOT_SET;
         private long intermediateTimeNS;

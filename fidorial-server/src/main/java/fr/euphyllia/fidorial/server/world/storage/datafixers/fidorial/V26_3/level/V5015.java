@@ -18,7 +18,8 @@ public final class V5015 extends DataConverter<MapType, MapType> {
     }
 
     @Override
-    @Nullable public MapType convert(final @Nullable MapType data, final long sourceVersion, final long toVersion) {
+    @Nullable
+    public MapType convert(final @Nullable MapType data, final long sourceVersion, final long toVersion) {
         if (data == null) {
             return null;
         }
@@ -26,7 +27,7 @@ public final class V5015 extends DataConverter<MapType, MapType> {
         if (!data.hasKey("spawn") && data.hasKey("SpawnX")) {
             final MapType spawn = data.createEmptyMap();
             spawn.setString("dimension", "minecraft:overworld");
-            spawn.setInts("pos", new int[] {
+            spawn.setInts("pos", new int[]{
                     data.getInt("SpawnX", 8),
                     data.getInt("SpawnY", -48),
                     data.getInt("SpawnZ", 8)

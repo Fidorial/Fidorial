@@ -132,7 +132,9 @@ public final class ProfileDump {
         return args[index];
     }
 
-    /** Applies last write wins, yielding the entries the server would hold in memory. */
+    /**
+     * Applies last write wins, yielding the entries the server would hold in memory.
+     */
     private static List<Record> resolve(final List<Record> records) {
         final Map<UUID, Record> live = new LinkedHashMap<>();
         for (final Record record : records) {

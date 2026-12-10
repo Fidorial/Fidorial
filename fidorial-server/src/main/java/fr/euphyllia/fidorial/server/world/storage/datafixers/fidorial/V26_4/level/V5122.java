@@ -11,14 +11,15 @@ public final class V5122 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 5122;
 
-    private static final String[] DIFFICULTIES = { "peaceful", "easy", "normal", "hard" };
+    private static final String[] DIFFICULTIES = {"peaceful", "easy", "normal", "hard"};
 
     public V5122() {
         super(TO_VERSION);
     }
 
     @Override
-    @Nullable public MapType convert(final @Nullable MapType data, final long sourceVersion, final long toVersion) {
+    @Nullable
+    public MapType convert(final @Nullable MapType data, final long sourceVersion, final long toVersion) {
         if (data == null) {
             return null;
         }

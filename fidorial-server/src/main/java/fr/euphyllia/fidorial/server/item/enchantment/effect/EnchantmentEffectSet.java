@@ -167,7 +167,8 @@ public final class EnchantmentEffectSet implements EnchantmentBehaviour {
                 case "damage" -> damage = conditionals(value, ValueEffect::parse, where, skipped);
                 case "damage_protection" -> damageProtection = conditionals(value, ValueEffect::parse, where, skipped);
                 case "knockback" -> knockback = conditionals(value, ValueEffect::parse, where, skipped);
-                case "armor_effectiveness" -> armorEffectiveness = conditionals(value, ValueEffect::parse, where, skipped);
+                case "armor_effectiveness" ->
+                        armorEffectiveness = conditionals(value, ValueEffect::parse, where, skipped);
                 case "damage_immunity" -> damageImmunity = conditionals(value, unit -> Boolean.TRUE, where, skipped);
                 case "post_attack" -> postAttack = targeted(value, where, skipped);
                 case "tick" -> tick = conditionals(value, EntityEffect::parse, where, skipped);
@@ -176,14 +177,16 @@ public final class EnchantmentEffectSet implements EnchantmentBehaviour {
                 case "prevent_equipment_drop" -> preventEquipmentDrop = true;
                 case "item_damage" -> itemDamage = conditionals(value, ValueEffect::parse, where, skipped);
                 case "ammo_use" -> ammoUse = conditionals(value, ValueEffect::parse, where, skipped);
-                case "projectile_piercing" -> projectilePiercing = conditionals(value, ValueEffect::parse, where, skipped);
+                case "projectile_piercing" ->
+                        projectilePiercing = conditionals(value, ValueEffect::parse, where, skipped);
                 case "projectile_count" -> projectileCount = conditionals(value, ValueEffect::parse, where, skipped);
                 case "projectile_spread" -> projectileSpread = conditionals(value, ValueEffect::parse, where, skipped);
                 case "trident_return_acceleration" ->
                         tridentReturnAcceleration = conditionals(value, ValueEffect::parse, where, skipped);
                 case "smash_damage_per_fallen_block" ->
                         smashDamagePerFallenBlock = conditionals(value, ValueEffect::parse, where, skipped);
-                case "projectile_spawned" -> projectileSpawned = conditionals(value, EntityEffect::parse, where, skipped);
+                case "projectile_spawned" ->
+                        projectileSpawned = conditionals(value, EntityEffect::parse, where, skipped);
                 case "crossbow_charge_time" -> crossbowChargeTime = ValueEffect.parse(value);
                 default -> notRun.add(component);
             }
@@ -526,7 +529,8 @@ public final class EnchantmentEffectSet implements EnchantmentBehaviour {
     /**
      * A {@code minecraft:attributes} entry.
      */
-    public record AttributeEffect(Key id, TypedKey<Attribute> attribute, LevelValue amount, AttributeModifier.Operation operation) {
+    public record AttributeEffect(Key id, TypedKey<Attribute> attribute, LevelValue amount,
+                                  AttributeModifier.Operation operation) {
     }
 
     /**

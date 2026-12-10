@@ -26,7 +26,8 @@ public sealed interface LevelValue {
         }
         final JsonObject object = EffectJson.object(element, "A level-based value");
         return switch (vanillaType(object)) {
-            case "linear" -> new Linear(EffectJson.number(object, "base"), EffectJson.number(object, "per_level_above_first"));
+            case "linear" ->
+                    new Linear(EffectJson.number(object, "base"), EffectJson.number(object, "per_level_above_first"));
             case "clamped" -> new Clamped(parse(object.get("value")),
                     EffectJson.number(object, "min"), EffectJson.number(object, "max"));
             case "fraction" -> new Fraction(parse(object.get("numerator")), parse(object.get("denominator")));

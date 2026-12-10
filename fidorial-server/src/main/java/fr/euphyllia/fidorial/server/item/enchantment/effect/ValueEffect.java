@@ -29,7 +29,8 @@ public sealed interface ValueEffect {
             case "multiply" -> new Multiply(LevelValue.parse(object.get("factor")));
             case "set" -> new Assign(LevelValue.parse(object.get("value")));
             case "remove_binomial" -> new RemoveBinomial(LevelValue.parse(object.get("chance")));
-            case "exponential" -> new Exponential(LevelValue.parse(object.get("base")), LevelValue.parse(object.get("exponent")));
+            case "exponential" ->
+                    new Exponential(LevelValue.parse(object.get("base")), LevelValue.parse(object.get("exponent")));
             case "all_of" -> {
                 final List<ValueEffect> effects = new ArrayList<>();
                 for (final JsonElement effect : EffectJson.list(object, "effects")) {

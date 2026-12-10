@@ -1,4 +1,3 @@
-
 package fr.euphyllia.fidorial.server.item.enchantment;
 
 import fr.euphyllia.fidorial.server.FidorialServer;

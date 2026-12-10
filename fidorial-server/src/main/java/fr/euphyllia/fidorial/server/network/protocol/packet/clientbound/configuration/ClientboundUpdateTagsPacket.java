@@ -17,7 +17,8 @@ import java.util.List;
 /**
  * The tags of every registry, their members by network ID.
  */
-public record ClientboundUpdateTagsPacket(Collection<ServerRegistry<?>> registries) implements ClientboundPacket<ClientboundUpdateTagsPacket> {
+public record ClientboundUpdateTagsPacket(
+        Collection<ServerRegistry<?>> registries) implements ClientboundPacket<ClientboundUpdateTagsPacket> {
 
     private static final NetworkEncoder<PacketBuffer, IntList> IDS = NetworkEncoder.member(ClientboundUpdateTagsPacket::encodeTags);
 

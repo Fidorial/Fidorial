@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Game_Event
-public record ClientboundGameEventPacket(int event, float value) implements ClientboundPacket<ClientboundGameEventPacket> {
+public record ClientboundGameEventPacket(int event,
+                                         float value) implements ClientboundPacket<ClientboundGameEventPacket> {
 
     public static final int NO_RESPAWN_BLOCK_AVAILABLE = 0;
     public static final int END_RAINING = 1;

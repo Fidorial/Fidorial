@@ -184,7 +184,7 @@ public class NbtPlayerDataStorage implements PlayerDataStorage {
         if (respawnLocation != null) {
             root.put(RESPAWN, CompoundBinaryTag.builder()
                     .putString(RESPAWN_DIMENSION, respawnLocation.world().key().asString())
-                    .putIntArray(RESPAWN_POS, new int[] {
+                    .putIntArray(RESPAWN_POS, new int[]{
                             (int) Math.floor(respawnLocation.x()),
                             (int) Math.floor(respawnLocation.y()),
                             (int) Math.floor(respawnLocation.z())})

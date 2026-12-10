@@ -66,6 +66,7 @@ public final class HuskEntity extends ZombieEntity implements Husk {
     protected Sound.Type hurtSound() {
         return SoundEvents.HUSK_HURT;
     }
+
     @Override
     protected Sound.Type deathSound() {
         return SoundEvents.HUSK_DEATH;

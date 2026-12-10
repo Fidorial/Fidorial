@@ -77,7 +77,7 @@ public final class FidorialCommandHighlighter implements Highlighter {
     }
 
     private static AttributedStyle defaultPalette(final int ordinal) {
-        final int[] colors = { AttributedStyle.CYAN, AttributedStyle.YELLOW, AttributedStyle.GREEN, AttributedStyle.MAGENTA, AttributedStyle.BLUE };
+        final int[] colors = {AttributedStyle.CYAN, AttributedStyle.YELLOW, AttributedStyle.GREEN, AttributedStyle.MAGENTA, AttributedStyle.BLUE};
         return AttributedStyle.DEFAULT.foreground(colors[ordinal % colors.length]);
     }
 }

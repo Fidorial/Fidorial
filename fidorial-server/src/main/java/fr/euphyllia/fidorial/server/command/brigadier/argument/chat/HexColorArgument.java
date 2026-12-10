@@ -38,16 +38,14 @@ public final class HexColorArgument<T> implements ArgumentType<T> {
         final String colorString = reader.readUnquotedString();
 
         final int rgb = switch (colorString.length()) {
-            case 3 ->
-                    rgb(
-                            duplicate(hexDigit(colorString, 0)),
-                            duplicate(hexDigit(colorString, 1)),
-                            duplicate(hexDigit(colorString, 2)));
-            case 6 ->
-                    rgb(
-                            Integer.parseInt(colorString.substring(0, 2), 16),
-                            Integer.parseInt(colorString.substring(2, 4), 16),
-                            Integer.parseInt(colorString.substring(4, 6), 16));
+            case 3 -> rgb(
+                    duplicate(hexDigit(colorString, 0)),
+                    duplicate(hexDigit(colorString, 1)),
+                    duplicate(hexDigit(colorString, 2)));
+            case 6 -> rgb(
+                    Integer.parseInt(colorString.substring(0, 2), 16),
+                    Integer.parseInt(colorString.substring(2, 4), 16),
+                    Integer.parseInt(colorString.substring(4, 6), 16));
             default -> throw ERROR_INVALID_HEX.createWithContext(reader, colorString);
         };
 

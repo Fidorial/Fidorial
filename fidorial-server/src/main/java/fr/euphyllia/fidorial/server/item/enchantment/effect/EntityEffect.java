@@ -169,7 +169,7 @@ public interface EntityEffect {
             final Sound.Source source = affected instanceof ServerPlayer ? Sound.Source.PLAYER : Sound.Source.NEUTRAL;
             final Location at = affected.location();
             final ClientboundSoundPacket packet = new ClientboundSoundPacket(Sound.sound(sound, source,
-                    volume.sample(context.level(), context.random()), pitch.sample(context.level(), context.random())),
+                            volume.sample(context.level(), context.random()), pitch.sample(context.level(), context.random())),
                     at.x(), at.y(), at.z());
             if (affected instanceof final AbstractEntity entity) {
                 entity.sendToTrackers(packet);

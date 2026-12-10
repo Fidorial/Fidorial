@@ -10,7 +10,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import net.kyori.adventure.key.Key;
 
-public record ClientboundLoginFinishedPacket(GameProfile profile, byte options) implements ClientboundPacket<ClientboundLoginFinishedPacket> {
+public record ClientboundLoginFinishedPacket(GameProfile profile,
+                                             byte options) implements ClientboundPacket<ClientboundLoginFinishedPacket> {
 
     private static final NetworkEncoder<PacketBuffer, GameProfile.Property> PROPERTY = NetworkEncoder
             .field(StringLikeCodecs.STRING, GameProfile.Property::name)
