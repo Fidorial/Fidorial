@@ -15,7 +15,6 @@ import org.jspecify.annotations.Nullable;
  * @param columns     how many links sit side by side
  * @param buttonWidth the width of each link button, between 1 and
  *                    {@value DialogActionButton#MAX_WIDTH}
- *
  * @since 0.1.0
  */
 @MinecraftData

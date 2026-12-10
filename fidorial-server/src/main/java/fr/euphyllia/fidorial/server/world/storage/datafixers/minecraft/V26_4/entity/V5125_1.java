@@ -15,7 +15,8 @@ public final class V5125_1 extends DataConverter<MapType, MapType> {
     }
 
     @Override
-    @Nullable public MapType convert(final @Nullable MapType entityChunk, final long sourceVersion, final long toVersion) {
+    @Nullable
+    public MapType convert(final @Nullable MapType entityChunk, final long sourceVersion, final long toVersion) {
         if (entityChunk == null) {
             return null;
         }

@@ -19,7 +19,8 @@ import java.util.Locale;
  * @param slot      the equipment slots the modifier applies in
  * @since 0.1.0
  */
-public record AttributeModifier(TypedKey<Attribute> attribute, Key id, double amount, Operation operation, EquipmentSlotGroup slot) {
+public record AttributeModifier(TypedKey<Attribute> attribute, Key id, double amount, Operation operation,
+                                EquipmentSlotGroup slot) {
 
     /**
      * Validates the components.

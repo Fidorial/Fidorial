@@ -21,7 +21,8 @@ import net.kyori.adventure.key.Key;
  *
  * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Container_Property">Packets#Set_Container_Property</a>
  */
-public record ClientboundContainerSetDataPacket(int windowId, int property, int value) implements ClientboundPacket<ClientboundContainerSetDataPacket> {
+public record ClientboundContainerSetDataPacket(int windowId, int property,
+                                                int value) implements ClientboundPacket<ClientboundContainerSetDataPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundContainerSetDataPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundContainerSetDataPacket::windowId)

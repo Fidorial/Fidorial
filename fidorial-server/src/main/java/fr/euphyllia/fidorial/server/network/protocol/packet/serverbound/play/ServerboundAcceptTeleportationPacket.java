@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-public record ServerboundAcceptTeleportationPacket(int teleportId, PositionData.Vec3D position, PositionData.FloatRotation rotation) implements ServerboundPacket {
+public record ServerboundAcceptTeleportationPacket(int teleportId, PositionData.Vec3D position,
+                                                   PositionData.FloatRotation rotation) implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundAcceptTeleportationPacket> DECODER = NetworkDecoder.composite(
             PrimitiveCodecs.VAR_INT,

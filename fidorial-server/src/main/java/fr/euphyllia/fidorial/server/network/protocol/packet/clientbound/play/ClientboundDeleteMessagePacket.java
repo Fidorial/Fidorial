@@ -7,7 +7,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Delete_Message
-public record ClientboundDeleteMessagePacket(ClientboundPlayerChatPacket.PackedSignature message) implements ClientboundPacket<ClientboundDeleteMessagePacket> {
+public record ClientboundDeleteMessagePacket(
+        ClientboundPlayerChatPacket.PackedSignature message) implements ClientboundPacket<ClientboundDeleteMessagePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDeleteMessagePacket> CODEC = NetworkEncoder
             .field(ClientboundPlayerChatPacket.PackedSignature.CODEC, ClientboundDeleteMessagePacket::message);

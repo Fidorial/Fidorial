@@ -10,7 +10,8 @@ import net.kyori.adventure.key.Key;
 
 import java.util.UUID;
 
-public record ClientboundInitializeChatPacket(UUID profileId, SignedChatSession chatSession) implements ClientboundPacket<ClientboundInitializeChatPacket> {
+public record ClientboundInitializeChatPacket(UUID profileId,
+                                              SignedChatSession chatSession) implements ClientboundPacket<ClientboundInitializeChatPacket> {
 
     private static final int INITIALIZE_CHAT = 0x02;
 

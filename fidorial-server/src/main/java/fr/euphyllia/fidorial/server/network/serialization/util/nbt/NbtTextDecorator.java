@@ -52,9 +52,12 @@ public final class NbtTextDecorator {
             case final LongBinaryTag t -> number(String.valueOf(t.value())).append(typeMarker("L"));
             case final FloatBinaryTag t -> number(String.valueOf(t.value())).append(typeMarker("f"));
             case final DoubleBinaryTag t -> number(String.valueOf(t.value())).append(typeMarker("d"));
-            case final ByteArrayBinaryTag t -> numericArray("B", t.value().length, i -> String.valueOf(t.value()[i]), "b");
-            case final IntArrayBinaryTag t -> numericArray("I", t.value().length, i -> String.valueOf(t.value()[i]), null);
-            case final LongArrayBinaryTag t -> numericArray("L", t.value().length, i -> String.valueOf(t.value()[i]), "L");
+            case final ByteArrayBinaryTag t ->
+                    numericArray("B", t.value().length, i -> String.valueOf(t.value()[i]), "b");
+            case final IntArrayBinaryTag t ->
+                    numericArray("I", t.value().length, i -> String.valueOf(t.value()[i]), null);
+            case final LongArrayBinaryTag t ->
+                    numericArray("L", t.value().length, i -> String.valueOf(t.value()[i]), "L");
             case final ListBinaryTag t -> list(t);
             case final CompoundBinaryTag t -> compound(t);
             default -> plain(String.valueOf(tag));
@@ -165,7 +168,9 @@ public final class NbtTextDecorator {
         return color == null ? base : base.color(color);
     }
 
-    private record Palette(@Nullable TextColor keyColor, @Nullable TextColor stringColor, @Nullable TextColor numberColor, @Nullable TextColor typeMarkerColor, @Nullable TextColor punctuationColor, @Nullable TextColor foldedColor) {
+    private record Palette(@Nullable TextColor keyColor, @Nullable TextColor stringColor,
+                           @Nullable TextColor numberColor, @Nullable TextColor typeMarkerColor,
+                           @Nullable TextColor punctuationColor, @Nullable TextColor foldedColor) {
         static final Palette NONE = new Palette(null, null, null, null, null, null);
         static final Palette COLORED = new Palette(NamedTextColor.AQUA, NamedTextColor.GREEN, NamedTextColor.GOLD, NamedTextColor.RED, NamedTextColor.WHITE, NamedTextColor.GRAY);
     }

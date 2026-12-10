@@ -628,7 +628,7 @@ public final class ServerMapView implements MapView {
         if (shownWorld != null) {
             carrierIcons(common, shownWorld, showPlayers, showFar, cx, cz, size, tick);
         }
-        for (final Viewer viewer : current)  {
+        for (final Viewer viewer : current) {
             byte[] composite = base;
             List<MapIcon> icons = common;
             if (perViewer) {

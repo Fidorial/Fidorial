@@ -47,13 +47,14 @@ public final class NetworkRecordCodec {
     }
 
     private static <B, R, A extends @Nullable Object> List<Field<? super B, R, ?>> with(final List<? extends Field<? super B, R, ?>> fields, final @Nullable String key,
-                                                                                         final Function<R, A> getter, final NetworkCodec<? super B, A> codec) {
+                                                                                        final Function<R, A> getter, final NetworkCodec<? super B, A> codec) {
         final List<Field<? super B, R, ?>> next = new ArrayList<>(fields);
         next.add(new Field<>(key != null ? key : "field " + next.size(), getter, codec));
         return List.copyOf(next);
     }
 
-    private record Field<B, R, A extends @Nullable Object>(String name, Function<R, A> getter, NetworkCodec<? super B, A> codec) {
+    private record Field<B, R, A extends @Nullable Object>(String name, Function<R, A> getter,
+                                                           NetworkCodec<? super B, A> codec) {
 
         A read(final B buf) {
             try {
@@ -72,7 +73,8 @@ public final class NetworkRecordCodec {
         }
     }
 
-    private record Impl<B, R>(List<? extends Field<? super B, R, ?>> fields, Function<@Nullable Object[], R> constructor) implements NetworkCodec<B, R> {
+    private record Impl<B, R>(List<? extends Field<? super B, R, ?>> fields,
+                              Function<@Nullable Object[], R> constructor) implements NetworkCodec<B, R> {
 
         @Override
         public R read(final B buf) {

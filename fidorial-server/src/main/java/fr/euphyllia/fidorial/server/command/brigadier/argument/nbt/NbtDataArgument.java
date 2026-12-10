@@ -211,7 +211,8 @@ public final class NbtDataArgument implements ArgumentType<NbtPath> {
                 case '"', '\'' -> quote = c;
                 case '{' -> depth++;
                 case '}' -> depth--;
-                default -> { }
+                default -> {
+                }
             }
         } while (depth > 0);
 

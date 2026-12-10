@@ -24,7 +24,8 @@ import org.jspecify.annotations.Nullable;
  * @param aquifers           the aquifer functions, {@code null} when the settings have none
  * @param legacyRandomSource whether the streams of the generator come from the legacy 48-bit generator
  */
-public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRouter, MaterialRuleDefinition materialRule, int seaLevel,
+public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRouter,
+                            MaterialRuleDefinition materialRule, int seaLevel,
                             @Nullable Aquifers aquifers, boolean legacyRandomSource) {
 
     public static final Codec<NoiseSettings> CODEC = RecordCodec.builder(NoiseSettings.class)
@@ -60,8 +61,10 @@ public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRou
                 .build();
     }
 
-    public record Router(DensityFunctionDefinition temperature, DensityFunctionDefinition vegetation, DensityFunctionDefinition continents,
-                         DensityFunctionDefinition erosion, DensityFunctionDefinition depth, DensityFunctionDefinition ridges,
+    public record Router(DensityFunctionDefinition temperature, DensityFunctionDefinition vegetation,
+                         DensityFunctionDefinition continents,
+                         DensityFunctionDefinition erosion, DensityFunctionDefinition depth,
+                         DensityFunctionDefinition ridges,
                          DensityFunctionDefinition chunkSurfaceLevel, DensityFunctionDefinition finalDensity) {
         static final Codec<Router> CODEC = RecordCodec.builder(Router.class)
                 .required("temperature", Router::temperature, DensityFunctionDefinition.CODEC)
@@ -76,7 +79,8 @@ public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRou
     }
 
     public record Aquifers(DensityFunctionDefinition barrier, DensityFunctionDefinition fluidLevelFloodedness,
-                           DensityFunctionDefinition fluidLevelSpread, DensityFunctionDefinition lava, DensityFunctionDefinition exclusion,
+                           DensityFunctionDefinition fluidLevelSpread, DensityFunctionDefinition lava,
+                           DensityFunctionDefinition exclusion,
                            DensityFunctionDefinition surfaceLevel) {
         static final Codec<Aquifers> CODEC = RecordCodec.builder(Aquifers.class)
                 .required("barrier", Aquifers::barrier, DensityFunctionDefinition.CODEC)

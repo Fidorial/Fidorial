@@ -102,7 +102,7 @@ public final class VarInts {
 
     public static void writeComponent(final ByteBuf buf, final Component message) {
         final BinaryTag nbt = ComponentCodecs.COMPONENT_CODEC.encodeStart(BinaryTagOps.binaryTagOps(), message)
-                 .getOrThrow(msg -> new EncoderException("Failed to encode Component: " + msg));
+                .getOrThrow(msg -> new EncoderException("Failed to encode Component: " + msg));
         NbtIo.writeNbt(buf, nbt);
     }
 

@@ -396,6 +396,6 @@ public final class BlockCollider {
      * The shape of powder snow under the feet of those who walk on it.
      */
     private static final class PowderSnow {
-        static final CollisionShape WALKED_ON = CollisionShape.of(new double[] {0, 0, 0, 1, 0.9, 1});
+        static final CollisionShape WALKED_ON = CollisionShape.of(new double[]{0, 0, 0, 1, 0.9, 1});
     }
 }

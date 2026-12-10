@@ -9,7 +9,8 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Title_Text
-public record ClientboundSetTitleTextPacket(Component message) implements ClientboundPacket<ClientboundSetTitleTextPacket> {
+public record ClientboundSetTitleTextPacket(
+        Component message) implements ClientboundPacket<ClientboundSetTitleTextPacket> {
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetTitleTextPacket> CODEC =
             NetworkEncoder.field(TextCodecs.COMPONENT, ClientboundSetTitleTextPacket::message);
 

@@ -21,7 +21,8 @@ import java.util.Objects;
  * @param name   the packet identifier for the current connection phase
  * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Show_Dialog">Show Dialog</a>
  */
-public record ClientboundShowDialogPacket(Dialog dialog, Key name) implements ClientboundPacket<ClientboundShowDialogPacket> {
+public record ClientboundShowDialogPacket(Dialog dialog,
+                                          Key name) implements ClientboundPacket<ClientboundShowDialogPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundShowDialogPacket> CODEC = RegistryNetworkCodecs
             .referenceEncoder(RegistryKey.DIALOG, PrimitiveCodecs.NBT.comap(DialogCodecs::toNbt))

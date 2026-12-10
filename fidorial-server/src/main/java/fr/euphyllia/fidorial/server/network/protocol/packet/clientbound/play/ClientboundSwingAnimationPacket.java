@@ -9,7 +9,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import fr.fidorial.item.component.SwingAnimation;
 import net.kyori.adventure.key.Key;
 
-public record ClientboundSwingAnimationPacket(int entityId, boolean mainHand, SwingAnimation animation) implements ClientboundPacket<ClientboundSwingAnimationPacket> {
+public record ClientboundSwingAnimationPacket(int entityId, boolean mainHand,
+                                              SwingAnimation animation) implements ClientboundPacket<ClientboundSwingAnimationPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSwingAnimationPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundSwingAnimationPacket::entityId)

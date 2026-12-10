@@ -15,7 +15,8 @@ import net.kyori.adventure.key.Key;
  * The light of the sections of a chunk that changed. Built once, then sent as is to every viewer
  * of the chunk.
  */
-public record ClientboundLightUpdatePacket(int chunkX, int chunkZ, LightData light) implements ClientboundPacket<ClientboundLightUpdatePacket> {
+public record ClientboundLightUpdatePacket(int chunkX, int chunkZ,
+                                           LightData light) implements ClientboundPacket<ClientboundLightUpdatePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundLightUpdatePacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundLightUpdatePacket::chunkX)

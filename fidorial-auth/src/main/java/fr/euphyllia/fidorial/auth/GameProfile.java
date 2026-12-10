@@ -9,5 +9,5 @@ public record GameProfile(UUID uuid, String name, List<Property> properties, UUI
 
     public record Property(
             String name, String value, @Nullable String signature) {
-            }
+    }
 }

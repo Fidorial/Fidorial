@@ -245,11 +245,11 @@ public final class FluidCurrents {
 
     private static double[] normalize(final double[] vector) {
         final double length = length(vector);
-        return length < NO_LENGTH ? new double[3] : new double[] {vector[0] / length, vector[1] / length, vector[2] / length};
+        return length < NO_LENGTH ? new double[3] : new double[]{vector[0] / length, vector[1] / length, vector[2] / length};
     }
 
     private static double[] scale(final double[] vector, final double factor) {
-        return new double[] {vector[0] * factor, vector[1] * factor, vector[2] * factor};
+        return new double[]{vector[0] * factor, vector[1] * factor, vector[2] * factor};
     }
 
     private static double length(final double[] vector) {

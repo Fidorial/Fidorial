@@ -16,7 +16,8 @@ import net.kyori.adventure.key.Key;
  * @param name the packet identifier for the current connection phase
  * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Cookie_Request_(login)">Cookie Request</a>
  */
-public record ClientboundCookieRequestPacket(Key key, Key name) implements ClientboundPacket<ClientboundCookieRequestPacket> {
+public record ClientboundCookieRequestPacket(Key key,
+                                             Key name) implements ClientboundPacket<ClientboundCookieRequestPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundCookieRequestPacket> CODEC = NetworkEncoder
             .field(StringLikeCodecs.KEY, ClientboundCookieRequestPacket::key);

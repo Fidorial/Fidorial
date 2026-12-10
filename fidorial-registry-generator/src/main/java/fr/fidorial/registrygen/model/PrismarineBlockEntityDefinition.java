@@ -7,7 +7,6 @@ import java.util.List;
  *
  * @param name   unnamespaced block entity type identifier, e.g. {@code "chest"}
  * @param blocks unnamespaced identifiers of the blocks carrying this block entity
- *
  * @since 0.1.0
  */
 public record PrismarineBlockEntityDefinition(String name, List<String> blocks) {

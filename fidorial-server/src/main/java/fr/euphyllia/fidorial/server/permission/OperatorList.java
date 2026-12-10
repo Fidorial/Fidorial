@@ -35,7 +35,8 @@ public class OperatorList {
             return;
         }
         try (final Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            final List<Entry> entries = GSON.fromJson(reader, new TypeToken<List<Entry>>() {}.getType());
+            final List<Entry> entries = GSON.fromJson(reader, new TypeToken<List<Entry>>() {
+            }.getType());
             operators.clear();
             if (entries != null) {
                 for (final Entry entry : entries) {

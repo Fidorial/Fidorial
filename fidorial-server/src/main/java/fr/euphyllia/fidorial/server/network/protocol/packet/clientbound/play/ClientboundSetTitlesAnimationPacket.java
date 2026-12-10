@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Title_Animation_Times
-public record ClientboundSetTitlesAnimationPacket(int fadeIn, int stay, int fadeOut) implements ClientboundPacket<ClientboundSetTitlesAnimationPacket> {
+public record ClientboundSetTitlesAnimationPacket(int fadeIn, int stay,
+                                                  int fadeOut) implements ClientboundPacket<ClientboundSetTitlesAnimationPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetTitlesAnimationPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.INT, ClientboundSetTitlesAnimationPacket::fadeIn)

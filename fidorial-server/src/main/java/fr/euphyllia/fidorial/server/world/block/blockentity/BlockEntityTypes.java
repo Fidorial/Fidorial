@@ -24,9 +24,8 @@ public final class BlockEntityTypes {
      * Returns the block entity type identifier carried by a block.
      *
      * @param blockIdentifier the block, e.g. {@code minecraft:chest}
-     *
      * @return the block entity type identifier, or {@code null} when
-     *         the block has no block entity
+     * the block has no block entity
      */
     public static @Nullable TypedKey<BlockEntityType> typeIdentifier(final TypedKey<BlockType> blockIdentifier) {
         return BlockEntityTypeBlocks.blockEntityType(blockIdentifier);

@@ -9,7 +9,8 @@ import net.kyori.adventure.key.Key;
 
 import java.util.UUID;
 
-public record ClientboundPlayerInfoRemovePacket(UUID uuid) implements ClientboundPacket<ClientboundPlayerInfoRemovePacket> {
+public record ClientboundPlayerInfoRemovePacket(
+        UUID uuid) implements ClientboundPacket<ClientboundPlayerInfoRemovePacket> {
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundPlayerInfoRemovePacket> CODEC = NetworkEncoder
             .constant(PrimitiveCodecs.VAR_INT, 1)
             .then(PrimitiveCodecs.UUID, ClientboundPlayerInfoRemovePacket::uuid);

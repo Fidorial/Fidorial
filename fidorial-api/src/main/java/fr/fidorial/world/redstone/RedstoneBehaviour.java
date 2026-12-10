@@ -64,7 +64,7 @@ public interface RedstoneBehaviour {
      * @param direction the direction from the dust to this block, or {@code null} when the dust is
      *                  one block above or below, where only dust connects
      * @return {@code true} to connect; by default, when the block is a signal source and the dust is
-     *         beside it
+     * beside it
      * @since 0.1.0
      */
     default boolean connectsToWire(final SignalGetter world, final BlockPosition position, final BlockData state,
@@ -188,7 +188,7 @@ public interface RedstoneBehaviour {
      * @param type     what the event is, as given when it was queued
      * @param data     the value going with it, as given when it was queued
      * @return {@code true} if the block acted on the event, which is then sent to the players seeing
-     *         the block; {@code false}, the default, if it ignored it
+     * the block; {@code false}, the default, if it ignored it
      * @since 0.1.0
      */
     default boolean triggerEvent(final RedstoneWorld world, final BlockPosition position, final BlockData state,

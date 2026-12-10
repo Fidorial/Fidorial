@@ -9,7 +9,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
-public record ClientboundPlayerCombatKillPacket(int playerId, Component message) implements ClientboundPacket<ClientboundPlayerCombatKillPacket> {
+public record ClientboundPlayerCombatKillPacket(int playerId,
+                                                Component message) implements ClientboundPacket<ClientboundPlayerCombatKillPacket> {
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundPlayerCombatKillPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundPlayerCombatKillPacket::playerId)
             .then(TextCodecs.COMPONENT, ClientboundPlayerCombatKillPacket::message);

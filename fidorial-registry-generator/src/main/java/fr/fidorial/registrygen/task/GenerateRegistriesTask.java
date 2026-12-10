@@ -104,8 +104,8 @@ public abstract class GenerateRegistriesTask extends DefaultTask {
         final List<RegistryTypeDefinition> registryTypes = new ArrayList<>(configured.isEmpty()
                 ? SupportedRegistries.ALL
                 : configured.entrySet().stream()
-                  .map(e -> RegistryTypeDefinition.parse(e.getKey(), e.getValue()))
-                  .toList());
+                .map(e -> RegistryTypeDefinition.parse(e.getKey(), e.getValue()))
+                .toList());
         if (getServerOnlyRegistries().get()) {
             registryTypes.addAll(SupportedRegistries.SERVER_ONLY);
         }

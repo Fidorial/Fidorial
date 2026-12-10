@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 
-public record ClientboundSetupCompressionPacket(int threshold) implements ClientboundPacket<ClientboundSetupCompressionPacket> {
+public record ClientboundSetupCompressionPacket(
+        int threshold) implements ClientboundPacket<ClientboundSetupCompressionPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetupCompressionPacket> CODEC =
             NetworkEncoder.field(PrimitiveCodecs.VAR_INT, ClientboundSetupCompressionPacket::threshold);

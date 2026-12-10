@@ -13,7 +13,7 @@ import static fr.euphyllia.fidorial.server.VersionConstants.MINECRAFT_VERSION_ID
  * Represents a datapack whose presence is negotiated between server and client during configuration.
  *
  * @param identifier the key identifier of the pack, consisting of namespace and value
- * @param version the version of the pack
+ * @param version    the version of the pack
  * @apiNote the vanilla client only recognizes known packs under the {@linkplain Key#MINECRAFT_NAMESPACE} namespace.
  */
 public record KnownPack(Key identifier, String version) {

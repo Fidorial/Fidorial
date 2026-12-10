@@ -15,7 +15,6 @@ package fr.fidorial.registrygen.model;
  *                    {@code water_creature}, {@code ambient}, {@code projectile},
  *                    {@code mob}, {@code passive}, {@code living}, {@code player} or
  *                    {@code other}
- *
  * @since 0.1.0
  */
 public record PrismarineEntityDefinition(

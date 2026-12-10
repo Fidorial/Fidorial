@@ -23,7 +23,8 @@ public final class V5119 extends DataConverter<MapType, MapType> {
     }
 
     @Override
-    @Nullable public MapType convert(final @Nullable MapType chunk, final long sourceVersion, final long toVersion) {
+    @Nullable
+    public MapType convert(final @Nullable MapType chunk, final long sourceVersion, final long toVersion) {
         if (chunk == null) {
             return null;
         }
