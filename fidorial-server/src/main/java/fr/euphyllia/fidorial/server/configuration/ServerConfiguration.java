@@ -56,12 +56,13 @@ public record ServerConfiguration(
             int keyRotationPeriodSeconds,
             int compressionThreshold,
             boolean useIoUring,
+            boolean useNativeCodecs,
             boolean enforceSecureChat,
             boolean acceptsTransfers,
             ProxyForwarding proxy
     ) {
         static final Network DEFAULTS = new Network(
-                25565, true, false, 60, 256, false, true, false, new ProxyForwarding.None());
+                25565, true, false, 60, 256, false, true, true, false, new ProxyForwarding.None());
 
         static final Codec<Network> CODEC = configRecord(Network.class, DEFAULTS)
                 .field("port", Network::port, commented(Codec.intRange(1, 65535),
@@ -77,6 +78,10 @@ public record ServerConfiguration(
                         "The minimum size in bytes for a packet to be compressed. Set to -1 to disable"))
                 .field("use-io-uring", Network::useIoUring, commented(Codec.BOOL,
                         "Whether the server should attempt to use IO_Uring for network transport when it's available"))
+                .field("use-native-codecs", Network::useNativeCodecs, commented(Codec.BOOL, """
+                        Whether packets are compressed and encrypted with native libraries (libdeflate, OpenSSL)
+                        where crumple ships them: Linux x86_64 and aarch64, macOS on Apple Silicon.
+                        Elsewhere, or when false, the JDK's own implementations are used"""))
                 .field("enforce-secure-chat", Network::enforceSecureChat, commented(Codec.BOOL,
                         "Whether secure chat is enforced on this server"))
                 .field("accepts-transfers", Network::acceptsTransfers, commented(Codec.BOOL, """

@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.adventure.nbt.dfu)
     implementation(libs.lz4.java)
     implementation(libs.zstd.jni)
+    implementation(libs.crumple)
     implementation(libs.spark.common) {
         exclude(group = "net.kyori", module = "adventure-api")
         exclude(group = "net.kyori", module = "adventure-key")

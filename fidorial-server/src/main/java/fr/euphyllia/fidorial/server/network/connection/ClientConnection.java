@@ -2,7 +2,6 @@ package fr.euphyllia.fidorial.server.network.connection;
 
 import com.google.common.base.Preconditions;
 import com.google.common.net.InetAddresses;
-import fr.euphyllia.fidorial.auth.EncryptionUtils;
 import fr.euphyllia.fidorial.auth.SessionKeys;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.chat.FilterType;
@@ -11,6 +10,7 @@ import fr.euphyllia.fidorial.server.chat.LastSeenMessages;
 import fr.euphyllia.fidorial.server.chat.SignedChatSession;
 import fr.euphyllia.fidorial.server.chat.SignedMessageChain;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.network.PacketCodecs;
 import fr.euphyllia.fidorial.server.network.connection.listener.ConfigurationPacketHandler;
 import fr.euphyllia.fidorial.server.network.connection.listener.HandshakePacketHandler;
 import fr.euphyllia.fidorial.server.network.connection.listener.LoginPacketHandler;
@@ -41,10 +41,6 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.S
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCustomPayloadPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
-import fr.euphyllia.fidorial.server.network.serialization.util.CipherDecoder;
-import fr.euphyllia.fidorial.server.network.serialization.util.CipherEncoder;
-import fr.euphyllia.fidorial.server.network.serialization.util.CompressionDecoder;
-import fr.euphyllia.fidorial.server.network.serialization.util.CompressionEncoder;
 import fr.euphyllia.fidorial.server.translation.BuiltInTranslationStore;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.command.CommandSource;
@@ -67,6 +63,7 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.embedded.EmbeddedChannel;
+import io.papermc.crumple.Crumple;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.chat.ChatType;
 import net.kyori.adventure.chat.SignedMessage;
@@ -84,7 +81,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
-import javax.crypto.Cipher;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -402,15 +398,12 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     public void installEncryption(final SessionKeys keys, final SessionKeys.InitializationVectors ivs)
             throws GeneralSecurityException {
         // The server is side A of the exchange: it reads what B (the client) sends and writes towards B.
-        final Cipher decrypt = EncryptionUtils.createStreamCipher(Cipher.DECRYPT_MODE, keys.streamBToA(), ivs.clientToServer());
-        final Cipher encrypt = EncryptionUtils.createStreamCipher(Cipher.ENCRYPT_MODE, keys.streamAToB(), ivs.serverToClient());
-        context().pipeline().addBefore("frame-decoder", "cipher-decoder", new CipherDecoder(decrypt));
-        context().pipeline().addBefore("frame-decoder", "cipher-encoder", new CipherEncoder(encrypt));
+        PacketCodecs.installEncryption(context().pipeline(), Crumple.cipher().factory(),
+                keys.streamBToA(), ivs.clientToServer().getIV(), keys.streamAToB(), ivs.serverToClient().getIV());
     }
 
     public void installCompression(final int threshold) {
-        context().pipeline().addBefore("handler", "decompress", new CompressionDecoder(threshold));
-        context().pipeline().addBefore("handler", "compress", new CompressionEncoder(threshold));
+        PacketCodecs.installCompression(context().pipeline(), Crumple.compress().factory(), threshold);
     }
 
     public void startKeepAlive() {
