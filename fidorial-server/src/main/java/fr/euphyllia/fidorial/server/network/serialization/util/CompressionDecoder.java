@@ -6,18 +6,27 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.MessageToMessageDecoder;
+import io.papermc.crumple.CrumpleBuffers;
+import io.papermc.crumple.compression.CrumpleCompressor;
 
 import java.util.List;
 import java.util.zip.DataFormatException;
-import java.util.zip.Inflater;
 
+/**
+ * Decompresses what the client sends with a crumple compressor (libdeflate where its natives load,
+ * {@code java.util.zip} otherwise).
+ *
+ * <p>The compressor is shared with the {@link CompressionEncoder} of the same connection; see
+ * there.</p>
+ */
 public final class CompressionDecoder extends MessageToMessageDecoder<ByteBuf> {
 
     private final int threshold;
-    private final Inflater inflater = new Inflater();
+    private final CrumpleCompressor compressor;
 
-    public CompressionDecoder(final int threshold) {
+    public CompressionDecoder(final int threshold, final CrumpleCompressor compressor) {
         this.threshold = threshold;
+        this.compressor = compressor;
     }
 
     @Override
@@ -37,27 +46,30 @@ public final class CompressionDecoder extends MessageToMessageDecoder<ByteBuf> {
             throw new DecoderException("Decompressed packet is too large (" + dataLength + ")");
         }
 
-        final byte[] compressed = new byte[in.readableBytes()];
-        in.readBytes(compressed);
-        inflater.setInput(compressed);
-
-        final byte[] decompressed = new byte[dataLength];
+        final ByteBuf compatible = CrumpleBuffers.ensureCompatible(ctx.alloc(), compressor, in);
+        final ByteBuf decompressed = CrumpleBuffers.preferredBuffer(ctx.alloc(), compressor, dataLength);
+        boolean passedOn = false;
         try {
-            final int produced = inflater.inflate(decompressed);
-            if (produced != dataLength) {
+            compressor.inflate(compatible, decompressed, dataLength);
+            // libdeflate refuses a stream that inflates to less than announced, crumple's Java fallback does not
+            if (decompressed.readableBytes() != dataLength) {
                 throw new DecoderException(
-                        "Inconsistent inflated size : " + produced + " != " + dataLength);
+                        "Inconsistent inflated size : " + decompressed.readableBytes() + " != " + dataLength);
             }
-            out.add(ctx.alloc().buffer(dataLength).writeBytes(decompressed));
+            out.add(decompressed);
+            passedOn = true;
         } catch (final DataFormatException e) {
             throw new DecoderException("Invalid zlib stream", e);
         } finally {
-            inflater.reset();
+            compatible.release();
+            if (!passedOn) {
+                decompressed.release();
+            }
         }
     }
 
     @Override
     public void handlerRemoved(final ChannelHandlerContext ctx) {
-        inflater.end();
+        compressor.close();
     }
 }

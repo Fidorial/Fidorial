@@ -8,6 +8,9 @@ import io.netty.handler.codec.CorruptedFrameException;
 
 import java.util.List;
 
+/**
+ * Cuts what the client sends into frames, each behind its length.
+ */
 public final class FrameDecoder extends ByteToMessageDecoder {
 
     @Override
@@ -30,7 +33,8 @@ public final class FrameDecoder extends ByteToMessageDecoder {
                     in.resetReaderIndex();
                     return;
                 }
-                out.add(in.readBytes(length));
+                // a slice of what was received rather than a copy: whoever reads the frame releases it
+                out.add(in.readRetainedSlice(length));
                 return;
             }
         }
