@@ -15,9 +15,7 @@ import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import io.papermc.crumple.Crumple;
 import io.papermc.crumple.compression.CrumpleCompressorFactory;
-import io.papermc.crumple.compression.JavaCrumpleCompressor;
 import io.papermc.crumple.encryption.CrumpleCipherFactory;
-import io.papermc.crumple.encryption.JavaCrumpleCipher;
 
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
@@ -48,64 +46,45 @@ public final class NetworkCodecTests {
     private NetworkCodecTests() {
     }
 
+    // what the server loaded: the natives where crumple has them, its Java fallback elsewhere, Windows included
+
     @ScenarioTest(timeoutTicks = 400)
-    public static void loadedCodecsTalkToAVanillaClient(final ScenarioTestHelper helper) throws Exception {
+    public static void codecsTalkToAVanillaClient(final ScenarioTestHelper helper) throws Exception {
         PacketCodecs.load(true); // a no-op when the server loaded crumple already
         exchange(helper, Crumple.compress().factory(), Crumple.cipher().factory());
     }
 
-    @ScenarioTest(timeoutTicks = 400)
-    public static void javaCodecsTalkToAVanillaClient(final ScenarioTestHelper helper) throws Exception {
-        exchange(helper, JavaCrumpleCompressor.FACTORY, JavaCrumpleCipher.FACTORY);
-    }
-
-    // the loaded codecs are the natives where crumple has them; the Java ones run everywhere else, Windows included
-
     @ScenarioTest(timeoutTicks = 100)
-    public static void loadedCodecsRefuseBadlyCompressedPackets(final ScenarioTestHelper helper) {
+    public static void badlyCompressedPacketsAreRefused(final ScenarioTestHelper helper) {
         PacketCodecs.load(true);
         refuseBadlyCompressedPackets(helper, Crumple.compress().factory());
     }
 
     @ScenarioTest(timeoutTicks = 100)
-    public static void javaCodecsRefuseBadlyCompressedPackets(final ScenarioTestHelper helper) {
-        refuseBadlyCompressedPackets(helper, JavaCrumpleCompressor.FACTORY);
-    }
-
-    @ScenarioTest(timeoutTicks = 100)
-    public static void loadedCodecsDoNotSendFramesTooLargeForTheClient(final ScenarioTestHelper helper) {
+    public static void framesTooLargeForTheClientAreNotSent(final ScenarioTestHelper helper) {
         PacketCodecs.load(true);
         doNotSendFramesTooLargeForTheClient(helper, Crumple.compress().factory());
     }
 
-    @ScenarioTest(timeoutTicks = 100)
-    public static void javaCodecsDoNotSendFramesTooLargeForTheClient(final ScenarioTestHelper helper) {
-        doNotSendFramesTooLargeForTheClient(helper, JavaCrumpleCompressor.FACTORY);
-    }
-
     @ScenarioTest(timeoutTicks = 200)
-    public static void loadedCodecsCompressAtEveryConfigurableLevel(final ScenarioTestHelper helper)
+    public static void everyConfigurableLevelTalksToAVanillaClient(final ScenarioTestHelper helper)
             throws DataFormatException {
         PacketCodecs.load(true);
         compressAtEveryConfigurableLevel(helper, Crumple.compress().factory());
     }
 
-    @ScenarioTest(timeoutTicks = 200)
-    public static void javaCodecsCompressAtEveryConfigurableLevel(final ScenarioTestHelper helper)
-            throws DataFormatException {
-        compressAtEveryConfigurableLevel(helper, JavaCrumpleCompressor.FACTORY);
-    }
-
     @ScenarioTest
-    public static void onlyLevelsBothCodecsAcceptAreConfigurable(final ScenarioTestHelper helper) {
+    public static void onlyLevelsCrumpleAcceptsAreConfigurable(final ScenarioTestHelper helper) {
+        PacketCodecs.load(true);
         helper.assertTrue(PacketCodecs.isCompressionLevel(-1), "-1 should let crumple choose the level");
-        helper.assertFalse(PacketCodecs.isCompressionLevel(0), "Level 0 should be refused: libdeflate has no such level");
-        helper.assertFalse(PacketCodecs.isCompressionLevel(10), "Level 10 should be refused: java.util.zip stops at 9");
+        helper.assertTrue(PacketCodecs.isCompressionLevel(0), "Level 0 should store packets uncompressed");
+        helper.assertTrue(PacketCodecs.isCompressionLevel(9), "Level 9 should be the smallest");
+        helper.assertFalse(PacketCodecs.isCompressionLevel(10), "Level 10 should be refused: zlib stops at 9");
         helper.assertFalse(PacketCodecs.isCompressionLevel(-2), "Level -2 should be refused");
         final EmbeddedChannel channel = channel(new ArrayList<>());
         try {
-            PacketCodecs.installCompression(channel.pipeline(), JavaCrumpleCompressor.FACTORY, THRESHOLD, 0);
-            helper.fail("Installing compression at level 0 should be refused");
+            PacketCodecs.installCompression(channel.pipeline(), Crumple.compress().factory(), THRESHOLD, 10);
+            helper.fail("Installing compression at level 10 should be refused");
         } catch (final IllegalArgumentException expected) {
             // refused before any compressor is created
         } finally {
@@ -114,7 +93,7 @@ public final class NetworkCodecTests {
     }
 
     /**
-     * Every level the configuration accepts, -1 included: what the server sends inflates back with
+     * Every level the configuration accepts, -1 and 0 included: what the server sends inflates back with
      * the client's zlib, and what the client sends still inflates on the server.
      */
     private static void compressAtEveryConfigurableLevel(final ScenarioTestHelper helper,
@@ -137,8 +116,12 @@ public final class NetworkCodecTests {
             final List<byte[]> read = clientRead(frame);
             helper.assertTrue(read.size() == 1 && Arrays.equals(read.getFirst(), packet),
                     "The client should read what the server compressed at level " + level);
-            helper.assertTrue(frame.length < packet.length / 10,
-                    "Level " + level + " should compress, not send " + frame.length + " bytes for " + packet.length);
+            if (level == 0) {
+                helper.assertTrue(frame.length > packet.length, "Level 0 should store the packet, not compress it");
+            } else {
+                helper.assertTrue(frame.length < packet.length / 10,
+                        "Level " + level + " should compress, not send " + frame.length + " bytes for " + packet.length);
+            }
 
             channel.writeInbound(channel.alloc().ioBuffer().writeBytes(clientFrame(packet)));
             helper.assertTrue(received.size() == 1, "The server should read the client's packet at level " + level);

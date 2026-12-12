@@ -51,7 +51,7 @@ public final class CompressionDecoder extends MessageToMessageDecoder<ByteBuf> {
         boolean passedOn = false;
         try {
             compressor.inflate(compatible, decompressed, dataLength);
-            // libdeflate refuses a stream that inflates to less than announced, crumple's Java fallback does not
+            // crumple promises exactly dataLength bytes, but its Java fallback lets a shorter stream through
             if (decompressed.readableBytes() != dataLength) {
                 throw new DecoderException(
                         "Inconsistent inflated size : " + decompressed.readableBytes() + " != " + dataLength);

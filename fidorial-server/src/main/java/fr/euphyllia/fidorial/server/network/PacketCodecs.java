@@ -111,14 +111,14 @@ public final class PacketCodecs {
     }
 
     /**
-     * Whether both crumple implementations accept a compression level: libdeflate refuses 0,
-     * {@code java.util.zip} anything over 9.
+     * Whether crumple accepts a compression level: those of {@link Deflater}, with libdeflate as
+     * with {@code java.util.zip}.
      *
      * @param level a compression level
-     * @return whether it is {@link #DEFAULT_COMPRESSION_LEVEL} or between 1 and 9
+     * @return whether it is {@link #DEFAULT_COMPRESSION_LEVEL}, or between 0 (stored, not compressed) and 9
      */
     public static boolean isCompressionLevel(final int level) {
-        return level == DEFAULT_COMPRESSION_LEVEL || (level >= 1 && level <= 9);
+        return level >= DEFAULT_COMPRESSION_LEVEL && level <= Deflater.BEST_COMPRESSION;
     }
 
     /**
@@ -127,14 +127,14 @@ public final class PacketCodecs {
      * @param pipeline    the connection's pipeline
      * @param compressors where the compressor comes from, {@code Crumple.compress().factory()} on a server
      * @param threshold   the size from which a packet is compressed
-     * @param level       how hard what is sent gets compressed: from 1 (fastest) to 9 (smallest), or
-     *                    {@link #DEFAULT_COMPRESSION_LEVEL} to let crumple choose
+     * @param level       how hard what is sent gets compressed: from 1 (fastest) to 9 (smallest), 0 to
+     *                    store it uncompressed, or {@link #DEFAULT_COMPRESSION_LEVEL} to let crumple choose
      * @throws IllegalArgumentException if the level is not one {@link #isCompressionLevel} accepts
      */
     public static void installCompression(final ChannelPipeline pipeline, final CrumpleCompressorFactory compressors,
                                           final int threshold, final int level) {
         if (!isCompressionLevel(level)) {
-            throw new IllegalArgumentException("Not a compression level: " + level + " (-1, or 1 to 9)");
+            throw new IllegalArgumentException("Not a compression level: " + level + " (-1 to 9)");
         }
         // one compressor for both directions; both handlers close it once the connection is gone
         final CrumpleCompressor compressor = compressors.create(level);

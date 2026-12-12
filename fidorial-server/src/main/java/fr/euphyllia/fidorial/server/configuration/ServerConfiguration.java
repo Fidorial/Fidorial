@@ -68,7 +68,7 @@ public record ServerConfiguration(
                 new ProxyForwarding.None());
 
         private static final Codec<Integer> COMPRESSION_LEVEL = Codec.INT.validate(CommonCodecs.check(
-                PacketCodecs::isCompressionLevel, level -> "Not a compression level: " + level + " (-1, or 1 to 9)"));
+                PacketCodecs::isCompressionLevel, level -> "Not a compression level: " + level + " (-1 to 9)"));
 
         static final Codec<Network> CODEC = configRecord(Network.class, DEFAULTS)
                 .field("port", Network::port, commented(Codec.intRange(1, 65535),
@@ -84,7 +84,8 @@ public record ServerConfiguration(
                         "The minimum size in bytes for a packet to be compressed. Set to -1 to disable"))
                 .field("compression-level", Network::compressionLevel, commented(COMPRESSION_LEVEL, """
                         How hard the server compresses the packets it sends: from 1 (fastest) to 9 (smallest).
-                        -1 lets crumple choose its default, level 6, as zlib does"""))
+                        -1 lets crumple choose its default, level 6, as zlib does. 0 only stores them:
+                        to turn compression off, set compression-threshold to -1"""))
                 .field("use-io-uring", Network::useIoUring, commented(Codec.BOOL,
                         "Whether the server should attempt to use IO_Uring for network transport when it's available"))
                 .field("use-native-codecs", Network::useNativeCodecs, commented(Codec.BOOL, """
