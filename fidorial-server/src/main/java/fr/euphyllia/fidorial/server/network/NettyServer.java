@@ -39,6 +39,8 @@ public final class NettyServer {
     public NettyServer(final FidorialServer server, final int port) {
         this.server = server;
         this.port = port;
+        // before any connection can install compression or encryption
+        PacketCodecs.load(server.config().network().useNativeCodecs());
 
         if (server.config().network().useIoUring() && IoUring.isAvailable()) {
             LOGGER.debug("Using io_uring transport");

@@ -1,18 +1,18 @@
 [versions]
-netty = "4.2.19.Final"
+netty = "4.2.22.Final"
 gson = "2.15.0"
 slf4j = "2.0.20"
-logback = "1.6.6"
+logback = "1.6.8"
 faststats = "0.33.0"
 fastutil = "8.5.19"
 adventure = "5.2.0"
-guava = "33.7.2-jre"
+guava = "33.8.0-jre"
 brigadier = "1.3.11"
 jspecify = "1.0.1"
 jetbrains-annotations = "26.1.0"
 spotbugs-annotations = "4.10.5"
-jline = "4.4.8"
-classgraph = "6.0.1"
+jline = "4.7.1"
+classgraph = "6.0.3"
 shadow = "9.6.1"
 dfu = "11.0.22"
 adventure-nbt-dfu = "0.1.2"
@@ -21,8 +21,9 @@ spark-api = "0.1-SNAPSHOT"
 leafpile = "1.3.3"
 configurate = "4.3.0-SNAPSHOT"
 configurate-geyser = "4.3.0-GeyserMC"
-lz4 = "1.12.1"
-zstd-jni = "1.5.7-24"
+lz4 = "1.15.0"
+zstd-jni = "1.6.0-1"
+crumple = "1.0.0-SNAPSHOT"
 
 [libraries]
 netty-buffer = { module = "io.netty:netty-buffer", version.ref = "netty" }
@@ -69,6 +70,7 @@ configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref 
 configurate-extra-dfu = { module = "org.spongepowered:configurate-extra-dfu7", version.ref = "configurate" }
 lz4-java = { module = "at.yawk.lz4:lz4-java", version.ref = "lz4" }
 zstd-jni = { module = "com.github.luben:zstd-jni", version.ref = "zstd-jni" }
+crumple = { module = "io.papermc.crumple:crumple", version.ref = "crumple" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

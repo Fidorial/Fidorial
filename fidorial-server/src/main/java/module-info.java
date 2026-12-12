@@ -25,6 +25,7 @@ module fr.fidorial.server {
     requires io.netty.transport.classes.kqueue;
     requires io.netty.transport.unix.common;
     requires io.netty.transport;
+    requires io.papermc.crumple;
     requires java.management;
     requires java.net.http;
     requires java.sql;
