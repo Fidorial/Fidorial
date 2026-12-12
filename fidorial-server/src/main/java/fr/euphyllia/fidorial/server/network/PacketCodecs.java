@@ -36,6 +36,12 @@ import java.util.zip.Deflater;
  */
 public final class PacketCodecs {
 
+    /**
+     * The compression level that lets crumple choose: {@code -1}, as {@link Deflater#DEFAULT_COMPRESSION},
+     * which both its implementations turn into level 6, the default of zlib.
+     */
+    public static final int DEFAULT_COMPRESSION_LEVEL = Deflater.DEFAULT_COMPRESSION;
+
     private static final ComponentLogger LOGGER = ComponentLogger.logger(PacketCodecs.class);
 
     private static @Nullable CrumpleLoadResult loaded;
@@ -105,16 +111,33 @@ public final class PacketCodecs {
     }
 
     /**
+     * Whether both crumple implementations accept a compression level: libdeflate refuses 0,
+     * {@code java.util.zip} anything over 9.
+     *
+     * @param level a compression level
+     * @return whether it is {@link #DEFAULT_COMPRESSION_LEVEL} or between 1 and 9
+     */
+    public static boolean isCompressionLevel(final int level) {
+        return level == DEFAULT_COMPRESSION_LEVEL || (level >= 1 && level <= 9);
+    }
+
+    /**
      * Compresses the packets of at least {@code threshold} bytes from now on, in both directions.
      *
      * @param pipeline    the connection's pipeline
      * @param compressors where the compressor comes from, {@code Crumple.compress().factory()} on a server
      * @param threshold   the size from which a packet is compressed
+     * @param level       how hard what is sent gets compressed: from 1 (fastest) to 9 (smallest), or
+     *                    {@link #DEFAULT_COMPRESSION_LEVEL} to let crumple choose
+     * @throws IllegalArgumentException if the level is not one {@link #isCompressionLevel} accepts
      */
     public static void installCompression(final ChannelPipeline pipeline, final CrumpleCompressorFactory compressors,
-                                          final int threshold) {
+                                          final int threshold, final int level) {
+        if (!isCompressionLevel(level)) {
+            throw new IllegalArgumentException("Not a compression level: " + level + " (-1, or 1 to 9)");
+        }
         // one compressor for both directions; both handlers close it once the connection is gone
-        final CrumpleCompressor compressor = compressors.create(Deflater.DEFAULT_COMPRESSION);
+        final CrumpleCompressor compressor = compressors.create(level);
         pipeline.addBefore("handler", "decompress", new CompressionDecoder(threshold, compressor));
         // it writes the frame length itself, so that a compressed packet is not copied again to be framed
         pipeline.replace("frame-encoder", "compress", new CompressionEncoder(threshold, compressor));

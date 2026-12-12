@@ -402,8 +402,8 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
                 keys.streamBToA(), ivs.clientToServer().getIV(), keys.streamAToB(), ivs.serverToClient().getIV());
     }
 
-    public void installCompression(final int threshold) {
-        PacketCodecs.installCompression(context().pipeline(), Crumple.compress().factory(), threshold);
+    public void installCompression(final int threshold, final int level) {
+        PacketCodecs.installCompression(context().pipeline(), Crumple.compress().factory(), threshold, level);
     }
 
     public void startKeepAlive() {

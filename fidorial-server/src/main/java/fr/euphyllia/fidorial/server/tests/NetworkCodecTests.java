@@ -83,11 +83,79 @@ public final class NetworkCodecTests {
         doNotSendFramesTooLargeForTheClient(helper, JavaCrumpleCompressor.FACTORY);
     }
 
+    @ScenarioTest(timeoutTicks = 200)
+    public static void loadedCodecsCompressAtEveryConfigurableLevel(final ScenarioTestHelper helper)
+            throws DataFormatException {
+        PacketCodecs.load(true);
+        compressAtEveryConfigurableLevel(helper, Crumple.compress().factory());
+    }
+
+    @ScenarioTest(timeoutTicks = 200)
+    public static void javaCodecsCompressAtEveryConfigurableLevel(final ScenarioTestHelper helper)
+            throws DataFormatException {
+        compressAtEveryConfigurableLevel(helper, JavaCrumpleCompressor.FACTORY);
+    }
+
+    @ScenarioTest
+    public static void onlyLevelsBothCodecsAcceptAreConfigurable(final ScenarioTestHelper helper) {
+        helper.assertTrue(PacketCodecs.isCompressionLevel(-1), "-1 should let crumple choose the level");
+        helper.assertFalse(PacketCodecs.isCompressionLevel(0), "Level 0 should be refused: libdeflate has no such level");
+        helper.assertFalse(PacketCodecs.isCompressionLevel(10), "Level 10 should be refused: java.util.zip stops at 9");
+        helper.assertFalse(PacketCodecs.isCompressionLevel(-2), "Level -2 should be refused");
+        final EmbeddedChannel channel = channel(new ArrayList<>());
+        try {
+            PacketCodecs.installCompression(channel.pipeline(), JavaCrumpleCompressor.FACTORY, THRESHOLD, 0);
+            helper.fail("Installing compression at level 0 should be refused");
+        } catch (final IllegalArgumentException expected) {
+            // refused before any compressor is created
+        } finally {
+            channel.finishAndReleaseAll();
+        }
+    }
+
+    /**
+     * Every level the configuration accepts, -1 included: what the server sends inflates back with
+     * the client's zlib, and what the client sends still inflates on the server.
+     */
+    private static void compressAtEveryConfigurableLevel(final ScenarioTestHelper helper,
+                                                         final CrumpleCompressorFactory compressors)
+            throws DataFormatException {
+        final byte[] packet = pattern(70_000);
+        for (int level = -1; level <= 9; level++) {
+            if (!PacketCodecs.isCompressionLevel(level)) {
+                continue;
+            }
+            final List<ByteBuf> received = new ArrayList<>();
+            final EmbeddedChannel channel = channel(received);
+            PacketCodecs.installCompression(channel.pipeline(), compressors, THRESHOLD, level);
+
+            channel.writeOutbound(channel.alloc().buffer(packet.length).writeBytes(packet));
+            final ByteBuf sent = channel.readOutbound();
+            final byte[] frame = new byte[sent.readableBytes()];
+            sent.readBytes(frame);
+            sent.release();
+            final List<byte[]> read = clientRead(frame);
+            helper.assertTrue(read.size() == 1 && Arrays.equals(read.getFirst(), packet),
+                    "The client should read what the server compressed at level " + level);
+            helper.assertTrue(frame.length < packet.length / 10,
+                    "Level " + level + " should compress, not send " + frame.length + " bytes for " + packet.length);
+
+            channel.writeInbound(channel.alloc().ioBuffer().writeBytes(clientFrame(packet)));
+            helper.assertTrue(received.size() == 1, "The server should read the client's packet at level " + level);
+            final byte[] inflated = new byte[received.getFirst().readableBytes()];
+            received.getFirst().readBytes(inflated);
+            received.getFirst().release();
+            helper.assertTrue(Arrays.equals(inflated, packet),
+                    "The server should inflate the client's packet as sent, at level " + level);
+            channel.finishAndReleaseAll();
+        }
+    }
+
     private static void refuseBadlyCompressedPackets(final ScenarioTestHelper helper,
                                                      final CrumpleCompressorFactory compressors) {
         final List<ByteBuf> received = new ArrayList<>();
         final EmbeddedChannel channel = channel(received);
-        PacketCodecs.installCompression(channel.pipeline(), compressors, THRESHOLD);
+        PacketCodecs.installCompression(channel.pipeline(), compressors, THRESHOLD, PacketCodecs.DEFAULT_COMPRESSION_LEVEL);
 
         final byte[] compressed = deflate(pattern(1000));
         refused(helper, channel, frameOf(1000, new byte[20]), "A packet that is not a zlib stream");
@@ -108,7 +176,7 @@ public final class NetworkCodecTests {
         plain.finishAndReleaseAll();
 
         final EmbeddedChannel compressing = channel(new ArrayList<>());
-        PacketCodecs.installCompression(compressing.pipeline(), compressors, THRESHOLD);
+        PacketCodecs.installCompression(compressing.pipeline(), compressors, THRESHOLD, PacketCodecs.DEFAULT_COMPRESSION_LEVEL);
         helper.assertTrue(sendFails(compressing, noise),
                 "A packet that does not compress under 2097151 bytes should not be sent");
         compressing.finishAndReleaseAll();
@@ -130,7 +198,7 @@ public final class NetworkCodecTests {
         final EmbeddedChannel channel = channel(received);
         PacketCodecs.installEncryption(channel.pipeline(), ciphers,
                 clientToServerKey, clientToServerIv, serverToClientKey, serverToClientIv);
-        PacketCodecs.installCompression(channel.pipeline(), compressors, THRESHOLD);
+        PacketCodecs.installCompression(channel.pipeline(), compressors, THRESHOLD, PacketCodecs.DEFAULT_COMPRESSION_LEVEL);
 
         final Cipher clientEncrypt = Cipher.getInstance("AES/CFB8/NoPadding");
         clientEncrypt.init(Cipher.ENCRYPT_MODE, clientToServerKey, new IvParameterSpec(clientToServerIv));

@@ -7,6 +7,7 @@ import fr.euphyllia.fidorial.server.codecs.configuration.ConfigurationCodecs;
 import fr.euphyllia.fidorial.server.configuration.migration.ConfigurationSchemas;
 import fr.euphyllia.fidorial.server.inventory.HiddenRows;
 import fr.euphyllia.fidorial.server.moderation.CodeOfConductManager;
+import fr.euphyllia.fidorial.server.network.PacketCodecs;
 import fr.fidorial.inventory.EnderChestInventory;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.resource.ResourcePackInfo;
@@ -55,6 +56,7 @@ public record ServerConfiguration(
             boolean encryptOfflineModeConnections,
             int keyRotationPeriodSeconds,
             int compressionThreshold,
+            int compressionLevel,
             boolean useIoUring,
             boolean useNativeCodecs,
             boolean enforceSecureChat,
@@ -62,7 +64,11 @@ public record ServerConfiguration(
             ProxyForwarding proxy
     ) {
         static final Network DEFAULTS = new Network(
-                25565, true, false, 60, 256, false, true, true, false, new ProxyForwarding.None());
+                25565, true, false, 60, 256, PacketCodecs.DEFAULT_COMPRESSION_LEVEL, false, true, true, false,
+                new ProxyForwarding.None());
+
+        private static final Codec<Integer> COMPRESSION_LEVEL = Codec.INT.validate(CommonCodecs.check(
+                PacketCodecs::isCompressionLevel, level -> "Not a compression level: " + level + " (-1, or 1 to 9)"));
 
         static final Codec<Network> CODEC = configRecord(Network.class, DEFAULTS)
                 .field("port", Network::port, commented(Codec.intRange(1, 65535),
@@ -76,6 +82,9 @@ public record ServerConfiguration(
                                 + "recreated. Set to 0 to use a different key for every connection"))
                 .field("compression-threshold", Network::compressionThreshold, commented(Codec.INT,
                         "The minimum size in bytes for a packet to be compressed. Set to -1 to disable"))
+                .field("compression-level", Network::compressionLevel, commented(COMPRESSION_LEVEL, """
+                        How hard the server compresses the packets it sends: from 1 (fastest) to 9 (smallest).
+                        -1 lets crumple choose its default, level 6, as zlib does"""))
                 .field("use-io-uring", Network::useIoUring, commented(Codec.BOOL,
                         "Whether the server should attempt to use IO_Uring for network transport when it's available"))
                 .field("use-native-codecs", Network::useNativeCodecs, commented(Codec.BOOL, """
