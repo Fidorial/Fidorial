@@ -371,7 +371,7 @@ public final class LoginPacketHandler implements LoginPacketListener {
     public void handleLoginAcknowledged(final ServerboundLoginAcknowledgedPacket packet) {
         // The client switches compression on right after sending this packet.
         if (ConnectionOptions.isCompression(loginFinishedOptions())) {
-            connection.installCompression(compressionThreshold);
+            connection.installCompression(compressionThreshold, server.config().network().compressionLevel());
             LOGGER.debug("Compression enabled (threshold {}) for {}", compressionThreshold, pendingUsername);
         }
         if (!loginComplete || connection.profile() == null) {
