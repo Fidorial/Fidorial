@@ -46,6 +46,27 @@ public interface EventBus {
     <E extends Event> Subscription subscribe(Class<E> type, EventPriority priority, Consumer<E> listener);
 
     /**
+     * Subscribes every {@link EventHandler} method of a listener, each with the priority its
+     * annotation gives.
+     *
+     * <p>The methods declared by the listener's class and its superclasses are scanned once, here;
+     * an override without the annotation is not a handler. Every method is checked before the first
+     * one is subscribed, so a listener with a bad handler subscribes nothing.</p>
+     *
+     * <p>Each handler is an ordinary subscription: it has the same owner as
+     * {@link #subscribe(Class, EventPriority, Consumer)} would give it and is released with
+     * {@link #unsubscribeAll(Object)}.</p>
+     *
+     * @param listener the listener whose handlers to subscribe
+     * @return a handle releasing every handler of the listener at once
+     * @throws IllegalArgumentException if the listener has no {@link EventHandler} method, or one of
+     *                                  them does not take a single {@link Event} or does not return
+     *                                  {@code void}
+     * @since 0.1.0
+     */
+    Subscription register(Listener listener);
+
+    /**
      * Delivers an event to every matching listener, in priority order, on the calling thread.
      *
      * @param event the event to deliver
