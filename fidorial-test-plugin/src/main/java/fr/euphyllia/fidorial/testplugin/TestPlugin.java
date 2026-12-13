@@ -15,6 +15,7 @@ import fr.euphyllia.fidorial.testplugin.dialog.TestDialogs;
 import fr.euphyllia.fidorial.testplugin.effect.TestEffects;
 import fr.euphyllia.fidorial.testplugin.enchantment.TestEnchantments;
 import fr.euphyllia.fidorial.testplugin.farming.TestFarming;
+import fr.euphyllia.fidorial.testplugin.listener.TestListener;
 import fr.euphyllia.fidorial.testplugin.mob.BullMobs;
 import fr.euphyllia.fidorial.testplugin.mob.CompanionMobs;
 import fr.euphyllia.fidorial.testplugin.portal.TestPortals;
@@ -237,6 +238,8 @@ public final class TestPlugin implements Plugin {
         final var events = context.events();
 
         TestEffects.capAmplifier(events, logger);
+
+        events.register(new TestListener(logger));
 
         events.subscribe(ServerStatusRequestEvent.class, event -> event.status(event.status().toBuilder()
                 .description(Component.text("HELLO!!!"))

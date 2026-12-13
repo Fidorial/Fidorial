@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.events;
 import fr.fidorial.event.Event;
 import fr.fidorial.event.EventBus;
 import fr.fidorial.event.EventPriority;
+import fr.fidorial.event.Listener;
 import fr.fidorial.event.Subscription;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
@@ -32,6 +33,11 @@ public final class SimpleEventBus implements EventBus {
         byType.computeIfAbsent(type, _ -> new CopyOnWriteArrayList<>()).add(registration);
         resolved.clear();
         return registration;
+    }
+
+    @Override
+    public Subscription register(final Listener listener) {
+        return ListenerMethods.register(this, listener);
     }
 
     @Override
