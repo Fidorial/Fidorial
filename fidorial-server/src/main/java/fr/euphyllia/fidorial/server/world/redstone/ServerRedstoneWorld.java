@@ -11,6 +11,7 @@ import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.farming.Harvests;
 import fr.euphyllia.fidorial.server.world.fluid.FluidEngine;
 import fr.euphyllia.fidorial.server.world.fluid.FluidType;
+import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
@@ -26,6 +27,8 @@ import fr.fidorial.world.redstone.SupportType;
 import fr.fidorial.world.redstone.TickPriority;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 
 /**
@@ -296,11 +299,13 @@ public final class ServerRedstoneWorld implements RedstoneWorld {
         if (state == null || state.isAir()) {
             return false;
         }
-        Harvests.drop(world, position);
+        // what the block gives is rolled while it stands, and falls only once it is gone
+        final List<ItemStack> drops = Harvests.rollDrops(world, position);
         final BlockData left = state instanceof final Waterlogged waterlogged && waterlogged.isWaterlogged() ? water : air;
         if (!setBlock(position, left, Update.NEIGHBORS, limit)) {
             return false;
         }
+        Harvests.dropAll(world, position, drops);
         world.sendToChunkViewers(position.chunkX(), position.chunkZ(),
                 new ClientboundLevelEventPacket(ClientboundLevelEventPacket.BLOCK_BREAK, position, state.networkId(), false));
         return true;

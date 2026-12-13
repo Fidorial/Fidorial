@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.world.farming.Harvests;
 import fr.euphyllia.fidorial.server.world.redstone.Faces;
 import fr.euphyllia.fidorial.server.world.redstone.MovingPistons;
 import fr.euphyllia.fidorial.server.world.redstone.RedstoneEvents;
+import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
@@ -334,9 +335,11 @@ public final class PistonBaseBlock implements RedstoneBehaviour {
         for (int index = toDestroy.size() - 1; index >= 0; index--) {
             final BlockPosition destroyed = toDestroy.get(index);
             final BlockData state = world.blockAt(destroyed);
-            Harvests.drop(serverWorld, destroyed);
-            world.setBlock(destroyed, air, RedstoneWorld.Update.QUIET);
-            Redstone.gameEvent(serverWorld, GameEventKeys.BLOCK_DESTROY, destroyed);
+            final List<ItemStack> drops = Harvests.rollDrops(serverWorld, destroyed);
+            if (world.setBlock(destroyed, air, RedstoneWorld.Update.QUIET)) {
+                Harvests.dropAll(serverWorld, destroyed, drops);
+                Redstone.gameEvent(serverWorld, GameEventKeys.BLOCK_DESTROY, destroyed);
+            }
             affected.add(state == null ? air : state);
         }
 

@@ -261,10 +261,13 @@ public final class ServerFarmingWorld implements FarmingWorld {
         if (state == null || state.isAir()) {
             return false;
         }
-        harvest(position, null, ItemStack.EMPTY);
+        final List<ItemStack> drops = rollHarvest(position, null, ItemStack.EMPTY);
         final BlockData left = state instanceof final Waterlogged holder && holder.isWaterlogged() ? water : air;
         if (!setBlock(position, left)) {
             return false;
+        }
+        for (final ItemStack stack : drops) {
+            dropItem(position, stack);
         }
         world.sendToChunkViewers(position.chunkX(), position.chunkZ(),
                 new ClientboundLevelEventPacket(ClientboundLevelEventPacket.BLOCK_BREAK, position, state.networkId(), false));
@@ -273,24 +276,24 @@ public final class ServerFarmingWorld implements FarmingWorld {
     }
 
     @Override
-    public boolean harvest(final BlockPosition position, final @Nullable Player player, final ItemStack tool) {
-        Preconditions.checkArgument(tool != null, "The tool passed to FarmingWorld.harvest() must not be null");
+    public List<ItemStack> rollHarvest(final BlockPosition position, final @Nullable Player player, final ItemStack tool) {
+        Preconditions.checkArgument(tool != null, "The tool passed to FarmingWorld.rollHarvest() must not be null");
         final BlockData state = blockAt(position);
         if (state == null || !owns(position)) {
-            return false;
+            return List.of();
         }
         final FarmingBehaviour behaviour = engine.registry().behaviourOrNull(state.key());
         if (behaviour == null || !world.gameRules().getBoolean(GameRuleKeys.BLOCK_DROPS)) {
-            return false;
+            return List.of();
         }
         final List<ItemStack> drops;
         try {
             drops = behaviour.drops(this, position, state, tool);
         } catch (final RuntimeException exception) {
             fail(state, "was harvested", position, exception);
-            return false;
+            return List.of();
         }
-        return dropHarvest(position, state, player, tool, drops);
+        return FarmingEvents.harvest(world, position, state, player, tool, drops);
     }
 
     /**

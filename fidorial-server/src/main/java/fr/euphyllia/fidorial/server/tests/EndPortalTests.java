@@ -288,6 +288,39 @@ public final class EndPortalTests {
                 .build();
     }
 
+    /**
+     * A block inside a ring drops once when the portal takes its place, and never while it stands:
+     * a cancelled open event leaves it with nothing dropped. The drops are counted as soon as the
+     * portal opens, before they could fall through it.
+     */
+    @ScenarioTest(timeoutTicks = 20)
+    public static void blockInsideDropsOnceItIsReplaced(final ScenarioTestHelper helper) {
+        final World world = helper.world();
+        helper.sequence()
+                .execute(() -> {
+                    final List<BlockPosition> frames = ring(world, 2, 2, FRAMES);
+                    final BlockPosition inside = Position.block(3, Y + 1, 3);
+                    set(world, inside, defaults(BlockTypeKeys.OAK_PLANKS));
+                    final PortalFrame complete = portals().findFrame(world, frames.getFirst()).orElseThrow();
+                    try (final Subscription open = server().events().subscribe(PortalOpenEvent.class, event -> {
+                        if (event.world() == world) {
+                            event.setCancelled(true);
+                        }
+                    })) {
+                        helper.assertFalse(portals().open(complete, null), "A cancelled open event should keep the portal closed");
+                    }
+                    helper.assertTrue(is(world, inside, BlockTypeKeys.OAK_PLANKS), "A cancelled open event should leave the block inside");
+                    final int kept = BlockDropTests.dropped(world, ItemKeys.OAK_PLANKS);
+                    helper.assertTrue(kept == 0, "A block left standing should drop nothing, dropped " + kept);
+
+                    helper.assertTrue(portals().open(complete, null), "The engine should open the portal");
+                    helper.assertTrue(allPortal(world, complete), "Every block inside the ring should be an End portal block");
+                    final int broken = BlockDropTests.dropped(world, ItemKeys.OAK_PLANKS);
+                    helper.assertTrue(broken == 1, "The block the portal replaced should drop once, dropped " + broken);
+                })
+                .build();
+    }
+
     @ScenarioTest(timeoutTicks = 2 * TRAVEL_TICKS)
     public static void itemTravelsToTheEnd(final ScenarioTestHelper helper) {
         final World world = helper.world();

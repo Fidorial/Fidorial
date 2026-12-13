@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.world.block.BlockMining;
 import fr.euphyllia.fidorial.server.world.loot.BlockLootTables;
 import fr.fidorial.entity.player.Player;
+import fr.fidorial.event.farming.HarvestEvent;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
@@ -28,30 +29,32 @@ public final class Harvests {
     }
 
     /**
-     * Drops what the block at a position gives, while it still stands, unless the
-     * {@code block_drops} game rule forbids it.
+     * Works out what the block at a position gives, while it still stands, without dropping it:
+     * the {@linkplain FarmingWorld#rollHarvest harvest} of a plant, whose
+     * {@link HarvestEvent} fires here, or the loot of any other block;
+     * nothing when the {@code block_drops} game rule forbids it. Whoever breaks a block drops it
+     * with {@link #dropAll} once the block was replaced, and only then, so that a block left
+     * standing never gives its drops too.
      *
      * @param world    the world of the block
      * @param position where the block is, owned by the calling thread
+     * @return the stacks to drop, empty for none
      */
-    public static void drop(final World world, final BlockPosition position) {
+    public static List<ItemStack> rollDrops(final World world, final BlockPosition position) {
         if (!FidorialServer.isInitialized()) {
-            return;
+            return List.of();
         }
         final FidorialServer server = FidorialServer.getInstance();
         final FarmingWorld farming = server.worlds().farming().world(world);
         final BlockData state = farming.blockAt(position);
         if (state == null || state.isAir() || !world.gameRules().getBoolean(GameRuleKeys.BLOCK_DROPS)) {
-            return;
+            return List.of();
         }
         if (server.registries().farming().behaviourOrNull(state.key()) != null) {
-            farming.harvest(position, null, ItemStack.EMPTY);
-            return;
+            return farming.rollHarvest(position, null, ItemStack.EMPTY);
         }
         final BlockLootTables tables = BlockLootTables.instance();
-        if (tables != null) {
-            dropAll(world, position, tables.drops(state, ItemStack.EMPTY, ThreadLocalRandom.current()));
-        }
+        return tables == null ? List.of() : tables.drops(state, ItemStack.EMPTY, ThreadLocalRandom.current());
     }
 
     /**
