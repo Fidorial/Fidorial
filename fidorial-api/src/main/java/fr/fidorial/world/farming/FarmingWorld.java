@@ -14,6 +14,7 @@ import fr.fidorial.world.block.BlockGetter;
 import fr.fidorial.world.block.BlockType;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.random.RandomGenerator;
 
 /**
@@ -172,9 +173,25 @@ public interface FarmingWorld extends BlockGetter {
     boolean destroy(BlockPosition position);
 
     /**
-     * Drops what a block gives: fires a {@link HarvestEvent} with the
-     * {@linkplain FarmingBehaviour#drops drops} of its behaviour, then drops what the listeners
-     * left of them. The block itself is left as it is.
+     * Works out what a block gives, while it still stands, without dropping it: fires a
+     * {@link HarvestEvent} with the {@linkplain FarmingBehaviour#drops drops} of its behaviour,
+     * and returns what the listeners left of them. The block itself is left as it is.
+     *
+     * <p>Whoever replaces the block drops the harvest, with {@link #dropItem}, once the block was
+     * replaced and only then, so that a block left standing never gives its harvest too.</p>
+     *
+     * @param position where the block is
+     * @param player   the player breaking the block, {@code null} when nobody does
+     * @param tool     what the block is broken with, {@link ItemStack#EMPTY} for none
+     * @return the stacks to drop; empty for a block taking no part in farming, with the
+     *         {@code block_drops} game rule off, or when a listener cancelled the harvest
+     * @since 0.1.0
+     */
+    List<ItemStack> rollHarvest(BlockPosition position, @Nullable Player player, ItemStack tool);
+
+    /**
+     * Drops what a block gives at once: the {@linkplain #rollHarvest harvest} it rolls, the
+     * block itself being left as it is.
      *
      * <p>The server calls it when a player who is not in creative mode breaks a block, right before
      * the block is removed.</p>
@@ -185,7 +202,16 @@ public interface FarmingWorld extends BlockGetter {
      * @return {@code true} if at least one stack was dropped
      * @since 0.1.0
      */
-    boolean harvest(BlockPosition position, @Nullable Player player, ItemStack tool);
+    default boolean harvest(final BlockPosition position, final @Nullable Player player, final ItemStack tool) {
+        boolean any = false;
+        for (final ItemStack stack : rollHarvest(position, player, tool)) {
+            if (!stack.isEmpty()) {
+                dropItem(position, stack);
+                any = true;
+            }
+        }
+        return any;
+    }
 
     /**
      * Drops a stack from the middle of a block, as a harvest falls.

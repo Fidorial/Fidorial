@@ -19,6 +19,7 @@ import fr.euphyllia.fidorial.server.world.farming.Harvests;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.event.portal.EntityPortalReadyEvent;
+import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
@@ -171,10 +172,11 @@ public final class FidorialPortalEngine implements PortalEngine {
             }
             // a block giving way quietly updates nothing; one broken tells the blocks around
             final boolean quietly = type instanceof final BuiltPortalType data ? data.shape().replacesQuietly(state) : state.isAir();
-            if (!quietly) {
-                breakBlock(world, block, state);
+            if (quietly) {
+                blockEdits.set(world, block, BlockState.of(portal), false);
+            } else {
+                breakAndReplace(world, block, state, BlockState.of(portal));
             }
-            blockEdits.set(world, block, BlockState.of(portal), !quietly);
         }
         type.opened(current, opener);
         return true;
@@ -719,10 +721,11 @@ public final class FidorialPortalEngine implements PortalEngine {
             if (current == null) {
                 continue;
             }
-            if (!current.isAir()) {
-                breakBlock(world, part.position(), current);
+            if (current.isAir()) {
+                blockEdits.set(world, part.position(), BlockState.of(part.block()), true);
+            } else {
+                breakAndReplace(world, part.position(), current, BlockState.of(part.block()));
             }
-            blockEdits.set(world, part.position(), BlockState.of(part.block()), true);
         }
         return true;
     }
@@ -865,11 +868,20 @@ public final class FidorialPortalEngine implements PortalEngine {
     }
 
     /**
-     * Breaks a block about to be replaced: what it drops falls, players see it break, and the game
-     * event follows.
+     * Breaks a block and puts another in its place: what it drops is worked out while it still
+     * stands, but only falls once the block was replaced, then players see it break and the game
+     * event follows. A block that could not be replaced stays, and gives nothing.
+     *
+     * @param state       the block standing there
+     * @param replacement the block taking its place
      */
-    private static void breakBlock(final ServerWorld world, final BlockPosition position, final BlockState state) {
-        Harvests.drop(world, position);
+    private void breakAndReplace(final ServerWorld world, final BlockPosition position, final BlockState state,
+                                 final BlockState replacement) {
+        final List<ItemStack> drops = Harvests.rollDrops(world, position);
+        if (!blockEdits.set(world, position, replacement, true)) {
+            return;
+        }
+        Harvests.dropAll(world, position, drops);
         world.sendToChunkViewers(position.chunkX(), position.chunkZ(),
                 new ClientboundLevelEventPacket(ClientboundLevelEventPacket.BLOCK_BREAK, position, state.data().networkId(), false));
         gameEvent(world, GameEventKeys.BLOCK_DESTROY, position);
