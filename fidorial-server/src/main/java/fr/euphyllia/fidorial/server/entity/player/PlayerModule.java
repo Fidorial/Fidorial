@@ -29,6 +29,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Players: who is online, known profiles, who may join and where their data is stored.
@@ -45,6 +48,7 @@ public final class PlayerModule implements ServerModule, PlayerManager {
     private final ServiceRegistry services;
     private final ModerationModule moderation;
     private final PlayerList connections = new PlayerList();
+    private final Set<UUID> reservedUuids = ConcurrentHashMap.newKeySet();
     private final BlockViewerTracker blockViewers = new BlockViewerTracker();
     private final NbtPlayerInventoryStorage defaultInventoryStorage;
     private final NbtPlayerDataStorage defaultDataStorage;
@@ -123,6 +127,25 @@ public final class PlayerModule implements ServerModule, PlayerManager {
      */
     public PlayerList connections() {
         return connections;
+    }
+
+    /**
+     * Reserves a UUID for a connection that has just logged in, atomically: the first caller wins.
+     *
+     * @param uuid the UUID of the authenticated profile
+     * @return {@code true} if it was free and is now held, {@code false} if a session already holds it
+     */
+    public boolean reserveUuid(final UUID uuid) {
+        return reservedUuids.add(uuid);
+    }
+
+    /**
+     * Releases a UUID held by {@link #reserveUuid}; called when the holding connection closes.
+     *
+     * @param uuid the UUID to release
+     */
+    public void releaseUuid(final UUID uuid) {
+        reservedUuids.remove(uuid);
     }
 
     /**
