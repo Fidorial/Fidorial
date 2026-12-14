@@ -34,6 +34,19 @@ public interface ServerNetwork {
     ProxyMode proxyMode();
 
     /**
+     * Checks whether every connection starts with a PROXY protocol header, as HAProxy and the load
+     * balancers speaking its protocol send it.
+     *
+     * <p>The header tells the address of the client, which {@link Connection#address()} returns from then
+     * on. It is independent from {@link #proxyMode()}: a Velocity proxy may sit behind such a load
+     * balancer, and the address Velocity forwards then takes precedence.</p>
+     *
+     * @return {@code true} if connections must start with the header
+     * @since 0.1.0
+     */
+    boolean proxyProtocol();
+
+    /**
      * The proxies the server can sit behind.
      *
      * @since 0.1.0

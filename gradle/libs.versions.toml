@@ -29,6 +29,7 @@ crumple = "1.0.0-SNAPSHOT"
 netty-buffer = { module = "io.netty:netty-buffer", version.ref = "netty" }
 netty-common = { module = "io.netty:netty-common", version.ref = "netty" }
 netty-codec = { module = "io.netty:netty-codec-base", version.ref = "netty" }
+netty-codec-haproxy = { module = "io.netty:netty-codec-haproxy", version.ref = "netty" }
 netty-transport = { module = "io.netty:netty-transport", version.ref = "netty" }
 netty-unix-common = { module = "io.netty:netty-transport-native-unix-common", version.ref = "netty" }
 netty-epoll-classes = { module = "io.netty:netty-transport-classes-epoll", version.ref = "netty" }
@@ -81,6 +82,7 @@ netty = [
     "netty-buffer",
     "netty-common",
     "netty-codec",
+    "netty-codec-haproxy",
     "netty-transport",
     "netty-unix-common",
     "netty-epoll-classes",

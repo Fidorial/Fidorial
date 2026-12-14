@@ -33,6 +33,8 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 - Implémentation de Minecraft **26.4** (protocole **778**) : handshake, status, login, configuration, play
 - Authentification Mojang, chiffrement et compression des paquets ; mode hors-ligne pour les tests
 - Velocity modern forwarding (`proxy-mode=VELOCITY`)
+- PROXY protocol v1/v2 pour HAProxy et les load balancers qui le parlent (`network.proxy-protocol`),
+  avec une liste facultative d'adresses de proxies de confiance
 - Événements de connexion pour les ponts : le handshake (hostname réécrit, vraie IP, attente asynchrone) et 
   le pré-login
 - Netty avec transports epoll, kqueue et io_uring optionnel

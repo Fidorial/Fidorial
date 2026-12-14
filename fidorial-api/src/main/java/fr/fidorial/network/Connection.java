@@ -25,8 +25,10 @@ public interface Connection {
     /**
      * Gets the address the client is connecting from.
      *
-     * <p>When a proxy, or a plugin through {@link ConnectionHandshakeEvent#setAddress(InetSocketAddress)},
-     * forwarded the address of the client, this is that address rather than the socket's own.</p>
+     * <p>When a proxy forwarded the address of the client, this is that address rather than the socket's
+     * own: the address Velocity, or a plugin through
+     * {@link ConnectionHandshakeEvent#setAddress(InetSocketAddress)}, forwarded first, then the one the
+     * PROXY protocol header announced (see {@link ServerNetwork#proxyProtocol()}).</p>
      *
      * @return the client address
      * @since 0.1.0

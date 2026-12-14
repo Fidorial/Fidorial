@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.configuration.migration.ConfigurationSchemas
 import fr.euphyllia.fidorial.server.inventory.HiddenRows;
 import fr.euphyllia.fidorial.server.moderation.CodeOfConductManager;
 import fr.euphyllia.fidorial.server.network.PacketCodecs;
+import fr.euphyllia.fidorial.server.network.protocol.proxy.AddressRange;
 import fr.fidorial.inventory.EnderChestInventory;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.resource.ResourcePackInfo;
@@ -18,6 +19,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
@@ -61,11 +63,12 @@ public record ServerConfiguration(
             boolean useNativeCodecs,
             boolean enforceSecureChat,
             boolean acceptsTransfers,
-            ProxyForwarding proxy
+            ProxyForwarding proxy,
+            ProxyProtocol proxyProtocol
     ) {
         static final Network DEFAULTS = new Network(
                 25565, true, false, 60, 256, PacketCodecs.DEFAULT_COMPRESSION_LEVEL, false, true, true, false,
-                new ProxyForwarding.None());
+                new ProxyForwarding.None(), ProxyProtocol.DEFAULTS);
 
         private static final Codec<Integer> COMPRESSION_LEVEL = Codec.INT.validate(CommonCodecs.check(
                 PacketCodecs::isCompressionLevel, level -> "Not a compression level: " + level + " (-1 to 9)"));
@@ -99,7 +102,58 @@ public record ServerConfiguration(
                         When false, they are disconnected with 'transfers disabled'"""))
                 .field("proxy", Network::proxy, commented(ProxyForwarding.CODEC,
                         "Configuration for Velocity proxies"))
+                .field("proxy-protocol", Network::proxyProtocol, commented(ProxyProtocol.CODEC, """
+                        The PROXY protocol of HAProxy, which load balancers and anti-DDoS services in front of the
+                        server (HAProxy, nginx, Traefik, TCPShield...) use to tell it the real address of each client.
+                        Independent from 'proxy': a Velocity proxy may sit behind one of them"""))
                 .build();
+    }
+
+    /**
+     * The PROXY protocol header every connection starts with, when a load balancer such as HAProxy is in
+     * front of the server.
+     *
+     * @param enabled        whether connections must start with the header
+     * @param trustedProxies the addresses the header is accepted from, any when empty
+     */
+    public record ProxyProtocol(boolean enabled, List<AddressRange> trustedProxies) {
+
+        static final ProxyProtocol DEFAULTS = new ProxyProtocol(false, List.of());
+
+        static final Codec<ProxyProtocol> CODEC = configRecord(ProxyProtocol.class, DEFAULTS)
+                .field("enabled", ProxyProtocol::enabled, commented(Codec.BOOL, """
+                        Whether every connection starts with a PROXY protocol header, v1 or v2: with HAProxy,
+                        'send-proxy' or 'send-proxy-v2' on the server line. The address it carries becomes the
+                        address of the player, for bans and logs. While true, clients can no longer connect
+                        directly, only through the proxy"""))
+                .field("trusted-proxies", ProxyProtocol::trustedProxies, commented(ConfigurationCodecs.ADDRESS_RANGES, """
+                        The addresses the proxies connect from: a list of IP addresses or CIDR blocks, such as
+                        [10.0.0.0/8, 2001:db8::/32]. Host names are not resolved. Connections from anywhere else
+                        are closed before anything is read. Leave empty ('') to accept the header from any address:
+                        then make sure only the proxies can reach the port, or anyone could claim any address"""))
+                .build();
+
+        public ProxyProtocol {
+            trustedProxies = List.copyOf(trustedProxies);
+        }
+
+        /**
+         * Checks whether a connection may send the header, judging by the address it comes from.
+         *
+         * @param address the address of the socket, that is of the proxy
+         * @return {@code true} if no address is listed, or one of the listed blocks holds {@code address}
+         */
+        public boolean trusts(final InetAddress address) {
+            if (trustedProxies.isEmpty()) {
+                return true;
+            }
+            for (final AddressRange range : trustedProxies) {
+                if (range.contains(address)) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     public sealed interface ProxyForwarding {

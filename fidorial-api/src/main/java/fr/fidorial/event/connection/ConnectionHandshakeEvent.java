@@ -78,7 +78,8 @@ public interface ConnectionHandshakeEvent extends Event, Cancellable {
     /**
      * Gets the address the connection will be known by.
      *
-     * @return the address of the socket, or the one a listener {@linkplain #setAddress(InetSocketAddress) set}
+     * @return the address of the socket, or the one the PROXY protocol header announced in its place, or
+     * the one a listener {@linkplain #setAddress(InetSocketAddress) set}
      * @since 0.1.0
      */
     InetSocketAddress address();

@@ -86,7 +86,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayDeque;
@@ -160,6 +159,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private int displayedSkinParts = 0x7F; // toutes les couches activees par defaut
     private int viewDistance = 2; // minimum
     private volatile @Nullable InetSocketAddress forwardedAddress;
+    private volatile @Nullable InetSocketAddress proxiedAddress;
     private volatile @Nullable InetSocketAddress virtualHost;
     // Whether the client came to log in, rather than to ask for the status: only those get a close event.
     private boolean loginIntent;
@@ -763,49 +763,46 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         this.username = username;
     }
 
-    public @Nullable InetSocketAddress forwardedAddress() {
-        return forwardedAddress;
-    }
-
     /**
-     * Gets the address this client is connecting from.
+     * Gets the address this client is connecting from, for the logs.
      *
-     * <p>When a proxy is in front of the server, the address it forwarded takes precedence over the
-     * socket's own, which would be the proxy.</p>
-     *
-     * @return the client address, or {@code "unknown"} if the channel has none
+     * @return the host of {@link #address()}: an IP address, or {@code "unknown"} if the channel has none
      */
     public String remoteAddress() {
-        final InetSocketAddress forwarded = this.forwardedAddress;
-        if (forwarded != null) {
-            return forwarded.getHostString();
-        }
-        final SocketAddress address = context().channel().remoteAddress();
-        if (address instanceof final InetSocketAddress inet) {
-            return inet.getHostString();
-        }
-        return address == null ? "unknown" : address.toString();
-    }
-
-    public InetAddress remoteInetAddress() {
-        final InetSocketAddress forwarded = this.forwardedAddress;
-        if (forwarded != null && forwarded.getAddress() != null) {
-            return forwarded.getAddress();
-        }
-        if (forwarded != null) {
-            return InetAddresses.forString(forwarded.getHostString());
-        }
-
-        final SocketAddress address = context().channel().remoteAddress();
-        if (address instanceof final InetSocketAddress inet && inet.getAddress() != null) {
-            return inet.getAddress();
-        }
-
-        throw new IllegalStateException("No IP address for this connection: " + address);
+        return address().getHostString();
     }
 
     /**
-     * Replaces the address of the client with the one a proxy or a plugin forwarded.
+     * Gets the IP address this client is connecting from, as bans see it.
+     *
+     * @return the IP address of {@link #address()}
+     * @throws IllegalStateException    if the connection has no IP address
+     * @throws IllegalArgumentException if a plugin forwarded a host name rather than an IP address
+     */
+    public InetAddress remoteInetAddress() {
+        final InetSocketAddress address = address();
+        if (address.getAddress() != null) {
+            return address.getAddress();
+        }
+        if (address == UNKNOWN_ADDRESS) {
+            throw new IllegalStateException("No IP address for this connection");
+        }
+        return InetAddresses.forString(address.getHostString());
+    }
+
+    /**
+     * Replaces the address of the socket, which is the proxy's, with the address of the client the PROXY
+     * protocol header announced. Called before anything the client sent is read.
+     *
+     * @param proxiedAddress the address of the client
+     */
+    public void setProxiedAddress(final InetSocketAddress proxiedAddress) {
+        this.proxiedAddress = proxiedAddress;
+    }
+
+    /**
+     * Replaces the address of the client with the one Velocity or a plugin forwarded, which takes
+     * precedence over the PROXY protocol header and the socket.
      *
      * @param forwardedAddress the real address of the client
      */
@@ -813,11 +810,21 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         this.forwardedAddress = forwardedAddress;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The first known of: the address Velocity or a plugin forwarded, the address the PROXY protocol
+     * header announced, the address of the socket.</p>
+     */
     @Override
     public InetSocketAddress address() {
         final InetSocketAddress forwarded = this.forwardedAddress;
         if (forwarded != null) {
             return forwarded;
+        }
+        final InetSocketAddress proxied = this.proxiedAddress;
+        if (proxied != null) {
+            return proxied;
         }
         final ChannelHandlerContext context = this.ctx;
         if (context != null && context.channel().remoteAddress() instanceof final InetSocketAddress inet) {
