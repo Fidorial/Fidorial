@@ -115,6 +115,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private static final int MAX_PACKETS_PER_DRAIN = 1024;
 
     private static final int KEEP_ALIVE_INTERVAL_SECONDS = 10;
+    private static final int LOGIN_TIMEOUT_SECONDS = 30;
     private static final int LATENCY_SMOOTHING = 3;
     private static final Key BRAND_CHANNEL = Key.key("brand");
     private static final int MAX_BRAND_LENGTH = 256;
@@ -152,6 +153,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private @Nullable String forwardedAddress;
     private Locale locale = BuiltInTranslationStore.DEFAULT_LOCALE;
     private @Nullable ScheduledFuture<?> keepAliveTask;
+    private @Nullable ScheduledFuture<?> loginTimeout;
     private @Nullable UUID reservedUuid;
     private volatile @Nullable SignedChatSession chatSession;
     private volatile @Nullable SignedMessageChain chatChain;
@@ -187,7 +189,24 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     @Override
     public void channelActive(final ChannelHandlerContext ctx) throws Exception {
         this.ctx = ctx;
+        // A connection that never reaches the play phase is closed, so a client cannot hold a channel
+        // (and its slot in handshake/login/configuration) open forever to exhaust the server.
+        this.loginTimeout = ctx.channel().eventLoop().schedule(() -> {
+            if (!isInPlayState()) {
+                LOGGER.debug("Closing {} which did not reach the play phase within {}s",
+                        username == null ? "<unknown>" : username, LOGIN_TIMEOUT_SECONDS);
+                close();
+            }
+        }, LOGIN_TIMEOUT_SECONDS, TimeUnit.SECONDS);
         super.channelActive(ctx);
+    }
+
+    private void cancelLoginTimeout() {
+        final ScheduledFuture<?> timeout = this.loginTimeout;
+        if (timeout != null) {
+            timeout.cancel(false);
+            this.loginTimeout = null;
+        }
     }
 
     @Override
@@ -209,6 +228,9 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     }
 
     public void setState(final ConnectionState newState) {
+        if (newState == ConnectionState.PLAY) {
+            cancelLoginTimeout();
+        }
         this.state = newState;
         this.rejectedState = null;
         this.exemptPackets = null;
@@ -525,6 +547,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     @Override
     public void handlerRemoved(final ChannelHandlerContext ctx) {
+        cancelLoginTimeout();
         releaseReservedUuid();
         if (keepAliveTask != null) {
             keepAliveTask.cancel(false);
