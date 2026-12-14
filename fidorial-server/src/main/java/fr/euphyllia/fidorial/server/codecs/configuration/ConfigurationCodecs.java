@@ -12,6 +12,7 @@ import fr.euphyllia.fidorial.server.codecs.RecordCodec;
 import fr.euphyllia.fidorial.server.configuration.exception.InvalidConfigurationException;
 import fr.euphyllia.fidorial.server.configuration.migration.ConfigurationSchemas;
 import fr.euphyllia.fidorial.server.inventory.HiddenRows;
+import fr.euphyllia.fidorial.server.network.protocol.proxy.AddressRange;
 import fr.euphyllia.fidorial.server.world.anvil.RegionCompression;
 import fr.euphyllia.fidorial.server.world.redstone.DustImplementation;
 import fr.fidorial.entity.GameMode;
@@ -32,6 +33,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -125,9 +127,46 @@ public final class ConfigurationCodecs {
             },
             uri -> uri.map(URI::toString).orElse(""));
 
+    /**
+     * An IP address or a CIDR block, such as {@code 10.0.0.0/8}: nothing is resolved.
+     */
+    public static final Codec<AddressRange> ADDRESS_RANGE = Codec.STRING.comapFlatMap(
+            raw -> {
+                try {
+                    return DataResult.success(AddressRange.parse(raw));
+                } catch (final IllegalArgumentException e) {
+                    return DataResult.error(() -> "Not an IP address or a CIDR block: '" + raw + "' (" + e.getMessage() + ")");
+                }
+            },
+            AddressRange::toString);
+
+    /**
+     * IP addresses and CIDR blocks: a list, a single one, or several separated by commas. An empty list
+     * is written as an empty string, as the configuration leaves empty lists out, along with their
+     * comment.
+     */
+    public static final Codec<List<AddressRange>> ADDRESS_RANGES = Codec.either(ADDRESS_RANGE.listOf(), Codec.STRING).comapFlatMap(
+            either -> either.map(DataResult::success, ConfigurationCodecs::parseAddressRanges),
+            ranges -> ranges.isEmpty() ? Either.right("") : Either.left(ranges));
+
     public static final Codec<String> SHA1_HEX = Codec.STRING.validate(CommonCodecs.check(
             hash -> hash.isEmpty() || SHA1.matcher(hash).matches(),
             hash -> "Not a 40-character lowercase SHA-1 hex string: '" + hash + "'"));
+
+    private static DataResult<List<AddressRange>> parseAddressRanges(final String raw) {
+        final List<AddressRange> ranges = new ArrayList<>();
+        for (final String part : raw.split(",")) {
+            if (part.isBlank()) {
+                continue;
+            }
+            try {
+                ranges.add(AddressRange.parse(part));
+            } catch (final IllegalArgumentException e) {
+                return DataResult.error(() -> "Not an IP address or a CIDR block: '" + part.strip() + "' (" + e.getMessage() + ")");
+            }
+        }
+        return DataResult.success(List.copyOf(ranges));
+    }
 
     private static String updateOrderName(final UpdateOrder order) {
         return order.id().replace('_', '-');

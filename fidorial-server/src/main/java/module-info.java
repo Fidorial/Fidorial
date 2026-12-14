@@ -20,6 +20,7 @@ module fr.fidorial.server {
     requires fr.fidorial;
     requires io.netty.buffer;
     requires io.netty.codec;
+    requires io.netty.codec.haproxy;
     requires io.netty.transport.classes.epoll;
     requires io.netty.transport.classes.io_uring;
     requires io.netty.transport.classes.kqueue;
@@ -53,6 +54,7 @@ module fr.fidorial.server {
     requires fr.fidorial.bootstrap;
 
     requires static com.github.spotbugs.annotations;
+    requires io.netty.common;
 
     opens fr.euphyllia.fidorial.server.tests to fr.fidorial;
     opens fr.euphyllia.fidorial.server.tests.lighting to fr.fidorial;

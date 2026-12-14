@@ -1,13 +1,16 @@
 package fr.euphyllia.fidorial.server.network;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.configuration.ServerConfiguration;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
+import fr.euphyllia.fidorial.server.network.protocol.proxy.ProxyProtocolHandler;
 import fr.euphyllia.fidorial.server.network.serialization.util.FrameDecoder;
 import fr.euphyllia.fidorial.server.network.serialization.util.FrameEncoder;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
+import io.netty.channel.ChannelPipeline;
 import io.netty.channel.MultiThreadIoEventLoopGroup;
 import io.netty.channel.ServerChannel;
 import io.netty.channel.epoll.Epoll;
@@ -25,11 +28,14 @@ import io.netty.channel.uring.IoUringServerSocketChannel;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
+import java.net.InetSocketAddress;
+
 public final class NettyServer {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(NettyServer.class);
     private final FidorialServer server;
     private final int port;
+    private final ServerConfiguration.ProxyProtocol proxyProtocol;
     private final MultiThreadIoEventLoopGroup bossGroup;
     private final MultiThreadIoEventLoopGroup workerGroup;
     private final Class<? extends ServerChannel> channelClass;
@@ -39,6 +45,7 @@ public final class NettyServer {
     public NettyServer(final FidorialServer server, final int port) {
         this.server = server;
         this.port = port;
+        this.proxyProtocol = server.config().network().proxyProtocol();
         // before any connection can install compression or encryption
         PacketCodecs.load(server.config().network().useNativeCodecs());
 
@@ -81,13 +88,34 @@ public final class NettyServer {
                 .childHandler(new ChannelInitializer<SocketChannel>() {
                     @Override
                     protected void initChannel(final SocketChannel ch) {
-                        ch.pipeline()
-                                .addLast("frame-decoder", new FrameDecoder())
-                                .addLast("frame-encoder", new FrameEncoder())
-                                .addLast("handler", new ClientConnection(server));
+                        initConnection(ch);
                     }
                 });
         this.channel = bootstrap.bind(port).sync().channel();
+    }
+
+    /**
+     * Sets up the pipeline of a connection that was just accepted.
+     */
+    private void initConnection(final SocketChannel ch) {
+        if (proxyProtocol.enabled() && !trustsProxy(ch.remoteAddress())) {
+            // Closed before anything is read, so that no one but the proxies can send a header and claim any address.
+            LOGGER.debug("Closed {}: not one of network.proxy-protocol.trusted-proxies", ch.remoteAddress());
+            ch.close();
+            return;
+        }
+        final ClientConnection connection = new ClientConnection(server);
+        final ChannelPipeline pipeline = ch.pipeline()
+                .addLast("frame-decoder", new FrameDecoder())
+                .addLast("frame-encoder", new FrameEncoder())
+                .addLast("handler", connection);
+        if (proxyProtocol.enabled()) {
+            ProxyProtocolHandler.addTo(pipeline, connection::setProxiedAddress);
+        }
+    }
+
+    private boolean trustsProxy(final @Nullable InetSocketAddress peer) {
+        return peer != null && peer.getAddress() != null && proxyProtocol.trusts(peer.getAddress());
     }
 
     public void shutdown() {

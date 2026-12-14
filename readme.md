@@ -33,6 +33,8 @@ so a plugin can swap an entire subsystem without patching a single line of serve
 - Hand-written implementation of Minecraft **26.4** (protocol **778**): handshake, status, login, configuration, play
 - Mojang authentication, packet encryption and compression; offline mode for testing
 - Velocity modern forwarding (`proxy-mode=VELOCITY`)
+- PROXY protocol v1/v2 for HAProxy and the load balancers that speak it (`network.proxy-protocol`),
+  with an optional list of trusted proxy addresses
 - Connection events for bridges: the handshake (rewritten host name, real address, asynchronous checks) and the pre-login
 - Netty with epoll, kqueue and optional io_uring transports
 

@@ -56,6 +56,21 @@ public final class NetworkModule implements ServerModule, ServerNetwork {
         if (!headless) {
             listener.bind();
             LOGGER.info("Listening on port {}", config.network().port());
+            logProxyProtocol(config.network().proxyProtocol());
+        }
+    }
+
+    private static void logProxyProtocol(final ServerConfiguration.ProxyProtocol proxyProtocol) {
+        if (!proxyProtocol.enabled()) {
+            return;
+        }
+        if (proxyProtocol.trustedProxies().isEmpty()) {
+            LOGGER.warn("Every connection must start with a PROXY protocol header, accepted from any address: "
+                    + "make sure only your proxies can reach this port, or list them in "
+                    + "network.proxy-protocol.trusted-proxies, else anyone could claim any address");
+        } else {
+            LOGGER.info("Every connection must start with a PROXY protocol header, accepted from {}",
+                    proxyProtocol.trustedProxies());
         }
     }
 
@@ -80,6 +95,11 @@ public final class NetworkModule implements ServerModule, ServerNetwork {
             case ServerConfiguration.ProxyForwarding.None _ -> ProxyMode.NONE;
             case ServerConfiguration.ProxyForwarding.Velocity _ -> ProxyMode.VELOCITY;
         };
+    }
+
+    @Override
+    public boolean proxyProtocol() {
+        return config.network().proxyProtocol().enabled();
     }
 
     public NettyServer listener() {
