@@ -152,6 +152,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private @Nullable String forwardedAddress;
     private Locale locale = BuiltInTranslationStore.DEFAULT_LOCALE;
     private @Nullable ScheduledFuture<?> keepAliveTask;
+    private @Nullable UUID reservedUuid;
     private volatile @Nullable SignedChatSession chatSession;
     private volatile @Nullable SignedMessageChain chatChain;
     private final LastSeenMessages lastSeenMessages = new LastSeenMessages();
@@ -524,6 +525,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     @Override
     public void handlerRemoved(final ChannelHandlerContext ctx) {
+        releaseReservedUuid();
         if (keepAliveTask != null) {
             keepAliveTask.cancel(false);
         }
@@ -677,6 +679,24 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     public void setProfile(final PlayerProfile profile) {
         this.profile = profile;
+    }
+
+    /**
+     * Records that this connection holds a reservation on {@code uuid}, taken when its login
+     * succeeded, so it is released exactly once when the connection closes.
+     *
+     * @param uuid the reserved UUID
+     */
+    public void markUuidReserved(final UUID uuid) {
+        this.reservedUuid = uuid;
+    }
+
+    private void releaseReservedUuid() {
+        final UUID held = this.reservedUuid;
+        if (held != null) {
+            this.reservedUuid = null;
+            server.players().releaseUuid(held);
+        }
     }
 
     public int viewDistance() {

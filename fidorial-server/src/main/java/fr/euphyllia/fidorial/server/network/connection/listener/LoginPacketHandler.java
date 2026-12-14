@@ -359,6 +359,15 @@ public final class LoginPacketHandler implements LoginPacketListener {
     }
 
     private void completeLogin(final GameProfile profile, final PlayerProfile playerProfile) {
+        if (!server.players().reserveUuid(playerProfile.uuid())) {
+            // Two sessions with the same UUID would share one player-data file and overwrite each
+            // other's inventory on save (item loss or duplication), and collide in the UUID entity map.
+            // The reservation is held until this connection closes (ClientConnection.handlerRemoved).
+            LOGGER.info("Login refused for {} ({}): already connected", playerProfile.name(), playerProfile.uuid());
+            disconnect(Component.translatable("multiplayer.disconnect.duplicate_login"));
+            return;
+        }
+        connection.markUuidReserved(playerProfile.uuid());
         this.loginComplete = true;
         LOGGER.info("Authenticated: {} ({}){}", profile.name(), profile.uuid(),
                 connection.transferred() ? ", transferred from another server" : "");
