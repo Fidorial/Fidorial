@@ -100,6 +100,17 @@ public final class EntityTracker {
         }
     }
 
+    /**
+     * Gets the connections that see an entity.
+     *
+     * @param entity the entity
+     * @return the connections, as they are now
+     */
+    public ClientConnection[] viewers(final Entity entity) {
+        final COWArrayList<ClientConnection> current = viewers.get(entity.entityId());
+        return current == null ? new ClientConnection[0] : current.getArray().clone();
+    }
+
     public int viewerCount(final Entity entity) {
         final COWArrayList<ClientConnection> current = viewers.get(entity.entityId());
         return current == null ? 0 : current.getArray().length;

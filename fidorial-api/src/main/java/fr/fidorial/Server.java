@@ -5,6 +5,7 @@ import fr.fidorial.command.ConsoleCommandSender;
 import fr.fidorial.entity.player.PlayerManager;
 import fr.fidorial.event.EventBus;
 import fr.fidorial.map.MapManager;
+import fr.fidorial.network.ServerNetwork;
 import fr.fidorial.plugin.PluginContext;
 import fr.fidorial.plugin.PluginManager;
 import fr.fidorial.registry.GameRegistries;
@@ -74,6 +75,15 @@ public interface Server extends ForwardingAudience {
      */
     @Contract(pure = true)
     ServerListing listing();
+
+    /**
+     * Gets how the server meets its clients: its port, and who authenticates them.
+     *
+     * @return the network settings
+     * @since 0.1.0
+     */
+    @Contract(pure = true)
+    ServerNetwork network();
 
     /**
      * Gets the players: who is online, every known identity, bans and whitelist.

@@ -1,12 +1,15 @@
 package fr.euphyllia.fidorial.server.network.connection.listener;
 
+import com.google.common.net.InetAddresses;
 import fr.euphyllia.fidorial.auth.GameProfile;
 import fr.euphyllia.fidorial.auth.SessionKeyExchange;
 import fr.euphyllia.fidorial.auth.SessionKeys;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.VersionConstants;
 import fr.euphyllia.fidorial.server.configuration.ServerConfiguration.ProxyForwarding;
+import fr.euphyllia.fidorial.server.events.connection.EventDelays;
 import fr.euphyllia.fidorial.server.events.player.PlayerLoginAttemptEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerPreLoginEventImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.connection.ConnectionState;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.login.ClientboundApplyOptionsPacket;
@@ -32,6 +35,7 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
@@ -39,6 +43,7 @@ import java.security.PublicKey;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
@@ -51,6 +56,8 @@ public final class LoginPacketHandler implements LoginPacketListener {
 
     private @Nullable SessionKeyExchange keyExchange;
     private @Nullable String pendingUsername;
+    // The identity a plugin vouched for during the pre-login, which replaces Mojang's and the proxy's.
+    private @Nullable GameProfile vouchedProfile;
     private int velocityTransactionId = -1;
     private boolean encryptionRequested = false;
     private boolean keyReceived = false;
@@ -92,17 +99,72 @@ public final class LoginPacketHandler implements LoginPacketListener {
         }
         this.pendingUsername = packet.username();
         connection.setUsername(pendingUsername);
+
+        final PlayerPreLoginEventImpl event = new PlayerPreLoginEventImpl(connection, packet.username());
+        try {
+            server.events().post(event);
+        } catch (final Throwable t) {
+            LOGGER.error("The pre-login of {} failed, connection refused", packet.username(), t);
+            disconnect(Component.translatable("multiplayer.disconnect.generic"));
+            return;
+        }
+        final CompletableFuture<?> delays = event.delays().seal();
+        if (delays == null) {
+            beginLogin(event, null);
+        } else {
+            connection.holdUntil(delays, failure -> beginLogin(event, failure));
+        }
+    }
+
+    /**
+     * Authenticates the client once the listeners of the pre-login are done with it: with the profile a
+     * plugin vouched for, through the proxy, with Mojang, or not at all in offline mode.
+     *
+     * @param failure why the work a listener waited for failed, or {@code null}
+     */
+    private void beginLogin(final PlayerPreLoginEventImpl event, final @Nullable Throwable failure) {
+        final String username = event.username();
+        if (failure != null || event.isCancelled()) {
+            if (failure != null) {
+                LOGGER.warn("The login of {} was refused: a plugin failed to check it", username, EventDelays.cause(failure));
+            } else {
+                LOGGER.info("Login refused for {} before authentication", username);
+            }
+            disconnect(event.refusal().orElseGet(() -> Component.translatable("multiplayer.disconnect.generic")));
+            return;
+        }
+        final PlayerProfile vouched = event.authenticatedProfile().orElse(null);
+        if (vouched != null) {
+            final GameProfile profile = new GameProfile(
+                    vouched.uuid(),
+                    vouched.name(),
+                    vouched.properties().stream()
+                            .map(p -> new GameProfile.Property(p.name(), p.value(), p.signature()))
+                            .toList(),
+                    UUID.randomUUID());
+            this.vouchedProfile = profile;
+            // pendingUsername stays the name of the hello: the client derives the session keys from it.
+            connection.setUsername(vouched.name());
+            LOGGER.info("{} logs in as {} ({}), vouched for by a plugin", username, vouched.name(), vouched.uuid());
+            if (server.config().network().encryptOfflineModeConnections()) {
+                sendEncryptionRequest(false);
+            } else {
+                announceCompression();
+                sendLoginSuccess(profile);
+            }
+            return;
+        }
         if (behindVelocity()) {
             sendVelocityForwardingRequest();
         } else if (server.config().network().onlineMode()) {
             sendEncryptionRequest(true);
         } else {
-            LOGGER.warn("Offline connection (unauthenticated): {}", pendingUsername);
+            LOGGER.warn("Offline connection (unauthenticated): {}", username);
             if (server.config().network().encryptOfflineModeConnections()) {
                 sendEncryptionRequest(false);
             } else {
                 announceCompression();
-                sendLoginSuccess(offlineProfile(pendingUsername));
+                sendLoginSuccess(offlineProfile(username));
             }
         }
     }
@@ -133,7 +195,7 @@ public final class LoginPacketHandler implements LoginPacketListener {
         }
         try {
             final VelocityForwarding.ForwardedData data = VelocityForwarding.decode(packet.payload(), secret);
-            connection.setForwardedAddress(data.remoteAddress());
+            connection.setForwardedAddress(forwardedAddress(data.remoteAddress()));
             connection.setUsername(data.profile().name());
             this.pendingUsername = data.profile().name();
             LOGGER.info(
@@ -146,6 +208,18 @@ public final class LoginPacketHandler implements LoginPacketListener {
         } catch (final VelocityForwarding.ForwardingException e) {
             LOGGER.warn("Velocity forwarding rejected for {}: {}", pendingUsername, e.getMessage());
             disconnect("Invalid Velocity forwarding data");
+        }
+    }
+
+    /**
+     * Reads the address Velocity forwarded, keeping the port of the socket the proxy opened.
+     */
+    private InetSocketAddress forwardedAddress(final String address) {
+        final int port = connection.address().getPort();
+        try {
+            return new InetSocketAddress(InetAddresses.forString(address), port);
+        } catch (final IllegalArgumentException e) {
+            return InetSocketAddress.createUnresolved(address, port);
         }
     }
 
@@ -196,8 +270,8 @@ public final class LoginPacketHandler implements LoginPacketListener {
         this.pendingIvs = SessionKeys.initializationVectors(integrityDigest);
 
         if (!exchange.authenticationRequested()) {
-            // Encrypted offline mode: the client did not join through Mojang, there is nothing to check.
-            applyEncryption(offlineProfile(username));
+            // Encrypted offline mode, or a plugin vouched for the client: there is nothing to check with Mojang.
+            applyEncryption(vouchedProfile != null ? vouchedProfile : offlineProfile(username));
             return;
         }
         final String serverHash = keys.computeKeysAuthenticationDigest();
@@ -274,11 +348,11 @@ public final class LoginPacketHandler implements LoginPacketListener {
                 .map(p -> new PlayerProfile.Property(p.name(), p.value(), p.signature()))
                 .toList();
         final PlayerProfile playerProfile = new PlayerProfile(profile.uuid(), profile.name(), properties);
-        final boolean authenticated = server.config().network().onlineMode() || behindVelocity();
+        final boolean authenticated = server.config().network().onlineMode() || behindVelocity() || vouchedProfile != null;
         final String address = connection.remoteAddress();
 
         final PlayerLoginAttemptEvent attempt = new PlayerLoginAttemptEventImpl(
-                playerProfile, address, authenticated, connection.transferred(), this::requestLoginCookie);
+                connection, playerProfile, address, authenticated, connection.transferred(), this::requestLoginCookie);
 
         loginRefusal(playerProfile, connection.remoteInetAddress()).ifPresent(attempt::refuse);
 

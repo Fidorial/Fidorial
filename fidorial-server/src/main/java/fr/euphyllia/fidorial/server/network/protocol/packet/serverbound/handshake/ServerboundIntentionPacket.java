@@ -13,7 +13,7 @@ public record ServerboundIntentionPacket(int protocolVersion, String hostname, i
 
     public static final NetworkDecoder<PacketBuffer, ServerboundIntentionPacket> DECODER = NetworkDecoder.composite(
             PrimitiveCodecs.VAR_INT,
-            StringLikeCodecs.string(1024),
+            StringLikeCodecs.string(Short.MAX_VALUE),
             PrimitiveCodecs.UNSIGNED_SHORT,
             PrimitiveCodecs.VAR_INT,
             ServerboundIntentionPacket::new);

@@ -29,7 +29,9 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundOpenScreenPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundPlayerAbilitiesPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundPlayerInfoGameModePacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundPlayerInfoRemovePacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundPlayerInfoUpdatePacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundRemoveEntitiesPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundRemoveMobEffectPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundRotateHeadPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetActionBarTextPacket;
@@ -180,7 +182,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
             .resolving(Identity.LOCALE, ServerPlayer::locale)
             .resolving(PermissionChecker.POINTER, player -> player::permissionState)
             .build();
-    private final PlayerProfile profile;
+    private volatile PlayerProfile profile;
     private final PlayerInventory inventory;
     private final EnderChestInventory enderChest;
     private final ClientConnection connection;
@@ -315,6 +317,44 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     @Override
     public PlayerProfile profile() {
         return profile;
+    }
+
+    @Override
+    public void setProfileProperties(final List<PlayerProfile.Property> properties) {
+        Preconditions.checkArgument(properties != null, "The properties of a profile must not be null");
+        Preconditions.checkArgument(properties.stream().allMatch(Objects::nonNull), "The properties of a profile must not contain null");
+        final PlayerProfile current = this.profile;
+        final PlayerProfile updated = new PlayerProfile(current.uuid(), current.name(), properties);
+        this.profile = updated;
+        // The player is recreated from the profile of its connection after a configuration phase.
+        connection.setProfile(updated);
+        execute(this::showProfileChange);
+    }
+
+    /**
+     * Shows the other players the new profile of this one: their client only reads the skin of a player
+     * when it is added to the player list, and draws it when the player is spawned.
+     */
+    private void showProfileChange() {
+        if (isRemoved()) {
+            return;
+        }
+        final ClientConnection[] viewers = connection.server().entities().tracker().viewers(this);
+        for (final ClientConnection viewer : viewers) {
+            viewer.send(new ClientboundRemoveEntitiesPacket(entityId()));
+        }
+        final PlayerProfile current = this.profile;
+        for (final ServerPlayer other : connection.server().players().online()) {
+            if (other == this) {
+                continue;
+            }
+            other.connection().send(new ClientboundPlayerInfoRemovePacket(current.uuid()));
+            other.connection().send(new ClientboundPlayerInfoUpdatePacket(
+                    current, connection.chatSession(), gameMode().id(), ping()));
+        }
+        for (final ClientConnection viewer : viewers) {
+            sendSpawnPackets(viewer);
+        }
     }
 
     @Override
