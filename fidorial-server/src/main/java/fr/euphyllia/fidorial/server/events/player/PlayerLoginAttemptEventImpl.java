@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.events.player;
 import com.google.common.base.Preconditions;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.player.PlayerLoginAttemptEvent;
+import fr.fidorial.network.Connection;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
@@ -12,6 +13,7 @@ import java.util.function.Consumer;
 
 public final class PlayerLoginAttemptEventImpl implements PlayerLoginAttemptEvent {
 
+    private final Connection connection;
     private final PlayerProfile profile;
     private final String address;
     private final boolean authenticated;
@@ -24,6 +26,7 @@ public final class PlayerLoginAttemptEventImpl implements PlayerLoginAttemptEven
     /**
      * Creates an event.
      *
+     * @param connection    the connection the client logs in on
      * @param profile       the identity the client is connecting with
      * @param address       the client address
      * @param authenticated whether the identity was verified, rather than derived from a name
@@ -31,19 +34,27 @@ public final class PlayerLoginAttemptEventImpl implements PlayerLoginAttemptEven
      * @param cookies       asks the client for the cookies requested with {@link #retrieveCookie(Key, Consumer)}
      */
     public PlayerLoginAttemptEventImpl(
+            final Connection connection,
             final PlayerProfile profile,
             final String address,
             final boolean authenticated,
             final boolean transferred,
             final CookieRequester cookies) {
+        Preconditions.checkArgument(connection != null, "The connection of a player login attempt event must not be null");
         Preconditions.checkArgument(profile != null, "The profile of a player login attempt event must not be null");
         Preconditions.checkArgument(address != null, "The address of a player login attempt event must not be null");
         Preconditions.checkArgument(cookies != null, "The cookie requester of a player login attempt event must not be null");
+        this.connection = connection;
         this.profile = profile;
         this.address = address;
         this.authenticated = authenticated;
         this.transferred = transferred;
         this.cookies = cookies;
+    }
+
+    @Override
+    public Connection connection() {
+        return connection;
     }
 
     @Override

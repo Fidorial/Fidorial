@@ -9,6 +9,7 @@ import fr.euphyllia.fidorial.server.lifecycle.ServerModule;
 import fr.euphyllia.fidorial.server.network.messaging.PluginChannelRegistry;
 import fr.euphyllia.fidorial.server.network.protocol.ProtocolMap;
 import fr.euphyllia.fidorial.server.registry.RegistryModule;
+import fr.fidorial.network.ServerNetwork;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
 import java.time.Duration;
@@ -19,7 +20,7 @@ import java.time.Duration;
  * <p>Started after the worlds, so that players can only connect once there is somewhere to
  * spawn.</p>
  */
-public final class NetworkModule implements ServerModule {
+public final class NetworkModule implements ServerModule, ServerNetwork {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(NetworkModule.class);
 
@@ -61,6 +62,24 @@ public final class NetworkModule implements ServerModule {
     @Override
     public void stop() {
         listener.shutdown();
+    }
+
+    @Override
+    public int port() {
+        return config.network().port();
+    }
+
+    @Override
+    public boolean onlineMode() {
+        return config.network().onlineMode();
+    }
+
+    @Override
+    public ProxyMode proxyMode() {
+        return switch (config.network().proxy()) {
+            case ServerConfiguration.ProxyForwarding.None _ -> ProxyMode.NONE;
+            case ServerConfiguration.ProxyForwarding.Velocity _ -> ProxyMode.VELOCITY;
+        };
     }
 
     public NettyServer listener() {

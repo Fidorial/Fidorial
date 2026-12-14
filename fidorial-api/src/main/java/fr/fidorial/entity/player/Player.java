@@ -15,6 +15,7 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
 import fr.fidorial.messaging.PluginMessage;
 import fr.fidorial.messaging.PluginMessenger;
+import fr.fidorial.network.Connection;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Attribute;
 import fr.fidorial.registry.keys.AttributeKeys;
@@ -69,6 +70,27 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
      * @since 0.1.0
      */
     PlayerProfile profile();
+
+    /**
+     * Replaces the properties of this player's profile, such as the {@code textures} one carrying the skin,
+     * and shows the change to the other players.
+     *
+     * <p>The uuid and the name do not change. The player's own client keeps showing the former skin until
+     * it logs in again; everyone else sees the new one at once.</p>
+     *
+     * @param properties the new properties
+     * @throws IllegalArgumentException if {@code properties} is null or contains null
+     * @since 0.1.0
+     */
+    void setProfileProperties(List<PlayerProfile.Property> properties);
+
+    /**
+     * Gets the connection this player plays on.
+     *
+     * @return the connection
+     * @since 0.1.0
+     */
+    Connection connection();
 
     /**
      * Gets the offline handle for this player's identity.

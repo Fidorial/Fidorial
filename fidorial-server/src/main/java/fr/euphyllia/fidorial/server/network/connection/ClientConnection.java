@@ -48,10 +48,13 @@ import fr.fidorial.dialog.DialogDefinition;
 import fr.fidorial.dialog.DialogReference;
 import fr.fidorial.entity.RespawnPoint;
 import fr.fidorial.entity.player.profile.PlayerProfile;
+import fr.fidorial.event.connection.ConnectionCloseEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
 import fr.fidorial.event.player.PlayerRespawnEvent;
 import fr.fidorial.math.Location;
 import fr.fidorial.messaging.PluginMessenger;
+import fr.fidorial.network.Connection;
+import fr.fidorial.network.ConnectionAttribute;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 import fr.fidorial.registry.RegistryKey;
@@ -86,6 +89,7 @@ import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -97,6 +101,7 @@ import java.util.SequencedCollection;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
@@ -105,9 +110,10 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
-public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf> implements Audience {
+public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf> implements Audience, Connection {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ClientConnection.class);
 
@@ -121,6 +127,9 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private static final int MAX_BRAND_LENGTH = 256;
     // Bounds what a client can make the server remember: as many channels as Velocity lets a client register.
     private static final int MAX_PLUGIN_CHANNELS = 1024;
+    // A client sends a handful of packets during its login: more while the connection is held is abuse.
+    private static final int MAX_HELD_PACKETS = 64;
+    private static final InetSocketAddress UNKNOWN_ADDRESS = InetSocketAddress.createUnresolved("unknown", 0);
 
     private static final PointersSupplier<ClientConnection> pointers = PointersSupplier.<ClientConnection>builder()
             .resolving(Identity.NAME, connection -> {
@@ -150,7 +159,13 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private @Nullable ServerPlayer player;
     private int displayedSkinParts = 0x7F; // toutes les couches activees par defaut
     private int viewDistance = 2; // minimum
-    private @Nullable String forwardedAddress;
+    private volatile @Nullable InetSocketAddress forwardedAddress;
+    private volatile @Nullable InetSocketAddress virtualHost;
+    // Whether the client came to log in, rather than to ask for the status: only those get a close event.
+    private boolean loginIntent;
+    // The packets received while the connection is held, read once it is released; null when not held.
+    private @Nullable ArrayDeque<ByteBuf> heldPackets;
+    private final Map<ConnectionAttribute<?>, Object> attributes = new ConcurrentHashMap<>();
     private Locale locale = BuiltInTranslationStore.DEFAULT_LOCALE;
     private @Nullable ScheduledFuture<?> keepAliveTask;
     private @Nullable ScheduledFuture<?> loginTimeout;
@@ -211,6 +226,21 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     @Override
     protected void channelRead0(final ChannelHandlerContext ctx, final ByteBuf raw) {
+        final ArrayDeque<ByteBuf> held = this.heldPackets;
+        if (held != null) {
+            if (held.size() >= MAX_HELD_PACKETS) {
+                LOGGER.debug("{} sent more than {} packets while its connection was held, closing it",
+                        username == null ? "<unknown>" : username, MAX_HELD_PACKETS);
+                close();
+                return;
+            }
+            held.add(raw.retain());
+            return;
+        }
+        read(raw);
+    }
+
+    private void read(final ByteBuf raw) {
         final CodecAwarePacketBuffer buf = new CodecAwarePacketBuffer(raw, server.registries().serverRegistries());
         final int packetId = buf.readVarInt();
 
@@ -225,6 +255,69 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             return;
         }
         packet.handle(listener);
+    }
+
+    /**
+     * Stops reading what the client sends until {@code stage} completes, then runs {@code resume} on the
+     * event loop and reads, in order, what arrived meanwhile.
+     *
+     * <p>{@code resume} may hold the connection again: the packets not read yet then wait for that
+     * stage too.</p>
+     *
+     * @param stage  the work to wait for
+     * @param resume what to do once it completed, given its failure or {@code null}
+     */
+    public void holdUntil(final CompletionStage<?> stage, final Consumer<@Nullable Throwable> resume) {
+        Preconditions.checkState(context().channel().eventLoop().inEventLoop(), "A connection is held from its event loop");
+        if (this.heldPackets == null) {
+            this.heldPackets = new ArrayDeque<>();
+        }
+        stage.whenComplete((_, failure) -> execute(() -> release(failure, resume)));
+    }
+
+    private void release(final @Nullable Throwable failure, final Consumer<@Nullable Throwable> resume) {
+        final ArrayDeque<ByteBuf> queued = this.heldPackets;
+        this.heldPackets = null;
+        try {
+            if (isActive()) {
+                resume.accept(failure);
+            }
+        } catch (final Throwable t) {
+            LOGGER.error("Resuming the connection of {} failed", username == null ? "<unknown>" : username, t);
+            close();
+        }
+        if (queued == null) {
+            return;
+        }
+        ByteBuf next;
+        while ((next = queued.poll()) != null) {
+            final ArrayDeque<ByteBuf> heldAgain = this.heldPackets;
+            if (heldAgain != null) {
+                // held again while reading: what is left goes before what arrives from now on
+                queued.addFirst(next);
+                while ((next = queued.pollLast()) != null) {
+                    heldAgain.addFirst(next);
+                }
+                return;
+            }
+            try {
+                if (isActive()) {
+                    read(next);
+                }
+            } catch (final Throwable t) {
+                exceptionCaught(context(), t);
+            } finally {
+                next.release();
+            }
+        }
+    }
+
+    private void releaseHeldPackets() {
+        final ArrayDeque<ByteBuf> held = this.heldPackets;
+        this.heldPackets = null;
+        if (held != null) {
+            held.forEach(ByteBuf::release);
+        }
     }
 
     public void setState(final ConnectionState newState) {
@@ -332,7 +425,9 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
     }
 
+    @Override
     public void disconnect(final Component reason) {
+        Preconditions.checkArgument(reason != null, "The reason of a disconnection must not be null");
         if (state == ConnectionState.LOGIN) {
             sendAndClose(ClientboundLoginDisconnectPacket.ofComponent(reason));
         } else {
@@ -552,6 +647,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     @Override
     public void handlerRemoved(final ChannelHandlerContext ctx) {
         cancelLoginTimeout();
+        releaseHeldPackets();
         releaseReservedUuid();
         if (keepAliveTask != null) {
             keepAliveTask.cancel(false);
@@ -567,6 +663,13 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             LOGGER.error("Unable to save inventory on disconnect", throwable);
             return null;
         });
+        if (loginIntent) {
+            try {
+                server.events().post(new ConnectionCloseEvent(this));
+            } catch (final Throwable t) {
+                LOGGER.error("Error during the close event of {}", username == null ? "<unknown>" : username, t);
+            }
+        }
     }
 
     public CompletableFuture<Boolean> enterConfiguration() {
@@ -660,7 +763,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         this.username = username;
     }
 
-    public @Nullable String forwardedAddress() {
+    public @Nullable InetSocketAddress forwardedAddress() {
         return forwardedAddress;
     }
 
@@ -673,8 +776,9 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
      * @return the client address, or {@code "unknown"} if the channel has none
      */
     public String remoteAddress() {
-        if (forwardedAddress != null) {
-            return forwardedAddress;
+        final InetSocketAddress forwarded = this.forwardedAddress;
+        if (forwarded != null) {
+            return forwarded.getHostString();
         }
         final SocketAddress address = context().channel().remoteAddress();
         if (address instanceof final InetSocketAddress inet) {
@@ -684,8 +788,12 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     }
 
     public InetAddress remoteInetAddress() {
-        if (forwardedAddress != null) {
-            return InetAddresses.forString(forwardedAddress);
+        final InetSocketAddress forwarded = this.forwardedAddress;
+        if (forwarded != null && forwarded.getAddress() != null) {
+            return forwarded.getAddress();
+        }
+        if (forwarded != null) {
+            return InetAddresses.forString(forwarded.getHostString());
         }
 
         final SocketAddress address = context().channel().remoteAddress();
@@ -696,8 +804,71 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         throw new IllegalStateException("No IP address for this connection: " + address);
     }
 
-    public void setForwardedAddress(final String forwardedAddress) {
+    /**
+     * Replaces the address of the client with the one a proxy or a plugin forwarded.
+     *
+     * @param forwardedAddress the real address of the client
+     */
+    public void setForwardedAddress(final InetSocketAddress forwardedAddress) {
         this.forwardedAddress = forwardedAddress;
+    }
+
+    @Override
+    public InetSocketAddress address() {
+        final InetSocketAddress forwarded = this.forwardedAddress;
+        if (forwarded != null) {
+            return forwarded;
+        }
+        final ChannelHandlerContext context = this.ctx;
+        if (context != null && context.channel().remoteAddress() instanceof final InetSocketAddress inet) {
+            return inet;
+        }
+        return UNKNOWN_ADDRESS;
+    }
+
+    @Override
+    public Optional<InetSocketAddress> virtualHost() {
+        return Optional.ofNullable(virtualHost);
+    }
+
+    /**
+     * Records the host name and port the client connected to, once the listeners of the handshake had
+     * their say.
+     *
+     * @param hostname the host name
+     * @param port     the port
+     */
+    public void setVirtualHost(final String hostname, final int port) {
+        this.virtualHost = InetSocketAddress.createUnresolved(hostname, port);
+    }
+
+    @Override
+    public int protocolVersion() {
+        return clientProtocol;
+    }
+
+    /**
+     * Records that the client came to log in, so that its closing is announced to the plugins.
+     */
+    public void markLoginIntent() {
+        this.loginIntent = true;
+    }
+
+    @Override
+    public <T> Optional<T> attribute(final ConnectionAttribute<T> attribute) {
+        Preconditions.checkArgument(attribute != null, "The attribute to read must not be null");
+        return Optional.ofNullable(attributes.get(attribute)).map(attribute.type()::cast);
+    }
+
+    @Override
+    public <T> Optional<T> setAttribute(final ConnectionAttribute<T> attribute, final @Nullable T value) {
+        Preconditions.checkArgument(attribute != null, "The attribute to set must not be null");
+        if (value == null) {
+            return Optional.ofNullable(attributes.remove(attribute)).map(attribute.type()::cast);
+        }
+        Preconditions.checkArgument(attribute.type().isInstance(value),
+                "%s is not a %s, the type of the attribute %s", value, attribute.type().getName(), attribute.key().asString());
+        return Optional.ofNullable(attributes.put(attribute, value)).map(attribute.type()::cast);
     }
 
     public @Nullable PlayerProfile profile() {

@@ -4,6 +4,7 @@ import fr.fidorial.entity.player.Player;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.Cancellable;
 import fr.fidorial.event.Event;
+import fr.fidorial.network.Connection;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
@@ -21,6 +22,14 @@ import java.util.function.Consumer;
  * @since 0.1.0
  */
 public interface PlayerLoginAttemptEvent extends Event, Cancellable {
+
+    /**
+     * Gets the connection the client logs in on.
+     *
+     * @return the connection
+     * @since 0.1.0
+     */
+    Connection connection();
 
     /**
      * Gets the identity the client is connecting with.
@@ -42,7 +51,9 @@ public interface PlayerLoginAttemptEvent extends Event, Cancellable {
     String address();
 
     /**
-     * Checks whether this identity was actually verified.
+     * Checks whether this identity was actually verified, by Mojang, by the Velocity proxy, or by a plugin
+     * that {@linkplain PlayerPreLoginEvent#authenticate(PlayerProfile)
+     * vouched} for it.
      *
      * <p>{@code false} means the server is running in offline mode and the uuid was derived from
      * the name the client asked for, so it proves nothing. Treat anything security-sensitive

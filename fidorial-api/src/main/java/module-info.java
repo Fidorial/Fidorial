@@ -116,6 +116,8 @@ module fr.fidorial {
     exports fr.fidorial.item.component;
     exports fr.fidorial.item.enchantment;
     exports fr.fidorial.event.block;
+    exports fr.fidorial.event.connection;
+    exports fr.fidorial.network;
     exports fr.fidorial.command.serializers;
     exports fr.fidorial.nbt;
     exports fr.fidorial.entity.player;
