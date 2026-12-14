@@ -9,6 +9,7 @@ import fr.euphyllia.fidorial.server.chat.LastSeenMessages;
 import fr.euphyllia.fidorial.server.chat.SignedChatSession;
 import fr.euphyllia.fidorial.server.chat.SignedMessageChain;
 import fr.euphyllia.fidorial.server.chat.SignedMessageHelper;
+import fr.euphyllia.fidorial.server.combat.Hitboxes;
 import fr.euphyllia.fidorial.server.configuration.ServerConfiguration;
 import fr.euphyllia.fidorial.server.debug.ChunkDebugValues;
 import fr.euphyllia.fidorial.server.debug.DebugChannels;
@@ -133,6 +134,7 @@ import fr.fidorial.math.Position;
 import fr.fidorial.messaging.PluginMessenger;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.keys.AttributeKeys;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
@@ -198,6 +200,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
      */
     private static final double FINISH_PROGRESS = 0.7;
     private static final long TICK_NANOS = 50_000_000L;
+    private static final double INTERACT_CREATIVE_REACH_BONUS = 2.0;
+    private static final double INTERACT_REACH_TOLERANCE = 1.0;
     private final ClientConnection connection;
     private final FidorialServer server;
     private final ServerConfiguration config;
@@ -1526,10 +1530,24 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 LOGGER.debug("{} interacts with the entity {} which does not exist or no longer exists.", player.name(), packet.entityId());
                 return;
             }
+            if (!withinInteractionReach(player, mob)) {
+                LOGGER.debug("{} interacts with the entity {} out of reach.", player.name(), packet.entityId());
+                return;
+            }
             if (mob.onInteract(player, packet.isOffHand() ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND)) {
                 server.debug().gameEvents().emit(target.world(), GameEventKeys.ENTITY_INTERACT, target.location());
             }
         });
+    }
+
+    private static boolean withinInteractionReach(final ServerPlayer player, final AbstractMob mob) {
+        final boolean creative = player.gameMode() == GameMode.CREATIVE;
+        final double reach = player.attributeValue(AttributeKeys.ENTITY_INTERACTION_RANGE)
+                + (creative ? INTERACT_CREATIVE_REACH_BONUS : 0.0) + INTERACT_REACH_TOLERANCE;
+        final Location from = player.location();
+        final double distance = Hitboxes.distanceTo(
+                Hitboxes.box(mob, 0.0), from.x(), from.y() + player.eyeHeight(), from.z());
+        return distance <= reach;
     }
 
     @Override
