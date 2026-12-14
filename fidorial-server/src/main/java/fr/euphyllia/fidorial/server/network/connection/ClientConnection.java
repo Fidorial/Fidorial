@@ -440,6 +440,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     }
 
     private void sendKeepAlive() {
+        if (pendingKeepAliveId != 0L) {
+            disconnect(Component.translatable("disconnect.timeout"));
+            return;
+        }
         final long id = System.currentTimeMillis();
         pendingKeepAliveId = id;
         send(new ClientboundKeepAlivePacket(id));
