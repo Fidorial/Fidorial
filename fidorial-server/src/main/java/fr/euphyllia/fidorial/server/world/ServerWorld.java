@@ -861,14 +861,21 @@ public final class ServerWorld implements World {
                 while (it.hasNext()) {
                     final long k = it.nextLong();
                     final ChunkColumn chunk = loaded.get(k);
-                    if (chunk != null) {
-                        save(chunk);
+                    // Each chunk is saved on its own: one that cannot be written (e.g. too large for a
+                    // region file) is logged and skipped, so it never aborts the save of the others.
+                    try {
+                        if (chunk != null) {
+                            save(chunk);
+                        }
+                        dirty.remove(k);
+                    } catch (final IOException e) {
+                        final ChunkPos at = ChunkPos.fromKey(k);
+                        LOGGER.error("Failed to save chunk {},{} of {}", at.x(), at.z(), key(), e);
                     }
-                    dirty.remove(k);
                 }
                 saveLoadedEntities();
             } catch (final IOException e) {
-                LOGGER.error("Failed to save dirty chunks/entities for {}", key(), e);
+                LOGGER.error("Failed to save dirty entities for {}", key(), e);
             }
         });
     }
@@ -885,13 +892,20 @@ public final class ServerWorld implements World {
                 while (columns.hasNext()) {
                     final ChunkColumn column = columns.next();
                     if (column != null) {
-                        save(column);
+                        // One chunk that cannot be written is logged and skipped, so it never aborts
+                        // the save of the rest of the world (notably on shutdown).
+                        try {
+                            save(column);
+                        } catch (final IOException e) {
+                            LOGGER.error("Failed to save chunk {},{} of {}",
+                                    column.chunkX(), column.chunkZ(), key(), e);
+                        }
                     }
                 }
                 dirty.clear();
                 saveLoadedEntities();
             } catch (final IOException e) {
-                LOGGER.error("Failed to save all chunks/entities for {}", key(), e);
+                LOGGER.error("Failed to save all entities for {}", key(), e);
             }
         });
     }
