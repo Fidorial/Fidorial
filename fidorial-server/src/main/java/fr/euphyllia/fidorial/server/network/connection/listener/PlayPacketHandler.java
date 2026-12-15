@@ -17,6 +17,7 @@ import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.block.BlockBreakEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerInteractBlockEventImpl;
 import fr.euphyllia.fidorial.server.inventory.ContainerMenu;
 import fr.euphyllia.fidorial.server.inventory.CrafterMenu;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
@@ -109,6 +110,7 @@ import fr.fidorial.event.player.PlayerChatEvent;
 import fr.fidorial.event.player.PlayerDialogActionEvent;
 import fr.fidorial.event.player.PlayerDropItemEvent;
 import fr.fidorial.event.player.PlayerInputEvent;
+import fr.fidorial.event.player.PlayerInteractBlockEvent;
 import fr.fidorial.event.player.PlayerItemHeldEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
 import fr.fidorial.event.player.PlayerMoveEvent;
@@ -786,13 +788,17 @@ public final class PlayPacketHandler implements PlayPacketListener {
             acting.updateInventory();
             return;
         }
+        final BlockFace clickedFace = BlockFace.byId(packet.face());
+        final int slot = packet.hand() == 0 ? acting.selectedSlot() : PlayerInventory.OFF_HAND;
+        if (!interactionAllowed(acting, world, clicked, clickedFace, packet.hand() == 0, slot)) {
+            acting.updateInventory();
+            return;
+        }
         if (interactWithBlock(acting, world, clicked)
                 || (packet.hand() == 0 && server.maps().useMapOn(acting, clicked))
                 || !acting.buildingAllowed()) {
             return;
         }
-        final BlockFace clickedFace = BlockFace.byId(packet.face());
-        final int slot = packet.hand() == 0 ? acting.selectedSlot() : PlayerInventory.OFF_HAND;
         final FarmingWorld farming = server.worlds().farming().world(world);
         if (farming.useItem(acting, slot, clicked, clickedFace)
                 || server.worlds().portals().useItem(acting, slot, clicked, clickedFace)) {
@@ -805,6 +811,27 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final BlockPosition target = placing == null ? null : placementTarget(world, clicked, clickedFace, placing);
         placeHeld(packet, acting, world, slot, clickedFace,
                 target != null && owns(world, target) && world.worldBorder().contains(target) ? target : null);
+    }
+
+    /**
+     * Asks the plugins whether a click on a block may go on, before the block is used, the item used
+     * on it or a block placed against it.
+     *
+     * @return {@code false} when a listener cancelled the click
+     */
+    private boolean interactionAllowed(final ServerPlayer acting, final ServerWorld world, final BlockPosition clicked,
+                                       final BlockFace face, final boolean mainHand, final int slot) {
+        final BlockState state;
+        try {
+            state = world.getBlock(clicked.blockX(), clicked.blockY(), clicked.blockZ());
+        } catch (final IOException e) {
+            LOGGER.debug("Unable to read the block at {} clicked by {}", clicked, acting.name(), e);
+            return false;
+        }
+        final PlayerInteractBlockEvent event = server.events().post(new PlayerInteractBlockEventImpl(acting, world, clicked,
+                state.data(), face, mainHand ? EquipmentSlotGroup.MAIN_HAND : EquipmentSlotGroup.OFF_HAND,
+                acting.inventory().get(slot)));
+        return !event.isCancelled();
     }
 
     private static boolean owns(final ServerWorld world, final BlockPosition position) {
