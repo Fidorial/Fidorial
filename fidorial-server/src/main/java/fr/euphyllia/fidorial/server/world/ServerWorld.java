@@ -12,6 +12,7 @@ import fr.euphyllia.fidorial.server.entity.EntityManager;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelChunkWithLightPacket;
 import fr.euphyllia.fidorial.server.schedulers.LightUpdateDispatcher;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.util.ConcurrentLongSet;
@@ -1107,6 +1108,96 @@ public final class ServerWorld implements World {
         return lightFlushFuture(k)
                 .thenComposeAsync(_ -> unloadChunk(chunkX, chunkZ, false))
                 .thenApply(_ -> true);
+    }
+
+    @Override
+    public CompletableFuture<Void> regenerateChunk(final ChunkPos pos) {
+        Preconditions.checkNotNull(pos, "The chunk to generate again in %s must not be null", key());
+        return chunkAsync(pos)
+                .thenCompose(_ -> generateAgain(pos))
+                .thenCompose(fresh -> replaceOnRegion(pos, fresh));
+    }
+
+    /**
+     * Generates a chunk off the region threads, the loaded one staying as it is meanwhile.
+     */
+    private CompletableFuture<ChunkColumn> generateAgain(final ChunkPos pos) {
+        final CompletableFuture<ChunkColumn> generated = new CompletableFuture<>();
+        final Runnable task = () -> {
+            try {
+                generated.complete(generator.generate(pos.x(), pos.z()));
+            } catch (final Throwable failure) {
+                generated.completeExceptionally(failure);
+            }
+        };
+        final AsyncChunkLoader loader = chunkLoader;
+        if (loader != null) {
+            loader.execute(task);
+        } else {
+            task.run();
+        }
+        return generated;
+    }
+
+    private CompletableFuture<Void> replaceOnRegion(final ChunkPos pos, final ChunkColumn fresh) {
+        final CompletableFuture<Void> replaced = new CompletableFuture<>();
+        final boolean scheduled = scheduler().execute(key(), pos, () -> {
+            try {
+                replaceChunk(pos, fresh);
+                replaced.complete(null);
+            } catch (final IOException e) {
+                replaced.completeExceptionally(new UncheckedIOException("Unable to read the chunk " + pos + " of " + key(), e));
+            } catch (final RuntimeException e) {
+                replaced.completeExceptionally(e);
+            }
+        });
+        if (!scheduled) {
+            replaced.completeExceptionally(new IllegalStateException(
+                    "The chunk " + pos + " of " + key() + " could not be generated again on its region"));
+        }
+        return replaced;
+    }
+
+    /**
+     * Puts a chunk just generated in place of the loaded one, on the thread owning it: its sections,
+     * its block entities and the ticks its generation gave it. Nothing in the old chunk is told it is
+     * removed, so that no container spills; what still points at its blocks, such as a scheduled tick
+     * or a ticking block entity, finds another block there and is dropped.
+     */
+    private void replaceChunk(final ChunkPos pos, final ChunkColumn fresh) throws IOException {
+        ThreadContexts.checkOwnedByCurrentThread(this, pos, "regenerateChunk");
+        final ChunkColumn column = getChunk(pos.x(), pos.z());
+
+        for (final AbstractEntity entity : List.copyOf(entities.inChunk(pos))) {
+            if (!(entity instanceof ServerPlayer)) {
+                FidorialServer.getInstance().entities().despawn(entity);
+            }
+        }
+        markEntitiesDirty(pos.x(), pos.z());
+
+        portalIndex.chunkReplaced(column);
+        for (final ChunkSection section : fresh.sections()) {
+            if (section != null) {
+                column.putSection(section);
+            }
+        }
+        column.clearBlockEntities();
+        for (final BlockEntity blockEntity : fresh.blockEntities()) {
+            column.putBlockEntity(blockEntity);
+        }
+        column.setPendingTicks(fresh.takePendingTicks());
+        column.setInhabitedTime(0L);
+        portalIndex.chunkLoaded(column);
+        markDirty(pos.x(), pos.z());
+
+        relightChunk(pos.x(), pos.z());
+        sendToChunkViewers(pos.x(), pos.z(), new ClientboundLevelChunkWithLightPacket(
+                FidorialServer.getInstance().worlds().chunkSerializer(), column, generator.dimensionType().hasSkylight()));
+        // its new ticks, moving blocks and ticking block entities start as in a chunk just loaded
+        final ChunkLoadListener listener = chunkLoadListener;
+        if (listener != null) {
+            listener.chunkLoaded(this, column);
+        }
     }
 
     public boolean isViewed(final long chunkKey) {
