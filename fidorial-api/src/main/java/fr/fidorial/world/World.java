@@ -205,6 +205,22 @@ public interface World extends Keyed, ForwardingAudience {
     }
 
     /**
+     * Generates a chunk again: its blocks, its block entities and its biomes become those the
+     * generator of this world gives it, as when it was first generated. The entities in it, but
+     * players, are removed, and the players who see it are sent it again.
+     *
+     * <p>The chunk is loaded when needed, generated off the region threads, then replaced on the
+     * region thread owning it. The containers in it lose their contents without spilling them.
+     * Callable from any thread.</p>
+     *
+     * @param pos the chunk position
+     * @return a future completing once the chunk is replaced, or exceptionally if it could not be
+     * read or generated
+     * @since 0.1.0
+     */
+    CompletableFuture<Void> regenerateChunk(ChunkPos pos);
+
+    /**
      * Whether a chunk is force-loaded.
      *
      * @param chunkX the chunk X coordinate

@@ -138,6 +138,34 @@ public final class PortalIndex {
     }
 
     /**
+     * Forgets the portal blocks of a loaded chunk about to be replaced whole: those of the chunk put
+     * in its place are recorded with {@link #chunkLoaded}. Never touches the disk: callable from a
+     * region thread.
+     */
+    public void chunkReplaced(final ChunkColumn chunk) {
+        final PortalPois current = pois.get();
+        if (current.isEmpty()) {
+            return;
+        }
+        final ChunkSection[] sections = chunk.sections();
+        final int baseX = chunk.chunkX() << 4;
+        final int baseZ = chunk.chunkZ() << 4;
+        for (final int index : chunk.sectionsThatMayContain(current.any(), 0)) {
+            final ChunkSection section = sections[index];
+            if (section == null) {
+                continue;
+            }
+            final BitSet found = section.matchingBlocks(current.any());
+            final int baseY = section.sectionY() << 4;
+            for (int block = found.nextSetBit(0); block >= 0; block = found.nextSetBit(block + 1)) {
+                if (current.of(section.blocks().get(block)) != null) {
+                    blockChanged(baseX + (block & 15), baseY + (block >> 8), baseZ + ((block >> 4) & 15), null);
+                }
+            }
+        }
+    }
+
+    /**
      * Gets where the recorded portal blocks of a name around a point are: within {@code radius} blocks
      * of it along X and along Z, at any height. Reads what is not known yet from the disk: not to be
      * called from a region thread.

@@ -102,6 +102,7 @@ public class ThreadedChunkWorker implements AsyncChunkLoader {
         }
     }
 
+    @Override
     public void execute(final Runnable task) {
         genericExecutor.queueTask(task, Priority.NORMAL);
     }
