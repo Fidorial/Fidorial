@@ -72,7 +72,8 @@ public final class Main {
                 throw new BootstrapException("cannot read " + LIBRARIES_LIST);
             }
             try (in) {
-                external = Artifact.read(in, true);
+                // the natives of the other platforms could hide those of this one on the module path
+                external = NativePlatform.keepCurrent(Artifact.read(in, true));
             }
 
             final List<String> repositories;
