@@ -1,5 +1,6 @@
 package fr.fidorial.world.generation;
 
+import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.block.BlockData;
@@ -101,12 +102,12 @@ public interface GeneratedChunk {
     TypedKey<BlockType> blockAt(int x, int y, int z);
 
     /**
-     * Sets the biome of the 4x4x4 cell holding a block.
+     * Sets the biome of a block. Every block has a biome of its own.
      *
      * @param x     the X coordinate inside the chunk, {@code 0} to {@code 15}
      * @param y     the absolute Y coordinate
      * @param z     the Z coordinate inside the chunk, {@code 0} to {@code 15}
-     * @param biome the biome key, registered in the {@link fr.fidorial.registry.RegistryKey#BIOME biome registry}
+     * @param biome the biome key, registered in the {@link RegistryKey#BIOME biome registry}
      * @since 0.1.0
      */
     void setBiome(int x, int y, int z, TypedKey<BiomeDefinition> biome);

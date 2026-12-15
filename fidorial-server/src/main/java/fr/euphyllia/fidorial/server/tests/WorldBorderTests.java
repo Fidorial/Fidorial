@@ -88,7 +88,7 @@ public final class WorldBorderTests {
                 "The edges should lie half the size away from the centre, not " + border.minX() + ".." + border.maxX()
                         + ", " + border.minZ() + ".." + border.maxZ());
         helper.assertTrue(border.contains(90.5, -50.0), "The lowest corner should be inside");
-        helper.assertFalse(border.contains(110.5, -40.0), "The far edge should be outside, as in vanilla");
+        helper.assertFalse(border.contains(110.5, -40.0), "The far edge should be outside");
         helper.assertTrue(border.distanceToEdge(100.5, -40.0) == 10.0, "The centre should be half the size away from the edges");
         helper.assertTrue(border.distanceToEdge(115.5, -40.0) == -5.0, "A point outside should be a negative distance away");
 
@@ -153,7 +153,7 @@ public final class WorldBorderTests {
     }
 
     @ScenarioTest
-    public static void borderIsSavedAsVanillaSavesIt(final ScenarioTestHelper helper) {
+    public static void borderIsSavedWithItsChangeUnderWay(final ScenarioTestHelper helper) {
         final AtomicLong clock = new AtomicLong();
         final ServerWorldBorder border = ServerWorldBorder.detached(clock::get);
         border.setCenter(-1200.0, 345.5);
@@ -170,7 +170,7 @@ public final class WorldBorderTests {
             final CompoundBinaryTag data = BinaryTagIO.reader().readNamed(file, BinaryTagIO.Compression.GZIP).getValue()
                     .getCompound("data");
             helper.assertTrue(data.getDouble("center_x") == -1200.0 && data.getDouble("center_z") == 345.5,
-                    "The centre should be saved under vanilla's names, not " + data);
+                    "The centre should be saved under center_x and center_z, not " + data);
             helper.assertTrue(Math.abs(data.getDouble("size") - 80.0) < 1e-9 && data.getLong("lerp_time") == 400L
                             && data.getDouble("lerp_target") == 40.0,
                     "The change under way should be saved with the ticks it has left, not " + data);
@@ -394,11 +394,11 @@ public final class WorldBorderTests {
     }
 
     /**
-     * Since 26.4 the client reads an {@code auto_center} flag after a {@code minecraft:vec2}: without
-     * it, the whole command tree of an operator fails to decode and the client disconnects.
+     * The client reads an {@code auto_center} flag after a {@code minecraft:vec2}: without it, the
+     * whole command tree of an operator fails to decode and the client disconnects.
      */
     @ScenarioTest
-    public static void centreArgumentIsSentAsVanillaSendsIt(final ScenarioTestHelper helper) {
+    public static void centreArgumentIsSentWithItsAutoCenterFlag(final ScenarioTestHelper helper) {
         final Vec2Argument.Info info = new Vec2Argument.Info();
         final ByteBuf out = Unpooled.buffer();
         info.codec().write(new PacketBuffer(out), info.access(Vec2Argument.vec2()));

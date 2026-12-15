@@ -144,9 +144,13 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     public static final int MAX_AIR_SUPPLY = 300;
     public static final int MD_MAIN_HAND = 15; // Main hand (0: left, 1: right)
-    /** The hand states of a living entity: whether it uses an item, and with which hand. */
+    /**
+     * The hand states of a living entity: whether it uses an item, and with which hand.
+     */
     public static final int MD_LIVING_FLAGS = 8;
-    /** The yellow hearts of a player. */
+    /**
+     * The yellow hearts of a player.
+     */
     public static final int MD_ABSORPTION = 17;
     private static final EquipmentSlot[] SYNCED_EQUIPMENT = {
             EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND,
@@ -161,12 +165,18 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private static final double HEIGHT = 1.8;
     private static final double SNEAKING_HEIGHT = 1.5;
     private static final int VOID_MARGIN = 64;
-    /** A player takes one orb every other tick. */
+    /**
+     * A player takes one orb every other tick.
+     */
     private static final int TAKE_EXPERIENCE_DELAY_TICKS = 2;
-    /** The level-up sound rings at most once every five seconds. */
+    /**
+     * The level-up sound rings at most once every five seconds.
+     */
     private static final int LEVEL_UP_SOUND_INTERVAL_TICKS = 100;
     private static final int LEVEL_UP_SOUND_EVERY = 5;
-    /** A dead player leaves 7 points per level, 100 at most. */
+    /**
+     * A dead player leaves 7 points per level, 100 at most.
+     */
     private static final int DEATH_EXPERIENCE_PER_LEVEL = 7;
     private static final int MAX_DEATH_EXPERIENCE = 100;
     private static final float VOID_DAMAGE = 4.0f;
@@ -205,9 +215,9 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
      * Whether the credits roll for this player: they stay out of the game meanwhile.
      */
     private volatile boolean watchingCredits;
-    private volatile AtomicInteger experienceLevel = new AtomicInteger(0);
-    private volatile AtomicReference<Float> experienceProgress = new AtomicReference<>(0.0f);
-    private volatile AtomicInteger totalExperience = new AtomicInteger(0);
+    private final AtomicInteger experienceLevel = new AtomicInteger(0);
+    private final AtomicReference<Float> experienceProgress = new AtomicReference<>(0.0f);
+    private final AtomicInteger totalExperience = new AtomicInteger(0);
     private volatile boolean experienceDirty = true;
     private int takeExperienceDelay;
     private long ticksLived;
@@ -909,7 +919,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     @Override
     public void giveExperience(final int points) {
         float progress = experienceProgress.get() + (float) points / experienceForNextLevel(experienceLevel.get());
-        totalExperience.set((int) Math.clamp((long) totalExperience.get() + points, 0L, (long) Integer.MAX_VALUE));
+        totalExperience.set((int) Math.clamp((long) totalExperience.get() + points, 0L, Integer.MAX_VALUE));
 
         while (progress < 0.0f) {
             final float missing = progress * experienceForNextLevel(experienceLevel.get());
@@ -945,7 +955,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
      */
     private void addLevels(final int levels) {
         final long sum = (long) experienceLevel.get() + levels;
-        int level = (int) Math.clamp(sum, (long) Integer.MIN_VALUE, (long) Integer.MAX_VALUE);
+        int level = (int) Math.clamp(sum, Integer.MIN_VALUE, (long) Integer.MAX_VALUE);
         if (level < 0) {
             level = 0;
             experienceProgress.set(0.0f);
@@ -1766,7 +1776,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     }
 
     /**
-     * Like vanilla's living entities: past the safe zone of the border of their world, a player takes
+     * Past the safe zone of the border of their world, a player takes
      * the damage of the border for each block they stand farther. The border a plugin shows them in
      * its place hurts no one.
      */

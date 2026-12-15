@@ -15,7 +15,7 @@ import fr.fidorial.world.WorldManager;
  * is shown to, but it is only drawn and walked against by their clients, the server enforcing the
  * border of the world alone.</p>
  *
- * <p>Like vanilla's, a border changes its size over game ticks: it stops while the game is frozen.
+ * <p>A border changes its size over game ticks: it stops while the game is frozen.
  * Its methods may be called from any thread.</p>
  *
  * @since 0.1.0
