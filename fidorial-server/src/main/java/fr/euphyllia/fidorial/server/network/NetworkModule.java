@@ -55,7 +55,8 @@ public final class NetworkModule implements ServerModule, ServerNetwork {
         registries.setStarted(true);
         if (!headless) {
             listener.bind();
-            LOGGER.info("Listening on port {}", config.network().port());
+            LOGGER.info("Listening on port {} ({}, {} I/O threads)",
+                    config.network().port(), listener.transport(), listener.ioThreads());
             logProxyProtocol(config.network().proxyProtocol());
         }
     }
