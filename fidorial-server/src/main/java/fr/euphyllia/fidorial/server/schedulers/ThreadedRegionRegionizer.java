@@ -11,6 +11,7 @@ import ca.spottedleaf.concurrentutil.numa.OSNuma;
 import ca.spottedleaf.concurrentutil.scheduler.SchedulableTick;
 import ca.spottedleaf.concurrentutil.scheduler.StealingScheduledThreadPool;
 import ca.spottedleaf.concurrentutil.util.Priority;
+import fr.euphyllia.fidorial.server.network.connection.OutboundFlusher;
 import fr.euphyllia.fidorial.server.schedulers.tick.TickChange;
 import fr.euphyllia.fidorial.server.schedulers.tick.TickSettings;
 import fr.euphyllia.fidorial.server.schedulers.tick.TickState;
@@ -1262,13 +1263,18 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             if (self instanceof final RegionTickThread tickThread) {
                 tickThread.currentRegion = this;
             }
+            OutboundFlusher.begin();
         }
 
         private void exit() {
-            if (Thread.currentThread() instanceof final RegionTickThread tickThread) {
-                tickThread.currentRegion = null;
+            try {
+                OutboundFlusher.end();
+            } finally {
+                if (Thread.currentThread() instanceof final RegionTickThread tickThread) {
+                    tickThread.currentRegion = null;
+                }
+                tickingThread = null;
             }
-            tickingThread = null;
         }
 
         /**
