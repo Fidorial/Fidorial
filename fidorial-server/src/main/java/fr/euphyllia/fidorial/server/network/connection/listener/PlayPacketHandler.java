@@ -1355,13 +1355,20 @@ public final class PlayPacketHandler implements PlayPacketListener {
             moving.setOnGround(isOnGround);
 
             world.entityMoved(moving, fromChunk, current.chunk());
-            moving.sendToTrackers(new ClientboundEntityPositionSyncPacket(
-                    moving.entityId(),
-                    new PositionData.LinearPositionPath(LocationPositionData.vec3(current)),
-                    LocationPositionData.floatRotation(current),
-                    yaw,
-                    moving.onGround()));
-            moving.sendToTrackers(new ClientboundRotateHeadPacket(moving.entityId(), yaw));
+            final boolean moved = current.x() != previous.x() || current.y() != previous.y() || current.z() != previous.z();
+            final boolean turned = yaw != previous.yaw();
+            if (moved || turned || current.pitch() != previous.pitch() || isOnGround != wasOnGround) {
+                moving.sendToTrackers(new ClientboundEntityPositionSyncPacket(
+                        moving.entityId(),
+                        new PositionData.LinearPositionPath(LocationPositionData.vec3(current)),
+                        LocationPositionData.floatRotation(current),
+                        yaw,
+                        moving.onGround()));
+            }
+            if (turned) {
+                moving.sendToTrackers(new ClientboundRotateHeadPacket(moving.entityId(), yaw));
+            }
+
             server.entities().tracker().update(moving, server.players().online());
 
             final ChunkPos chunk = current.chunk();
