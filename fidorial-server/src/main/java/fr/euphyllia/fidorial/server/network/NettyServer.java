@@ -29,10 +29,13 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.net.InetSocketAddress;
+import java.util.Locale;
+import java.util.StringJoiner;
 
 public final class NettyServer {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(NettyServer.class);
+    private static final boolean IS_LINUX = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("linux");
     private final FidorialServer server;
     private final int port;
     private final ServerConfiguration.ProxyProtocol proxyProtocol;
@@ -49,7 +52,14 @@ public final class NettyServer {
         // before any connection can install compression or encryption
         PacketCodecs.load(server.config().network().useNativeCodecs());
 
-        if (server.config().network().useIoUring() && IoUring.isAvailable()) {
+        final boolean ioUringWanted = server.config().network().useIoUring();
+        if (ioUringWanted && !IoUring.isAvailable()) {
+            LOGGER.warn("network.use-io-uring is enabled but io_uring cannot be used here, falling back to {}: {}",
+                    Epoll.isAvailable() ? "epoll" : KQueue.isAvailable() ? "kqueue" : "NIO",
+                    describeCauses(IoUring.unavailabilityCause()));
+            LOGGER.debug("io_uring is unavailable", IoUring.unavailabilityCause());
+        }
+        if (ioUringWanted && IoUring.isAvailable()) {
             LOGGER.debug("Using io_uring transport");
             transport = "io_uring";
             bossGroup = new MultiThreadIoEventLoopGroup(1, IoUringIoHandler.newFactory());
@@ -68,6 +78,12 @@ public final class NettyServer {
             workerGroup = new MultiThreadIoEventLoopGroup(KQueueIoHandler.newFactory());
             channelClass = KQueueServerSocketChannel.class;
         } else {
+            if (IS_LINUX) {
+                // epoll ships with the server for Linux: without it, a native library failed to load
+                LOGGER.warn("epoll cannot be used, falling back to the slower NIO transport: {}",
+                        describeCauses(Epoll.unavailabilityCause()));
+                LOGGER.debug("epoll is unavailable", Epoll.unavailabilityCause());
+            }
             LOGGER.debug("Using NIO transport");
             transport = "nio";
             bossGroup = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
@@ -78,6 +94,30 @@ public final class NettyServer {
 
     public String transport() {
         return transport;
+    }
+
+    /**
+     * @return how many event loops read and write the connections; each connection stays on one of them
+     */
+    public int ioThreads() {
+        return workerGroup.executorCount();
+    }
+
+    /**
+     * The causes of a failure on one line, outermost first: the root cause of a missing native
+     * transport (an old kernel, a system call refused by seccomp...) is usually the last one.
+     */
+    private static String describeCauses(final @Nullable Throwable failure) {
+        if (failure == null) {
+            return "no reason given by Netty";
+        }
+        final StringJoiner causes = new StringJoiner(" <- ");
+        Throwable cause = failure;
+        for (int depth = 0; cause != null && depth < 8; depth++) {
+            causes.add(cause.toString());
+            cause = cause.getCause() == cause ? null : cause.getCause();
+        }
+        return causes.toString();
     }
 
     public void bind() throws InterruptedException {
