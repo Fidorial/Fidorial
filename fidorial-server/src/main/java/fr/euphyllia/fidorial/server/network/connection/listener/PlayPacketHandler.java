@@ -168,6 +168,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.function.UnaryOperator;
 
 public final class PlayPacketHandler implements PlayPacketListener {
@@ -202,6 +204,11 @@ public final class PlayPacketHandler implements PlayPacketListener {
     private static final long TICK_NANOS = 50_000_000L;
     private static final double INTERACT_CREATIVE_REACH_BONUS = 2.0;
     private static final double INTERACT_REACH_TOLERANCE = 1.0;
+    /**
+     * Reads the files of the players who join: a virtual thread each, as they mostly wait for the disk.
+     */
+    private static final Executor PLAYER_FILES =
+            Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("fidorial-player-files-", 0).factory());
     private final ClientConnection connection;
     private final FidorialServer server;
     private final ServerConfiguration config;
@@ -239,7 +246,27 @@ public final class PlayPacketHandler implements PlayPacketListener {
             return;
         }
 
-        final ServerPlayer player = createPlayer();
+        final PlayerProfile profile = connection.profile();
+        if (profile == null) {
+            throw new IllegalStateException(
+                    "Attempt to create a player without an authenticated profile (incomplete login)");
+        }
+        final CompletableFuture<StoredPlayer> loading =
+                CompletableFuture.supplyAsync(() -> loadStoredPlayer(profile), PLAYER_FILES);
+        connection.holdUntil(loading, failure -> {
+            if (failure != null) {
+                LOGGER.error("Loading the data of {} failed, connection closed", profile.name(), failure);
+                connection.disconnect(Component.translatable("multiplayer.disconnect.generic"));
+                return;
+            }
+            join(createPlayer(profile, loading.join()));
+        });
+    }
+
+    /**
+     * Adds the player created from its files to its world, on the thread of its region.
+     */
+    private void join(final ServerPlayer player) {
         bindPlayer(player);
         final ServerWorld world = (ServerWorld) player.world();
         final Location spawn = player.location();
@@ -303,13 +330,22 @@ public final class PlayPacketHandler implements PlayPacketListener {
         });
     }
 
-    private ServerPlayer createPlayer() {
-        final PlayerProfile profile = connection.profile();
-        if (profile == null) {
-            throw new IllegalStateException(
-                    "Attempt to create a player without an authenticated profile (incomplete login)");
-        }
-        final PlayerDataStorage.PlayerData data = loadPlayerData(profile);
+    /**
+     * What the files of a player hold, read before the player is created.
+     */
+    private record StoredPlayer(
+            PlayerDataStorage.PlayerData data, PlayerInventory inventory, EnderChestInventory enderChest) {
+    }
+
+    /**
+     * Reads the files of a player. Waits for the disk: never called on an event loop.
+     */
+    private StoredPlayer loadStoredPlayer(final PlayerProfile profile) {
+        return new StoredPlayer(loadPlayerData(profile), loadInventory(profile), loadEnderChest(profile));
+    }
+
+    private ServerPlayer createPlayer(final PlayerProfile profile, final StoredPlayer stored) {
+        final PlayerDataStorage.PlayerData data = stored.data();
 
         final ServerWorld defaultWorld = worldOrDisconnect();
         final Location defaultSpawn = defaultWorld.spawnLocation();
@@ -319,8 +355,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final ServerPlayer created = new ServerPlayer(
                 server.entities().ids().allocate(),
                 profile,
-                loadInventory(profile),
-                loadEnderChest(profile),
+                stored.inventory(),
+                stored.enderChest(),
                 data.gameMode(),
                 connection,
                 spawn,
