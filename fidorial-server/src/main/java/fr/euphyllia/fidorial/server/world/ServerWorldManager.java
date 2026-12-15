@@ -10,6 +10,7 @@ import fr.euphyllia.fidorial.server.schedulers.LightUpdateDispatcher;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.util.annotations.NeedsToBeRevisited;
 import fr.euphyllia.fidorial.server.world.anvil.RegionCompression;
+import fr.euphyllia.fidorial.server.world.border.ServerWorldBorder;
 import fr.euphyllia.fidorial.server.world.chunk.AnvilChunkSerializer;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
@@ -189,6 +190,7 @@ public final class ServerWorldManager implements AutoCloseable {
         }
         restoreTime(world);
         restoreWeather(world);
+        restoreBorder(world);
         return world;
     }
 
@@ -293,6 +295,24 @@ public final class ServerWorldManager implements AutoCloseable {
         if (!weatherInLevelData(world)) {
             world.weather().save(weatherFile(world));
         }
+    }
+
+    private Path borderFile(final ServerWorld world) {
+        return paths.dimensionDataDir(world.dimension()).resolve("minecraft").resolve(ServerWorldBorder.FILE_NAME);
+    }
+
+    private void restoreBorder(final ServerWorld world) {
+        try {
+            if (world.worldBorder().restore(borderFile(world))) {
+                LOGGER.debug("Border of {} restored: {}", world.key(), world.worldBorder());
+            }
+        } catch (final IOException | RuntimeException e) {
+            LOGGER.error("Unable to read the world border of {}", world.key(), e);
+        }
+    }
+
+    private void saveBorder(final ServerWorld world) throws IOException {
+        world.worldBorder().save(borderFile(world));
     }
 
     private void restoreTime(final ServerWorld world) {
@@ -501,6 +521,7 @@ public final class ServerWorldManager implements AutoCloseable {
             saveForcedChunks(world);
             saveGameRuleOverrides(world);
             saveWeather(world);
+            saveBorder(world);
         }
         world.forcedChunks().releaseTickets();
         worlds.remove(key);
@@ -578,6 +599,7 @@ public final class ServerWorldManager implements AutoCloseable {
             saveForcedChunks(w);
             saveGameRuleOverrides(w);
             saveWeather(w);
+            saveBorder(w);
         }
         LOGGER.info("World saved ({} dimension(s))", worlds.size());
     }
@@ -608,6 +630,7 @@ public final class ServerWorldManager implements AutoCloseable {
             saveForcedChunks(w);
             saveGameRuleOverrides(w);
             saveWeather(w);
+            saveBorder(w);
         }
     }
 

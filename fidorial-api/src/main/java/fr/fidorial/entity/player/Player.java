@@ -20,6 +20,8 @@ import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Attribute;
 import fr.fidorial.registry.keys.AttributeKeys;
 import fr.fidorial.world.World;
+import fr.fidorial.world.WorldManager;
+import fr.fidorial.world.border.WorldBorder;
 import fr.fidorial.world.portal.PortalEngine;
 import fr.fidorial.world.portal.PortalType;
 import net.kyori.adventure.bossbar.BossBarViewer;
@@ -525,6 +527,42 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
      */
     default void setRespawnPoint(final Location location) {
         setRespawnPoint(new RespawnPoint(world(), location));
+    }
+
+    /**
+     * The border a plugin shows this player in place of the {@linkplain World#worldBorder() border
+     * of their world}.
+     *
+     * @return the border given with {@link #setWorldBorder(WorldBorder)}, empty when this player
+     * sees the border of their world
+     * @since 0.1.0
+     */
+    Optional<WorldBorder> worldBorder();
+
+    /**
+     * Shows this player a border in place of the {@linkplain World#worldBorder() border of their
+     * world}, and every later change of it. Several players may be shown the same border.
+     *
+     * <p>The border is only drawn by the client of this player, which keeps them from walking
+     * through it: the server still hurts them and refuses their block edits outside the border of
+     * their world alone. It stays when they change worlds, until it is replaced or taken back.</p>
+     *
+     * @param border a border from {@link WorldManager#createWorldBorder()}, or
+     *               {@code null} to show this player the border of their world again
+     * @throws IllegalArgumentException if {@code border} is the border of a world, or was not made
+     *                                  by this server
+     * @since 0.1.0
+     */
+    void setWorldBorder(@Nullable WorldBorder border);
+
+    /**
+     * {@return the border this player sees}: the one {@linkplain #setWorldBorder(WorldBorder) given
+     * to them}, otherwise the {@linkplain World#worldBorder() border of their world}
+     *
+     * @since 0.1.0
+     */
+    default WorldBorder effectiveWorldBorder() {
+        return worldBorder().orElseGet(() -> world().worldBorder());
     }
 
     /**

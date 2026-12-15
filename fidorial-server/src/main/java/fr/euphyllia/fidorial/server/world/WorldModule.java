@@ -22,6 +22,7 @@ import fr.euphyllia.fidorial.server.schedulers.tick.ServerTickRates;
 import fr.euphyllia.fidorial.server.world.block.blockentity.TickingBlockEntities;
 import fr.euphyllia.fidorial.server.world.block.chest.TrappedChestBlock;
 import fr.euphyllia.fidorial.server.world.block.hopper.Hoppers;
+import fr.euphyllia.fidorial.server.world.border.ServerWorldBorder;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.farming.FidorialFarmingEngine;
 import fr.euphyllia.fidorial.server.world.fluid.FluidEngine;
@@ -342,6 +343,23 @@ public final class WorldModule implements ServerModule, WorldManager {
     @Override
     public Optional<Key> defaultWorld() {
         return manager.defaultWorldKey();
+    }
+
+    @Override
+    public ServerWorldBorder createWorldBorder() {
+        return ServerWorldBorder.detached(this::detachedBorderClock);
+    }
+
+    /**
+     * {@return the game time the borders made for players change their size with}: the one of the
+     * overworld, of the default world while there is no overworld
+     */
+    private long detachedBorderClock() {
+        ServerWorld clock = manager.dimension(Dimension.OVERWORLD);
+        if (clock == null) {
+            clock = manager.defaultWorld().orElse(null);
+        }
+        return clock == null ? 0L : clock.dayNightCycle().worldAge();
     }
 
     @Override

@@ -169,6 +169,13 @@ public interface DamageSourceFactory {
     DamageSource outOfWorld();
 
     /**
+     * {@return a source for damage dealt by standing past the safe zone of a world border}
+     *
+     * @since 0.1.0
+     */
+    DamageSource outsideBorder();
+
+    /**
      * {@return a source for damage dealt by freezing, as in powder snow or under the Freezing effect}
      *
      * @since 0.1.0

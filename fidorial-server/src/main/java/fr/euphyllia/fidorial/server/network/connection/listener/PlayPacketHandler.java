@@ -439,6 +439,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             connection.sendPostEffects(connection.postEffects());
         }
         server.worlds().weather().syncTo(serverWorld(), connection::send);
+        player.sendWorldBorder();
         server.worlds().dayNight().syncTo(serverWorld(), connection::send);
         server.worlds().tickRates().syncTo(connection::send);
         server.worlds().bossBars().syncTo(player);
@@ -780,6 +781,11 @@ public final class PlayPacketHandler implements PlayPacketListener {
             acting.updateInventory();
             return;
         }
+        if (!world.worldBorder().contains(clicked)) {
+            // like vanilla, nothing outside the border of the world takes a click
+            acting.updateInventory();
+            return;
+        }
         if (interactWithBlock(acting, world, clicked)
                 || (packet.hand() == 0 && server.maps().useMapOn(acting, clicked))
                 || !acting.buildingAllowed()) {
@@ -797,7 +803,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
         final TypedKey<BlockType> placing = blockPlacedBy(acting.inventory().get(slot));
         final BlockPosition target = placing == null ? null : placementTarget(world, clicked, clickedFace, placing);
-        placeHeld(packet, acting, world, slot, clickedFace, target != null && owns(world, target) ? target : null);
+        placeHeld(packet, acting, world, slot, clickedFace,
+                target != null && owns(world, target) && world.worldBorder().contains(target) ? target : null);
     }
 
     private static boolean owns(final ServerWorld world, final BlockPosition position) {
@@ -1234,10 +1241,12 @@ public final class PlayPacketHandler implements PlayPacketListener {
 
     /**
      * {@return {@code true} if a player is close enough to a block to mine it}: in its world, within
-     * their block interaction range and the margin vanilla gives
+     * their block interaction range and the margin vanilla gives, inside the border of the world
      */
     private static boolean inMiningReach(final ServerPlayer acting, final ServerWorld world, final BlockPosition position) {
-        return acting.world() == world && acting.isWithinBlockInteractionRange(position, MINING_REACH_BUFFER);
+        // like vanilla, nothing outside the border of the world can be broken
+        return acting.world() == world && acting.isWithinBlockInteractionRange(position, MINING_REACH_BUFFER)
+                && world.worldBorder().contains(position);
     }
 
     /**
@@ -1522,6 +1531,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
                     }
                     server.worlds().dayNight().syncTo(target, connection::send);
                     server.worlds().weather().syncTo(target, connection::send);
+                    teleporting.sendWorldBorder();
                     server.worlds().gameRules().syncTo(target, teleporting.entityId(), connection::send);
                     server.entities().tracker().update(teleporting, server.players().online());
                     server.workers().regionizer().addTicket(target.dimension().id(), destChunk);
@@ -1831,6 +1841,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 }
                 server.worlds().dayNight().syncTo(world, connection::send);
                 server.worlds().weather().syncTo(world, connection::send);
+                player.sendWorldBorder();
                 server.worlds().gameRules().syncTo(world, player.entityId(), connection::send);
                 server.entities().tracker().update(player, server.players().online());
                 LOGGER.debug("{} respawned at {}", player.name(), spawn);

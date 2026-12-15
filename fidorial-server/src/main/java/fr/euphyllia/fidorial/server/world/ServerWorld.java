@@ -21,6 +21,7 @@ import fr.euphyllia.fidorial.server.world.block.blockentity.BlockEntity;
 import fr.euphyllia.fidorial.server.world.block.chest.ChestBlocks;
 import fr.euphyllia.fidorial.server.world.block.dispenser.DispenserBlock;
 import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
+import fr.euphyllia.fidorial.server.world.border.ServerWorldBorder;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkSection;
@@ -128,6 +129,7 @@ public final class ServerWorld implements World {
     private final GameRuleOverrides gameRuleValues;
     private final WorldWeather weather;
     private final PortalIndex portalIndex;
+    private final ServerWorldBorder border;
     private volatile WorldConfiguration configuration;
     private final WorldPaths paths;
     // how far past the chunks a player sees the generator keeps what it prepared: two chunks of decorations, and
@@ -187,6 +189,7 @@ public final class ServerWorld implements World {
         this.gameRuleValues = new GameRuleOverrides(dimension.id(), baseGameRules);
         this.weather = new WorldWeather(dimension.id(), weatherState, dimensionType.hasSkylight());
         this.portalIndex = new PortalIndex(dimension, poiStorage, portalPois);
+        this.border = ServerWorldBorder.ofWorld(dimension.id(), dayNightCycle::worldAge, this::borderViewers);
     }
 
     public void setEntityBridge(final IntSupplier entityIdSupplier, final EntitySpawnBridge entityBridge) {
@@ -250,6 +253,25 @@ public final class ServerWorld implements World {
 
     public void setChunkLoader(final AsyncChunkLoader loader) {
         this.chunkLoader = loader;
+    }
+
+    @Override
+    public ServerWorldBorder worldBorder() {
+        return border;
+    }
+
+    /**
+     * {@return the players of this world who see its border}: all of them but those a plugin showed
+     * another one
+     */
+    private List<ServerPlayer> borderViewers() {
+        final List<ServerPlayer> viewers = new ArrayList<>();
+        for (final Audience audience : audiences()) {
+            if (audience instanceof final ServerPlayer player && player.personalWorldBorder() == null) {
+                viewers.add(player);
+            }
+        }
+        return viewers;
     }
 
     @Override

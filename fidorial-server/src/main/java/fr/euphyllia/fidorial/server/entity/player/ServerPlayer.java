@@ -57,6 +57,7 @@ import fr.euphyllia.fidorial.server.network.serialization.util.nbt.ComponentReso
 import fr.euphyllia.fidorial.server.util.annotations.NeedsToBeRevisited;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockStepping;
+import fr.euphyllia.fidorial.server.world.border.ServerWorldBorder;
 import fr.fidorial.attribute.AttributeModifier;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.GameMode;
@@ -90,6 +91,7 @@ import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.world.border.WorldBorder;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.chat.ChatType;
 import net.kyori.adventure.chat.SignedMessage;
@@ -221,6 +223,10 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private final InventoryMenu inventoryMenu;
     private volatile ContainerMenu containerMenu;
     private volatile @Nullable RespawnPoint respawnPoint;
+    /**
+     * The border a plugin shows this player in place of the one of their world.
+     */
+    private final AtomicReference<@Nullable ServerWorldBorder> personalBorder = new AtomicReference<>();
     private int nextWindowId = 1;
     private Locale locale;
     private final AtomicReference<DebugSubscriptionState> debugSubscriptions = new AtomicReference<>(DebugSubscriptionState.EMPTY);
@@ -1133,6 +1139,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
             return;
         }
         tickVoid();
+        tickWorldBorder();
         tickBurning();
         tickRegeneration(currentTick);
         connection.server().maps().tickPlayer(this);
@@ -1759,6 +1766,27 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     }
 
     /**
+     * Like vanilla's living entities: past the safe zone of the border of their world, a player takes
+     * the damage of the border for each block they stand farther. The border a plugin shows them in
+     * its place hurts no one.
+     */
+    private void tickWorldBorder() {
+        if (!(world() instanceof final ServerWorld serverWorld)) {
+            return;
+        }
+        final ServerWorldBorder border = serverWorld.worldBorder();
+        final Location at = location();
+        final double inside = border.distanceToEdge(at.x(), at.z()) + border.safeZone();
+        if (inside >= 0.0) {
+            return;
+        }
+        final double damagePerBlock = border.damagePerBlock();
+        if (damagePerBlock > 0.0) {
+            damage(DamageSourceFactoryImpl.INSTANCE.outsideBorder(), Math.max(1, (int) Math.floor(-inside * damagePerBlock)));
+        }
+    }
+
+    /**
      * The server does not otherwise send the shared flags of a player, so the bits it knows of are
      * sent along with the on-fire flag.
      */
@@ -1793,6 +1821,59 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     protected void onRemoved() {
         super.onRemoved();
         equipmentEnchantments.clear();
+        final ServerWorldBorder border = personalBorder.get();
+        if (border != null) {
+            border.removeViewer(this);
+        }
+    }
+
+    @Override
+    public Optional<WorldBorder> worldBorder() {
+        return Optional.ofNullable(personalBorder.get());
+    }
+
+    /**
+     * {@return the border a plugin shows this player in place of the one of their world}, {@code null}
+     * when they see the border of their world
+     */
+    public @Nullable ServerWorldBorder personalWorldBorder() {
+        return personalBorder.get();
+    }
+
+    @Override
+    public void setWorldBorder(final @Nullable WorldBorder border) {
+        final ServerWorldBorder next;
+        if (border == null) {
+            next = null;
+        } else {
+            Preconditions.checkArgument(border instanceof final ServerWorldBorder made && !made.isWorldBorder(),
+                    "Only a border from WorldManager#createWorldBorder() can be shown to %s in place of the one of their world, not %s",
+                    name(), border);
+            next = (ServerWorldBorder) border;
+        }
+        final ServerWorldBorder previous = personalBorder.getAndSet(next);
+        if (previous == next) {
+            return;
+        }
+        if (previous != null) {
+            previous.removeViewer(this);
+        }
+        if (next != null) {
+            next.addViewer(this);
+        }
+        if (!isRemoved()) {
+            sendWorldBorder();
+        }
+    }
+
+    /**
+     * Sends this player the whole of the border they see: on joining, after a change of world or a
+     * respawn, which give the client a border of its own, and when a plugin shows them another one.
+     */
+    public void sendWorldBorder() {
+        final ServerWorldBorder personal = personalBorder.get();
+        final ServerWorldBorder seen = personal != null ? personal : ((ServerWorld) world()).worldBorder();
+        connection.send(seen.initializePacket());
     }
 
     private void tickRegeneration(final long currentTick) {
