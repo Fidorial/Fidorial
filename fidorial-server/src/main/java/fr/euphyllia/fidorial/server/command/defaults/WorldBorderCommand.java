@@ -114,7 +114,7 @@ public final class WorldBorderCommand {
     }
 
     /**
-     * @param ticks the time given, {@code null} for none: the change then happens at once, as in vanilla
+     * @param ticks the time given, {@code null} for none: the change then happens at once
      */
     private static int add(final CommandContext<CommandSource> context, final @Nullable Integer ticks) throws CommandSyntaxException {
         final WorldBorder border = border(context.getSource());

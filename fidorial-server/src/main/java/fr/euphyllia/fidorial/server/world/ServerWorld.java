@@ -778,6 +778,20 @@ public final class ServerWorld implements World {
     }
 
     @Override
+    public Optional<TypedKey<BiomeDefinition>> biomeAt(final Position position) {
+        try {
+            return Optional.ofNullable(getBiome(position.blockX(), position.blockY(), position.blockZ()));
+        } catch (final IOException e) {
+            throw new UncheckedIOException("Unable to read the biome at " + position, e);
+        }
+    }
+
+    @Override
+    public CompletableFuture<Integer> fillBiome(final Position from, final Position to, final TypedKey<BiomeDefinition> biome) {
+        return BiomeFill.fill(this, from, to, biome, null);
+    }
+
+    @Override
     public Optional<ChestInventory> chestAt(final BlockPosition position) {
         return ChestBlocks.inventoryAt(this, position);
     }

@@ -33,8 +33,8 @@ import java.util.function.Supplier;
  *
  * <p>The size changes over the game ticks given by a clock: the age of the world for the border of a
  * world, the age of the overworld for the others. It is worked out from the tick the change started
- * at, so the border needs no ticking. Saved the way vanilla saves it since 1.21.9, in
- * {@code data/minecraft/world_border.dat} of its dimension.</p>
+ * at, so the border needs no ticking. Saved in {@code data/minecraft/world_border.dat} of its
+ * dimension.</p>
  */
 public final class ServerWorldBorder implements WorldBorder {
 

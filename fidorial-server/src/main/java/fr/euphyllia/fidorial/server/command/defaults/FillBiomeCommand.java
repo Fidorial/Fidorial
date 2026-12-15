@@ -5,11 +5,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.euphyllia.fidorial.server.FidorialServer;
-import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
-import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundChunksBiomesPacket;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
+import fr.euphyllia.fidorial.server.world.BiomeFill;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
-import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.command.argument.resolvers.BlockPositionResolver;
 import fr.fidorial.math.BlockPosition;
@@ -17,20 +15,9 @@ import fr.fidorial.math.Location;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.GameRuleKeys;
-import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.biome.BiomeDefinition;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
@@ -92,74 +79,22 @@ public final class FillBiomeCommand {
             return 0;
         }
 
-        final int minX = Math.min(from.blockX(), to.blockX());
-        final int minZ = Math.min(from.blockZ(), to.blockZ());
-        final int maxX = Math.max(from.blockX(), to.blockX());
-        final int maxZ = Math.max(from.blockZ(), to.blockZ());
-
         final int floor = world.minY();
         final int ceiling = floor + world.height() - 1;
-        final int minY = Math.max(floor, Math.min(from.blockY(), to.blockY()));
-        final int maxY = Math.min(ceiling, Math.max(from.blockY(), to.blockY()));
-
-        if (minY > maxY) {
+        if (Math.max(from.blockY(), to.blockY()) < floor || Math.min(from.blockY(), to.blockY()) > ceiling) {
             context.getSource().sendMessage(Component.translatable("command.fillbiome.outofworld"));
             return 0;
         }
 
-        final Map<ChunkPos, List<int[]>> byChunk = new LinkedHashMap<>();
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                final ChunkPos chunkPos = ChunkPos.fromBlock(x, z);
-                for (int y = minY; y <= maxY; y++) {
-                    byChunk.computeIfAbsent(chunkPos, _ -> new ArrayList<>()).add(new int[]{x, y, z});
-                }
-            }
-        }
-
-        final AtomicInteger changed = new AtomicInteger();
-        final Set<ChunkPos> touched = ConcurrentHashMap.newKeySet();
-        final List<CompletableFuture<@Nullable Void>> pending = new ArrayList<>(byChunk.size());
-
-        for (final Map.Entry<ChunkPos, List<int[]>> entry : byChunk.entrySet()) {
-            final ChunkPos chunkPos = entry.getKey();
-            final List<int[]> points = entry.getValue();
-            final CompletableFuture<@Nullable Void> future = new CompletableFuture<>();
-            pending.add(future);
-
-            world.scheduler().execute(world.key(), chunkPos, () -> {
-                try {
-                    for (final int[] p : points) {
-                        final int x = p[0];
-                        final int y = p[1];
-                        final int z = p[2];
-                        if (filter != null && !filter.equals(world.getBiome(x, y, z))) {
-                            continue;
-                        }
-                        if (world.setBiome(x, y, z, biome)) {
-                            changed.incrementAndGet();
-                            touched.add(chunkPos);
-                        }
-                    }
-                    future.complete(null);
-                } catch (final IOException failure) {
-                    future.completeExceptionally(failure);
-                }
-            });
-        }
-
-        CompletableFuture.allOf(pending.toArray(new CompletableFuture[0])).whenComplete((_, failure) -> {
+        BiomeFill.fill(world, from, to, biome, filter).whenComplete((changed, failure) -> {
             if (failure != null) {
                 context.getSource().sendMessage(Component.translatable(
                         "command.fillbiome.failed", Component.text(rootMessage(failure))));
                 return;
             }
-
-            resend(server, world, touched);
-
             context.getSource().sendMessage(Component.translatable(
                     "command.fillbiome.success",
-                    Component.text(changed.get()),
+                    Component.text(changed),
                     Component.text(biome.key().asString())));
         });
 
@@ -177,33 +112,6 @@ public final class FillBiomeCommand {
         }
         final String message = cause.getMessage();
         return message != null ? message : cause.toString();
-    }
-
-    private static void resend(final FidorialServer server, final ServerWorld world, final Set<ChunkPos> chunks) {
-        if (chunks.isEmpty()) {
-            return;
-        }
-
-        final List<ChunkColumn> columns = new ArrayList<>(chunks.size());
-        for (final ChunkPos pos : chunks) {
-            try {
-                columns.add(world.getChunk(pos.x(), pos.z()));
-            } catch (final IOException _) {
-            }
-        }
-
-        if (columns.isEmpty()) {
-            return;
-        }
-
-        final ClientboundChunksBiomesPacket packet =
-                new ClientboundChunksBiomesPacket(server.worlds().chunkSerializer(), columns);
-
-        for (final ServerPlayer player : server.players().online()) {
-            if (!player.isRemoved() && player.world().equals(world)) {
-                player.connection().send(packet);
-            }
-        }
     }
 
     private static @Nullable ServerWorld worldOf(final CommandContext<CommandSource> context) {

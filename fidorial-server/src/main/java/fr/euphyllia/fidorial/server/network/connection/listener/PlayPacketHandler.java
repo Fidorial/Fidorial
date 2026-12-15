@@ -192,12 +192,12 @@ public final class PlayPacketHandler implements PlayPacketListener {
     private static final long TELEPORT_RESEND_NANOS = 1_000_000_000L;
 
     /**
-     * How far beyond their block interaction range a player may mine a block, as in vanilla.
+     * How far beyond their block interaction range a player may mine a block.
      */
     private static final double MINING_REACH_BUFFER = 1.0;
     /**
      * How much of a block a player must have mined, by the server's count, when their client says
-     * it is done for the block to break at once, as in vanilla: the rest is the slack between the
+     * it is done for the block to break at once: the rest is the slack between the
      * moment the client started counting and the moment its packet came in.
      */
     private static final double FINISH_PROGRESS = 0.7;
@@ -484,7 +484,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         LOGGER.debug("Switching player {}, uuid {} from PLAY -> CONFIGURATION phase", player.name(), player.uuid());
         connection.addExemptPacket(ServerboundAcknowledgeConfigurationPacket.class);
         connection.setRejectedState(ConnectionState.PLAY);
-        // vanilla removes the player fully and creates a new one, so we do the same
+        // removes the player fully and creates a new one, so we do the same
         onDisconnect();
         connection.pauseKeepAlive();
         return connection.saveInventoryOnDisconnect().thenApplyAsync(_ -> {
@@ -727,7 +727,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final ServerPlayer acting = playerOrThrow();
         final boolean offHand = packet.isOffHand();
 
-        // acknowledged once the use is done, as vanilla does, and not as soon as the packet is read
+        // acknowledged once the use is done, and not as soon as the packet is read
         acting.execute(() -> {
             try {
                 useItem(acting, offHand);
@@ -754,7 +754,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
     /**
      * Clicks a block, on the thread of the player, after the slot change, the swap or the move the
      * client sent before it. The region of the player holds what is loaded around them, the block
-     * they click and the one they place with it: all of it happens at once, as in vanilla.
+     * they click and the one they place with it: all of it happens at once.
      */
     @Override
     public void handleUseItemOn(final ServerboundUseItemOnPacket packet) {
@@ -782,7 +782,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             return;
         }
         if (!world.worldBorder().contains(clicked)) {
-            // like vanilla, nothing outside the border of the world takes a click
+            // nothing outside the border of the world takes a click
             acting.updateInventory();
             return;
         }
@@ -926,10 +926,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
     }
 
     /**
-     * Works out where a block placed against a clicked face goes, like vanilla's {@code BlockPlaceContext}: into the
+     * Works out where a block placed against a clicked face goes, {@code BlockPlaceContext}: into the
      * clicked block itself when it can be replaced (grass, a single snow layer...), otherwise in front of the clicked
      * face, but only when what stands there can be replaced too. A button or a hopper in front of the face is never
-     * overwritten: the click places nothing, as in vanilla.
+     * overwritten: the click places nothing.
      *
      * @param placing the block that would be placed
      * @return the position to place at, {@code null} when there is none
@@ -961,10 +961,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
             return false;
         }
         if (existing.name().equals(BlockTypeKeys.SNOW)) {
-            // like vanilla: only a single layer of snow gives way
+            //  only a single layer of snow gives way
             return existing.get(BlockProperties.LAYERS) == 1;
         }
-        // like vanilla: a replaceable block does not give way to its own kind (grass on grass goes in front)
+        // a replaceable block does not give way to its own kind (grass on grass goes in front)
         return existing.isFluid() || !existing.name().equals(placing);
     }
 
@@ -974,7 +974,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
     private boolean interactWithBlock(final ServerPlayer player, final ServerWorld world, final BlockPosition pos) {
         if (player.isSneaking() && (!player.inventory().get(player.selectedSlot()).isEmpty()
                 || !player.inventory().get(PlayerInventory.OFF_HAND).isEmpty())) {
-            // Like vanilla: sneaking with something in hand uses the item rather than the block.
+            // sneaking with something in hand uses the item rather than the block.
             return false;
         }
         final BlockState state;
@@ -992,7 +992,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
     @Override
     public void handleContainerClick(final ServerboundContainerClickPacket packet) {
         final ServerPlayer acting = playerOrThrow();
-        // On the player's thread, like vanilla, where the window is also ticked.
+        // On the player's thread, where the window is also ticked.
         acting.execute(() -> {
             final ContainerMenu menu = acting.containerMenu();
             if (menu.windowId() != packet.windowId()) {
@@ -1008,7 +1008,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             }
             menu.click(packet);
             // The client's prediction is not read (see ServerboundContainerClickPacket): it gets
-            // the whole window back, as vanilla does when the state ID does not match.
+            // the whole window back, does when the state ID does not match.
             menu.sendAllDataToRemote();
         });
     }
@@ -1027,7 +1027,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
     @Override
     public void handleContainerClose(final ServerboundContainerClosePacket packet) {
         final ServerPlayer acting = playerOrThrow();
-        // Like vanilla, whatever window the packet names: the client only ever has one open.
+        // whatever window the packet names: the client only ever has one open.
         acting.execute(acting::doCloseContainer);
     }
 
@@ -1102,10 +1102,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
      * <p>Runs on the thread of the player, with their other packets: the start, the abort and the
      * end of their mining are seen in the order the client sent them, after the moves and the slot
      * changes sent before them. The region of the player holds the blocks within their reach, which
-     * break at once, as in vanilla.</p>
+     * break at once.</p>
      *
      * <p>A client and the server do not start counting at the same moment, so that a client may say
-     * it is done a little before the server would: like vanilla, the block breaks at once when the
+     * it is done a little before the server would: the block breaks at once when the
      * player has mined most of it, and otherwise once they have mined all of it, a little later.</p>
      *
      * @param readAt when the server read the packet, on {@link System#nanoTime()}
@@ -1196,7 +1196,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
         LOGGER.debug("{} said they mined the block at {} after {} ticks, it takes them {}: it breaks once they would have",
                 acting.name(), position, ticks, needed);
-        // like vanilla, one late block at a time: a later one takes its place
+        // one late block at a time: a later one takes its place
         delayed = started;
         acting.executeDelayed(() -> finishMiningLater(acting, world, started), Math.max(1L, needed - ticks));
     }
@@ -1241,10 +1241,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
 
     /**
      * {@return {@code true} if a player is close enough to a block to mine it}: in its world, within
-     * their block interaction range and the margin vanilla gives, inside the border of the world
+     * their block interaction range and the margin gives, inside the border of the world
      */
     private static boolean inMiningReach(final ServerPlayer acting, final ServerWorld world, final BlockPosition position) {
-        // like vanilla, nothing outside the border of the world can be broken
+        // nothing outside the border of the world can be broken
         return acting.world() == world && acting.isWithinBlockInteractionRange(position, MINING_REACH_BUFFER)
                 && world.worldBorder().contains(position);
     }

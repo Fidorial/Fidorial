@@ -12,8 +12,11 @@ import fr.fidorial.inventory.HopperInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
+import fr.fidorial.math.Position;
+import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.scheduler.RegionizedScheduler;
+import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.block.BlockRegistry;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.border.WorldBorder;
@@ -272,6 +275,67 @@ public interface World extends Keyed, ForwardingAudience {
      * @since 0.1.0
      */
     CompletableFuture<Boolean> setBlockStateId(BlockPosition position, int stateId);
+
+    /**
+     * Gets the biome of the block at a position, loading its chunk when needed. Every block has a
+     * biome of its own.
+     *
+     * @param position the position
+     * @return the biome, empty above or below this world
+     * @throws UncheckedIOException if the chunk could not be read
+     * @since 0.1.0
+     */
+    Optional<TypedKey<BiomeDefinition>> biomeAt(Position position);
+
+    /**
+     * Sets the biome of the block at a position, on the region thread owning it. The players who
+     * see its chunk are sent its new biomes.
+     *
+     * @param position the position
+     * @param biome    the biome, registered in the {@linkplain RegistryKey#BIOME biome registry}
+     * @return a future completing with {@code true} if the biome changed, {@code false} if the block
+     * already had it or lies above or below this world, or exceptionally if its chunk could not be
+     * read
+     * @throws IllegalArgumentException if {@code biome} is not registered
+     * @since 0.1.0
+     */
+    default CompletableFuture<Boolean> setBiome(final Position position, final TypedKey<BiomeDefinition> biome) {
+        return fillBiome(position, position, biome).thenApply(changed -> changed > 0);
+    }
+
+    /**
+     * Sets the biome of every block of the box between two corners, the box being cut to the height
+     * of this world.
+     *
+     * <p>Each chunk is read off the region threads first, then changed on the region thread owning
+     * it; the players who see a chunk are sent its new biomes. Callable from any thread.</p>
+     *
+     * @param from  a corner of the box
+     * @param to    the opposite corner
+     * @param biome the biome, registered in the {@linkplain RegistryKey#BIOME biome registry}
+     * @return a future completing with the number of blocks whose biome changed, or exceptionally if
+     * a chunk could not be read
+     * @throws IllegalArgumentException if {@code biome} is not registered
+     * @since 0.1.0
+     */
+    CompletableFuture<Integer> fillBiome(Position from, Position to, TypedKey<BiomeDefinition> biome);
+
+    /**
+     * Sets the biome of a whole chunk, from the bottom of this world to its top.
+     *
+     * @param chunk the chunk position
+     * @param biome the biome, registered in the {@linkplain RegistryKey#BIOME biome registry}
+     * @return a future completing with the number of blocks whose biome changed, or exceptionally if
+     * the chunk could not be read
+     * @throws IllegalArgumentException if {@code biome} is not registered
+     * @see #fillBiome(Position, Position, TypedKey)
+     * @since 0.1.0
+     */
+    default CompletableFuture<Integer> fillBiome(final ChunkPos chunk, final TypedKey<BiomeDefinition> biome) {
+        final int x = chunk.x() << 4;
+        final int z = chunk.z() << 4;
+        return fillBiome(Position.block(x, minY(), z), Position.block(x + 15, minY() + height() - 1, z + 15), biome);
+    }
 
     /**
      * Gets the chest at a position: a chest, a trapped chest or a copper chest.
