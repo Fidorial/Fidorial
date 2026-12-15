@@ -64,6 +64,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.EventLoop;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.papermc.crumple.Crumple;
@@ -352,7 +353,12 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         } else {
             outbound.add(new QueuedPacket(packet, bypassRejection));
             if (outboundScheduled.compareAndSet(false, true)) {
-                execute(this::drainOutbound);
+                final OutboundFlusher flusher = OutboundFlusher.current();
+                if (flusher != null) {
+                    flusher.defer(this);
+                } else {
+                    execute(this::drainOutbound);
+                }
             }
         }
     }
@@ -367,7 +373,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     /**
      * Writes the packets queued from other threads, then flushes them once. Runs on the event loop.
      */
-    private void drainOutbound() {
+    void drainOutbound() {
         // cleared first: a packet queued from now on schedules another drain
         outboundScheduled.set(false);
         if (writeQueued()) {
@@ -504,6 +510,13 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     public void execute(final Runnable task) {
         context().channel().eventLoop().execute(task);
+    }
+
+    /**
+     * @return the event loop that reads and writes this connection
+     */
+    EventLoop eventLoop() {
+        return context().channel().eventLoop();
     }
 
     /**
