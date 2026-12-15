@@ -61,6 +61,7 @@ public final class DefaultPermissions {
                 command("version", "Show the version of the server and whether a newer build is available."),
                 command("weather", "Change the weather."),
                 command("whitelist", "Manage the whitelist."),
+                command("worldborder", "Move, resize and query the border of a world."),
                 command("posteffect", "Manage the active post effects on a player."),
                 PermissionDefinition.operatorOnly("spark", "Use the built-in spark profiler."),
                 PermissionDefinition.operatorOnly("spark.*", "Every spark subcommand."),

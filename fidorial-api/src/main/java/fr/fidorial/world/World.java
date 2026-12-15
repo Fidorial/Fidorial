@@ -3,6 +3,7 @@ package fr.fidorial.world;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.ExperienceOrb;
 import fr.fidorial.entity.ItemEntity;
+import fr.fidorial.entity.player.Player;
 import fr.fidorial.gamerule.WorldGameRules;
 import fr.fidorial.inventory.BarrelInventory;
 import fr.fidorial.inventory.ChestInventory;
@@ -15,6 +16,7 @@ import fr.fidorial.registry.TypedKey;
 import fr.fidorial.scheduler.RegionizedScheduler;
 import fr.fidorial.world.block.BlockRegistry;
 import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.border.WorldBorder;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
 import fr.fidorial.world.tick.ScheduledTicks;
 import fr.fidorial.world.time.DayNightCycle;
@@ -93,6 +95,16 @@ public interface World extends Keyed, ForwardingAudience {
      * @since 0.1.0
      */
     WeatherManager weather();
+
+    /**
+     * The border of this world, saved with it. Players outside of it take damage and cannot place
+     * or break blocks there; it is shown to every player of this world but those a plugin gave
+     * {@linkplain Player#setWorldBorder(WorldBorder) a border of their own}.
+     *
+     * @return the border of this world
+     * @since 0.1.0
+     */
+    WorldBorder worldBorder();
 
     /**
      * {@return the scheduler responsible for running tasks against positions in this world}

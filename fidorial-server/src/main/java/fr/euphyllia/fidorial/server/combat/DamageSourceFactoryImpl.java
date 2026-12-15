@@ -29,6 +29,7 @@ public final class DamageSourceFactoryImpl implements DamageSourceFactory {
     private final DamageSource cactus = environmental(DamageTypeKeys.CACTUS);
     private final DamageSource starve = environmental(DamageTypeKeys.STARVE);
     private final DamageSource outOfWorld = environmental(DamageTypeKeys.OUT_OF_WORLD);
+    private final DamageSource outsideBorder = environmental(DamageTypeKeys.OUTSIDE_BORDER);
     private final DamageSource freeze = environmental(DamageTypeKeys.FREEZE);
     private final DamageSource magic = environmental(DamageTypeKeys.MAGIC);
     private final DamageSource wither = environmental(DamageTypeKeys.WITHER);
@@ -145,6 +146,11 @@ public final class DamageSourceFactoryImpl implements DamageSourceFactory {
     @Override
     public DamageSource outOfWorld() {
         return outOfWorld;
+    }
+
+    @Override
+    public DamageSource outsideBorder() {
+        return outsideBorder;
     }
 
     @Override

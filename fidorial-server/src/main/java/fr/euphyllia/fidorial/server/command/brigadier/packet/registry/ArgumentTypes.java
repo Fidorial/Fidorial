@@ -20,6 +20,7 @@ import fr.euphyllia.fidorial.server.command.brigadier.argument.location.BlockPos
 import fr.euphyllia.fidorial.server.command.brigadier.argument.location.ColumnPosArgument;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.location.DimensionArgument;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.location.RotationArgument;
+import fr.euphyllia.fidorial.server.command.brigadier.argument.location.Vec2Argument;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.location.Vec3Argument;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.nbt.NbtDataArgument;
 import fr.euphyllia.fidorial.server.command.brigadier.argument.player.GameModeArgument;
@@ -51,6 +52,7 @@ public final class ArgumentTypes {
         register(new PlayerProfileArgument.Info(), ArgumentTypeIds.GAME_PROFILE_ARGUMENT_ID);
         register(new BlockPositionArgument.Info(), ArgumentTypeIds.BLOCK_POS_ARGUMENT_ID);
         register(new ColumnPosArgument.Info(), ArgumentTypeIds.COLUMN_POS_ARGUMENT_ID);
+        register(new Vec2Argument.Info(), ArgumentTypeIds.VEC2_ARGUMENT_ID);
         register(new Vec3Argument.Info(), ArgumentTypeIds.VEC3_ARGUMENT_ID);
         register(new ItemArgument.Info(), ArgumentTypeIds.ITEM_STACK_ARGUMENT_ID);
         register(new ItemPredicateArgument.Info(), ArgumentTypeIds.ITEM_PREDICATE_ARGUMENT_ID);

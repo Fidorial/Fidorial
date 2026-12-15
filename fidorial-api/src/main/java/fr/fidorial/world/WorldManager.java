@@ -1,7 +1,9 @@
 package fr.fidorial.world;
 
 import fr.fidorial.Server;
+import fr.fidorial.entity.player.Player;
 import fr.fidorial.gamerule.GameRules;
+import fr.fidorial.world.border.WorldBorder;
 import fr.fidorial.world.generation.WorldGenerator;
 import fr.fidorial.world.structure.StructureManager;
 import net.kyori.adventure.key.Key;
@@ -118,6 +120,20 @@ public interface WorldManager {
      * @since 0.1.0
      */
     GameRules gameRules();
+
+    /**
+     * Creates a border shown to no one, to give players in place of the border of their world with
+     * {@link Player#setWorldBorder(WorldBorder)}. It starts centred on the
+     * origin, as large as a border can be, with the default damage and warnings; its changes reach
+     * every player it is shown to.
+     *
+     * <p>Its size changes as the game time of the overworld goes by.</p>
+     *
+     * @return a new border
+     * @since 0.1.0
+     */
+    @Contract(value = "-> new", pure = true)
+    WorldBorder createWorldBorder();
 
     /**
      * Datapack structures: packs of {@code <world>/datapacks}, templates, jigsaw structures, placement and
