@@ -47,10 +47,12 @@ import fr.fidorial.command.CommandSource;
 import fr.fidorial.dialog.DialogDefinition;
 import fr.fidorial.dialog.DialogReference;
 import fr.fidorial.entity.RespawnPoint;
+import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.connection.ConnectionCloseEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
 import fr.fidorial.event.player.PlayerRespawnEvent;
+import fr.fidorial.event.player.PlayerTeleportEvent;
 import fr.fidorial.math.Location;
 import fr.fidorial.messaging.PluginMessenger;
 import fr.fidorial.network.Connection;
@@ -1017,9 +1019,17 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         packet.handle(listener);
     }
 
-    public CompletableFuture<Boolean> teleport(final Location location) {
+    /**
+     * Teleports the player of this connection.
+     *
+     * @param location the destination position and orientation
+     * @param cause    what teleports the player, {@code null} for the server moving it by itself, which
+     *                 fires no {@link PlayerTeleportEvent}
+     * @return a future completing with {@code true} if the teleport happened, {@code false} otherwise
+     */
+    public CompletableFuture<Boolean> teleport(final Location location, final @Nullable TeleportCause cause) {
         if (listener instanceof final PlayPacketHandler play) {
-            return play.teleport(location);
+            return play.teleport(location, cause);
         }
         return CompletableFuture.completedFuture(false);
     }

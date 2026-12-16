@@ -14,6 +14,7 @@ import fr.fidorial.command.argument.resolvers.EntitiesResolver;
 import fr.fidorial.command.argument.resolvers.EntityResolver;
 import fr.fidorial.command.argument.resolvers.PositionResolver;
 import fr.fidorial.entity.Entity;
+import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.math.Location;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
@@ -124,7 +125,7 @@ public final class TeleportCommand {
 
     private static int toEntity(final CommandContext<CommandSource> context, final List<Entity> targets, final Entity destination) {
         for (final Entity target : targets) {
-            target.teleport(destination);
+            target.teleport(destination.location(), TeleportCause.COMMAND);
         }
 
         final CommandSource source = context.getSource();
@@ -162,7 +163,7 @@ public final class TeleportCommand {
             if (facing != null) {
                 arrival = lookingAt(arrival, facing);
             }
-            target.teleport(arrival);
+            target.teleport(arrival, TeleportCause.COMMAND);
         }
 
         final Component x = coordinate(destination.x());

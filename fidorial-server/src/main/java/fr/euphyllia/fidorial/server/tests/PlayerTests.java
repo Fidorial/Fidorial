@@ -156,7 +156,7 @@ public final class PlayerTests {
                 random.nextFloat(-90f, 90f));
     }
 
-    private static World crossWorldDestination() {
+    static World crossWorldDestination() {
         final FidorialServer server = FidorialServer.getInstance();
         final Key key = Key.key("scenario_test", "cross_world_destination");
         final World world = server.worlds().manager().world(key);

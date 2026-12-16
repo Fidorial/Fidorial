@@ -19,6 +19,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.block.BlockBreakEventImpl;
 import fr.euphyllia.fidorial.server.events.player.PlayerInteractBlockEventImpl;
 import fr.euphyllia.fidorial.server.events.player.PlayerInteractEntityEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerTeleportEventImpl;
 import fr.euphyllia.fidorial.server.inventory.ContainerMenu;
 import fr.euphyllia.fidorial.server.inventory.CrafterMenu;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
@@ -102,6 +103,7 @@ import fr.euphyllia.fidorial.server.world.gamerule.FidorialGameRules;
 import fr.fidorial.dialog.DialogResponse;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.RespawnPoint;
+import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.player.PlayerAbilities;
 import fr.fidorial.entity.player.PlayerInput;
 import fr.fidorial.entity.player.profile.PlayerProfile;
@@ -121,6 +123,7 @@ import fr.fidorial.event.player.PlayerRespawnEvent;
 import fr.fidorial.event.player.PlayerSignedChatEvent;
 import fr.fidorial.event.player.PlayerSwapHandItemsEvent;
 import fr.fidorial.event.player.PlayerSwingEvent;
+import fr.fidorial.event.player.PlayerTeleportEvent;
 import fr.fidorial.event.player.PlayerUseItemEvent;
 import fr.fidorial.event.server.GameRuleChangeEvent;
 import fr.fidorial.gamerule.GameRuleDefinition;
@@ -1471,17 +1474,38 @@ public final class PlayPacketHandler implements PlayPacketListener {
         sendTeleport(moving, at);
     }
 
-    public CompletableFuture<Boolean> teleport(final Location location) {
+    /**
+     * Teleports the player, on its thread.
+     *
+     * @param location the destination position and orientation
+     * @param cause    what teleports the player, {@code null} for the server moving it by itself, which
+     *                 fires no {@link PlayerTeleportEvent}
+     * @return a future completing with {@code true} if the teleport happened, {@code false} otherwise
+     */
+    public CompletableFuture<Boolean> teleport(final Location location, final @Nullable TeleportCause cause) {
         final ServerPlayer teleporting = playerOrThrow();
-        final ServerWorld target = ((ServerWorld) location.world());
         final CompletableFuture<Boolean> result = new CompletableFuture<>();
 
         final boolean scheduled = teleporting.execute(() -> {
+            Location destination = location;
+            if (cause != null) {
+                final PlayerTeleportEvent event = server.events()
+                        .post(new PlayerTeleportEventImpl(teleporting, teleporting.location(), location, cause));
+                if (event.isCancelled() || teleporting.isRemoved()) {
+                    result.complete(false);
+                    return;
+                }
+                destination = event.to();
+            }
+            if (!(destination.world() instanceof final ServerWorld target)) {
+                result.complete(false);
+                return;
+            }
             final ServerWorld from = ((ServerWorld) teleporting.world());
             if (from.equals(target)) {
-                teleportWithinWorld(target, location, result);
+                teleportWithinWorld(target, destination, result);
             } else {
-                teleportCrossWorld(from, target, location, result);
+                teleportCrossWorld(from, target, destination, result);
             }
         }, () -> result.complete(false));
         if (!scheduled) {

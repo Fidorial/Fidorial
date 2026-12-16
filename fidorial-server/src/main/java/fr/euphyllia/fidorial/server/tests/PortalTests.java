@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.ItemEntity;
+import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.event.Subscription;
 import fr.fidorial.event.portal.EntityPortalEnterEvent;
@@ -34,10 +35,12 @@ import net.kyori.adventure.key.Key;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static fr.euphyllia.fidorial.server.tests.RedstoneTests.Y;
@@ -317,6 +320,37 @@ public final class PortalTests {
                     helper.assertFalse(travel.get().join(), "The game rule should keep the player out of the Nether");
                     helper.assertTrue(player.world() == world, "The player should stay in their world");
                     helper.assertTrue(player.portalCooldown() > 0, "The player should still wait their cooldown");
+                })
+                .build();
+    }
+
+    /**
+     * A portal tells plugins it teleports a player: refusing the teleport keeps the player on this side.
+     */
+    @ScenarioTest(timeoutTicks = TRAVEL_TICKS)
+    public static void refusedTeleportKeepsPlayersOnThisSideOfThePortal(final ScenarioTestHelper helper) {
+        final World world = helper.world();
+        final Player player = helper.summonPlayer("PortalRefusedTp", Location.of(world, 0.5, Y, 6.5), GameMode.SURVIVAL);
+        final List<TeleportCause> causes = new CopyOnWriteArrayList<>();
+        final AtomicReference<Subscription> listener = new AtomicReference<>();
+        final AtomicReference<CompletableFuture<Boolean>> travel = new AtomicReference<>();
+        helper.sequence()
+                .waitUntil(() -> world.entity(player.entityId()).isPresent(), "Expected the player in the world")
+                .execute(() -> {
+                    listener.set(PlayerTeleportTests.listen(player, event -> {
+                        causes.add(event.cause());
+                        event.setCancelled(true);
+                    }));
+                    openFrame(helper, world, 2, 2);
+                    travel.set(portals().travel(player, Position.block(2, Y + 1, 2)));
+                })
+                .waitUntil(() -> travel.get().isDone(), "Expected the travel to be refused")
+                .execute(() -> {
+                    listener.get().unsubscribe();
+                    helper.assertFalse(travel.get().join(), "A refused teleport should end the travel");
+                    helper.assertTrue(player.world() == world, "The player should stay in their world");
+                    helper.assertTrue(causes.equals(List.of(TeleportCause.PORTAL)),
+                            "The portal should tell it teleports the player, once, got " + causes);
                 })
                 .build();
     }

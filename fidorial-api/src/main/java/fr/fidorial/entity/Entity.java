@@ -1,6 +1,7 @@
 package fr.fidorial.entity;
 
 import fr.fidorial.Server;
+import fr.fidorial.event.player.PlayerTeleportEvent;
 import fr.fidorial.math.Location;
 import fr.fidorial.scheduler.SchedulerSource;
 import fr.fidorial.world.ChunkPos;
@@ -99,14 +100,33 @@ public interface Entity extends HoverEventSource<HoverEvent.ShowEntity>, Sound.E
 
     /**
      * Teleports this entity to the given location, moving it to the {@linkplain Location#world() world of the
-     * location} when that is not its current {@linkplain #world() world}.
+     * location} when that is not its current {@linkplain #world() world}, as a plugin does: the same as
+     * {@link #teleport(Location, TeleportCause)} with {@link TeleportCause#PLUGIN}.
      *
      * @param location the destination position and orientation
      * @return a future completing with {@code true} if the teleport happened, {@code false} if it was
      * refused (for example because the entity has been {@linkplain #isRemoved() removed})
      * @since 0.1.0
      */
-    CompletableFuture<Boolean> teleport(Location location);
+    default CompletableFuture<Boolean> teleport(final Location location) {
+        return teleport(location, TeleportCause.PLUGIN);
+    }
+
+    /**
+     * Teleports this entity to the given location, moving it to the {@linkplain Location#world() world of the
+     * location} when that is not its current {@linkplain #world() world}.
+     *
+     * <p>A player is teleported only once a {@link PlayerTeleportEvent} was fired, which may refuse the
+     * teleport or change where it leads.</p>
+     *
+     * @param location the destination position and orientation
+     * @param cause    what teleports this entity
+     * @return a future completing with {@code true} if the teleport happened, {@code false} if it was
+     * refused (for example because the entity has been {@linkplain #isRemoved() removed}, or a listener
+     * cancelled the teleport of a player)
+     * @since 0.1.0
+     */
+    CompletableFuture<Boolean> teleport(Location location, TeleportCause cause);
 
     /**
      * Teleports this entity within its current world, keeping its orientation.

@@ -12,7 +12,9 @@ import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.portal.PortalProgress;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.EntityType;
+import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.mob.Mob;
+import fr.fidorial.event.player.PlayerTeleportEvent;
 import fr.fidorial.math.Location;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
@@ -159,7 +161,19 @@ public abstract class AbstractEntity implements Entity {
     }
 
     @Override
-    public CompletableFuture<Boolean> teleport(final Location location) {
+    public CompletableFuture<Boolean> teleport(final Location location, final TeleportCause cause) {
+        Preconditions.checkArgument(cause != null, "The cause of a teleport must not be null");
+        return relocate(location);
+    }
+
+    /**
+     * Teleports this entity without telling anyone why, for the server moving it by itself, as a block
+     * growing under its feet lifts it: no {@link PlayerTeleportEvent} is fired for a player.
+     *
+     * @param location the destination position and orientation
+     * @return a future completing with {@code true} if the entity was moved, {@code false} otherwise
+     */
+    public CompletableFuture<Boolean> relocate(final Location location) {
         if (isRemoved() || !(location.world() instanceof final ServerWorld target)) {
             return CompletableFuture.completedFuture(false);
         }

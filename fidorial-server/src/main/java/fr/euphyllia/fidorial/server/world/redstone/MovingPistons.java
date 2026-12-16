@@ -348,7 +348,7 @@ public final class MovingPistons implements RegionTickHandler {
             };
             // never further than the block moved on this game tick
             final double distance = Math.min(overlap, PROGRESS_PER_TICK) + PUSH_MARGIN;
-            entity.teleport(Location.of(world, at.x() + movement.dx() * distance, at.y() + movement.dy() * distance,
+            entity.relocate(Location.of(world, at.x() + movement.dx() * distance, at.y() + movement.dy() * distance,
                     at.z() + movement.dz() * distance, at.yaw(), at.pitch()));
         }
     }
