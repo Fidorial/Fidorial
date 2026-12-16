@@ -438,6 +438,9 @@ public final class FluidEngine implements FluidManager {
                 return;
             }
             if (type == FluidType.LAVA && direction == BlockFace.DOWN && FluidBlockCodec.fromBlock(state).type() == FluidType.WATER) {
+                if (!FluidEvents.flow(world, position, direction, target)) {
+                    return;
+                }
                 // lava falling into water hardens it
                 if (state.name().equals(BlockTypeKeys.WATER)) {
                     setBlock(view, position, BlockState.defaultOf(BlockTypeKeys.STONE));
@@ -447,9 +450,13 @@ public final class FluidEngine implements FluidManager {
             }
             if (isFluidHolder(state)) {
                 if (isWaterloggable(state) && !state.isWaterlogged() && target.isSource() && target.type() == FluidType.WATER
+                        && FluidEvents.flow(world, position, direction, target)
                         && setBlock(view, position, withWaterlogged(state, true))) {
                     world.ticks().scheduleFluidTick(position, FluidType.WATER.fluidKey(), WATER_TICK_DELAY);
                 }
+                return;
+            }
+            if (!FluidEvents.flow(world, position, direction, target)) {
                 return;
             }
             if (!state.isAir()) {
