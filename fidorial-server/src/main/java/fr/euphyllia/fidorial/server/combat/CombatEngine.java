@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
+import fr.euphyllia.fidorial.server.entity.display.ServerInteraction;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMovingMob;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractPathfinderMob;
@@ -188,6 +189,9 @@ public final class CombatEngine implements CombatService {
     }
 
     private boolean playerAttack(final ServerPlayer player, final Entity target) {
+        if (target instanceof final ServerInteraction interaction) {
+            return punch(player, interaction);
+        }
         if (!(target instanceof final AbstractLivingEntity victim)) {
             return false;
         }
@@ -265,6 +269,16 @@ public final class CombatEngine implements CombatService {
             ItemWear.hurt(player, EquipmentSlot.MAIN_HAND, combat.weapon().itemDamagePerAttack());
         }
         return true;
+    }
+
+    /** A left click on a box: plugins hear of it, nothing is hurt. */
+    private boolean punch(final ServerPlayer player, final ServerInteraction target) {
+        if (player.gameMode() == GameMode.SPECTATOR || player.isDead() || player.isRemoved() || target.isRemoved()) {
+            return false;
+        }
+        final PlayerAttackEntityEvent event = server.events().post(new PlayerAttackEntityEventImpl(
+                player, target, player.heldItem(), 0.0f, 0.0, 1.0f, false, false, false));
+        return !event.isCancelled();
     }
 
     /**

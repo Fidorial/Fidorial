@@ -9,6 +9,8 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.configuration.WorldConfiguration;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.EntityManager;
+import fr.euphyllia.fidorial.server.entity.display.ServerInteraction;
+import fr.euphyllia.fidorial.server.entity.display.ServerItemDisplay;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
@@ -50,6 +52,8 @@ import fr.euphyllia.fidorial.server.world.time.WorldTimeEngine;
 import fr.euphyllia.fidorial.server.world.weather.WeatherState;
 import fr.euphyllia.fidorial.server.world.weather.WorldWeather;
 import fr.fidorial.entity.Entity;
+import fr.fidorial.entity.Interaction;
+import fr.fidorial.entity.ItemDisplay;
 import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.gamerule.WorldGameRules;
 import fr.fidorial.inventory.BarrelInventory;
@@ -416,6 +420,50 @@ public final class ServerWorld implements World {
         if (entity instanceof ServerPlayer) {
             invalidateAudiences();
         }
+    }
+
+    /**
+     * Takes an entity that removed itself out of this world, on the thread owning its chunk: it is
+     * no longer {@linkplain Entity#isOwnedByCurrentThread() owned} by then.
+     */
+    public void discardEntity(final AbstractEntity entity) {
+        ThreadContexts.checkOwnedByCurrentThread(this, entity.chunk(), "discardEntity");
+        entities.remove(entity);
+        markEntitiesDirty(entity.chunk().x(), entity.chunk().z());
+    }
+
+    @Override
+    public ItemDisplay spawnItemDisplay(final Location location, final ItemStack item) {
+        checkSpawn(location);
+        return spawnLater(new ServerItemDisplay(FidorialServer.getInstance().entities().ids().allocate(),
+                UUID.randomUUID(), location, item));
+    }
+
+    @Override
+    public Interaction spawnInteraction(final Location location, final float width, final float height) {
+        checkSpawn(location);
+        return spawnLater(new ServerInteraction(FidorialServer.getInstance().entities().ids().allocate(),
+                UUID.randomUUID(), location, width, height));
+    }
+
+    private void checkSpawn(final Location location) {
+        if (location.world() != this) {
+            throw new IllegalArgumentException("The location " + location + " is not in the world " + key());
+        }
+        final ChunkPos chunk = location.chunk();
+        if (!isChunkLoaded(chunk.x(), chunk.z())) {
+            throw new IllegalArgumentException("Cannot spawn into the unloaded chunk " + chunk + " of " + key());
+        }
+    }
+
+    private <T extends AbstractEntity> T spawnLater(final T entity) {
+        FidorialServer.getInstance().workers().regionizer().runOrExecute(key(), entity.chunk(), () -> {
+            // a plugin may have removed it while it was waiting for its region
+            if (!entity.isRemoved()) {
+                FidorialServer.getInstance().entities().spawn(entity);
+            }
+        });
+        return entity;
     }
 
     public void entityMoved(final AbstractEntity entity, final ChunkPos from, final ChunkPos to) {

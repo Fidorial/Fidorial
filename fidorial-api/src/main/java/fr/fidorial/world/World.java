@@ -2,6 +2,8 @@ package fr.fidorial.world;
 
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.ExperienceOrb;
+import fr.fidorial.entity.Interaction;
+import fr.fidorial.entity.ItemDisplay;
 import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.gamerule.WorldGameRules;
@@ -487,4 +489,35 @@ public interface World extends Keyed, ForwardingAudience {
      * @since 0.1.0
      */
     void dropExperience(Location location, int amount);
+
+    /**
+     * Puts an item on show, see {@link ItemDisplay}.
+     *
+     * <p>Callable from any thread: off the region thread owning {@code location}, the entity is
+     * added to the world by that thread shortly after.</p>
+     *
+     * @param location where, in this world, in a loaded chunk; its yaw and pitch turn the model
+     * @param item     the stack to show
+     * @return the new entity
+     * @throws IllegalArgumentException if {@code location} is in another world or in a chunk that
+     *                                  is not loaded
+     * @since 0.1.0
+     */
+    ItemDisplay spawnItemDisplay(Location location, ItemStack item);
+
+    /**
+     * Puts a clickable box in the world, see {@link Interaction}.
+     *
+     * <p>Callable from any thread: off the region thread owning {@code location}, the entity is
+     * added to the world by that thread shortly after.</p>
+     *
+     * @param location the middle of the bottom of the box, in this world, in a loaded chunk
+     * @param width    the width of the box, in blocks
+     * @param height   the height of the box, in blocks
+     * @return the new entity
+     * @throws IllegalArgumentException if a size is negative, or {@code location} is in another
+     *                                  world or in a chunk that is not loaded
+     * @since 0.1.0
+     */
+    Interaction spawnInteraction(Location location, float width, float height);
 }

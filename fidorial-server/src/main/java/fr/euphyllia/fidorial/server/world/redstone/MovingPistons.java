@@ -2,6 +2,7 @@ package fr.euphyllia.fidorial.server.world.redstone;
 
 import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
+import fr.euphyllia.fidorial.server.entity.display.AbstractDisplayedEntity;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.ServerWorldManager;
@@ -323,7 +324,7 @@ public final class MovingPistons implements RegionTickHandler {
         final double minZ = position.blockZ() - movement.dz() * behind;
         final List<AbstractEntity> pushed = new ArrayList<>();
         world.entityManager().forEachInChunkRange(position.chunkX(), position.chunkZ(), 1, entity -> {
-            if (entity instanceof Player || entity.isRemoved()) {
+            if (entity instanceof Player || entity instanceof AbstractDisplayedEntity || entity.isRemoved()) {
                 return;
             }
             final Location at = entity.location();
