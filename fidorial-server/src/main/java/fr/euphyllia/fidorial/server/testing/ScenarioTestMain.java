@@ -2,6 +2,8 @@ package fr.euphyllia.fidorial.server.testing;
 
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.console.ConsoleEncoding;
+import fr.euphyllia.fidorial.server.console.ConsoleLifecycle;
 import fr.fidorial.plugin.PluginMeta;
 import fr.fidorial.testing.ScenarioTestInfo;
 import fr.fidorial.testing.ScenarioTestInstance;
@@ -17,12 +19,20 @@ import java.util.concurrent.CountDownLatch;
 
 final class ScenarioTestMain {
 
+    static {
+        ConsoleEncoding.useUtf8();
+    }
+
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ScenarioTestMain.class);
 
     private ScenarioTestMain() {
     }
 
     static void main(final String[] args) throws Exception {
+        // Every exit path below shuts the server down itself; the hook only flushes the logs, results included.
+        ConsoleLifecycle.installShutdownHook(() -> {
+        });
+
         if (args.length == 0) {
             LOGGER.error("Usage: ScenarioTestMain <package.to.scan> [more.packages...]");
             System.exit(2);

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    shutdownHook="disable": logging is stopped by the server's own shutdown hook (ConsoleLifecycle), once the server
+    has finished stopping, so nothing logged while saving is lost.
+-->
+<Configuration status="WARN" shutdownHook="disable">
+    <Appenders>
+        <!-- Prints above the console prompt, with colors following what the console can show. -->
+        <PearlConsole name="Console">
+            <PatternLayout
+                    pattern="%pearlHighlight{[%d{HH:mm:ss}] [%thread/%level] [%logger{1}]: %msg}{WARN=yellow}%n"/>
+        </PearlConsole>
+        <RollingRandomAccessFile name="File" fileName="logs/latest.log" filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="[%d{HH:mm:ss}] [%thread/%level] [%logger{1}]: %pearlStripAnsi{%msg}%n"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <OnStartupTriggeringPolicy/>
+            </Policies>
+        </RollingRandomAccessFile>
+        <!-- Region threads hand their logs over instead of waiting for the terminal and the disk. -->
+        <Async name="Async">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Async>
+    </Appenders>
+    <Loggers>
+        <Root level="INFO">
+            <AppenderRef ref="Async"/>
+        </Root>
+        <Logger name="fr.euphyllia.fidorial" level="${sys:Fidorial.logLevel:-INFO}"/>
+    </Loggers>
+</Configuration>

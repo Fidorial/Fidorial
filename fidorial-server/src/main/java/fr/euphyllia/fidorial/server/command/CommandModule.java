@@ -15,6 +15,7 @@ import fr.fidorial.command.CommandRegistry;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.command.ConsoleCommandSender;
 import fr.fidorial.service.ServiceRegistry;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.Set;
@@ -33,6 +34,7 @@ public final class CommandModule implements ServerModule, CommandRegistry {
     private final ClickCallbackManager clickCallbacks = new ClickCallbackManager();
     private final ConsoleCommandSenderImpl console;
     private final TpsBarManager tpsBars;
+    private volatile @Nullable ConsoleCommandReader consoleReader;
 
     /**
      * @param headless whether the interactive console must not be started
@@ -55,12 +57,19 @@ public final class CommandModule implements ServerModule, CommandRegistry {
     public void start() {
         if (!headless) {
             console.setLocale(Locale.getDefault());
-            new ConsoleCommandReader(server, manager, server::isRunning, () -> server.state() == ServerState.RUNNING).start();
+            final ConsoleCommandReader reader =
+                    new ConsoleCommandReader(server, manager, server::isRunning, () -> server.state() == ServerState.RUNNING);
+            consoleReader = reader;
+            reader.start();
         }
     }
 
     @Override
     public void stop() {
+        final ConsoleCommandReader reader = consoleReader;
+        if (reader != null) {
+            Quietly.run("console", reader::stopping);
+        }
         Quietly.run("commands", manager::shutdown);
         Quietly.run("click callbacks", clickCallbacks::close);
         Quietly.run("tps bars", tpsBars::shutdown);
