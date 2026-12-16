@@ -9,8 +9,6 @@ import org.jspecify.annotations.NullMarked;
 
 @NullMarked
 module fr.fidorial.server {
-    requires ch.qos.logback.classic;
-    requires ch.qos.logback.core;
     requires com.google.common;
     requires com.google.errorprone.annotations;
     requires com.google.gson;
@@ -27,6 +25,7 @@ module fr.fidorial.server {
     requires io.netty.transport.unix.common;
     requires io.netty.transport;
     requires io.papermc.crumple;
+    requires io.papermc.pearl.console.log4j;
     requires java.management;
     requires java.net.http;
     requires java.sql;
@@ -58,7 +57,6 @@ module fr.fidorial.server {
 
     opens fr.euphyllia.fidorial.server.tests to fr.fidorial;
     opens fr.euphyllia.fidorial.server.tests.lighting to fr.fidorial;
-    opens fr.euphyllia.fidorial.server.console to ch.qos.logback.core;
     opens fr.euphyllia.fidorial.server.permission to com.google.gson;
     opens fr.euphyllia.fidorial.server.moderation to com.google.gson;
 

@@ -9,6 +9,7 @@ module fr.fidorial.bootstrap {
     requires java.logging;
     requires java.management;
     requires java.net.http;
+    requires java.scripting;
     requires java.sql;
     requires java.xml;
     requires jdk.management;

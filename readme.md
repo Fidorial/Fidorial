@@ -102,11 +102,11 @@ The API is published on [repo.euphyllia.moe](https://repo.euphyllia.moe) and pro
 
 ```kotlin
 repositories {
-    maven("https://repo.euphyllia.moe/repository/maven-public/")
+  maven("https://repo.euphyllia.moe/repository/maven-public/")
 }
 
 dependencies {
-    compileOnly("fr.fidorial:fidorial-api:26.4-rc-1-build.+")
+  compileOnly("fr.fidorial:fidorial-api:26.4-rc-1-build.+")
 }
 ```
 
@@ -141,6 +141,20 @@ to `master`, a stable release on `v*` tags.
 Contributions are open to everyone — code, testing, documentation or ideas. Pull requests and issues are
 welcome on [GitHub](https://github.com/Euphillya/Fidorial), and discussion happens on
 [Discord](https://discord.gg/uUJQEB7XNN).
+
+## Thanks to PaperMC
+
+Fidorial builds on several projects from the [PaperMC](https://papermc.io/) team and its developers:
+
+- [Adventure](https://github.com/PaperMC/adventure): all text and NBT, in the server and in the plugin API
+- [adventurex](https://github.com/PaperMC/adventurex) (`nbt-dfu`): reads and writes NBT through DataFixerUpper codecs
+- [crumple](https://github.com/PaperMC/crumple): protocol compression (libdeflate) and encryption, native with Java
+  fallbacks
+- [LeafPile](https://github.com/Tuinity/LeafPile), by Spottedleaf: thread-safe collections and executors
+  (`concurrentutil`), and the converter Fidorial's data fixers are built on (`converter`)
+- [Pearl](https://github.com/PaperMC/pearl): the interactive console, with logs scrolling above the prompt
+
+The regionized scheduler is also inspired by [Folia](https://github.com/PaperMC/Folia).
 
 ## License
 

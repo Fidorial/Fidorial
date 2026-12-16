@@ -41,6 +41,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static fr.euphyllia.fidorial.server.VersionConstants.DATA_VERSION;
@@ -52,6 +53,7 @@ public final class FidorialServer implements Server {
     private static final AtomicReference<@Nullable FidorialServer> INSTANCE = new AtomicReference<>();
 
     private final AtomicReference<ServerState> state = new AtomicReference<>(ServerState.CREATED);
+    private final CountDownLatch stopped = new CountDownLatch(1);
     private final boolean headless;
     private final ServerConfiguration config;
     private final FidorialServerListing listing;
@@ -190,16 +192,39 @@ public final class FidorialServer implements Server {
             return;
         }
 
-        LOGGER.info("Stopping the Fidorial server...");
-        if (previous != ServerState.CREATED) {
-            Quietly.run("stopping event", () -> events.post(new ServerStoppingEvent(this)));
-            Quietly.run("kicking players", () -> players.online()
-                    .forEach(player -> player.kick(Component.translatable("commands.stop.stopping"))));
-            Quietly.run("registries", () -> registries.setStarted(false));
+        try {
+            LOGGER.info("Stopping the Fidorial server...");
+            if (previous != ServerState.CREATED) {
+                Quietly.run("stopping event", () -> events.post(new ServerStoppingEvent(this)));
+                Quietly.run("kicking players", () -> players.online()
+                        .forEach(player -> player.kick(Component.translatable("commands.stop.stopping"))));
+                Quietly.run("registries", () -> registries.setStarted(false));
+            }
+            modules.shutdown();
+            state.set(ServerState.STOPPED);
+            LOGGER.debug("Fidorial shut down correctly.");
+        } finally {
+            stopped.countDown();
         }
-        modules.shutdown();
-        state.set(ServerState.STOPPED);
-        LOGGER.debug("Fidorial shut down correctly.");
+    }
+
+    /**
+     * Waits until {@link #shutdown()} has finished, when another thread runs it. Returns at once if it has already
+     * finished. The JVM's shutdown hook uses it so that logging stops only once the worlds are saved.
+     */
+    public void awaitShutdown() {
+        boolean interrupted = false;
+        while (true) {
+            try {
+                stopped.await();
+                break;
+            } catch (final InterruptedException e) {
+                interrupted = true;
+            }
+        }
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     public ServerState state() {

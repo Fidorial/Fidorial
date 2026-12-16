@@ -35,7 +35,7 @@ veulent modifier le jeu. Ni Forge, ni Fabric, ni Mixin : un plugin s'abonne à d
 - Velocity modern forwarding (`proxy-mode=VELOCITY`)
 - PROXY protocol v1/v2 pour HAProxy et les load balancers qui le parlent (`network.proxy-protocol`),
   avec une liste facultative d'adresses de proxies de confiance
-- Événements de connexion pour les ponts : le handshake (hostname réécrit, vraie IP, attente asynchrone) et 
+- Événements de connexion pour les ponts : le handshake (hostname réécrit, vraie IP, attente asynchrone) et
   le pré-login
 - Netty avec transports epoll, kqueue et io_uring optionnel
 
@@ -106,11 +106,11 @@ L'API est publiée sur [repo.euphyllia.moe](https://repo.euphyllia.moe) et fourn
 
 ```kotlin
 repositories {
-    maven("https://repo.euphyllia.moe/repository/maven-public/")
+  maven("https://repo.euphyllia.moe/repository/maven-public/")
 }
 
 dependencies {
-    compileOnly("fr.fidorial:fidorial-api:26.4-rc-1-build.+")
+  compileOnly("fr.fidorial:fidorial-api:26.4-rc-1-build.+")
 }
 ```
 
@@ -145,6 +145,22 @@ push sur `master`, une release stable sur les tags `v*`.
 Les contributions sont ouvertes à tous — code, tests, documentation ou idées. Les pull requests et issues sont
 les bienvenues sur [GitHub](https://github.com/Euphillya/Fidorial), et les discussions se passent sur
 [Discord](https://discord.gg/uUJQEB7XNN).
+
+## Merci à PaperMC
+
+Fidorial s'appuie sur plusieurs projets de l'équipe [PaperMC](https://papermc.io/) et de ses développeurs :
+
+- [Adventure](https://github.com/PaperMC/adventure) : tout le texte et le NBT, dans le serveur comme dans l'API de
+  plugins
+- [adventurex](https://github.com/PaperMC/adventurex) (`nbt-dfu`) : lecture et écriture du NBT via les codecs
+  DataFixerUpper
+- [crumple](https://github.com/PaperMC/crumple) : compression (libdeflate) et chiffrement du protocole, en natif avec
+  repli en Java
+- [LeafPile](https://github.com/Tuinity/LeafPile), de Spottedleaf : collections et exécuteurs thread-safe
+  (`concurrentutil`), et le convertisseur sur lequel reposent les data fixers de Fidorial (`converter`)
+- [Pearl](https://github.com/PaperMC/pearl) : la console interactive, avec les logs qui défilent au-dessus de l'invite
+
+Le scheduler régionalisé s'inspire aussi de [Folia](https://github.com/PaperMC/Folia).
 
 ## Licence
 

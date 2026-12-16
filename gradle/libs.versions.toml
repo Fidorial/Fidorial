@@ -2,7 +2,8 @@
 netty = "4.2.22.Final"
 gson = "2.15.0"
 slf4j = "2.0.20"
-logback = "1.6.8"
+log4j = "2.26.1"
+pearl = "0.0.2"
 faststats = "0.33.0"
 fastutil = "8.5.19"
 adventure = "5.2.0"
@@ -41,7 +42,9 @@ netty-iouring = { module = "io.netty:netty-transport-native-io_uring", version.r
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 brigadier = { module = "com.mojang:brigadier", version.ref = "brigadier" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
-logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
+log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", version.ref = "log4j" }
+pearl-console-log4j = { module = "io.papermc.pearl:pearl-console-log4j", version.ref = "pearl" }
 faststats-core = { module = "dev.faststats.metrics:core", version.ref = "faststats" }
 faststats-config = { module = "dev.faststats.metrics:config", version.ref = "faststats" }
 adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
