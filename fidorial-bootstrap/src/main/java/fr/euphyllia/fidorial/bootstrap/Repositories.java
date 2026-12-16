@@ -17,8 +17,8 @@ final class Repositories {
     static final String EUPHYLLIA = "https://repo.euphyllia.moe/repository/maven-public/";
 
     static final List<String> DEFAULTS = List.of(
-            EUPHYLLIA,                                          // le miroir d'abord
-            "https://repo.papermc.io/repository/maven-public/", // leafpile, adventurex
+            EUPHYLLIA,                                          // my own repo
+            "https://repo.papermc.io/repository/maven-public/", // leafpile, adventurex, crumple
             "https://nexus.lucko.me/repository/all/",           // spark, bytesocks
             "https://repo.faststats.dev/releases/",             // faststats
             "https://libraries.minecraft.net/");                // brigadier, dfu
