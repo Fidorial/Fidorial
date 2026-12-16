@@ -18,6 +18,7 @@ import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.block.BlockBreakEventImpl;
 import fr.euphyllia.fidorial.server.events.player.PlayerInteractBlockEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerInteractEntityEventImpl;
 import fr.euphyllia.fidorial.server.inventory.ContainerMenu;
 import fr.euphyllia.fidorial.server.inventory.CrafterMenu;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
@@ -111,6 +112,7 @@ import fr.fidorial.event.player.PlayerDialogActionEvent;
 import fr.fidorial.event.player.PlayerDropItemEvent;
 import fr.fidorial.event.player.PlayerInputEvent;
 import fr.fidorial.event.player.PlayerInteractBlockEvent;
+import fr.fidorial.event.player.PlayerInteractEntityEvent;
 import fr.fidorial.event.player.PlayerItemHeldEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
 import fr.fidorial.event.player.PlayerMoveEvent;
@@ -1606,27 +1608,36 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 return;
             }
             final AbstractEntity target = serverWorld().entityManager().byId(packet.entityId());
-            if (!(target instanceof final AbstractMob mob) || mob.isRemoved()) {
+            if (target == null || target.isRemoved() || target == player) {
                 LOGGER.debug("{} interacts with the entity {} which does not exist or no longer exists.", player.name(), packet.entityId());
                 return;
             }
-            if (!withinInteractionReach(player, mob)) {
+            if (!withinInteractionReach(player, target)) {
                 LOGGER.debug("{} interacts with the entity {} out of reach.", player.name(), packet.entityId());
                 return;
             }
-            if (mob.onInteract(player, packet.isOffHand() ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND)) {
+            final EquipmentSlotGroup hand = packet.isOffHand() ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND;
+            final PositionData.VelocityVec3D point = packet.relativePosition();
+            final PlayerInteractEntityEvent event = server.events().post(new PlayerInteractEntityEventImpl(player, target,
+                    Position.fine(point.x(), point.y(), point.z()), hand,
+                    player.inventory().get(packet.isOffHand() ? PlayerInventory.OFF_HAND : player.selectedSlot())));
+            if (event.isCancelled()) {
+                player.updateInventory();
+                return;
+            }
+            if (target instanceof final AbstractMob mob && mob.onInteract(player, hand)) {
                 server.debug().gameEvents().emit(target.world(), GameEventKeys.ENTITY_INTERACT, target.location());
             }
         });
     }
 
-    private static boolean withinInteractionReach(final ServerPlayer player, final AbstractMob mob) {
+    private static boolean withinInteractionReach(final ServerPlayer player, final AbstractEntity target) {
         final boolean creative = player.gameMode() == GameMode.CREATIVE;
         final double reach = player.attributeValue(AttributeKeys.ENTITY_INTERACTION_RANGE)
                 + (creative ? INTERACT_CREATIVE_REACH_BONUS : 0.0) + INTERACT_REACH_TOLERANCE;
         final Location from = player.location();
         final double distance = Hitboxes.distanceTo(
-                Hitboxes.box(mob, 0.0), from.x(), from.y() + player.eyeHeight(), from.z());
+                Hitboxes.box(target, 0.0), from.x(), from.y() + player.eyeHeight(), from.z());
         return distance <= reach;
     }
 
