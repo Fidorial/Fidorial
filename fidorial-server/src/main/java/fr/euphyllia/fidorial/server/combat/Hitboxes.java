@@ -21,7 +21,7 @@ public final class Hitboxes {
     public static double halfWidth(final AbstractEntity entity) {
         return entity instanceof final AbstractLivingEntity living
                 ? AbstractPathfinderMob.halfWidthOf(living)
-                : entity.type().width() / 2.0;
+                : entity.hitboxWidth() / 2.0;
     }
 
     /**
@@ -30,7 +30,7 @@ public final class Hitboxes {
     public static double height(final AbstractEntity entity) {
         return entity instanceof final AbstractLivingEntity living
                 ? AbstractPathfinderMob.boxHeightOf(living)
-                : entity.type().height();
+                : entity.hitboxHeight();
     }
 
     /**
