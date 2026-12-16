@@ -17,6 +17,7 @@ import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkSection;
 import fr.euphyllia.fidorial.server.world.farming.Harvests;
 import fr.fidorial.entity.Entity;
+import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.event.portal.EntityPortalReadyEvent;
 import fr.fidorial.item.ItemStack;
@@ -630,7 +631,7 @@ public final class FidorialPortalEngine implements PortalEngine {
                 result.complete(false);
                 return;
             }
-            entity.teleport(destination).whenComplete((teleported, failure) -> {
+            entity.teleport(destination, TeleportCause.PORTAL).whenComplete((teleported, failure) -> {
                 if (failure != null || !Boolean.TRUE.equals(teleported)) {
                     result.complete(false);
                     return;
@@ -844,7 +845,7 @@ public final class FidorialPortalEngine implements PortalEngine {
         for (int i = 0; i < lifted.size(); i++) {
             final AbstractEntity entity = lifted.get(i);
             final Location at = entity.location();
-            entity.teleport(Location.of(world, at.x(), tops.get(i), at.z(), at.yaw(), at.pitch()));
+            entity.relocate(Location.of(world, at.x(), tops.get(i), at.z(), at.yaw(), at.pitch()));
         }
     }
 

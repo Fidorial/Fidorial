@@ -62,6 +62,7 @@ import fr.fidorial.attribute.AttributeModifier;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.RespawnPoint;
+import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.effect.MobEffectInstance;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.entity.player.PlayerAbilities;
@@ -1735,11 +1736,20 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     }
 
     @Override
-    public CompletableFuture<Boolean> teleport(final Location location) {
+    public CompletableFuture<Boolean> teleport(final Location location, final TeleportCause cause) {
+        Preconditions.checkArgument(cause != null, "The cause of a teleport must not be null");
         if (isRemoved()) {
             return CompletableFuture.completedFuture(false);
         }
-        return connection.teleport(location);
+        return connection.teleport(location, cause);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> relocate(final Location location) {
+        if (isRemoved()) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return connection.teleport(location, null);
     }
 
     public void acceptTeleport(final int id) {
