@@ -7,6 +7,7 @@ import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Classpath
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import java.io.File
 import javax.inject.Inject
@@ -20,6 +21,10 @@ abstract class ResolvedLibrariesList @Inject constructor(
 
     @get:Classpath
     val contents: ConfigurableFileCollection = objects.fileCollection()
+
+    @get:Input
+    val identifiers: Provider<List<String>> =
+        filesByIdentifier.map { files -> files.keys.map { it.displayName }.sorted() }
 
     fun setFrom(artifacts: Provider<ArtifactCollection>) {
         contents.setFrom(artifacts.map { it.artifactFiles })
