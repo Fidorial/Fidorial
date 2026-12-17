@@ -153,6 +153,47 @@ public interface Entity extends HoverEventSource<HoverEvent.ShowEntity>, Sound.E
     }
 
     /**
+     * {@return the velocity of this entity along the x axis, in blocks per tick}
+     *
+     * <p>The client of a player moves it: the velocity of a player is its last move, as its client
+     * told it. An entity the server does not move has none.</p>
+     *
+     * @since 0.1.0
+     */
+    double velocityX();
+
+    /**
+     * {@return the velocity of this entity along the y axis, in blocks per tick}, upwards when
+     * positive
+     *
+     * @see #velocityX()
+     * @since 0.1.0
+     */
+    double velocityY();
+
+    /**
+     * {@return the velocity of this entity along the z axis, in blocks per tick}
+     *
+     * @see #velocityX()
+     * @since 0.1.0
+     */
+    double velocityZ();
+
+    /**
+     * Gives this entity a velocity, which it then follows as when it moves by itself. The client of a
+     * player takes it over: {@code setVelocity(0, 0, 0)} stops a player falling, right after a
+     * teleport for instance. An entity the server does not move keeps still. Change it from the thread
+     * owning the entity.
+     *
+     * @param x the velocity along the x axis, in blocks per tick
+     * @param y the velocity along the y axis, in blocks per tick, upwards when positive
+     * @param z the velocity along the z axis, in blocks per tick
+     * @throws IllegalArgumentException if a component is not finite
+     * @since 0.1.0
+     */
+    void setVelocity(double x, double y, double z);
+
+    /**
      * {@return how many game ticks this entity still waits before a portal takes it}
      *
      * <p>An entity coming out of a portal waits the {@linkplain PortalType#cooldown(Entity) cooldown}

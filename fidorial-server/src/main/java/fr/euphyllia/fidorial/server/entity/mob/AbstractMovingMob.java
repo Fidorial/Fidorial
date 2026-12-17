@@ -356,6 +356,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
 
     @Override
     public final void setVelocity(final double x, final double y, final double z) {
+        checkVelocity(x, y, z);
         this.velocityX = x;
         this.velocityY = y;
         this.velocityZ = z;

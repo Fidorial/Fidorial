@@ -172,19 +172,24 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
         this.health = health;
     }
 
+    @Override
     public double velocityX() {
         return velocityX;
     }
 
+    @Override
     public double velocityY() {
         return velocityY;
     }
 
+    @Override
     public double velocityZ() {
         return velocityZ;
     }
 
+    @Override
     public void setVelocity(final double x, final double y, final double z) {
+        checkVelocity(x, y, z);
         this.velocityX = x;
         this.velocityY = y;
         this.velocityZ = z;

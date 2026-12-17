@@ -248,6 +248,46 @@ public abstract class AbstractEntity implements Entity {
         return portalCooldown;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>{@code 0} for an entity the server does not move, as long as its type does not override it.</p>
+     */
+    @Override
+    public double velocityX() {
+        return 0.0;
+    }
+
+    @Override
+    public double velocityY() {
+        return 0.0;
+    }
+
+    @Override
+    public double velocityZ() {
+        return 0.0;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Ignored by an entity the server does not move, as long as its type does not override it.</p>
+     */
+    @Override
+    public void setVelocity(final double x, final double y, final double z) {
+        checkVelocity(x, y, z);
+    }
+
+    /**
+     * Checks a velocity given to an entity.
+     *
+     * @throws IllegalArgumentException if a component is not finite
+     */
+    protected static void checkVelocity(final double x, final double y, final double z) {
+        Preconditions.checkArgument(Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z),
+                "The velocity of an entity must be finite, got (%s, %s, %s)", x, y, z);
+    }
+
     @Override
     public final void setPortalCooldown(final int ticks) {
         Preconditions.checkArgument(ticks >= 0, "The portal cooldown of an entity must not be negative, got %s", ticks);

@@ -93,6 +93,7 @@ public final class IceBallEntity extends AbstractEntity implements IceBall {
 
     @Override
     public void setVelocity(final double x, final double y, final double z) {
+        checkVelocity(x, y, z);
         this.velocityX = x;
         this.velocityY = y;
         this.velocityZ = z;

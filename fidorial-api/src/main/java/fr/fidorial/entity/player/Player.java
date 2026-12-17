@@ -302,6 +302,27 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
     double eyeHeight();
 
     /**
+     * {@return how far this player fell since it last stood on the ground, in blocks}
+     *
+     * <p>Landing hurts the player once it fell more than three blocks, a point of damage for each
+     * block beyond. Flying resets it, water breaks the fall, lava halves it.</p>
+     *
+     * @since 0.1.0
+     */
+    double fallDistance();
+
+    /**
+     * Sets how far this player fell, as if it had fallen from that high above: {@code 0} spares it
+     * the damage of the fall it is in, right after a teleport for instance. Change it from the thread
+     * owning the player.
+     *
+     * @param fallDistance the distance, in blocks; a negative one counts as {@code 0}
+     * @throws IllegalArgumentException if {@code fallDistance} is not finite
+     * @since 0.1.0
+     */
+    void setFallDistance(double fallDistance);
+
+    /**
      * Changes the base value of an attribute for this player.
      *
      * <p>The player's client applies it at once: a {@link AttributeKeys#MOVEMENT_SPEED movement speed} of

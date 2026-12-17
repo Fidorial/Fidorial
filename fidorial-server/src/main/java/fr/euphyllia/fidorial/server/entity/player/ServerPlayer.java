@@ -225,6 +225,12 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private long lastLevelUpTick = -LEVEL_UP_SOUND_INTERVAL_TICKS;
     private volatile double fallDistance;
     private volatile double knownSpeed;
+    /**
+     * The last move of this player, as its client told it, or the velocity a plugin last gave it.
+     */
+    private volatile double knownMovementX;
+    private volatile double knownMovementY;
+    private volatile double knownMovementZ;
     private final AtomicInteger ticksSinceLastAttack = new AtomicInteger(MAX_TRACKED_ATTACK_TICKS);
     private volatile int airSupply = MAX_AIR_SUPPLY;
     private volatile int lastTeleportId;
@@ -640,6 +646,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return sneaking ? SNEAKING_HEIGHT : HEIGHT;
     }
 
+    @Override
     public double fallDistance() {
         return fallDistance;
     }
@@ -656,10 +663,43 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
      * Records the last move of this player, as its client told it.
      */
     public void setKnownMovement(final double dx, final double dy, final double dz) {
+        knownMovementX = dx;
+        knownMovementY = dy;
+        knownMovementZ = dz;
         knownSpeed = Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
+    @Override
+    public double velocityX() {
+        return knownMovementX;
+    }
+
+    @Override
+    public double velocityY() {
+        return knownMovementY;
+    }
+
+    @Override
+    public double velocityZ() {
+        return knownMovementZ;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Sent to the client of this player, which moves it along the velocity; until its next move,
+     * the velocity of the player is the one given.</p>
+     */
+    @Override
+    public void setVelocity(final double x, final double y, final double z) {
+        checkVelocity(x, y, z);
+        push(x, y, z);
+        setKnownMovement(x, y, z);
+    }
+
+    @Override
     public void setFallDistance(final double fallDistance) {
+        Preconditions.checkArgument(Double.isFinite(fallDistance), "The fall distance of a player must be finite, got %s", fallDistance);
         this.fallDistance = Math.max(0.0, fallDistance);
     }
 
