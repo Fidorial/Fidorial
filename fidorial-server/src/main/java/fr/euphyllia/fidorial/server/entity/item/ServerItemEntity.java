@@ -230,6 +230,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     @Override
     public void setVelocity(final double x, final double y, final double z) {
+        checkVelocity(x, y, z);
         this.velocityX = x;
         this.velocityY = y;
         this.velocityZ = z;

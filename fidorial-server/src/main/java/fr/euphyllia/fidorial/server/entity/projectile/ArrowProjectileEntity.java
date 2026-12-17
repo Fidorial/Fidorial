@@ -62,11 +62,17 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
      * Who may pick up a projectile stuck in the ground.
      */
     public enum PickupRule {
-        /** Nobody. */
+        /**
+         * Nobody.
+         */
         NOBODY,
-        /** Any player, who gets the item back. */
+        /**
+         * Any player, who gets the item back.
+         */
         ANY_PLAYER,
-        /** Only a player in creative mode, who gets nothing. */
+        /**
+         * Only a player in creative mode, who gets nothing.
+         */
         CREATIVE_PLAYERS
     }
 
@@ -92,7 +98,9 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
     private static final double PICKUP_REACH_SIDE = 1.0;
     private static final double PICKUP_REACH_UP = 0.5;
 
-    /** The game event a player hears when their arrow hits another player. */
+    /**
+     * The game event a player hears when their arrow hits another player.
+     */
     private static final int ARROW_HIT_PLAYER = 6;
 
     private static final int MD_FLAGS = 8;
@@ -165,6 +173,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
 
     @Override
     public void setVelocity(final double x, final double y, final double z) {
+        checkVelocity(x, y, z);
         this.velocityX = x;
         this.velocityY = y;
         this.velocityZ = z;
@@ -238,7 +247,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
 
     /**
      * @param fromCrossbow {@code true} for a projectile a crossbow shot, which sounds different
-     *                         when it hits
+     *                     when it hits
      */
     public void setFromCrossbow(final boolean fromCrossbow) {
         this.fromCrossbow = fromCrossbow;
@@ -600,9 +609,13 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
      * What becomes of a projectile once it hit an entity.
      */
     protected enum Outcome {
-        /** It flies on, through the entity. */
+        /**
+         * It flies on, through the entity.
+         */
         PASS_THROUGH,
-        /** It stops there, or bounced off. */
+        /**
+         * It stops there, or bounced off.
+         */
         HALT
     }
 
@@ -799,8 +812,9 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
             }
             player.updateInventory();
         }
-        sendToTrackers(new ClientboundTakeItemEntityPacket(entityId(), player.entityId(), 1));
-        player.connection().send(new ClientboundTakeItemEntityPacket(entityId(), player.entityId(), 1));
+        final ClientboundTakeItemEntityPacket entityPacket = new ClientboundTakeItemEntityPacket(entityId(), player.entityId(), 1);
+        sendToTrackers(entityPacket);
+        player.connection().send(entityPacket);
         discard();
     }
 
