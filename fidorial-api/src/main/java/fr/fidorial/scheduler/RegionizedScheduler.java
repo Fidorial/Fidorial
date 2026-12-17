@@ -4,6 +4,8 @@ import fr.fidorial.world.ChunkPos;
 import net.kyori.adventure.key.Key;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Schedules tasks to run on the region thread that owns a given world position.
@@ -42,6 +44,25 @@ public interface RegionizedScheduler {
      * @since 0.1.0
      */
     boolean executeDelayed(Key worldName, ChunkPos pos, Runnable task, long delayTicks);
+
+
+    /**
+     * Schedules {@code task} to run again and again on the region thread owning {@code pos}: a first
+     * time after {@code delayTicks}, then every {@code periodTicks}, until it is cancelled. The task
+     * is given its own {@link ScheduledTask}, to cancel itself.
+     *
+     * @param worldName   the key of the world the position belongs to
+     * @param pos         the chunk position identifying the target region
+     * @param task        the task to run
+     * @param delayTicks  the number of ticks before the first run; {@code 0} counts as {@code 1}
+     * @param periodTicks the number of ticks from one run to the next
+     * @return the task, to cancel it, or empty if it failed to be scheduled
+     * @throws IllegalArgumentException if {@code delayTicks} is negative or {@code periodTicks} is not
+     *                                  positive
+     * @since 0.1.0
+     */
+    Optional<ScheduledTask> executeRepeating(Key worldName, ChunkPos pos, Consumer<ScheduledTask> task, long delayTicks,
+                                             long periodTicks);
 
     /**
      * Checks whether the calling thread may safely touch the given position.

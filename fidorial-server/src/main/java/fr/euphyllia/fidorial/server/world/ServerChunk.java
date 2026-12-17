@@ -1,11 +1,15 @@
 package fr.euphyllia.fidorial.server.world;
 
+import fr.euphyllia.fidorial.server.schedulers.RepeatingTask;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
+import fr.fidorial.scheduler.ScheduledTask;
 import fr.fidorial.world.Chunk;
 import fr.fidorial.world.World;
 
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public final class ServerChunk implements Chunk {
 
@@ -107,6 +111,27 @@ public final class ServerChunk implements Chunk {
             return false;
         }
         return world().scheduler().executeDelayed(world().key(), pos(), () -> runOrRetire(task, retired), delayTicks);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Retired once the chunk is unloaded, when its next run comes.</p>
+     */
+    @Override
+    public Optional<ScheduledTask> executeRepeating(final Consumer<ScheduledTask> task, final Runnable retired,
+                                                    final long delayTicks, final long periodTicks) {
+        RepeatingTask.check(task, retired, delayTicks, periodTicks);
+        if (!world.isChunkLoaded(column.chunkX(), column.chunkZ())) {
+            return Optional.empty();
+        }
+        return world().scheduler().executeRepeating(world().key(), pos(), scheduled -> {
+            if (world.loadedColumn(column.chunkX(), column.chunkZ()) == column) {
+                task.accept(scheduled);
+            } else if (scheduled.cancel()) {
+                retired.run();
+            }
+        }, delayTicks, periodTicks);
     }
 
     @Override

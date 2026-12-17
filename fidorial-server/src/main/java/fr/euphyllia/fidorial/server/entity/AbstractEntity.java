@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityPositionSyncPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
+import fr.euphyllia.fidorial.server.schedulers.RepeatingTask;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.portal.PortalProgress;
 import fr.fidorial.entity.Entity;
@@ -16,6 +17,7 @@ import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.mob.Mob;
 import fr.fidorial.event.player.PlayerTeleportEvent;
 import fr.fidorial.math.Location;
+import fr.fidorial.scheduler.ScheduledTask;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
 import net.kyori.adventure.text.Component;
@@ -23,9 +25,13 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
+import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -46,6 +52,15 @@ public abstract class AbstractEntity implements Entity {
     private @Nullable PortalProgress portalProgress;
 
     private final EntityTaskQueue tasks = new EntityTaskQueue(this);
+    /**
+     * The repeating tasks of this entity: added by any thread, run by the thread owning the entity.
+     */
+    private final Queue<RepeatingTask> repeatingTasks = new ConcurrentLinkedQueue<>();
+    /**
+     * The tick of its region the repeating tasks of this entity last counted; only touched by the
+     * thread owning the entity.
+     */
+    private long repeatingTasksTick = Long.MIN_VALUE;
 
     protected AbstractEntity(final int entityId, final UUID uuid, final EntityType type, final Location location) {
         this.entityId = entityId;
@@ -122,6 +137,7 @@ public abstract class AbstractEntity implements Entity {
         if (removed.compareAndSet(false, true)) {
             onRemoved();
             tasks.retireAll();
+            retireRepeatingTasks();
         }
     }
 
@@ -358,6 +374,46 @@ public abstract class AbstractEntity implements Entity {
     @Override
     public boolean executeDelayed(final Runnable task, final Runnable retired, final long delayTicks) {
         return tasks.executeDelayed(task, retired, delayTicks);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The task counts the ticks of this entity down, on the region running the entity.</p>
+     */
+    @Override
+    public Optional<ScheduledTask> executeRepeating(final Consumer<ScheduledTask> task, final Runnable retired,
+                                                    final long delayTicks, final long periodTicks) {
+        final RepeatingTask repeating = new RepeatingTask(task, retired, delayTicks, periodTicks);
+        if (isRemoved()) {
+            return Optional.empty();
+        }
+        repeatingTasks.add(repeating);
+        if (isRemoved()) {
+            retireRepeatingTasks(); // removed while the task was being added
+        }
+        return Optional.of(repeating);
+    }
+
+    /**
+     * Counts the ticks of the repeating tasks of this entity down, running those due: once per tick
+     * of the region running this entity.
+     *
+     * @param currentTick the tick of that region
+     */
+    public final void tickRepeatingTasks(final long currentTick) {
+        if (repeatingTasks.isEmpty() || repeatingTasksTick == currentTick) {
+            return;
+        }
+        repeatingTasksTick = currentTick;
+        repeatingTasks.removeIf(task -> !task.tick());
+    }
+
+    private void retireRepeatingTasks() {
+        RepeatingTask next;
+        while ((next = repeatingTasks.poll()) != null) {
+            next.retire();
+        }
     }
 
     @Override

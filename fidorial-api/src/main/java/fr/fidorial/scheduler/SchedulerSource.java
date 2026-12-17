@@ -1,5 +1,8 @@
 package fr.fidorial.scheduler;
 
+import java.util.Optional;
+import java.util.function.Consumer;
+
 /// Something bound to a region of the world, on whose thread tasks can be scheduled: an
 /// [entity][fr.fidorial.entity.Entity] or a [chunk][fr.fidorial.world.Chunk].
 ///
@@ -52,6 +55,43 @@ public interface SchedulerSource {
     /// nor `retired` will run
     /// @since 0.1.0
     boolean executeDelayed(Runnable task, Runnable retired, long delayTicks);
+
+    /// Schedules a task to run again and again on the region thread owning this source: a first time
+    /// after a delay, then every period, until it is cancelled. The task is given its own
+    /// [ScheduledTask], to cancel itself.
+    ///
+    /// @param task        the task to run
+    /// @param delayTicks  the number of ticks before the first run; `0` counts as `1`
+    /// @param periodTicks the number of ticks from one run to the next
+    /// @return the task, to cancel it, or empty if the source is removed and the task was not
+    /// scheduled
+    /// @throws IllegalArgumentException if `delayTicks` is negative or `periodTicks` is not positive
+    /// @see #executeRepeating(Consumer, Runnable, long, long)
+    /// @since 0.1.0
+    default Optional<ScheduledTask> executeRepeating(final Consumer<ScheduledTask> task, final long delayTicks,
+                                                     final long periodTicks) {
+        return executeRepeating(task, () -> {
+        }, delayTicks, periodTicks);
+    }
+
+    /// Schedules a task to run again and again on the region thread owning this source: a first time
+    /// after a delay, then every period, until it is cancelled, or retired once the source is
+    /// removed. The task is given its own [ScheduledTask], to cancel itself.
+    ///
+    /// The ticks are those of the region running the task: the task of an entity counts the ticks
+    /// of the entity, wherever it goes, and waits while its chunk is not ticked.
+    ///
+    /// @param task        the task to run
+    /// @param retired     called once in place of the next run if the task can no longer run, unless
+    ///                    it was cancelled
+    /// @param delayTicks  the number of ticks before the first run; `0` counts as `1`
+    /// @param periodTicks the number of ticks from one run to the next
+    /// @return the task, to cancel it, or empty if the source is removed and the task was not
+    /// scheduled: neither `task` nor `retired` will run
+    /// @throws IllegalArgumentException if `delayTicks` is negative or `periodTicks` is not positive
+    /// @since 0.1.0
+    Optional<ScheduledTask> executeRepeating(Consumer<ScheduledTask> task, Runnable retired, long delayTicks,
+                                             long periodTicks);
 
     /// Checks whether the calling thread may safely touch this source.
     ///
