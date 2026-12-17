@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.world.fluid;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.fidorial.event.fluid.FluidHardenEvent;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
@@ -128,18 +129,18 @@ public final class FluidBlock implements RedstoneBehaviour {
                 final BlockData touched = world.blockAt(position.relative(face));
                 if (touched != null && fluidOf(touched).type() == FluidType.WATER) {
                     final boolean source = fluidOf(world.blockAt(position)).isSource();
-                    harden(world, position, source ? BlockTypeKeys.OBSIDIAN : BlockTypeKeys.COBBLESTONE);
+                    harden(world, position, source ? BlockTypeKeys.OBSIDIAN : BlockTypeKeys.COBBLESTONE, true);
                     return false;
                 }
                 if (overSoulSoil && isBlock(touched, BlockTypeKeys.BLUE_ICE)) {
-                    harden(world, position, BlockTypeKeys.BASALT);
+                    harden(world, position, BlockTypeKeys.BASALT, true);
                     return false;
                 }
             }
         } else {
             for (final BlockFace face : WATER_CONTACTS) {
                 if (isBlock(world.blockAt(position.relative(face)), BlockTypeKeys.BLUE_ICE)) {
-                    setDefault(world, position, BlockTypeKeys.BRITTLE_ICE);
+                    harden(world, position, BlockTypeKeys.BRITTLE_ICE, false);
                     return false;
                 }
             }
@@ -147,18 +148,24 @@ public final class FluidBlock implements RedstoneBehaviour {
         return true;
     }
 
-    private static void harden(final RedstoneWorld world, final BlockPosition position, final TypedKey<BlockType> block) {
-        setDefault(world, position, block);
-        if (world.world() instanceof final ServerWorld serverWorld) {
-            FluidEngine.hiss(serverWorld, position);
-        }
-    }
-
-    private static void setDefault(final RedstoneWorld world, final BlockPosition position, final TypedKey<BlockType> block) {
+    /**
+     * Turns the fluid of a block into a block, unless a listener of the {@link FluidHardenEvent}
+     * refuses it or puts another block in its place.
+     */
+    private static void harden(final RedstoneWorld world, final BlockPosition position, final TypedKey<BlockType> block,
+                               final boolean hiss) {
         final BlockType blockType = Blocks.type(block);
         final BlockData data = blockType == null ? null : blockType.defaultData();
-        if (data != null) {
-            world.setBlock(position, data, RedstoneWorld.Update.NEIGHBORS);
+        if (data == null) {
+            return;
+        }
+        final BlockData into = FluidEvents.harden(world.world(), position, fluidOf(world.blockAt(position)), data);
+        if (into == null) {
+            return;
+        }
+        world.setBlock(position, into, RedstoneWorld.Update.NEIGHBORS);
+        if (hiss && world.world() instanceof final ServerWorld serverWorld) {
+            FluidEngine.hiss(serverWorld, position);
         }
     }
 

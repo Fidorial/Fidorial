@@ -12,7 +12,8 @@ import fr.fidorial.world.fluid.FluidState;
  * washes away what stood there, waterlogs it, or hardens the water it falls into.
  *
  * <p>Cancelled, the block is left as it is. The fluid tries again the next time it ticks, after a
- * neighbouring block changed for instance.</p>
+ * neighbouring block changed for instance. Water about to harden under falling lava then fires a
+ * {@link FluidHardenEvent}.</p>
  *
  * <p>Fired on the thread of the region owning {@link #to()}, which may not own {@link #from()}: read
  * nothing at {@code from} from the listener.</p>
