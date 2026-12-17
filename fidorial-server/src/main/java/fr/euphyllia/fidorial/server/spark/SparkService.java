@@ -27,6 +27,7 @@ import fr.fidorial.plugin.PluginMeta;
 import me.lucko.spark.api.Spark;
 import me.lucko.spark.common.SparkPlatform;
 import me.lucko.spark.common.SparkPlugin;
+import me.lucko.spark.common.metric.Metrics;
 import me.lucko.spark.common.monitor.ping.PlayerPingProvider;
 import me.lucko.spark.common.monitor.tick.TickStatistics;
 import me.lucko.spark.common.platform.PlatformInfo;
@@ -267,8 +268,8 @@ public final class SparkService implements SparkPlugin {
     }
 
     @Override
-    public TickStatistics createTickStatistics() {
-        return new SparkTickStatistics(this.server);
+    public TickStatistics createTickStatistics(final Metrics metrics) {
+        return new SparkTickStatistics(this.server, metrics);
     }
 
     @Override
