@@ -21,6 +21,7 @@ import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
+import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.environment.Attribute;
@@ -443,7 +444,12 @@ public final class FluidEngine implements FluidManager {
                 }
                 // lava falling into water hardens it
                 if (state.name().equals(BlockTypeKeys.WATER)) {
-                    setBlock(view, position, BlockState.defaultOf(BlockTypeKeys.STONE));
+                    final BlockData into = FluidEvents.harden(world, position, FluidBlockCodec.fromBlock(state),
+                            BlockState.defaultOf(BlockTypeKeys.STONE).data());
+                    if (into == null) {
+                        return;
+                    }
+                    view.setBlock(position, into, RedstoneWorld.Update.NEIGHBORS);
                 }
                 hiss(world, position);
                 return;
