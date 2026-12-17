@@ -36,6 +36,7 @@ public final class DataFixersRegistry {
         register("fidorial-26.3", fr.euphyllia.fidorial.server.world.storage.datafixers.fidorial.V26_3.DataFixers::buildDataFixers);
         register("26.4", fr.euphyllia.fidorial.server.world.storage.datafixers.minecraft.V26_4.DataFixers::buildDataFixers);
         register("fidorial-26.4", fr.euphyllia.fidorial.server.world.storage.datafixers.fidorial.V26_4.DataFixers::buildDataFixers);
+        register("26.4.1", fr.euphyllia.fidorial.server.world.storage.datafixers.minecraft.V26_4_1.DataFixers::buildDataFixers);
     }
 
     public static int latestDataFixerVersion() {

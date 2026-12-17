@@ -6,7 +6,7 @@
     <em>Fidorial is an independent project, not affiliated with, associated with, or endorsed by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios, owned by Microsoft.</em>
   </p>
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.4-blue.svg)](https://github.com/Euphillya/Fidorial)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.4.1-blue.svg)](https://github.com/Euphillya/Fidorial)
 [![Java](https://img.shields.io/badge/Java-25+-orange.svg)](https://www.oracle.com/java/)
 [![Licence](https://img.shields.io/badge/license-MIT%20%2F%20GPLv3-blue)](LICENCE.md)
 [![Servers](https://img.shields.io/endpoint?url=https%3A%2F%2Ffaststats.dev%2Fapi%2Fshields%2Ffidorial%3Fmetric%3Dservers&style=flat)](https://faststats.dev/project/fidorial)
@@ -30,7 +30,7 @@ so a plugin can swap an entire subsystem without patching a single line of serve
 
 **Protocol & network**
 
-- Hand-written implementation of Minecraft **26.4** (protocol **778**): handshake, status, login, configuration, play
+- Hand-written implementation of Minecraft **26.4.1** (protocol **779**): handshake, status, login, configuration, play
 - Mojang authentication, packet encryption and compression; offline mode for testing
 - Velocity modern forwarding (`proxy-mode=VELOCITY`)
 - PROXY protocol v1/v2 for HAProxy and the load balancers that speak it (`network.proxy-protocol`),

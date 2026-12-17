@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.network.serialization;
 import fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.util.nbt.NbtIo;
 import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufUtil;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import io.papermc.adventurex.nbt.dfu.BinaryTagOps;
@@ -72,12 +73,25 @@ public final class VarInts {
     }
 
     public static String readString(final ByteBuf buf, final int maxLength) {
+        final int maxEncodedLength = ByteBufUtil.utf8MaxBytes(maxLength);
         final int length = readVarInt(buf);
-        if (length < 0 || length > maxLength * 4) {
-            throw new DecoderException("Invalid string ( " + length + " bytes)");
+        if (length > maxEncodedLength) {
+            throw new DecoderException("The received encoded string buffer length is longer than maximum allowed ("
+                    + length + " > " + maxEncodedLength + ")");
+        }
+        if (length < 0) {
+            throw new DecoderException("The received encoded string buffer length is less than zero! Weird string!");
+        }
+        final int available = buf.readableBytes();
+        if (length > available) {
+            throw new DecoderException("Not enough bytes in buffer, expected " + length + ", but got " + available);
         }
         final String s = buf.toString(buf.readerIndex(), length, StandardCharsets.UTF_8);
         buf.skipBytes(length);
+        if (s.length() > maxLength) {
+            throw new DecoderException("The received string length is longer than maximum allowed ("
+                    + s.length() + " > " + maxLength + ")");
+        }
         return s;
     }
 
@@ -102,7 +116,7 @@ public final class VarInts {
 
     public static void writeComponent(final ByteBuf buf, final Component message) {
         final BinaryTag nbt = ComponentCodecs.COMPONENT_CODEC.encodeStart(BinaryTagOps.binaryTagOps(), message)
-                 .getOrThrow(msg -> new EncoderException("Failed to encode Component: " + msg));
+                .getOrThrow(msg -> new EncoderException("Failed to encode Component: " + msg));
         NbtIo.writeNbt(buf, nbt);
     }
 
