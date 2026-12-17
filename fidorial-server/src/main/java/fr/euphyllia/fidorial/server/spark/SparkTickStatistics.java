@@ -23,19 +23,59 @@ package fr.euphyllia.fidorial.server.spark;
 import fr.fidorial.Server;
 import fr.fidorial.scheduler.RegionTps;
 import me.lucko.spark.api.statistic.misc.DoubleAverageInfo;
+import me.lucko.spark.common.metric.Metrics;
+import me.lucko.spark.common.monitor.MonitoringExecutor;
 import me.lucko.spark.common.monitor.tick.TickStatistics;
+import me.lucko.spark.common.util.ImmutableDoubleAverageInfo;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ScheduledFuture;
 
 public final class SparkTickStatistics implements TickStatistics {
 
     private static final int TARGET_TPS = 20;
 
-    private final Server server;
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("spark");
 
-    public SparkTickStatistics(final Server server) {
+    private final Server server;
+    private final Metrics metrics;
+
+    /**
+     * Feeds the TPS / MSPT series that spark attaches to profiles and health reports.
+     *
+     * <p>spark only records those series itself through its own tick hook based statistics;
+     * a platform that provides its own {@link TickStatistics} has to record them.</p>
+     */
+    private final ScheduledFuture<?> metricsTask;
+
+    public SparkTickStatistics(final Server server, final Metrics metrics) {
         this.server = server;
+        this.metrics = metrics;
+        this.metricsTask = MonitoringExecutor.scheduleAtFixedRateMillis(this::recordMetrics, Metrics.INTERVAL_MILLIS);
+    }
+
+    private void recordMetrics() {
+        // an exception escaping a fixed-rate task would silently cancel every later run
+        try {
+            if (this.metrics.shouldRecordTps()) {
+                this.metrics.tps().record(aggregateTps());
+            }
+            if (this.metrics.shouldRecordTickDuration()) {
+                final RegionMsptAverage mspt = aggregateMspt();
+                if (mspt.values().length > 0) {
+                    this.metrics.tickDuration().record(new ImmutableDoubleAverageInfo(mspt));
+                }
+            }
+        } catch (final RuntimeException e) {
+            LOGGER.warn("Could not record the spark tick metrics", e);
+        }
+    }
+
+    @Override
+    public void close() {
+        this.metricsTask.cancel(false);
     }
 
     private List<? extends RegionTps> snapshots() {
@@ -89,7 +129,7 @@ public final class SparkTickStatistics implements TickStatistics {
         return true;
     }
 
-    private DoubleAverageInfo aggregateMspt() {
+    private RegionMsptAverage aggregateMspt() {
         final List<? extends RegionTps> snapshots = snapshots();
         final double[] values = new double[snapshots.size()];
         for (int i = 0; i < snapshots.size(); i++) {

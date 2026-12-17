@@ -35,6 +35,14 @@ configurations.implementation {
 repositories {
     maven("https://repo.faststats.dev/releases")
     maven("https://repo.lucko.me/")
+    // This is temporary, just until Spark publishes to the main repository.
+    maven("https://repo.euphyllia.moe/repository/maven-snapshots/") {
+        name = "euphylliaSnapshots"
+        mavenContent {
+            snapshotsOnly()
+            includeModule("me.lucko", "spark-common")
+        }
+    }
 }
 
 dependencies {
