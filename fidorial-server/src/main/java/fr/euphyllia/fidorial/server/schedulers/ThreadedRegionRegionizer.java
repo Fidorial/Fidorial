@@ -11,6 +11,7 @@ import ca.spottedleaf.concurrentutil.numa.OSNuma;
 import ca.spottedleaf.concurrentutil.scheduler.SchedulableTick;
 import ca.spottedleaf.concurrentutil.scheduler.StealingScheduledThreadPool;
 import ca.spottedleaf.concurrentutil.util.Priority;
+import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.network.connection.OutboundFlusher;
 import fr.euphyllia.fidorial.server.schedulers.tick.TickChange;
 import fr.euphyllia.fidorial.server.schedulers.tick.TickSettings;
@@ -495,6 +496,13 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
         }
         final Section section = world.sections.get(sectionKey(sectionX, sectionZ));
         return section != null && section.region != null && section.region == regionAt(worldName, chunk);
+    }
+
+    @Override
+    public Optional<RegionTps> tpsAt(final Key worldName, final ChunkPos pos) {
+        Preconditions.checkArgument(worldName != null, "The world must not be null");
+        Preconditions.checkArgument(pos != null, "The chunk must not be null");
+        return Optional.ofNullable(snapshotAt(worldName, pos));
     }
 
     @Override

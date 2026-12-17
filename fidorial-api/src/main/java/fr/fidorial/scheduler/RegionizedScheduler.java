@@ -1,5 +1,7 @@
 package fr.fidorial.scheduler;
 
+import com.google.common.base.Preconditions;
+import fr.fidorial.math.Location;
 import fr.fidorial.world.ChunkPos;
 import net.kyori.adventure.key.Key;
 
@@ -83,4 +85,31 @@ public interface RegionizedScheduler {
      * @since 0.1.0
      */
     List<? extends RegionTps> tpsSnapshots();
+
+    /**
+     * Takes a snapshot of the tick performance of the region owning a chunk: the TPS of the place a
+     * player stands, of an island or a base.
+     *
+     * @param worldName the key of the world the chunk belongs to
+     * @param pos       the chunk
+     * @return the tick performance of the region owning the chunk, or empty if no region is active
+     * there, or the region has not ticked long enough to be measured
+     * @see #tpsSnapshots()
+     * @since 0.1.0
+     */
+    Optional<RegionTps> tpsAt(Key worldName, ChunkPos pos);
+
+    /**
+     * Takes a snapshot of the tick performance of the region owning a location.
+     *
+     * @param location the location
+     * @return the tick performance of the region owning the location, or empty if no region is
+     * active there, or the region has not ticked long enough to be measured
+     * @see #tpsAt(Key, ChunkPos)
+     * @since 0.1.0
+     */
+    default Optional<RegionTps> tpsAt(final Location location) {
+        Preconditions.checkArgument(location != null, "The location must not be null");
+        return tpsAt(location.world().key(), location.chunk());
+    }
 }
