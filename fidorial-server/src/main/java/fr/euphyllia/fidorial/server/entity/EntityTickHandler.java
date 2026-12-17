@@ -44,7 +44,9 @@ public final class EntityTickHandler implements RegionTickHandler {
             if (entity.isRemoved()) {
                 continue;
             }
-            if (!gameTick && !(entity instanceof ServerPlayer)) {
+            // the tasks of plugins count the ticks of the region, frozen game or not
+            entity.tickRepeatingTasks(currentTick);
+            if (entity.isRemoved() || !gameTick && !(entity instanceof ServerPlayer)) {
                 continue;
             }
             try {
