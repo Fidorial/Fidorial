@@ -64,13 +64,19 @@ public final class ThreadContextTests {
                             "Expected setting the velocity from another thread to throw a thread violation exception");
                     helper.assertTrue(trips(() -> pig.setHealth(1f)),
                             "Expected setting the health from another thread to throw a thread violation exception");
+                    helper.assertTrue(trips(() -> pig.goals().clear()),
+                            "Expected changing the goals from another thread to throw a thread violation exception");
+                    helper.assertTrue(trips(() -> pig.navigation().stop()),
+                            "Expected stopping the pig from another thread to throw a thread violation exception");
                     helper.assertTrue(trips(() -> pig.damage(DamageSourceFactoryImpl.INSTANCE.generic(), 1f)),
                             "Expected hurting from another thread to throw a thread violation exception");
                     helper.assertTrue(trips(() -> pig.kill(null)),
                             "Expected killing from another thread to throw a thread violation exception");
-                    helper.assertTrue(pig.health() == health && !pig.isDead(),
+                    helper.assertTrue(pig.health() == health && !pig.isDead() && !pig.goals().all().isEmpty(),
                             "The pig should be left as it was");
                     pig.setVelocity(0.0, 0.1, 0.0);
+                    pig.goals().clear();
+                    helper.assertTrue(pig.goals().all().isEmpty(), "Expected the thread owning the pig to change its goals");
                     helper.assertTrue(pig.damage(DamageSourceFactoryImpl.INSTANCE.generic(), 1f),
                             "Expected the thread owning the pig to hurt it");
                 })
@@ -86,6 +92,7 @@ public final class ThreadContextTests {
                             server.entities().ids().allocate(), Location.of(helper.world(), 0.5, 65.0, 0.5, 0f, 0f));
                     final @Nullable Throwable created = runOnForeignThread(() -> {
                         pig.setHealth(5f);
+                        pig.goals().clear();
                         pig.setVelocity(0.0, 0.1, 0.0);
                     });
                     helper.assertTrue(created == null, "Expected a pig not in its world yet to change from any thread, got " + created);

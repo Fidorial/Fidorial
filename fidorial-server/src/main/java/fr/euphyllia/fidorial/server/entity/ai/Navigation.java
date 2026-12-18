@@ -2,6 +2,8 @@ package fr.euphyllia.fidorial.server.entity.ai;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.debug.DebugValues;
+import fr.euphyllia.fidorial.server.entity.AbstractEntity;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.ai.Navigator;
 import fr.fidorial.entity.ai.Path;
@@ -43,10 +45,7 @@ public class Navigation implements Navigator {
 
     private static final int MAX_NODES = 768;
 
-    /**
-     * Half the width paths are made for when the mob does not tell its own: that of a zombie.
-     */
-    private static final double DEFAULT_HALF_WIDTH = 0.3;
+    private final AbstractEntity mob;
 
     private final ServerWorld world;
     private final DoubleSupplier halfWidth;
@@ -82,14 +81,12 @@ public class Navigation implements Navigator {
     private @Nullable BlockPosition climbGoal;
     private double climbSpeed;
 
-    public Navigation(final ServerWorld world) {
-        this(world, () -> DEFAULT_HALF_WIDTH);
-    }
-
     /**
+     * @param mob       the mob it steers
      * @param halfWidth half the width of the mob, asked for with each path: a baby grows up
      */
-    public Navigation(final ServerWorld world, final DoubleSupplier halfWidth) {
+    public Navigation(final AbstractEntity mob, final ServerWorld world, final DoubleSupplier halfWidth) {
+        this.mob = mob;
         this.world = world;
         this.halfWidth = halfWidth;
     }
@@ -124,6 +121,7 @@ public class Navigation implements Navigator {
      * @return {@code false} if the request was dropped, another one being on its way or too recent
      */
     public boolean moveTo(final Location from, final Position goal, final double speed) {
+        ThreadContexts.checkEntityChange(mob, "steering a mob");
         aimClimb(goal, speed);
         if (!request(from, goal)) {
             return false;
@@ -413,6 +411,7 @@ public class Navigation implements Navigator {
      */
     @Override
     public void stop() {
+        ThreadContexts.checkEntityChange(mob, "stopping a mob");
         path = null;
         waypointIndex = 0;
         requestedGoal = null;
