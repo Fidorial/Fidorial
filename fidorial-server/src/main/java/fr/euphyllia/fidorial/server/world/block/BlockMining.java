@@ -27,9 +27,9 @@ import java.util.Set;
 import java.util.function.BiPredicate;
 
 /**
- * How hard each block is to mine, how fast each tool mines it and what it takes for it to drop
- * anything, read from the {@code block_mining.json} dataset written by the
- * {@code generateBlockMining} task.
+ * How hard each block is to mine, how well it stands an explosion, how fast each tool mines it and
+ * what it takes for it to drop anything, read from the {@code block_mining.json} dataset written by
+ * the {@code generateBlockMining} task.
  */
 public final class BlockMining {
 
@@ -41,6 +41,11 @@ public final class BlockMining {
      * The hardness of a block the dataset does not know: it takes time to mine.
      */
     private static final float UNKNOWN_HARDNESS = 1.0f;
+
+    /**
+     * The blast resistance of a block the dataset does not know, that of a block made without one.
+     */
+    private static final float UNKNOWN_RESISTANCE = 0.0f;
 
     /**
      * How fast an item mines a block no rule of its {@code minecraft:tool} component names, and a
@@ -74,6 +79,7 @@ public final class BlockMining {
     static Dataset load(final Reader reader) {
         final JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
         final Map<TypedKey<BlockType>, Float> hardness = new HashMap<>();
+        final Map<TypedKey<BlockType>, Float> resistance = new HashMap<>();
         final Set<TypedKey<BlockType>> requiresTool = new HashSet<>();
         final JsonObject blocks = root.getAsJsonObject("blocks");
         if (blocks != null) {
@@ -83,6 +89,10 @@ public final class BlockMining {
                 final JsonElement value = definition.get("hardness");
                 if (value != null) {
                     hardness.put(block, value.getAsFloat());
+                }
+                final JsonElement blast = definition.get("resistance");
+                if (blast != null) {
+                    resistance.put(block, blast.getAsFloat());
                 }
                 final JsonElement tool = definition.get("requires_tool");
                 if (tool != null && tool.getAsBoolean()) {
@@ -100,9 +110,9 @@ public final class BlockMining {
                 }
             }
         }
-        LOGGER.debug("Read the hardness of {} blocks, {} needing a tool to drop anything, and the rules of {} tools",
-                hardness.size(), requiresTool.size(), tools.size());
-        return new Dataset(Map.copyOf(hardness), Set.copyOf(requiresTool), Map.copyOf(tools));
+        LOGGER.debug("Read the hardness of {} blocks, the blast resistance of {}, {} needing a tool to drop anything, "
+                + "and the rules of {} tools", hardness.size(), resistance.size(), requiresTool.size(), tools.size());
+        return new Dataset(Map.copyOf(hardness), Map.copyOf(resistance), Set.copyOf(requiresTool), Map.copyOf(tools));
     }
 
     /**
@@ -138,6 +148,16 @@ public final class BlockMining {
      */
     public static float hardness(final TypedKey<BlockType> block) {
         return dataset.hardness().getOrDefault(block, UNKNOWN_HARDNESS);
+    }
+
+    /**
+     * {@return how well a block stands an explosion: {@code 6} for stone, {@code 1200} for obsidian,
+     * {@code 100} for a fluid}
+     *
+     * @param block the block type
+     */
+    public static float resistance(final TypedKey<BlockType> block) {
+        return dataset.resistance().getOrDefault(block, UNKNOWN_RESISTANCE);
     }
 
     /**
@@ -219,10 +239,10 @@ public final class BlockMining {
      * @param tools        the rules of the tools that are, or are not, correct for some drops, or
      *                     that mine some blocks faster
      */
-    record Dataset(Map<TypedKey<BlockType>, Float> hardness, Set<TypedKey<BlockType>> requiresTool,
-                   Map<TypedKey<Item>, List<ToolRule>> tools) {
+    record Dataset(Map<TypedKey<BlockType>, Float> hardness, Map<TypedKey<BlockType>, Float> resistance,
+                   Set<TypedKey<BlockType>> requiresTool, Map<TypedKey<Item>, List<ToolRule>> tools) {
 
-        static final Dataset EMPTY = new Dataset(Map.of(), Set.of(), Map.of());
+        static final Dataset EMPTY = new Dataset(Map.of(), Map.of(), Set.of(), Map.of());
     }
 
     /**

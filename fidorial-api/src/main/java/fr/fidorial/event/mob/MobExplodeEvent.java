@@ -1,12 +1,14 @@
 package fr.fidorial.event.mob;
 
 import fr.fidorial.event.Cancellable;
+import fr.fidorial.event.entity.EntityExplodeEvent;
 
 /**
  * Fired when a mob is about to explode, as a creeper does at the end of its fuse.
  *
  * <p>Cancelling it keeps the mob alive: a creeper shrinks back, and whatever lit it goes
- * out.</p>
+ * out. Which blocks the explosion breaks is told by the {@link EntityExplodeEvent} that
+ * follows.</p>
  *
  * @since 0.1.0
  */

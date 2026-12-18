@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.world.ServerChunk;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockCollision;
+import fr.euphyllia.fidorial.server.world.block.CollisionShape;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.fluid.FluidBlockCodec;
 import fr.euphyllia.fidorial.server.world.fluid.FluidStateImpl;
@@ -177,5 +178,108 @@ public class BlockView {
             }
         }
         return true;
+    }
+
+    /**
+     * {@return {@code true} if the segment between two points goes through the shape entities bump
+     * into of a block}: a fluid, a plant or any block without such a shape lets it through, and so
+     * does a block of a chunk that is not loaded
+     */
+    public static boolean hitsCollision(
+            final ServerWorld world,
+            final double fromX,
+            final double fromY,
+            final double fromZ,
+            final double toX,
+            final double toY,
+            final double toZ
+    ) {
+        final double dx = toX - fromX;
+        final double dy = toY - fromY;
+        final double dz = toZ - fromZ;
+        if (dx * dx + dy * dy + dz * dz < 1.0E-7) {
+            return false;
+        }
+        // The cells are walked along a segment stretched a hair past both ends, so that a point on
+        // the side of a block counts in both blocks.
+        final double startX = fromX - 1.0E-7 * dx;
+        final double startY = fromY - 1.0E-7 * dy;
+        final double startZ = fromZ - 1.0E-7 * dz;
+        final double walkX = dx * (1.0 + 2.0E-7);
+        final double walkY = dy * (1.0 + 2.0E-7);
+        final double walkZ = dz * (1.0 + 2.0E-7);
+        int cellX = (int) Math.floor(startX);
+        int cellY = (int) Math.floor(startY);
+        int cellZ = (int) Math.floor(startZ);
+        if (hitsCollisionIn(world, cellX, cellY, cellZ, fromX, fromY, fromZ, dx, dy, dz)) {
+            return true;
+        }
+        final int signX = (int) Math.signum(walkX);
+        final int signY = (int) Math.signum(walkY);
+        final int signZ = (int) Math.signum(walkZ);
+        final double deltaX = signX == 0 ? Double.MAX_VALUE : signX / walkX;
+        final double deltaY = signY == 0 ? Double.MAX_VALUE : signY / walkY;
+        final double deltaZ = signZ == 0 ? Double.MAX_VALUE : signZ / walkZ;
+        double nextX = deltaX * (signX > 0 ? 1.0 - fraction(startX) : fraction(startX));
+        double nextY = deltaY * (signY > 0 ? 1.0 - fraction(startY) : fraction(startY));
+        double nextZ = deltaZ * (signZ > 0 ? 1.0 - fraction(startZ) : fraction(startZ));
+        while (nextX <= 1.0 || nextY <= 1.0 || nextZ <= 1.0) {
+            if (nextX < nextY && nextX < nextZ) {
+                cellX += signX;
+                nextX += deltaX;
+            } else if (nextY < nextZ) {
+                cellY += signY;
+                nextY += deltaY;
+            } else {
+                cellZ += signZ;
+                nextZ += deltaZ;
+            }
+            if (hitsCollisionIn(world, cellX, cellY, cellZ, fromX, fromY, fromZ, dx, dy, dz)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * {@return {@code true} if the segment from {@code (fromX, fromY, fromZ)} along
+     * {@code (dx, dy, dz)} crosses a box of the collision shape of the block of a cell}
+     */
+    private static boolean hitsCollisionIn(final ServerWorld world, final int cellX, final int cellY, final int cellZ,
+                                           final double fromX, final double fromY, final double fromZ,
+                                           final double dx, final double dy, final double dz) {
+        final BlockState state = blockAt(world, cellX, cellY, cellZ);
+        if (state == null) {
+            return false;
+        }
+        final CollisionShape shape = BlockCollision.shape(state);
+        final double[] from = {fromX, fromY, fromZ};
+        final double[] along = {dx, dy, dz};
+        for (int box = 0; box < shape.boxCount(); box++) {
+            double enter = 0.0;
+            double exit = 1.0;
+            final double[] min = {cellX + shape.minX(box), cellY + shape.minY(box), cellZ + shape.minZ(box)};
+            final double[] max = {cellX + shape.maxX(box), cellY + shape.maxY(box), cellZ + shape.maxZ(box)};
+            for (int axis = 0; axis < 3 && enter <= exit; axis++) {
+                if (Math.abs(along[axis]) < 1.0E-12) {
+                    if (from[axis] < min[axis] || from[axis] > max[axis]) {
+                        exit = -1.0;
+                    }
+                    continue;
+                }
+                final double first = (min[axis] - from[axis]) / along[axis];
+                final double second = (max[axis] - from[axis]) / along[axis];
+                enter = Math.max(enter, Math.min(first, second));
+                exit = Math.min(exit, Math.max(first, second));
+            }
+            if (enter <= exit) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static double fraction(final double value) {
+        return value - Math.floor(value);
     }
 }

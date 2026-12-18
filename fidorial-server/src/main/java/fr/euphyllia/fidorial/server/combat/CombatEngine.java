@@ -1150,15 +1150,14 @@ public final class CombatEngine implements CombatService {
     }
 
     /**
-     * Adds a velocity to an entity, as an explosion or a smash attack throws it.
+     * Adds a velocity to an entity, as an explosion or a smash attack throws it: a player through
+     * their client, any other entity the server moves, unless it is gone or dead.
      */
-    public void addVelocity(final AbstractLivingEntity entity, final double x, final double y, final double z) {
-        if (entity instanceof final AbstractMovingMob mob) {
-            if (!mob.isRemoved() && !mob.isDead()) {
-                mob.setVelocity(mob.velocityX() + x, mob.velocityY() + y, mob.velocityZ() + z);
-            }
-        } else if (entity instanceof final ServerPlayer player) {
+    public void addVelocity(final AbstractEntity entity, final double x, final double y, final double z) {
+        if (entity instanceof final ServerPlayer player) {
             player.addImpulse(x, y, z);
+        } else if (!entity.isRemoved() && !(entity instanceof final AbstractLivingEntity living && living.isDead())) {
+            entity.setVelocity(entity.velocityX() + x, entity.velocityY() + y, entity.velocityZ() + z);
         }
     }
 

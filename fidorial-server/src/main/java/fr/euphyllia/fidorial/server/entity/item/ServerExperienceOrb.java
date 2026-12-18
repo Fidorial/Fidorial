@@ -164,6 +164,20 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
         this.age = Math.max(0, ticks);
     }
 
+    /**
+     * Takes damage, from fire, lava or an explosion: the orb vanishes once its health is gone.
+     *
+     * @return {@code true} if it vanished
+     */
+    public boolean hurt(final float damage) {
+        health = (int) (health - damage);
+        if (health <= 0) {
+            discard();
+            return true;
+        }
+        return false;
+    }
+
     public int health() {
         return health;
     }
@@ -262,12 +276,8 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
         }
 
         final boolean inLava = BlockTypeKeys.LAVA.equals(inside.name());
-        if (inLava || BlockView.isTagged(BlockTypeTagKeys.FIRE, inside)) {
-            health -= inLava ? LAVA_DAMAGE : FIRE_DAMAGE;
-            if (health <= 0) {
-                discard();
-                return;
-            }
+        if ((inLava || BlockView.isTagged(BlockTypeTagKeys.FIRE, inside)) && hurt(inLava ? LAVA_DAMAGE : FIRE_DAMAGE)) {
+            return;
         }
 
         final boolean colliding = collides(world, before.x(), before.y(), before.z());

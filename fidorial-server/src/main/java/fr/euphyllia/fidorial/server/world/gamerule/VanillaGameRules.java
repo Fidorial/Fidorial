@@ -51,6 +51,7 @@ public final class VanillaGameRules {
                 ofBoolean(GameRuleKeys.KEEP_INVENTORY, false, true),
                 ofBoolean(GameRuleKeys.LAVA_SOURCE_CONVERSION, false, true),
                 ofInteger(GameRuleKeys.MAX_BLOCK_MODIFICATIONS, 32_768, 1, MAX, true),
+                ofBoolean(GameRuleKeys.MOB_EXPLOSION_DROP_DECAY, true, true),
                 ofBoolean(GameRuleKeys.MOB_GRIEFING, true, true),
                 ofBoolean(GameRuleKeys.NATURAL_HEALTH_REGENERATION, true, true),
                 ofInteger(GameRuleKeys.PLAYERS_NETHER_PORTAL_CREATIVE_DELAY, 0, 0, MAX, true),
@@ -79,7 +80,6 @@ public final class VanillaGameRules {
                 ofInteger(GameRuleKeys.MAX_MINECART_SPEED, 8, 1, 1_000, false), // no minecarts (experimental)
                 ofInteger(GameRuleKeys.MAX_SNOW_ACCUMULATION_HEIGHT, 1, 0, 8, false), // no snowfall
                 ofBoolean(GameRuleKeys.MOB_DROPS, true, false), // no mob loot tables yet
-                ofBoolean(GameRuleKeys.MOB_EXPLOSION_DROP_DECAY, true, false), // no mob loot tables yet
                 ofBoolean(GameRuleKeys.PLAYER_MOVEMENT_CHECK, true, false), // no movement checks
                 ofInteger(GameRuleKeys.PLAYERS_SLEEPING_PERCENTAGE, 100, 0, MAX, false), // no beds
                 ofBoolean(GameRuleKeys.PROJECTILES_CAN_BREAK_BLOCKS, true, false), // no projectiles
