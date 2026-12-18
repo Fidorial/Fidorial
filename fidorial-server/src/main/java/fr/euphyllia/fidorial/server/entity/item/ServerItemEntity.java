@@ -311,6 +311,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     /**
      * Lets the bubble columns this item goes through push it, once it moved.
      */
+    @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     private void riseWithBubbles(final ServerWorld world) {
         final Location at = location();
         velocityY = BubbleColumnBlock.push(world, at.x() - HALF_WIDTH, at.y(), at.z() - HALF_WIDTH,
@@ -578,6 +579,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     /**
      * Moves as much of {@code from} as fits into this stack, and removes {@code from} once empty.
      */
+    @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     private void absorb(final ServerItemEntity from) {
         final ItemStack into = item;
         final ItemStack taken = from.item;

@@ -169,6 +169,7 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
      *
      * @return {@code true} if it vanished
      */
+    @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     public boolean hurt(final float damage) {
         health = (int) (health - damage);
         if (health <= 0) {
