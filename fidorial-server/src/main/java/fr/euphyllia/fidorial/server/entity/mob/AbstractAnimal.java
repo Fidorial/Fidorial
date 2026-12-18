@@ -45,7 +45,8 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
     private static final float GRASS_WALK_VALUE = 10.0f;
 
     private int inLove;
-    private @Nullable UUID loveCause;
+    // read by saving while the animal ticks
+    private volatile @Nullable UUID loveCause;
 
     protected AbstractAnimal(final int entityId, final UUID uuid, final EntityType type,
                              final Location location, final float maxHealth, final boolean baby) {
@@ -257,8 +258,9 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
     public void saveAdditional(final CompoundBinaryTag.Builder tag) {
         super.saveAdditional(tag);
         tag.putInt("InLove", inLove);
-        if (loveCause != null) {
-            tag.putIntArray("LoveCause", AnvilEntitySerializer.uuidToInts(loveCause));
+        final UUID cause = loveCause;
+        if (cause != null) {
+            tag.putIntArray("LoveCause", AnvilEntitySerializer.uuidToInts(cause));
         }
     }
 

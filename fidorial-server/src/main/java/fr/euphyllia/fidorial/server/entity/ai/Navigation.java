@@ -357,10 +357,13 @@ public class Navigation implements Navigator {
 
     @Override
     public @Nullable Position currentWaypoint() {
-        if (path == null || waypointIndex >= path.waypoints().size()) {
+        // plugins read it from any thread, while the mob may stop or take another path
+        final Path current = path;
+        final int index = waypointIndex;
+        if (current == null || index >= current.waypoints().size()) {
             return null;
         }
-        return path.waypoints().get(waypointIndex);
+        return current.waypoints().get(index);
     }
 
     /**
