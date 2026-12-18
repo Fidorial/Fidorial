@@ -248,8 +248,7 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
             }
         }
         final Container contents = ChestBlocks.contents(world, halves);
-        serverPlayer.openMenu(new ChestMenu(serverPlayer, serverPlayer.allocateWindowId(), world, position, this,
-                halves, contents, ChestBlocks.title(contents)));
+        serverPlayer.openMenu(ChestMenu.of(serverPlayer, world, position, this, halves, contents));
         return true;
     }
 

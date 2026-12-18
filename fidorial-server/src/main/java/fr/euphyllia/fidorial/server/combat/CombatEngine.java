@@ -48,6 +48,7 @@ import fr.fidorial.entity.player.Player;
 import fr.fidorial.event.entity.EntityBlockAttackEvent;
 import fr.fidorial.event.entity.EntityDamageEvent;
 import fr.fidorial.event.player.PlayerAttackEntityEvent;
+import fr.fidorial.event.player.PlayerCloseInventoryEvent;
 import fr.fidorial.event.player.PlayerDeathEvent;
 import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.inventory.PlayerInventory;
@@ -1274,7 +1275,7 @@ public final class CombatEngine implements CombatService {
      */
     private void dropInventory(final ServerPlayer player) {
         if (player.containerMenu() != player.inventoryMenu()) {
-            player.closeContainer();
+            player.closeContainer(PlayerCloseInventoryEvent.Reason.DEATH);
         }
         final InventoryMenu menu = player.inventoryMenu();
         final List<ItemStack> lost = new ArrayList<>();

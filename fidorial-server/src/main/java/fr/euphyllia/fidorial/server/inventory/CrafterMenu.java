@@ -207,6 +207,11 @@ public final class CrafterMenu extends ContainerMenu {
         }
 
         @Override
+        public @Nullable Container inventory() {
+            return null;
+        }
+
+        @Override
         public void set(final ItemStack stack) {
             // The crafter crafts on a redstone pulse only.
         }

@@ -147,7 +147,7 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
         if (!(player instanceof final ServerPlayer serverPlayer) || !(player.world() instanceof final ServerWorld world)) {
             return false;
         }
-        serverPlayer.openMenu(DispenserMenu.of(serverPlayer, world, position, this));
+        serverPlayer.openMenu(DispenserMenu.of(serverPlayer, inventory(world, position)));
         return true;
     }
 

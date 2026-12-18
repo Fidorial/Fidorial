@@ -60,6 +60,20 @@ public final class ChestMenu extends ContainerMenu {
     }
 
     /**
+     * {@return the window of a chest, or of the large chest it is half of, under its usual title}
+     *
+     * @param position where the chest used is
+     * @param block    the chest used
+     * @param halves   the chest alone, or both halves of its large chest, the first one first
+     * @param contents what the window shows, the slots of the halves in that order
+     */
+    public static ChestMenu of(final ServerPlayer player, final ServerWorld world, final BlockPosition position,
+                               final ChestBlock block, final List<BlockPosition> halves, final Container contents) {
+        return new ChestMenu(player, player.allocateWindowId(), world, position, block, halves, contents,
+                ChestBlocks.title(contents));
+    }
+
+    /**
      * {@return the chest alone, or both halves of the large chest, the first one first}
      */
     public List<BlockPosition> halves() {
@@ -93,10 +107,13 @@ public final class ChestMenu extends ContainerMenu {
 
     /**
      * Valid while each half is still a chest of the family of the one used, a copper chest taking
-     * another oxidation included, and within reach.
+     * another oxidation included, and within reach; opened from afar, while both are there.
      */
     @Override
     public boolean stillValid() {
+        if (openedFromAfar()) {
+            return super.stillValid();
+        }
         if (player.world() != world) {
             return false;
         }

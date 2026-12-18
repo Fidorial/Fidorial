@@ -1,13 +1,19 @@
 package fr.euphyllia.fidorial.server.inventory;
 
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.events.player.PlayerClickInventoryEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerDragInventoryEventImpl;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundContainerSetContentPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundContainerSetDataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundContainerSetSlotPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundContainerClickPacket;
 import fr.fidorial.entity.GameMode;
+import fr.fidorial.event.player.PlayerClickInventoryEvent;
+import fr.fidorial.event.player.PlayerDragInventoryEvent;
+import fr.fidorial.inventory.ClickType;
 import fr.fidorial.inventory.Container;
+import fr.fidorial.inventory.DragType;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
@@ -20,8 +26,11 @@ import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public abstract class ContainerMenu {
@@ -48,6 +57,8 @@ public abstract class ContainerMenu {
     private final int windowId;
     private final @Nullable BlockPosition blockPosition;
     private final @Nullable TypedKey<BlockType> blockType;
+    private boolean fromAfar;
+    private @Nullable Component customTitle;
 
     private final Set<Integer> dragSlots = new LinkedHashSet<>();
     private @Nullable List<Slot> slots;
@@ -74,10 +85,11 @@ public abstract class ContainerMenu {
      * A window opened on a block, in the player's world, like vanilla's
      * {@code ContainerLevelAccess}.
      *
-     * @param blockPosition where the block is
+     * @param blockPosition where the block is, {@code null} for a window of the same kind a plugin
+     *                      opens on no block
      * @param blockType     the block the window needs there to stay open
      */
-    protected ContainerMenu(final ServerPlayer player, final int windowId, final BlockPosition blockPosition,
+    protected ContainerMenu(final ServerPlayer player, final int windowId, final @Nullable BlockPosition blockPosition,
                             final TypedKey<BlockType> blockType) {
         this.player = player;
         this.windowId = windowId;
@@ -134,10 +146,38 @@ public abstract class ContainerMenu {
     public abstract Component title();
 
     /**
+     * {@return the title the client shows: the one a plugin opened the window with, or its own
+     * {@linkplain #title() title}}
+     */
+    public final Component windowTitle() {
+        return customTitle == null ? title() : customTitle;
+    }
+
+    /**
      * {@return what the window shows above the player inventory, such as a crafting grid or the
      * player's ender chest}
      */
     public abstract Container container();
+
+    /**
+     * Opens the window for a plugin, wherever the player is: it then stays open as long as the
+     * block entities it shows are there, without the player having to stay near the block.
+     *
+     * @param title the title to show, {@code null} to keep its own
+     * @return this window
+     */
+    final ContainerMenu fromAfar(final @Nullable Component title) {
+        this.fromAfar = true;
+        this.customTitle = title;
+        return this;
+    }
+
+    /**
+     * {@return whether a plugin opened the window from afar}
+     */
+    protected final boolean openedFromAfar() {
+        return fromAfar;
+    }
 
     /**
      * {@return the block this window was opened on, in the player's world; {@code null} when it
@@ -150,9 +190,13 @@ public abstract class ContainerMenu {
     /**
      * Whether the player may keep the window open, checked every tick and before each click, as
      * vanilla's {@code stillValid}: the window closes as soon as it answers {@code false}. A window
-     * opened on a block is valid while the block is still there and the player within reach of it.
+     * opened on a block is valid while the block is still there and the player within reach of it;
+     * opened {@linkplain #fromAfar from afar}, while its block entities are there.
      */
     public boolean stillValid() {
+        if (fromAfar) {
+            return BlockEntityInventory.present(container());
+        }
         if (blockPosition == null || blockType == null) {
             return true;
         }
@@ -308,12 +352,126 @@ public abstract class ContainerMenu {
     }
 
     public final void click(final ServerboundContainerClickPacket packet) {
+        if (dragging && packet.mode() != ServerboundContainerClickPacket.MODE_QUICK_CRAFT) {
+            // Another click in the middle of a drag only ends it.
+            resetDrag();
+            return;
+        }
+        if (isButtonClick(packet.mode()) && packet.button() != 0 && packet.button() != 1) {
+            // A click with another button than the left or the right one does nothing.
+            return;
+        }
+        if (!allowedByListeners(packet)) {
+            resetDrag();
+            return;
+        }
         final Container container = container();
         BlockEntityInventory.atomically(List.of(container), () -> {
             if (BlockEntityInventory.present(container)) {
                 clickNow(packet);
             }
         });
+    }
+
+    /**
+     * Asks the listeners whether a click may go on: a {@link PlayerClickInventoryEvent} for a click
+     * on a slot, or outside the window with a button, a {@link PlayerDragInventoryEvent} for the end
+     * of a drag. Before the locks of the block entities are taken, listeners being the code of
+     * plugins.
+     *
+     * @return {@code false} when a listener cancelled the click, or closed the window the player has
+     * open or opened another
+     */
+    private boolean allowedByListeners(final ServerboundContainerClickPacket packet) {
+        if (packet.mode() == ServerboundContainerClickPacket.MODE_QUICK_CRAFT) {
+            return dragAllowedByListeners(packet.button());
+        }
+        final ClickType click = clickType(packet.mode(), packet.button());
+        final int raw = packet.slot();
+        final boolean outside = raw == ServerboundContainerClickPacket.SLOT_OUTSIDE && isButtonClick(packet.mode());
+        if (click == null || (!outside && !isValidSlot(raw))) {
+            return true;
+        }
+        return clickAllowedByListeners(raw, click, click == ClickType.NUMBER_KEY ? packet.button() : -1);
+    }
+
+    /**
+     * @param raw the window slot clicked, or {@link ServerboundContainerClickPacket#SLOT_OUTSIDE}
+     */
+    private boolean clickAllowedByListeners(final int raw, final ClickType click, final int hotbarButton) {
+        final Slot slot = raw == ServerboundContainerClickPacket.SLOT_OUTSIDE ? null : slot(raw);
+        final Container clicked = slot == null ? null : slot.inventory();
+        final ContainerMenu open = player.containerMenu();
+        final PlayerClickInventoryEvent event = player.connection().server().events().post(
+                new PlayerClickInventoryEventImpl(player, container(), raw, clicked,
+                        clicked == null ? -1 : slot.inventorySlot(), click, hotbarButton,
+                        slot == null ? ItemStack.EMPTY : slot.get(), carried));
+        return !event.isCancelled() && player.containerMenu() == open;
+    }
+
+    /**
+     * The end of a drag that goes on to move something: over one slot, a click there; over more,
+     * a {@link PlayerDragInventoryEvent} describing what each slot is about to hold.
+     */
+    private boolean dragAllowedByListeners(final int button) {
+        if ((button & 3) != DRAG_END || !dragging || (button >> 2 & 3) != dragType
+                || carried.isEmpty() || dragSlots.isEmpty()) {
+            return true;
+        }
+        if (dragSlots.size() == 1) {
+            return dragType == DRAG_CLONE
+                    || clickAllowedByListeners(dragSlots.iterator().next(),
+                    dragType == DRAG_SPLIT ? ClickType.LEFT : ClickType.RIGHT, -1);
+        }
+        final DragPlan plan = planDrag();
+        if (plan.slots().isEmpty()) {
+            return true;
+        }
+        final Container container = container();
+        final Set<Integer> inventorySlots = new HashSet<>();
+        for (final int index : plan.slots().keySet()) {
+            final Slot slot = slot(index);
+            if (slot.inventory() == container) {
+                inventorySlots.add(slot.inventorySlot());
+            }
+        }
+        final DragType type = switch (dragType) {
+            case DRAG_SPLIT -> DragType.EVEN;
+            case DRAG_ONE_EACH -> DragType.SINGLE;
+            default -> DragType.CLONE;
+        };
+        final ContainerMenu open = player.containerMenu();
+        final PlayerDragInventoryEvent event = player.connection().server().events().post(
+                new PlayerDragInventoryEventImpl(player, container, type, plan.slots(), inventorySlots, carried,
+                        plan.cursor()));
+        return !event.isCancelled() && player.containerMenu() == open;
+    }
+
+    /**
+     * {@return whether the mode is a click of the left or the right button, with shift or not}
+     */
+    private static boolean isButtonClick(final int mode) {
+        return mode == ServerboundContainerClickPacket.MODE_PICKUP || mode == ServerboundContainerClickPacket.MODE_QUICK_MOVE;
+    }
+
+    /**
+     * {@return how the client clicked, {@code null} for a drag or a click it does not know}
+     */
+    private static @Nullable ClickType clickType(final int mode, final int button) {
+        return switch (mode) {
+            case ServerboundContainerClickPacket.MODE_PICKUP -> button == 0 ? ClickType.LEFT : ClickType.RIGHT;
+            case ServerboundContainerClickPacket.MODE_QUICK_MOVE -> button == 0 ? ClickType.SHIFT_LEFT : ClickType.SHIFT_RIGHT;
+            case ServerboundContainerClickPacket.MODE_SWAP -> {
+                if (button >= 0 && button < HOTBAR_COUNT) {
+                    yield ClickType.NUMBER_KEY;
+                }
+                yield button == SWAP_OFFHAND_BUTTON ? ClickType.SWAP_OFFHAND : null;
+            }
+            case ServerboundContainerClickPacket.MODE_CLONE -> ClickType.MIDDLE;
+            case ServerboundContainerClickPacket.MODE_THROW -> button == 0 ? ClickType.DROP : ClickType.CONTROL_DROP;
+            case ServerboundContainerClickPacket.MODE_PICKUP_ALL -> ClickType.DOUBLE_CLICK;
+            default -> null;
+        };
     }
 
     private void clickNow(final ServerboundContainerClickPacket packet) {
@@ -328,7 +486,10 @@ public abstract class ContainerMenu {
             switch (packet.mode()) {
                 case ServerboundContainerClickPacket.MODE_PICKUP -> pickup(slot, button);
                 case ServerboundContainerClickPacket.MODE_QUICK_MOVE -> {
-                    if (isValidSlot(slot)) {
+                    if (slot == ServerboundContainerClickPacket.SLOT_OUTSIDE) {
+                        // Shift does not change a click outside the window.
+                        dropCarried(button == 0);
+                    } else if (isValidSlot(slot)) {
                         quickMove(slot);
                     }
                 }
@@ -456,7 +617,7 @@ public abstract class ContainerMenu {
         if (inSlot.isEmpty() || !slot.mayPickup()) {
             return;
         }
-        final int count = button == 1 ? inSlot.count() : 1;
+        final int count = button == 0 ? 1 : inSlot.count();
         slot.set(remainderOrEmpty(inSlot, inSlot.count() - count));
         dropForPlayer(inSlot.withCount(count));
     }
@@ -513,21 +674,41 @@ public abstract class ContainerMenu {
             }
             return;
         }
+        final DragPlan plan = planDrag();
+        plan.slots().forEach((index, stack) -> slot(index).set(stack));
+        carried = plan.cursor();
+    }
+
+    /**
+     * What a drag over more than one slot leaves in each of them, by window slot, and on the
+     * cursor, the slots untouched.
+     *
+     * <p>Each slot is checked again: another player may have filled it since the drag went over
+     * it, and it is then left as it is.</p>
+     */
+    private DragPlan planDrag() {
         final int perSlot = switch (dragType) {
             case DRAG_SPLIT -> carried.count() / dragSlots.size();
             case DRAG_ONE_EACH -> 1;
             default -> maxStackSize(carried);
         };
+        final Map<Integer, ItemStack> slots = new LinkedHashMap<>();
+        if (dragType != DRAG_CLONE && carried.count() < dragSlots.size()) {
+            return new DragPlan(slots, carried);
+        }
         int remaining = carried.count();
         for (final int index : dragSlots) {
             final Slot slot = slot(index);
             final ItemStack inSlot = slot.get();
+            if (!slot.mayPlace(carried) || (!inSlot.isEmpty() && !inSlot.isSimilar(carried))) {
+                continue;
+            }
             final int current = inSlot.isEmpty() ? 0 : inSlot.count();
             final int count = Math.min(perSlot + current, slot.maxStackSize(carried));
-            slot.set(carried.withCount(count));
+            slots.put(index, carried.withCount(count));
             remaining -= count - current;
         }
-        carried = remainderOrEmpty(carried, remaining);
+        return new DragPlan(slots, remainderOrEmpty(carried, remaining));
     }
 
     private void resetDrag() {
@@ -734,6 +915,13 @@ public abstract class ContainerMenu {
     }
 
     /**
+     * @param slots  what each slot is about to hold, by window slot, in the order of the drag
+     * @param cursor what is about to stay on the cursor
+     */
+    private record DragPlan(Map<Integer, ItemStack> slots, ItemStack cursor) {
+    }
+
+    /**
      * One slot of a window, backed by one slot of a container.
      */
     protected static class Slot {
@@ -748,6 +936,21 @@ public abstract class ContainerMenu {
 
         public ItemStack get() {
             return container.get(index);
+        }
+
+        /**
+         * {@return the container whose slot this one shows, {@code null} for a slot that holds
+         * nothing of its own, such as the result of a crafting grid}
+         */
+        public @Nullable Container inventory() {
+            return container;
+        }
+
+        /**
+         * {@return the slot this one shows in its {@linkplain #inventory() container}}
+         */
+        public final int inventorySlot() {
+            return index;
         }
 
         public void set(final ItemStack stack) {

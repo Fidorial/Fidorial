@@ -35,18 +35,18 @@ import java.util.concurrent.atomic.AtomicReference;
 @SuppressWarnings("unused")
 public final class BlockMenuTests {
 
-    private static ServerPlayer player(final ScenarioTestHelper helper, final String name) {
+    static ServerPlayer player(final ScenarioTestHelper helper, final String name) {
         return (ServerPlayer) helper.summonPlayer(name, Location.of(helper.world(), 0.5, 65, 0.5, 0f, 0f), GameMode.SURVIVAL);
     }
 
-    private static int stateId(final TypedKey<BlockType> block) {
+    static int stateId(final TypedKey<BlockType> block) {
         return FidorialServer.getInstance().registries().blockStates().networkId(BlockState.defaultOf(block));
     }
 
     /**
      * Uses the block the way a right click does: through its behaviour.
      */
-    private static boolean use(final ServerPlayer player, final BlockPosition position) {
+    static boolean use(final ServerPlayer player, final BlockPosition position) {
         final FidorialServer server = FidorialServer.getInstance();
         final BlockData data = server.registries().blocks().fromNetworkId(player.world().blockStateId(position));
         if (data == null) {

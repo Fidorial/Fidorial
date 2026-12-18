@@ -1,15 +1,25 @@
 package fr.fidorial.entity.player;
 
+import fr.fidorial.Server;
 import fr.fidorial.command.CommandSender;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.LivingEntity;
 import fr.fidorial.entity.RespawnPoint;
 import fr.fidorial.entity.player.profile.PlayerProfile;
+import fr.fidorial.event.player.PlayerCloseInventoryEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
 import fr.fidorial.event.player.PlayerLoginAttemptEvent;
+import fr.fidorial.event.player.PlayerOpenInventoryEvent;
 import fr.fidorial.event.player.PlayerQuitEvent;
+import fr.fidorial.inventory.BarrelInventory;
+import fr.fidorial.inventory.ChestInventory;
+import fr.fidorial.inventory.Container;
+import fr.fidorial.inventory.CustomInventory;
+import fr.fidorial.inventory.DispenserInventory;
+import fr.fidorial.inventory.DoubleChestInventory;
 import fr.fidorial.inventory.EnderChestInventory;
+import fr.fidorial.inventory.HopperInventory;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
@@ -610,6 +620,70 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
      * @since 0.1.0
      */
     void updateInventory();
+
+    /**
+     * Closes the window this player has open on top of their inventory, firing a
+     * {@link PlayerCloseInventoryEvent} for the reason {@link PlayerCloseInventoryEvent.Reason#PLUGIN
+     * PLUGIN}, or else their inventory screen; what the cursor holds goes back into their
+     * inventory.
+     *
+     * <p>Must be called on the thread of the player.</p>
+     *
+     * @since 0.1.0
+     */
+    void closeInventory();
+
+    /**
+     * Opens {@code inventory} for this player under its usual title, over whatever window they had
+     * open, unless a {@link PlayerOpenInventoryEvent} listener cancels it.
+     *
+     * <p>Must be called on the thread of the player.</p>
+     *
+     * @param inventory the inventory to show
+     * @return {@code true} when the window opened
+     * @throws IllegalArgumentException if no window shows such an inventory
+     * @see #openInventory(Container, Component)
+     * @since 0.1.0
+     */
+    boolean openInventory(Container inventory);
+
+    /**
+     * Opens {@code inventory} for this player under {@code title}, over whatever window they had
+     * open, unless a {@link PlayerOpenInventoryEvent} listener cancels it. The window depends on
+     * the inventory:
+     *
+     * <ul>
+     *     <li>a {@link CustomInventory}, from {@link Server#createInventory(int, Component)}: its
+     *     rows;</li>
+     *     <li>the {@link EnderChestInventory} of a player, this one or another: the rows its player
+     *     sees, the default rows of the server when they are not online; the window closes as its
+     *     player leaves;</li>
+     *     <li>a {@link ChestInventory}, a {@link DoubleChestInventory}, a {@link BarrelInventory}, a
+     *     {@link HopperInventory} or a {@link DispenserInventory}: the window of its block, opened
+     *     from afar. It stays open wherever this player goes, until the block is gone or its chunk
+     *     unloaded.</li>
+     * </ul>
+     *
+     * <p>Must be called on the thread of the player.</p>
+     *
+     * @param inventory the inventory to show
+     * @param title     the title of the window
+     * @return {@code true} when the window opened
+     * @throws IllegalArgumentException if no window shows such an inventory, such as a
+     *                                  {@link PlayerInventory}, or the block it belongs to is gone or
+     *                                  its chunk not loaded
+     * @since 0.1.0
+     */
+    boolean openInventory(Container inventory, Component title);
+
+    /**
+     * {@return what the window this player has open shows above their inventory, such as a
+     * {@link CustomInventory} or the slots of a chest; empty when they have no window open but
+     * their own inventory}
+     *
+     * @since 0.1.0
+     */
+    Optional<Container> openedInventory();
 
     /**
      * {@return the active post effects, in order}

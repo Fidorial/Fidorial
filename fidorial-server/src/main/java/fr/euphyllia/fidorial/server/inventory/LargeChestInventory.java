@@ -66,4 +66,16 @@ public record LargeChestInventory(ChestInventory first, ChestInventory second) i
         System.arraycopy(second.contents(), 0, contents, ChestInventory.SIZE, ChestInventory.SIZE);
         return contents;
     }
+
+    /**
+     * Replaces every slot of both chests, once {@code contents} is known to be there.
+     *
+     * @throws IllegalArgumentException if {@code contents} is {@code null}, the slots left as they
+     *                                  are
+     */
+    @Override
+    public void setContents(final @Nullable ItemStack[] contents) {
+        Preconditions.checkArgument(contents != null, "The new contents must not be null, but an empty array");
+        DoubleChestInventory.super.setContents(contents);
+    }
 }

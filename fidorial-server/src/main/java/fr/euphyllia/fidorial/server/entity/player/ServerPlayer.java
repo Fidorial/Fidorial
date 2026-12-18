@@ -9,10 +9,12 @@ import fr.euphyllia.fidorial.server.debug.DebugSubscriptionState;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
+import fr.euphyllia.fidorial.server.events.player.PlayerCloseInventoryEventImpl;
 import fr.euphyllia.fidorial.server.events.player.PlayerOpenInventoryEventImpl;
 import fr.euphyllia.fidorial.server.inventory.ContainerMenu;
 import fr.euphyllia.fidorial.server.inventory.EnderChestRows;
 import fr.euphyllia.fidorial.server.inventory.InventoryMenu;
+import fr.euphyllia.fidorial.server.inventory.InventoryWindows;
 import fr.euphyllia.fidorial.server.item.enchantment.EquipmentEnchantments;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.messaging.PluginChannelRegistry;
@@ -55,6 +57,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.network.serialization.util.nbt.ComponentResolver;
 import fr.euphyllia.fidorial.server.util.annotations.NeedsToBeRevisited;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockStepping;
 import fr.euphyllia.fidorial.server.world.border.ServerWorldBorder;
@@ -68,9 +71,11 @@ import fr.fidorial.entity.player.Player;
 import fr.fidorial.entity.player.PlayerAbilities;
 import fr.fidorial.entity.player.PlayerInput;
 import fr.fidorial.entity.player.profile.PlayerProfile;
+import fr.fidorial.event.player.PlayerCloseInventoryEvent;
 import fr.fidorial.event.player.PlayerOpenInventoryEvent;
 import fr.fidorial.event.player.PlayerPostEffectsModifyEvent;
 import fr.fidorial.event.player.PlayerRespawnEvent;
+import fr.fidorial.inventory.Container;
 import fr.fidorial.inventory.EnderChestInventory;
 import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.inventory.PlayerInventory;
@@ -239,6 +244,10 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private final AtomicReference<PlayerAbilities> abilities;
     private final InventoryMenu inventoryMenu;
     private volatile ContainerMenu containerMenu;
+    /**
+     * Whether the window closed as the player is leaving: no window opens for them any more.
+     */
+    private volatile boolean leaving;
     private volatile @Nullable RespawnPoint respawnPoint;
     /**
      * The border a plugin shows this player in place of the one of their world.
@@ -426,19 +435,27 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
      * {@link PlayerOpenInventoryEvent} listener cancels it. Any previously open window is cleanly
      * closed beforehand.
      *
-     * @return {@code true} when the window opened
+     * @return {@code true} when the window opened, {@code false} when a listener cancelled it or,
+     * closing the previous window, opened another one instead, or when the player is leaving
      */
     public boolean openMenu(final ContainerMenu menu) {
+        if (leaving) {
+            return false;
+        }
         final PlayerOpenInventoryEvent event = connection.server().events().post(new PlayerOpenInventoryEventImpl(
-                this, menu.menuType(), menu.title(), menu.blockPosition(), menu.container()));
+                this, menu.menuType(), menu.windowTitle(), menu.blockPosition(), menu.container()));
         if (event.isCancelled()) {
             return false;
         }
         if (containerMenu != inventoryMenu) {
-            closeContainer();
+            closeContainer(PlayerCloseInventoryEvent.Reason.OPEN_NEW);
+            if (containerMenu != inventoryMenu) {
+                // A listener of the close event opened a window of its own: it stays.
+                return false;
+            }
         }
         this.containerMenu = menu;
-        connection.send(new ClientboundOpenScreenPacket(menu.windowId(), menu.menuType(), menu.title()));
+        connection.send(new ClientboundOpenScreenPacket(menu.windowId(), menu.menuType(), menu.windowTitle()));
         menu.sendAllDataToRemote();
         menu.onOpened();
         emitContainerEvent(GameEventKeys.CONTAINER_OPEN, menu);
@@ -453,7 +470,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         final ContainerMenu menu = containerMenu;
         menu.broadcastChanges();
         if (!menu.stillValid()) {
-            closeContainer();
+            closeContainer(PlayerCloseInventoryEvent.Reason.CANNOT_USE);
         }
     }
 
@@ -473,21 +490,48 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     }
 
     /**
-     * Closes the current window from the server side: tells the client, then
-     * {@linkplain #doCloseContainer() closes it}.
+     * Closes the current window from the server side, for a plugin.
+     *
+     * @see #closeContainer(PlayerCloseInventoryEvent.Reason)
      */
     public void closeContainer() {
+        closeContainer(PlayerCloseInventoryEvent.Reason.PLUGIN);
+    }
+
+    /**
+     * Closes the current window from the server side: tells the client, then
+     * {@linkplain #doCloseContainer(PlayerCloseInventoryEvent.Reason) closes it}.
+     *
+     * @param reason why the window closes, for the {@link PlayerCloseInventoryEvent}
+     */
+    public void closeContainer(final PlayerCloseInventoryEvent.Reason reason) {
         connection.send(new ClientboundContainerClosePacket(containerMenu.windowId()));
-        doCloseContainer();
+        doCloseContainer(reason);
+    }
+
+    /**
+     * Closes the current window as the client closing it does.
+     *
+     * @see #doCloseContainer(PlayerCloseInventoryEvent.Reason)
+     */
+    public void doCloseContainer() {
+        doCloseContainer(PlayerCloseInventoryEvent.Reason.PLAYER);
     }
 
     /**
      * Vanilla's {@code doCloseContainer}, also what the client closing its window does: the window
      * is {@linkplain ContainerMenu#removed() removed}, then the inventory takes over what the client
-     * knows of the slots both show and becomes the current window again. Closing the inventory
-     * itself gives back its cursor and its 2x2 grid.
+     * knows of the slots both show and becomes the current window again, before a
+     * {@link PlayerCloseInventoryEvent} tells why. Closing the inventory itself gives back its
+     * cursor and its 2x2 grid, and fires nothing. Once closed for a player leaving, no window opens
+     * for them any more.
+     *
+     * @param reason why the window closes
      */
-    public void doCloseContainer() {
+    public void doCloseContainer(final PlayerCloseInventoryEvent.Reason reason) {
+        if (reason == PlayerCloseInventoryEvent.Reason.DISCONNECT) {
+            leaving = true;
+        }
         final ContainerMenu menu = containerMenu;
         menu.removed();
         if (menu == inventoryMenu) {
@@ -496,6 +540,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         inventoryMenu.transferState(menu);
         containerMenu = inventoryMenu;
         emitContainerEvent(GameEventKeys.CONTAINER_CLOSE, menu);
+        connection.server().events().post(new PlayerCloseInventoryEventImpl(
+                this, menu.menuType(), menu.windowTitle(), menu.blockPosition(), menu.container(), reason));
     }
 
     private void emitContainerEvent(final TypedKey<GameEvent> event, final ContainerMenu menu) {
@@ -1094,7 +1140,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
      */
     public void resendAfterRespawn() {
         if (containerMenu != inventoryMenu) {
-            doCloseContainer();
+            doCloseContainer(PlayerCloseInventoryEvent.Reason.CHANGE_WORLD);
         }
         inventoryMenu.sendAllDataToRemote();
         connection.send(new ClientboundSetHeldSlotPacket(selectedSlot));
@@ -1705,6 +1751,40 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     @Override
     public void updateInventory() {
         containerMenu.sendAllDataToRemote();
+    }
+
+    @Override
+    public void closeInventory() {
+        ThreadContexts.checkOwnedByCurrentThread(this,
+                "closing the window of a player, whose windows and inventory only the thread owning them may change");
+        closeContainer(PlayerCloseInventoryEvent.Reason.PLUGIN);
+    }
+
+    @Override
+    public boolean openInventory(final Container inventory) {
+        return openInventoryWindow(inventory, null);
+    }
+
+    @Override
+    public boolean openInventory(final Container inventory, final Component title) {
+        Preconditions.checkArgument(title != null, "The title of the window must not be null");
+        return openInventoryWindow(inventory, title);
+    }
+
+    /**
+     * @param title the title of the window, {@code null} for the usual one
+     */
+    private boolean openInventoryWindow(final Container inventory, final @Nullable Component title) {
+        Preconditions.checkArgument(inventory != null, "The inventory to open must not be null");
+        ThreadContexts.checkOwnedByCurrentThread(this,
+                "opening a window for a player, whose windows and inventory only the thread owning them may change");
+        return openMenu(InventoryWindows.of(this, inventory, title));
+    }
+
+    @Override
+    public Optional<Container> openedInventory() {
+        final ContainerMenu menu = containerMenu;
+        return menu == inventoryMenu ? Optional.empty() : Optional.of(menu.container());
     }
 
     @Override

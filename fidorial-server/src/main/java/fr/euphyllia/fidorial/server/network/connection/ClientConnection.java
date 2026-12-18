@@ -10,6 +10,7 @@ import fr.euphyllia.fidorial.server.chat.LastSeenMessages;
 import fr.euphyllia.fidorial.server.chat.SignedChatSession;
 import fr.euphyllia.fidorial.server.chat.SignedMessageChain;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.inventory.ServerEnderChestInventory;
 import fr.euphyllia.fidorial.server.network.PacketCodecs;
 import fr.euphyllia.fidorial.server.network.connection.listener.ConfigurationPacketHandler;
 import fr.euphyllia.fidorial.server.network.connection.listener.HandshakePacketHandler;
@@ -50,6 +51,7 @@ import fr.fidorial.entity.RespawnPoint;
 import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.connection.ConnectionCloseEvent;
+import fr.fidorial.event.player.PlayerCloseInventoryEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
 import fr.fidorial.event.player.PlayerRespawnEvent;
 import fr.fidorial.event.player.PlayerTeleportEvent;
@@ -707,9 +709,12 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
         this.player = null;
         if (disconnecting.containerMenu() != disconnecting.inventoryMenu()) {
-            disconnecting.doCloseContainer();
+            disconnecting.doCloseContainer(PlayerCloseInventoryEvent.Reason.DISCONNECT);
         }
         disconnecting.inventoryMenu().removed();
+        if (disconnecting.enderChest() instanceof final ServerEnderChestInventory enderChest) {
+            enderChest.retire();
+        }
         return CompletableFuture.runAsync(() -> {
             try {
                 server.players().inventoryStorage().save(disconnecting.uuid(), disconnecting.inventory());

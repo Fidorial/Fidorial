@@ -2,7 +2,6 @@ package fr.euphyllia.fidorial.server.inventory;
 
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
-import fr.euphyllia.fidorial.server.configuration.WorldConfiguration;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
@@ -65,13 +64,12 @@ public final class BarrelMenu extends ContainerMenu {
     }
 
     /**
-     * {@return the window of the barrel at {@code position}, showing the rows the configuration of its
-     * world gives, the rows beyond following that configuration}
+     * {@return the window of the barrel, showing its rows, the rows beyond following the
+     * configuration of its world}
      */
-    public static BarrelMenu of(final ServerPlayer player, final ServerWorld world, final BlockPosition position) {
-        final WorldConfiguration.Barrel config = world.configuration().blocks().barrel();
-        return new BarrelMenu(player, player.allocateWindowId(), world, position,
-                new BlockBarrelInventory(world, position, config.rows()), config.hiddenRows());
+    public static BarrelMenu of(final ServerPlayer player, final BlockBarrelInventory barrel) {
+        return new BarrelMenu(player, player.allocateWindowId(), barrel.world(), barrel.position(), barrel,
+                barrel.world().configuration().blocks().barrel().hiddenRows());
     }
 
     /**

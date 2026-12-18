@@ -39,10 +39,10 @@ public final class HopperMenu extends ContainerMenu {
     }
 
     /**
-     * {@return the window of the hopper at {@code position}}
+     * {@return the window of the hopper}
      */
-    public static HopperMenu of(final ServerPlayer player, final ServerWorld world, final BlockPosition position) {
-        return new HopperMenu(player, player.allocateWindowId(), world, position, HopperBlock.inventory(world, position));
+    public static HopperMenu of(final ServerPlayer player, final BlockHopperInventory hopper) {
+        return new HopperMenu(player, player.allocateWindowId(), hopper.world(), hopper.position(), hopper);
     }
 
     @Override
