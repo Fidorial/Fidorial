@@ -309,6 +309,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
 
     @Override
     public void heal(final float amount) {
+        ThreadContexts.checkEntityChange(this, "healing an entity");
         if (amount <= 0f || isDead()) {
             return;
         }

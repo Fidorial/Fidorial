@@ -201,6 +201,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
 
     @Override
     public void setCritical(final boolean critical) {
+        ThreadContexts.checkEntityChange(this, "making an arrow critical");
         this.critical = critical;
         if (!isRemoved()) {
             sendToTrackers(metadata());

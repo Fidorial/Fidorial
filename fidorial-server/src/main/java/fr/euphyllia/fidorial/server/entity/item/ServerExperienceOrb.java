@@ -15,6 +15,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundTakeItemEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.ExperienceOrb;
@@ -161,6 +162,7 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
 
     @Override
     public void setAge(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting the age of an experience orb");
         this.age = Math.max(0, ticks);
     }
 

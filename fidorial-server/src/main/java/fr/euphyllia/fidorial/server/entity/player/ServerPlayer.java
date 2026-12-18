@@ -745,8 +745,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void setFallDistance(final double fallDistance) {
-        ThreadContexts.checkEntityChange(this, "setting the fall distance of a player");
         Preconditions.checkArgument(Double.isFinite(fallDistance), "The fall distance of a player must be finite, got %s", fallDistance);
+        ThreadContexts.checkEntityChange(this, "setting the fall distance of a player");
         this.fallDistance = Math.max(0.0, fallDistance);
     }
 
@@ -1531,6 +1531,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void setGameMode(final GameMode gameMode) {
+        ThreadContexts.checkEntityChange(this, "changing the game mode of a player");
         if (gameMode == this.gameMode) {
             return;
         }

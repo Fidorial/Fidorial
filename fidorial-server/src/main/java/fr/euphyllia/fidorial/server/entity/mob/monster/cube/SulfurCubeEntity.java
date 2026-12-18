@@ -200,8 +200,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
 
     @Override
     public void setSwallowedItem(final ItemStack stack) {
-        ThreadContexts.checkEntityChange(this, "changing what a sulfur cube swallowed");
         Preconditions.checkArgument(stack != null, "the swallowed item cannot be null, use an empty stack to take it away");
+        ThreadContexts.checkEntityChange(this, "changing what a sulfur cube swallowed");
         final ItemStack kept = stack.isEmpty() ? ItemStack.EMPTY : stack.withCount(1);
         final ItemStack previous = swallowed;
         swallowed = kept;
