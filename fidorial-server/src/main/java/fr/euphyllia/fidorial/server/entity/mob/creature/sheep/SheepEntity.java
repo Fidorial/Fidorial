@@ -21,6 +21,7 @@ import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.entity.mob.creature.Sheep;
@@ -202,6 +203,7 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
 
     @Override
     public void setColor(final DyeColor color) {
+        ThreadContexts.checkEntityChange(this, "dyeing a sheep");
         this.color = color;
         sendToTrackers(woolMetadata());
     }
@@ -213,6 +215,7 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
 
     @Override
     public void setSheared(final boolean sheared) {
+        ThreadContexts.checkEntityChange(this, "shearing a sheep");
         this.sheared = sheared;
         sendToTrackers(woolMetadata());
     }

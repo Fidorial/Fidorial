@@ -180,6 +180,9 @@ public final class CombatEngine implements CombatService {
 
     @Override
     public boolean attack(final LivingEntity attacker, final Entity target) {
+        if (attacker instanceof final AbstractLivingEntity living) {
+            ThreadContexts.checkEntityChange(living, "attacking with an entity");
+        }
         if (attacker instanceof final ServerPlayer player) {
             return playerAttack(player, target);
         }
@@ -642,8 +645,7 @@ public final class CombatEngine implements CombatService {
         if (victim.isRemoved()) {
             return false;
         }
-        ThreadContexts.checkOwnedByCurrentThread(victim,
-                "hurting an entity, whose health and state only the thread owning it may change");
+        ThreadContexts.checkEntityChange(victim, "hurting an entity");
         if (victim instanceof final AbstractMob mob) {
             // a mob may dodge the hit, or act whether it hurt or not
             return mob.takeHit(source, amount, knockback, () -> hurtUnchecked(victim, source, amount, knockback));
@@ -908,6 +910,7 @@ public final class CombatEngine implements CombatService {
         if (seconds <= 0f || !(entity instanceof final ServerPlayer player)) {
             return;
         }
+        ThreadContexts.checkEntityChange(player, "disabling the shield of a player");
         final EquipmentSlot hand = player.itemUse().hand();
         if (hand == null) {
             return;
@@ -1076,6 +1079,7 @@ public final class CombatEngine implements CombatService {
     @Override
     public void knockback(final LivingEntity target, final double strength, final double fromX, final double fromZ) {
         if (target instanceof final AbstractLivingEntity victim) {
+            ThreadContexts.checkEntityChange(victim, "knocking an entity back");
             final Location at = victim.location();
             applyKnockback(victim, strength, fromX - at.x(), fromZ - at.z());
         }
@@ -1175,8 +1179,7 @@ public final class CombatEngine implements CombatService {
         if (!(target instanceof final AbstractLivingEntity victim) || victim.isDead() || victim.isRemoved()) {
             return;
         }
-        ThreadContexts.checkOwnedByCurrentThread(victim,
-                "killing an entity, whose health and state only the thread owning it may change");
+        ThreadContexts.checkEntityChange(victim, "killing an entity");
         victim.setAbsorptionAmount(0f);
         victim.setHealth(0f);
         syncHealth(victim);

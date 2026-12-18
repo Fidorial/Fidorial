@@ -7,6 +7,7 @@ import fr.euphyllia.fidorial.server.entity.effect.FidorialMobEffectRegistry;
 import fr.euphyllia.fidorial.server.entity.effect.MobEffectInstanceImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.fidorial.combat.CombatService;
 import fr.fidorial.combat.DamageSource;
 import fr.fidorial.entity.Entity;
@@ -86,6 +87,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
 
     @Override
     public void setHealth(final float health) {
+        ThreadContexts.checkEntityChange(this, "setting the health of an entity");
         this.health = Math.clamp(health, 0f, maxHealth);
     }
 
@@ -106,6 +108,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
 
     @Override
     public void setAbsorptionAmount(final float absorption) {
+        ThreadContexts.checkEntityChange(this, "setting the absorption of an entity");
         this.absorption = Math.max(0f, absorption);
     }
 
@@ -116,6 +119,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
 
     @Override
     public final void setHeadYaw(final float headYaw) {
+        ThreadContexts.checkEntityChange(this, "turning the head of an entity");
         this.headYaw = headYaw;
     }
 
@@ -126,6 +130,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
 
     @Override
     public void setFireTicks(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting the burning time of an entity");
         this.fireTicks = Math.max(0, ticks);
     }
 
@@ -354,6 +359,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
 
     @Override
     public final boolean addEffect(final MobEffectInstance effect) {
+        ThreadContexts.checkEntityChange(this, "giving an effect to an entity");
         if (!server().registries().effects().isEffect(effect.type())) {
             throw new IllegalArgumentException("Unknown effect " + effect.type());
         }
@@ -397,6 +403,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
 
     @Override
     public final boolean clearEffects() {
+        ThreadContexts.checkEntityChange(this, "clearing the effects of an entity");
         boolean removed = false;
         for (final MobEffectInstanceImpl effect : effects.values()) {
             removed |= removeEffect(effect.type(), EntityEffectEvent.Action.REMOVED);
@@ -406,6 +413,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
 
     @Override
     public final boolean removeEffect(final TypedKey<MobEffect> type) {
+        ThreadContexts.checkEntityChange(this, "removing an effect from an entity");
         return removeEffect(type, EntityEffectEvent.Action.REMOVED);
     }
 

@@ -20,7 +20,9 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>An entity is bound to the region thread owning its chunk. Read its state freely, but change it
  * from that thread, through {@link SchedulerSource#execute(Runnable)} when
- * needed.</p>
+ * needed: once the entity is in its world, a change from another thread throws an
+ * {@link IllegalStateException}. A teleport, or any change returning a
+ * {@link CompletableFuture}, goes to that thread by itself.</p>
  *
  * @since 0.1.0
  */

@@ -19,6 +19,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundTakeItemEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.fluid.BubbleColumnBlock;
@@ -151,7 +152,8 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     @Override
     public void setItem(final ItemStack item) {
-        Objects.requireNonNull(item, "item");
+        ThreadContexts.checkEntityChange(this, "changing the stack of an item");
+        Objects.requireNonNull(item, "item"); // Todo : need real message
         if (item.isEmpty()) {
             discard();
             return;
@@ -170,6 +172,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     @Override
     public void setPickupDelay(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting the pickup delay of an item");
         this.pickupDelay = Math.clamp(ticks, 0, INFINITE_PICKUP_DELAY);
     }
 
@@ -180,6 +183,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     @Override
     public void setAge(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting the age of an item");
         this.age = Math.max(0, ticks);
     }
 
@@ -190,6 +194,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     @Override
     public void setUnlimitedLifetime(final boolean unlimited) {
+        ThreadContexts.checkEntityChange(this, "setting the lifetime of an item");
         this.unlimitedLifetime = unlimited;
     }
 
@@ -200,6 +205,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     @Override
     public void setOwner(final @Nullable UUID owner) {
+        ThreadContexts.checkEntityChange(this, "setting the owner of an item");
         this.owner = owner;
     }
 
@@ -210,6 +216,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     @Override
     public void setThrower(final @Nullable UUID thrower) {
+        ThreadContexts.checkEntityChange(this, "setting the thrower of an item");
         this.thrower = thrower;
     }
 

@@ -12,6 +12,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockSupport;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
@@ -177,6 +178,7 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
      */
     @Override
     public void setResting(final boolean resting) {
+        ThreadContexts.checkEntityChange(this, "making a bat rest");
         if (this.resting == resting) {
             return;
         }

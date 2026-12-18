@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.fidorial.entity.EntityType;
 import fr.fidorial.entity.mob.Ageable;
 import fr.fidorial.inventory.EquipmentSlotGroup;
@@ -71,6 +72,7 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
 
     @Override
     public final void setBaby(final boolean baby) {
+        ThreadContexts.checkEntityChange(this, "changing the age of a mob");
         setAge(baby ? BABY_START_AGE : 0);
     }
 
@@ -85,6 +87,7 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
 
     @Override
     public final void setAge(final int newAge) {
+        ThreadContexts.checkEntityChange(this, "changing the age of a mob");
         final boolean wasBaby = age < 0;
         this.age = newAge;
         if (wasBaby != (newAge < 0)) {
@@ -150,6 +153,7 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
 
     @Override
     public final void setAgeLocked(final boolean ageLocked) {
+        ThreadContexts.checkEntityChange(this, "locking the age of a mob");
         if (this.ageLocked != ageLocked) {
             this.ageLocked = ageLocked;
             sendAgeMetadata();

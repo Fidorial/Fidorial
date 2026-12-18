@@ -32,6 +32,7 @@ import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockItems;
 import fr.euphyllia.fidorial.server.world.block.BlockSupport;
@@ -238,6 +239,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
      * @param block the block, {@code null} for none
      */
     public void setCarriedBlockState(final @Nullable BlockState block) {
+        ThreadContexts.checkEntityChange(this, "changing the block an enderman carries");
         final BlockState carried = block == null || block.isAir() ? null : block;
         if (Objects.equals(carried, carriedBlock)) {
             return;
@@ -490,6 +492,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
      */
     @Override
     public boolean teleportRandomly() {
+        ThreadContexts.checkEntityChange(this, "teleporting an enderman");
         if (isDead() || isRemoved()) {
             return false;
         }
@@ -505,6 +508,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
      */
     @Override
     public boolean teleportTowards(final Entity entity) {
+        ThreadContexts.checkEntityChange(this, "teleporting an enderman");
         final Location at = location();
         final Location other = entity.location();
         double dx = at.x() - other.x();

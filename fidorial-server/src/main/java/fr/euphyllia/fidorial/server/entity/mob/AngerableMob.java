@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.entity.mob;
 
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.fidorial.entity.LivingEntity;
 import fr.fidorial.entity.mob.Angerable;
 import org.jspecify.annotations.Nullable;
@@ -40,6 +41,7 @@ public interface AngerableMob extends Angerable {
 
     @Override
     default void setAngryAt(final LivingEntity entity, final long ticks) {
+        ThreadContexts.checkEntityChange(this, "making a mob angry");
         if (entity instanceof final AbstractLivingEntity living) {
             anger().provoke(living, ticks);
         }
@@ -47,6 +49,7 @@ public interface AngerableMob extends Angerable {
 
     @Override
     default void stopBeingAngry() {
+        ThreadContexts.checkEntityChange(this, "calming a mob down");
         anger().stop();
     }
 }

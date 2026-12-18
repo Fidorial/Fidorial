@@ -1,8 +1,10 @@
 package fr.euphyllia.fidorial.server.tests;
 
+import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.combat.DamageSourceFactoryImpl;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
-import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
+import fr.euphyllia.fidorial.server.entity.mob.AbstractPathfinderMob;
+import fr.euphyllia.fidorial.server.entity.mob.MobFactories;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
@@ -33,8 +35,8 @@ public final class ThreadContextTests {
         final ChunkPos toChunk = new ChunkPos(fromChunk.x() + 1, fromChunk.z());
 
         helper.sequence()
-                .waitUntil(() -> helper.assertTrue(runOnForeignThread(() -> world.entityMoved(player, fromChunk, toChunk)), "Expected a thread violation exception to be thrown"))
-                .execute(() -> helper.assertTrue(!runOnForeignThread(() -> player.teleport(10000, 0, 10000)), "Expected teleport not to throw a thread violation exception"))
+                .waitUntil(() -> helper.assertTrue(trips(() -> world.entityMoved(player, fromChunk, toChunk)), "Expected a thread violation exception to be thrown"))
+                .execute(() -> helper.assertTrue(!trips(() -> player.teleport(10000, 0, 10000)), "Expected teleport not to throw a thread violation exception"))
                 .build();
     }
 
@@ -53,23 +55,57 @@ public final class ThreadContextTests {
     }
 
     @ScenarioTest(timeoutTicks = 40)
-    public static void hurtingTripsFromForeignThread(final ScenarioTestHelper helper) {
+    public static void changingAnEntityTripsFromForeignThread(final ScenarioTestHelper helper) {
         helper.sequence()
                 .execute(() -> {
-                    final AbstractMob pig = mob(helper, EntityTypes.PIG, 0.5, 0.5);
+                    final AbstractPathfinderMob pig = (AbstractPathfinderMob) mob(helper, EntityTypes.PIG, 0.5, 0.5);
                     final float health = pig.health();
-                    helper.assertTrue(runOnForeignThread(() -> pig.damage(DamageSourceFactoryImpl.INSTANCE.generic(), 1f)),
+                    helper.assertTrue(trips(() -> pig.setVelocity(0.0, 1.0, 0.0)),
+                            "Expected setting the velocity from another thread to throw a thread violation exception");
+                    helper.assertTrue(trips(() -> pig.setHealth(1f)),
+                            "Expected setting the health from another thread to throw a thread violation exception");
+                    helper.assertTrue(trips(() -> pig.damage(DamageSourceFactoryImpl.INSTANCE.generic(), 1f)),
                             "Expected hurting from another thread to throw a thread violation exception");
-                    helper.assertTrue(runOnForeignThread(() -> pig.kill(null)),
+                    helper.assertTrue(trips(() -> pig.kill(null)),
                             "Expected killing from another thread to throw a thread violation exception");
-                    helper.assertTrue(pig.health() == health && !pig.isDead(), "The pig should be left as it was");
+                    helper.assertTrue(pig.health() == health && !pig.isDead(),
+                            "The pig should be left as it was");
+                    pig.setVelocity(0.0, 0.1, 0.0);
                     helper.assertTrue(pig.damage(DamageSourceFactoryImpl.INSTANCE.generic(), 1f),
                             "Expected the thread owning the pig to hurt it");
                 })
                 .build();
     }
 
-    private static boolean runOnForeignThread(final Runnable action) {
+    @ScenarioTest(timeoutTicks = 40)
+    public static void anEntityOutOfItsWorldChangesFromAnyThread(final ScenarioTestHelper helper) {
+        helper.sequence()
+                .execute(() -> {
+                    final FidorialServer server = FidorialServer.getInstance();
+                    final AbstractPathfinderMob pig = (AbstractPathfinderMob) MobFactories.create(EntityTypes.PIG,
+                            server.entities().ids().allocate(), Location.of(helper.world(), 0.5, 65.0, 0.5, 0f, 0f));
+                    final @Nullable Throwable created = runOnForeignThread(() -> {
+                        pig.setHealth(5f);
+                        pig.setVelocity(0.0, 0.1, 0.0);
+                    });
+                    helper.assertTrue(created == null, "Expected a pig not in its world yet to change from any thread, got " + created);
+                    server.entities().spawn(pig);
+                    helper.assertTrue(trips(() -> pig.setHealth(4f)), "Expected a pig in its world to change from its own thread only");
+                    pig.remove();
+                    final @Nullable Throwable removed = runOnForeignThread(() -> pig.setHealth(3f));
+                    helper.assertTrue(removed == null, "Expected a removed pig to change from any thread, got " + removed);
+                })
+                .build();
+    }
+
+    private static boolean trips(final Runnable action) {
+        return runOnForeignThread(action) instanceof ThreadContexts.ThreadViolationException;
+    }
+
+    /**
+     * {@return what {@code action} threw on another thread}, {@code null} if nothing
+     */
+    private static @Nullable Throwable runOnForeignThread(final Runnable action) {
         final AtomicReference<@Nullable Throwable> thrown = new AtomicReference<>();
         final CountDownLatch done = new CountDownLatch(1);
 
@@ -87,13 +123,13 @@ public final class ThreadContextTests {
 
         try {
             if (!done.await(5, TimeUnit.SECONDS)) {
-                return false;
+                return new IllegalStateException("The foreign thread did not finish in time");
             }
         } catch (final InterruptedException e) {
             Thread.currentThread().interrupt();
-            return false;
+            return e;
         }
 
-        return thrown.get() instanceof ThreadContexts.ThreadViolationException;
+        return thrown.get();
     }
 }

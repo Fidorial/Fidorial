@@ -86,6 +86,20 @@ public final class ThreadContexts {
         throw violation;
     }
 
+    /**
+     * Refuses a change to an entity from another thread than the one owning it, which ticks it and
+     * would race the change. Until the entity is in its world, the thread creating it alone holds it,
+     * and once removed, nothing ticks it: it may then be changed from any thread.
+     *
+     * @param change what is changed, as in {@code "setting the health of an entity"}
+     * @throws ThreadViolationException if the calling thread does not own the entity
+     */
+    public static void checkEntityChange(final Entity entity, final String change) {
+        if (!entity.isRemoved() && entity.world().entity(entity.entityId()).filter(found -> found == entity).isPresent()) {
+            checkOwnedByCurrentThread(entity, change + ", which only the thread ticking the entity may do");
+        }
+    }
+
     public static void checkOwnedByCurrentThread(final World world, final BlockPosition pos, final String reason) {
         final ChunkPos chunkPos = pos.chunk();
         if (world.scheduler().isOwnedByCurrentThread(world.key(), chunkPos)) {

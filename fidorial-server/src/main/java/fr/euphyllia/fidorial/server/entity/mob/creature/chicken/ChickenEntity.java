@@ -15,6 +15,7 @@ import fr.euphyllia.fidorial.server.entity.mob.AbstractAnimal;
 import fr.euphyllia.fidorial.server.entity.mob.creature.FarmAnimalVariants;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.creature.Chicken;
 import fr.fidorial.item.ItemStack;
@@ -189,6 +190,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
 
     @Override
     public void setEggTime(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting when a chicken lays an egg");
         this.eggTime = ticks;
     }
 
@@ -203,6 +205,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
 
     @Override
     public void setChickenJockey(final boolean chickenJockey) {
+        ThreadContexts.checkEntityChange(this, "making a jockey of a chicken");
         // TODO: a chicken jockey despawns far from players, once mobs despawn; nothing rides it yet
         this.chickenJockey = chickenJockey;
     }
@@ -249,6 +252,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
 
     @Override
     public void setVariant(final TypedKey<ChickenVariant> variant) {
+        ThreadContexts.checkEntityChange(this, "changing the variant of a chicken");
         this.variant = variant;
         sendToTrackers(variantMetadata());
     }
@@ -260,6 +264,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
 
     @Override
     public void setSoundVariant(final TypedKey<ChickenSoundVariant> soundVariant) {
+        ThreadContexts.checkEntityChange(this, "changing the sounds of a chicken");
         this.soundVariant = soundVariant;
         sendToTrackers(variantMetadata());
     }
