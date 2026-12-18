@@ -102,7 +102,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
     private static final int MD_MOB_FLAGS = 15;
     private static final int MOB_FLAG_AGGRESSIVE = 0x04;
 
-    protected final GoalSelector goals = new GoalSelector();
+    protected final GoalSelector goals = new GoalSelector(this);
 
     private @Nullable AbstractLivingEntity target;
     private boolean aggressive;

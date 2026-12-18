@@ -122,7 +122,7 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
     protected AbstractPathfinderMob(final int entityId, final UUID uuid, final EntityType type,
                                     final Location location, final float maxHealth) {
         super(entityId, uuid, type, location, maxHealth);
-        this.navigation = new Navigation(serverWorld(), this::halfWidth);
+        this.navigation = new Navigation(this, serverWorld(), this::halfWidth);
     }
 
     @Override

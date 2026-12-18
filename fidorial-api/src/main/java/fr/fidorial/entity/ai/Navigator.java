@@ -5,7 +5,7 @@ import fr.fidorial.math.Position;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Drives a mob towards a block.
+ * Drives a mob towards a block. Like the mob, it is steered only from the thread owning the mob.
  *
  * @since 0.1.0
  */

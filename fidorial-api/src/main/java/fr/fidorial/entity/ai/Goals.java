@@ -6,7 +6,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The prioritized list of {@link Goal goals} driving a mob.
+ * The prioritized list of {@link Goal goals} driving a mob. Like the mob, it changes only on the
+ * thread owning the mob.
  *
  * @since 0.1.0
  */

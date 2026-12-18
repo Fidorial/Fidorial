@@ -1,6 +1,8 @@
 package fr.euphyllia.fidorial.server.entity.ai;
 
 import fr.euphyllia.fidorial.server.debug.DebugValues;
+import fr.euphyllia.fidorial.server.entity.AbstractEntity;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.fidorial.entity.ai.Goal;
 import fr.fidorial.entity.ai.Goals;
 import org.jspecify.annotations.Nullable;
@@ -23,19 +25,29 @@ import java.util.function.Predicate;
  */
 public class GoalSelector implements Goals {
 
+    private final AbstractEntity mob;
     private final List<Goal> goals = new CopyOnWriteArrayList<>();
 
     private final Set<Goal> running = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Map<Goal.Flag, Goal> holders = new EnumMap<>(Goal.Flag.class);
 
+    /**
+     * @param mob the mob whose goals these are
+     */
+    public GoalSelector(final AbstractEntity mob) {
+        this.mob = mob;
+    }
+
     @Override
     public void add(final Goal goal) {
+        ThreadContexts.checkEntityChange(mob, "changing the goals of a mob");
         goals.add(goal);
         goals.sort(Comparator.comparingInt(Goal::priority));
     }
 
     @Override
     public boolean remove(final Goal goal) {
+        ThreadContexts.checkEntityChange(mob, "changing the goals of a mob");
         stop(goal);
         return goals.remove(goal);
     }
@@ -52,6 +64,7 @@ public class GoalSelector implements Goals {
 
     @Override
     public void clear() {
+        ThreadContexts.checkEntityChange(mob, "changing the goals of a mob");
         stopAll();
         goals.clear();
     }
@@ -147,6 +160,7 @@ public class GoalSelector implements Goals {
 
     @Override
     public void stopAll() {
+        ThreadContexts.checkEntityChange(mob, "stopping the goals of a mob");
         for (final Goal goal : goals) {
             stop(goal);
         }
