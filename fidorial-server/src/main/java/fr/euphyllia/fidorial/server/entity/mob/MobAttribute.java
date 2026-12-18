@@ -8,6 +8,7 @@ import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -22,8 +23,8 @@ import java.util.Map;
 public final class MobAttribute {
 
     private final Key id;
-    private double base;
-    private final Map<Key, Modifier> modifiers = new LinkedHashMap<>();
+    private volatile double base;
+    private volatile Map<Key, Modifier> modifiers = Map.of();
 
     /**
      * @param id   the identifier of the attribute, {@code minecraft:max_health} for instance
@@ -50,11 +51,19 @@ public final class MobAttribute {
      * Adds a modifier, in place of the one with the same identifier if there is one.
      */
     public void put(final Key modifierId, final double amount, final Operation operation) {
-        modifiers.put(modifierId, new Modifier(amount, operation));
+        final Map<Key, Modifier> changed = new LinkedHashMap<>(modifiers);
+        changed.put(modifierId, new Modifier(amount, operation));
+        modifiers = Collections.unmodifiableMap(changed);
     }
 
     public void remove(final Key modifierId) {
-        modifiers.remove(modifierId);
+        final Map<Key, Modifier> current = modifiers;
+        if (!current.containsKey(modifierId)) {
+            return;
+        }
+        final Map<Key, Modifier> changed = new LinkedHashMap<>(current);
+        changed.remove(modifierId);
+        modifiers = Collections.unmodifiableMap(changed);
     }
 
     /**
@@ -86,9 +95,10 @@ public final class MobAttribute {
             final CompoundBinaryTag.Builder entry = CompoundBinaryTag.builder();
             entry.putString("id", attribute.id.asString());
             entry.putDouble("base", attribute.base);
-            if (!attribute.modifiers.isEmpty()) {
+            final Map<Key, Modifier> modifiers = attribute.modifiers;
+            if (!modifiers.isEmpty()) {
                 final ListBinaryTag.Builder<BinaryTag> saved = ListBinaryTag.builder();
-                attribute.modifiers.forEach((modifierId, modifier) -> saved.add(CompoundBinaryTag.builder()
+                modifiers.forEach((modifierId, modifier) -> saved.add(CompoundBinaryTag.builder()
                         .putString("id", modifierId.asString())
                         .putDouble("amount", modifier.amount())
                         .putString("operation", modifier.operation().savedName)
@@ -126,9 +136,10 @@ public final class MobAttribute {
         return !raw.isEmpty() && Key.parseable(raw) ? Key.key(raw) : null;
     }
 
+    @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     private void read(final CompoundBinaryTag entry) {
         base = entry.getDouble("base", base);
-        modifiers.clear();
+        final Map<Key, Modifier> read = new LinkedHashMap<>();
         for (final BinaryTag element : entry.getList("modifiers")) {
             if (!(element instanceof final CompoundBinaryTag saved)) {
                 continue;
@@ -136,9 +147,10 @@ public final class MobAttribute {
             final Operation operation = Operation.bySavedName(saved.getString("operation"));
             final Key modifierId = parse(saved.getString("id"));
             if (operation != null && modifierId != null) {
-                modifiers.put(modifierId, new Modifier(saved.getDouble("amount"), operation));
+                read.put(modifierId, new Modifier(saved.getDouble("amount"), operation));
             }
         }
+        modifiers = Collections.unmodifiableMap(read);
     }
 
     /**
