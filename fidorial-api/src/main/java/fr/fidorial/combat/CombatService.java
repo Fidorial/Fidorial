@@ -37,12 +37,16 @@ public interface CombatService {
      * Hurts an entity, running the full pipeline: invulnerability frames, shield, armor,
      * Resistance, enchantments, absorption, events, client packets and death.
      *
+     * <p>Like any change to an entity, it must be called on the thread of the region owning
+     * {@code target}.</p>
+     *
      * @param target the entity taking the hit
      * @param source the origin of the damage
      * @param amount damage in half-hearts before reduction; values {@code <= 0} are ignored
      * @return {@code true} if the hit hurt the entity, even when armor took all of it; {@code false}
      *         when it was refused or cancelled, absorbed by the invulnerability left by the last hit,
-     *         or blocked by a shield
+     *         or blocked by a shield, and when the entity was removed
+     * @throws IllegalStateException if the calling thread does not own {@code target}
      * @since 0.1.0
      */
     boolean damage(LivingEntity target, DamageSource source, float amount);
@@ -59,10 +63,15 @@ public interface CombatService {
     void knockback(LivingEntity target, double strength, double fromX, double fromZ);
 
     /**
-     * Kills an entity outright, bypassing armor, shields, totems and invulnerability.
+     * Kills an entity outright, bypassing armor, shields, totems and invulnerability. An entity
+     * already dead or removed is left as it is.
+     *
+     * <p>Like any change to an entity, it must be called on the thread of the region owning
+     * {@code target}.</p>
      *
      * @param target the entity to kill
      * @param killer the entity credited with the kill, or {@code null}
+     * @throws IllegalStateException if the calling thread does not own {@code target}
      * @since 0.1.0
      */
     void kill(LivingEntity target, @Nullable Entity killer);

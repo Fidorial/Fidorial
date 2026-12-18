@@ -1,5 +1,8 @@
 package fr.euphyllia.fidorial.server.tests;
 
+import fr.euphyllia.fidorial.server.combat.DamageSourceFactoryImpl;
+import fr.euphyllia.fidorial.server.entity.EntityTypes;
+import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
@@ -14,6 +17,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+
+import static fr.euphyllia.fidorial.server.tests.CombatTests.mob;
 
 @SuppressWarnings("unused")
 public final class ThreadContextTests {
@@ -44,6 +49,23 @@ public final class ThreadContextTests {
                 .execute(() -> player.teleport(newPos))
                 .waitUntil(() -> player.location().equals(newPos),
                         "Expected the player to have moved to " + newPos)
+                .build();
+    }
+
+    @ScenarioTest(timeoutTicks = 40)
+    public static void hurtingTripsFromForeignThread(final ScenarioTestHelper helper) {
+        helper.sequence()
+                .execute(() -> {
+                    final AbstractMob pig = mob(helper, EntityTypes.PIG, 0.5, 0.5);
+                    final float health = pig.health();
+                    helper.assertTrue(runOnForeignThread(() -> pig.damage(DamageSourceFactoryImpl.INSTANCE.generic(), 1f)),
+                            "Expected hurting from another thread to throw a thread violation exception");
+                    helper.assertTrue(runOnForeignThread(() -> pig.kill(null)),
+                            "Expected killing from another thread to throw a thread violation exception");
+                    helper.assertTrue(pig.health() == health && !pig.isDead(), "The pig should be left as it was");
+                    helper.assertTrue(pig.damage(DamageSourceFactoryImpl.INSTANCE.generic(), 1f),
+                            "Expected the thread owning the pig to hurt it");
+                })
                 .build();
     }
 
