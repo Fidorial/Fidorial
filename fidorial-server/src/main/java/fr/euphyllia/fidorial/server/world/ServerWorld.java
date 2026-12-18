@@ -893,27 +893,23 @@ public final class ServerWorld implements World {
     public void saveDirty() {
         final LongSet snapshot = dirty.snapshot();
         lightFlushFuture(snapshot).whenComplete((_, _) -> {
-            try {
-                final LongIterator it = snapshot.iterator();
-                while (it.hasNext()) {
-                    final long k = it.nextLong();
-                    final ChunkColumn chunk = loaded.get(k);
-                    // Each chunk is saved on its own: one that cannot be written (e.g. too large for a
-                    // region file) is logged and skipped, so it never aborts the save of the others.
-                    try {
-                        if (chunk != null) {
-                            save(chunk);
-                        }
-                        dirty.remove(k);
-                    } catch (final IOException e) {
-                        final ChunkPos at = ChunkPos.fromKey(k);
-                        LOGGER.error("Failed to save chunk {},{} of {}", at.x(), at.z(), key(), e);
+            final LongIterator it = snapshot.iterator();
+            while (it.hasNext()) {
+                final long k = it.nextLong();
+                final ChunkColumn chunk = loaded.get(k);
+                // Each chunk is saved on its own: one that cannot be written (e.g. too large for a
+                // region file) is logged and skipped, so it never aborts the save of the others.
+                try {
+                    if (chunk != null) {
+                        save(chunk);
                     }
+                    dirty.remove(k);
+                } catch (final IOException | RuntimeException e) {
+                    final ChunkPos at = ChunkPos.fromKey(k);
+                    LOGGER.error("Failed to save chunk {},{} of {}", at.x(), at.z(), key(), e);
                 }
-                saveLoadedEntities();
-            } catch (final IOException e) {
-                LOGGER.error("Failed to save dirty entities for {}", key(), e);
             }
+            saveLoadedEntities();
         });
     }
 
@@ -924,26 +920,22 @@ public final class ServerWorld implements World {
             keys.add(loadedKeys.nextLong());
         }
         lightFlushFuture(keys).whenComplete((_, _) -> {
-            try {
-                final BaseObjectIterator<@Nullable ChunkColumn> columns = loaded.valueIterator();
-                while (columns.hasNext()) {
-                    final ChunkColumn column = columns.next();
-                    if (column != null) {
-                        // One chunk that cannot be written is logged and skipped, so it never aborts
-                        // the save of the rest of the world (notably on shutdown).
-                        try {
-                            save(column);
-                        } catch (final IOException e) {
-                            LOGGER.error("Failed to save chunk {},{} of {}",
-                                    column.chunkX(), column.chunkZ(), key(), e);
-                        }
+            final BaseObjectIterator<@Nullable ChunkColumn> columns = loaded.valueIterator();
+            while (columns.hasNext()) {
+                final ChunkColumn column = columns.next();
+                if (column != null) {
+                    // One chunk that cannot be written is logged and skipped, so it never aborts
+                    // the save of the rest of the world (notably on shutdown).
+                    try {
+                        save(column);
+                    } catch (final IOException | RuntimeException e) {
+                        LOGGER.error("Failed to save chunk {},{} of {}",
+                                column.chunkX(), column.chunkZ(), key(), e);
                     }
                 }
-                dirty.clear();
-                saveLoadedEntities();
-            } catch (final IOException e) {
-                LOGGER.error("Failed to save all entities for {}", key(), e);
             }
+            dirty.clear();
+            saveLoadedEntities();
         });
     }
 
@@ -951,7 +943,12 @@ public final class ServerWorld implements World {
         entitiesDirty.add(ChunkPos.chunkKey(chunkX, chunkZ));
     }
 
-    private void saveLoadedEntities() throws IOException {
+    /**
+     * Writes the entities of the chunks where they changed. Like chunks, each is written on its own:
+     * one whose entities cannot be written is logged and written again at the next save, so it never
+     * aborts the save of the others.
+     */
+    private void saveLoadedEntities() {
         if (entitiesDirty.isEmpty()) {
             return;
         }
@@ -967,8 +964,12 @@ public final class ServerWorld implements World {
             final int cx = (int) (k >> 32);
             final int cz = (int) k;
             final List<AbstractEntity> inChunk = byChunk.getOrDefault(k, List.of());
-            saveChunkEntities(cx, cz, inChunk);
-            entitiesDirty.remove(k);
+            try {
+                saveChunkEntities(cx, cz, inChunk);
+                entitiesDirty.remove(k);
+            } catch (final IOException | RuntimeException e) {
+                LOGGER.error("Failed to save the entities of chunk {},{} of {}", cx, cz, key(), e);
+            }
         }
     }
 
