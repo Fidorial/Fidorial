@@ -54,6 +54,7 @@ public class GoalSelector implements Goals {
 
     @Override
     public boolean removeIf(final Predicate<Goal> filter) {
+        ThreadContexts.checkEntityChange(mob, "changing the goals of a mob");
         for (final Goal goal : goals) {
             if (filter.test(goal)) {
                 stop(goal);

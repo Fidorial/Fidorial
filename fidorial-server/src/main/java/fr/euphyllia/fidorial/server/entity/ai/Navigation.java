@@ -147,6 +147,7 @@ public class Navigation implements Navigator {
 
     @Override
     public void moveTo(final Location from, final Position goal) {
+        ThreadContexts.checkEntityChange(mob, "steering a mob");
         aimClimb(goal, 0.0);
         if (request(from, goal)) {
             this.speed = 0.0;

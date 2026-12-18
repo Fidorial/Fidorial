@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.entity.item;
 
+import com.google.common.base.Preconditions;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
@@ -152,8 +153,8 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     @Override
     public void setItem(final ItemStack item) {
+        Preconditions.checkArgument(item != null, "The stack of an item must not be null");
         ThreadContexts.checkEntityChange(this, "changing the stack of an item");
-        Objects.requireNonNull(item, "item"); // Todo : need real message
         if (item.isEmpty()) {
             discard();
             return;
