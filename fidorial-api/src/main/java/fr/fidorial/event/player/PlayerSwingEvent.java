@@ -7,8 +7,8 @@ import fr.fidorial.event.Cancellable;
  * Fired when a player swings their arm with the attack key (left click by default), whether or not
  * something is hit.
  *
- * <p>Cancelling the event hides the swing from the other players. Listeners run on the network thread
- * of the player, keep them short.</p>
+ * <p>Cancelling the event hides the swing from the other players. Fired on the thread of the
+ * player.</p>
  *
  * @since 0.1.0
  */

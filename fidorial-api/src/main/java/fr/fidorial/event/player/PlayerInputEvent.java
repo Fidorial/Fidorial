@@ -6,7 +6,7 @@ import fr.fidorial.entity.player.PlayerInput;
 /**
  * Fired when a player presses or releases a movement key.
  *
- * <p>Listeners run on the network thread of the player, keep them short.</p>
+ * <p>Fired on the thread of the player.</p>
  *
  * @since 0.1.0
  */
