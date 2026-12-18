@@ -59,8 +59,8 @@ public final class CombatTests {
         return (ServerPlayer) helper.summonPlayer(name, Location.of(helper.world(), x, FLOOR, z, yaw, 0f), GameMode.SURVIVAL);
     }
 
-    private static AbstractMob mob(final ScenarioTestHelper helper, final fr.fidorial.entity.EntityType type,
-                                   final double x, final double z) {
+    static AbstractMob mob(final ScenarioTestHelper helper, final fr.fidorial.entity.EntityType type,
+                           final double x, final double z) {
         final AbstractMob mob = MobFactories.create(type, server().entities().ids().allocate(),
                 Location.of(helper.world(), x, FLOOR, z, 0f, 0f));
         server().entities().spawn(mob);

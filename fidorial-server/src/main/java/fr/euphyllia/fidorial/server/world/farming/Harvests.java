@@ -14,6 +14,7 @@ import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.farming.FarmingWorld;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -41,6 +42,21 @@ public final class Harvests {
      * @return the stacks to drop, empty for none
      */
     public static List<ItemStack> rollDrops(final World world, final BlockPosition position) {
+        return rollDrops(world, position, 0.0f);
+    }
+
+    /**
+     * Works out what the block at a position gives as {@link #rollDrops(World, BlockPosition)} does,
+     * for an explosion breaking it: the loot may not survive, and what survives decays, each item
+     * with a chance of one in the power of the explosion; the harvest of a plant decays item by
+     * item, as the loot tables of plants make it.
+     *
+     * @param world           the world of the block
+     * @param position        where the block is, owned by the calling thread
+     * @param explosionRadius the power of the explosion, {@code 0} for drops that do not decay
+     * @return the stacks to drop, empty for none
+     */
+    public static List<ItemStack> rollDrops(final World world, final BlockPosition position, final float explosionRadius) {
         if (!FidorialServer.isInitialized()) {
             return List.of();
         }
@@ -50,11 +66,23 @@ public final class Harvests {
         if (state == null || state.isAir() || !world.gameRules().getBoolean(GameRuleKeys.BLOCK_DROPS)) {
             return List.of();
         }
+        final ThreadLocalRandom random = ThreadLocalRandom.current();
         if (server.registries().farming().behaviourOrNull(state.key()) != null) {
-            return farming.rollHarvest(position, null, ItemStack.EMPTY);
+            final List<ItemStack> harvest = farming.rollHarvest(position, null, ItemStack.EMPTY);
+            if (explosionRadius <= 0.0f) {
+                return harvest;
+            }
+            final List<ItemStack> decayed = new ArrayList<>(harvest.size());
+            for (final ItemStack stack : harvest) {
+                final int count = BlockLootTables.decay(stack.count(), explosionRadius, random);
+                if (count > 0) {
+                    decayed.add(stack.withCount(count));
+                }
+            }
+            return decayed;
         }
         final BlockLootTables tables = BlockLootTables.instance();
-        return tables == null ? List.of() : tables.drops(state, ItemStack.EMPTY, ThreadLocalRandom.current());
+        return tables == null ? List.of() : tables.drops(state, ItemStack.EMPTY, random, explosionRadius);
     }
 
     /**

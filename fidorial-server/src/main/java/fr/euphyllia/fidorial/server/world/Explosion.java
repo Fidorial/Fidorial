@@ -5,34 +5,41 @@ import fr.euphyllia.fidorial.server.combat.DamageSourceFactoryImpl;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
+import fr.euphyllia.fidorial.server.entity.item.ServerExperienceOrb;
+import fr.euphyllia.fidorial.server.entity.item.ServerItemEntity;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMovingMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.events.entity.EntityExplodeEventImpl;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundExplodePacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
+import fr.euphyllia.fidorial.server.world.block.BlockMining;
 import fr.euphyllia.fidorial.server.world.block.InfestedBlocks;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.euphyllia.fidorial.server.world.farming.Harvests;
+import fr.euphyllia.fidorial.server.world.fluid.FluidBlockCodec;
 import fr.fidorial.combat.DamageSource;
 import fr.fidorial.entity.GameMode;
+import fr.fidorial.event.entity.EntityExplodeEvent;
+import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.GameRule;
 import fr.fidorial.registry.keys.AttributeKeys;
 import fr.fidorial.registry.keys.BlockTypeKeys;
-import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.DamageTypeKeys;
+import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.registry.keys.ParticleTypeKeys;
 import fr.fidorial.sound.SoundEvents;
-import fr.fidorial.world.block.BlockType;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -45,32 +52,27 @@ public final class Explosion {
     private static final float AIR_ATTENUATION = 0.22500001f;
     private static final float EMITTER_PARTICLE_MIN_POWER = 2.0f;
 
-    private static final float DEFAULT_BLAST_RESISTANCE = 0.5f;
+    /**
+     * The most items the drops of an explosion are gathered into a stack of.
+     */
+    private static final int MAX_DROPS_PER_STACK = 16;
+
+    /**
+     * How far the players who see and hear an explosion stand from it, in blocks.
+     */
+    private static final double PACKET_RANGE = 64.0;
+
+    /**
+     * How well water and lava stand an explosion, whatever block holds them.
+     */
     private static final float FLUID_BLAST_RESISTANCE = 100f;
 
-    // TODO : Add the `BLAST_RESISTANCE` method to BlockState.
-    private static final Map<TypedKey<BlockType>, Float> BLAST_RESISTANCE = Map.ofEntries(
-            Map.entry(BlockTypeKeys.BEDROCK, 3_600_000f),
-            Map.entry(BlockTypeKeys.BARRIER, 3_600_000f),
-            Map.entry(BlockTypeKeys.COMMAND_BLOCK, 3_600_000f),
-            Map.entry(BlockTypeKeys.END_PORTAL_FRAME, 3_600_000f),
-            Map.entry(BlockTypeKeys.OBSIDIAN, 1_200f),
-            Map.entry(BlockTypeKeys.CRYING_OBSIDIAN, 1_200f),
-            Map.entry(BlockTypeKeys.RESPAWN_ANCHOR, 1_200f),
-            Map.entry(BlockTypeKeys.REINFORCED_DEEPSLATE, 1_200f),
-            Map.entry(BlockTypeKeys.ANCIENT_DEBRIS, 1_200f),
-            Map.entry(BlockTypeKeys.NETHERITE_BLOCK, 1_200f),
-            Map.entry(BlockTypeKeys.ENCHANTING_TABLE, 1_200f),
-            Map.entry(BlockTypeKeys.ENDER_CHEST, 600f),
-            Map.entry(BlockTypeKeys.END_STONE, 9f),
-            Map.entry(BlockTypeKeys.STONE, 6f),
-            Map.entry(BlockTypeKeys.COBBLESTONE, 6f),
-            Map.entry(BlockTypeKeys.DEEPSLATE, 6f),
-            Map.entry(BlockTypeKeys.GRANITE, 6f),
-            Map.entry(BlockTypeKeys.DIORITE, 6f),
-            Map.entry(BlockTypeKeys.ANDESITE, 6f),
-            Map.entry(BlockTypeKeys.BRICKS, 6f),
-            Map.entry(BlockTypeKeys.GLASS, 0.3f));
+    /**
+     * The bits of blocks the client throws around an explosion.
+     */
+    private static final List<ClientboundExplodePacket.BlockParticleAlternative> BLOCK_PARTICLES = List.of(
+            new ClientboundExplodePacket.BlockParticleAlternative(ParticleTypeKeys.POOF, 0.5f, 1.0f, 1),
+            new ClientboundExplodePacket.BlockParticleAlternative(ParticleTypeKeys.SMOKE, 1.0f, 1.0f, 1));
 
     private static final double SNEAKING_PLAYER_HEIGHT = 1.5;
 
@@ -82,52 +84,129 @@ public final class Explosion {
     }
 
     /**
-     * Blows up a point, breaking the blocks around or not whatever the game rules say.
+     * Blows up a point, breaking the blocks around or not whatever the game rules say. The blocks it
+     * breaks are those the listeners of the {@link EntityExplodeEvent} leave it.
      */
     public static void explode(final ServerWorld world, final Location center, final float power,
                                final AbstractEntity source, final boolean breaksBlocks) {
         final FidorialServer server = FidorialServer.getInstance();
-        final List<BlockPosition> toDestroy = collectExplodedBlocks(world, center, power);
-        damageEntities(server, world, center, power, source);
+        server.debug().gameEvents().emit(world, GameEventKeys.EXPLODE, center);
+        final Reach reach = collectExplodedBlocks(world, center, power);
+        damageEntities(server, world, center, power, source, breaksBlocks);
         if (breaksBlocks) {
-            destroyBlocks(server, world, toDestroy, power);
+            final List<BlockPosition> toDestroy = server.events()
+                    .post(new EntityExplodeEventImpl(source, center, power, reach.blocks())).blocks();
+            destroyBlocks(server, world, toDestroy, dropDecay(world, source, power));
         }
         final boolean emitterParticle = power >= EMITTER_PARTICLE_MIN_POWER && breaksBlocks;
-        server.players().broadcastNear(world, center.x(), center.y(), center.z(),
+        server.players().connections().broadcastNear(world, center.x(), center.y(), center.z(), PACKET_RANGE,
                 new ClientboundExplodePacket(
                         LocationPositionData.vec3(center),
                         power,
-                        toDestroy.size(),
+                        reach.positions(),
                         emitterParticle ? ParticleTypeKeys.EXPLOSION_EMITTER : ParticleTypeKeys.EXPLOSION,
                         SoundEvents.GENERIC_EXPLODE,
-                        List.of()), null);
+                        BLOCK_PARTICLES), null);
+    }
+
+    /**
+     * What the rays of an explosion reach.
+     *
+     * @param blocks    the blocks they reach, air left out, in a random order
+     * @param positions how many positions they reach, air included, which the client throws bits of
+     *                  blocks around for
+     */
+    private record Reach(List<BlockPosition> blocks, int positions) {
     }
 
     private static boolean breaksBlocks(final ServerWorld world, final AbstractEntity source) {
         return !(source instanceof AbstractMob) || world.gameRuleValues().getBoolean(GameRuleKeys.MOB_GRIEFING);
     }
 
-    private static void destroyBlocks(final FidorialServer server, final ServerWorld world, final List<BlockPosition> toDestroy, final float power) {
+    /**
+     * {@return the power the drops of the blocks an explosion breaks decay with, {@code 0} when the
+     * game rules keep them whole}: those of a mob, or else of TNT, the entity that explodes besides
+     */
+    private static float dropDecay(final ServerWorld world, final AbstractEntity source, final float power) {
+        final TypedKey<GameRule> rule = source instanceof AbstractMob
+                ? GameRuleKeys.MOB_EXPLOSION_DROP_DECAY
+                : GameRuleKeys.TNT_EXPLOSION_DROP_DECAY;
+        return world.gameRuleValues().getBoolean(rule) ? power : 0.0f;
+    }
+
+    /**
+     * Breaks the blocks, which drop their loot, gathered into stacks of at most
+     * {@value #MAX_DROPS_PER_STACK} items, each dropped where the first of its items came from.
+     *
+     * @param dropDecay the power their drops decay with, {@code 0} for none
+     */
+    private static void destroyBlocks(final FidorialServer server, final ServerWorld world, final List<BlockPosition> toDestroy,
+                                      final float dropDecay) {
+        final List<Drop> drops = new ArrayList<>();
         for (final BlockPosition pos : toDestroy) {
             final BlockState state = BlockView.blockAt(world, pos.blockX(), pos.blockY(), pos.blockZ());
+            if (state == null || state.isAir()) {
+                continue;
+            }
+            final List<ItemStack> loot = Harvests.rollDrops(world, pos, dropDecay);
             if (server.worlds().blockEdits().set(world, pos, BlockState.defaultOf(BlockTypeKeys.AIR), true)) {
-                if (state != null) {
-                    // an infested block lets its silverfish out whatever happens to its drops
-                    InfestedBlocks.afterBreak(world, pos, state, ItemStack.EMPTY);
-                }
-                if (ThreadLocalRandom.current().nextFloat() < 1.0f / power) {
-                    // TODO : drop item
+                // an infested block lets its silverfish out whatever happens to its drops
+                InfestedBlocks.afterBreak(world, pos, state, ItemStack.EMPTY);
+                for (final ItemStack stack : loot) {
+                    gather(drops, stack, pos);
                 }
             }
         }
+        for (final Drop drop : drops) {
+            Harvests.dropAll(world, drop.position(), List.of(drop.stack()));
+        }
     }
 
-    private static List<BlockPosition> collectExplodedBlocks(final ServerWorld world, final Location center, final float power) {
-        final Set<BlockPosition> out = new HashSet<>();
+    /**
+     * Adds a stack to those an explosion drops: onto the stacks of the same item that have room, the
+     * rest as a new stack dropped at {@code position}.
+     */
+    private static void gather(final List<Drop> drops, final ItemStack stack, final BlockPosition position) {
+        ItemStack rest = stack;
+        for (int index = 0; index < drops.size() && !rest.isEmpty(); index++) {
+            final Drop drop = drops.get(index);
+            if (!drop.stack().isSimilar(rest)) {
+                continue;
+            }
+            final int room = Math.min(ItemDefaults.maxStackSize(drop.stack().id(), drop.stack()), MAX_DROPS_PER_STACK)
+                    - drop.stack().count();
+            final int moved = Math.min(room, rest.count());
+            if (moved > 0) {
+                drops.set(index, new Drop(drop.position(), drop.stack().withCount(drop.stack().count() + moved)));
+                rest = rest.count() == moved ? ItemStack.EMPTY : rest.withCount(rest.count() - moved);
+            }
+        }
+        if (!rest.isEmpty()) {
+            drops.add(new Drop(position, rest));
+        }
+    }
+
+    /**
+     * A stack an explosion drops, and where.
+     */
+    private record Drop(BlockPosition position, ItemStack stack) {
+    }
+
+    /**
+     * Casts the rays of an explosion: each loses strength with every step and with the blast
+     * resistance of what it goes through, the strongest of a block and of the fluid it holds, and
+     * reaches every position it still has strength at. A ray stops out of the world, or at a chunk
+     * that is not loaded.
+     */
+    private static Reach collectExplodedBlocks(final ServerWorld world, final Location center, final float power) {
+        final Set<BlockPosition> reached = new HashSet<>();
+        final Set<BlockPosition> blocks = new HashSet<>();
         final var random = ThreadLocalRandom.current();
         final double ox = center.x();
         final double oy = center.y();
         final double oz = center.z();
+        final int minY = world.minY();
+        final int maxY = minY + world.height();
 
         for (int j = 0; j < 16; j++) {
             for (int k = 0; k < 16; k++) {
@@ -150,14 +229,23 @@ public final class Explosion {
                         final int bx = (int) Math.floor(px);
                         final int by = (int) Math.floor(py);
                         final int bz = (int) Math.floor(pz);
+                        if (by < minY || by >= maxY) {
+                            break;
+                        }
                         final BlockState state = BlockView.blockAt(world, bx, by, bz);
                         if (state == null) {
                             break;
                         }
-                        if (!state.isAir()) {
-                            intensity -= (resistanceOf(state) + 0.3f) * 0.3f;
-                            if (intensity > 0.0f) {
-                                out.add(Position.block(bx, by, bz));
+                        final boolean fluid = !FluidBlockCodec.fromBlock(state).isEmpty();
+                        if (!state.isAir() || fluid) {
+                            final float resistance = BlockMining.resistance(state.name());
+                            intensity -= ((fluid ? Math.max(resistance, FLUID_BLAST_RESISTANCE) : resistance) + 0.3f) * 0.3f;
+                        }
+                        if (intensity > 0.0f) {
+                            final BlockPosition position = Position.block(bx, by, bz);
+                            reached.add(position);
+                            if (!state.isAir()) {
+                                blocks.add(position);
                             }
                         }
                         px += dx * STEP;
@@ -167,53 +255,41 @@ public final class Explosion {
                 }
             }
         }
-        final List<BlockPosition> shuffled = new ArrayList<>(out);
+        final List<BlockPosition> shuffled = new ArrayList<>(blocks);
         Collections.shuffle(shuffled, random);
-        return shuffled;
+        return new Reach(shuffled, reached.size());
     }
 
-    private static float resistanceOf(final BlockState state) {
-        final float resistance = blockResistanceOf(state);
-        return state.isFluid() ? Math.max(resistance, FLUID_BLAST_RESISTANCE) : resistance;
-    }
-
-    private static float blockResistanceOf(final BlockState state) {
-        // Todo : Add the `BLAST_RESISTANCE` method to BlockState.
-        final Float resistance = BLAST_RESISTANCE.get(state.name());
-        if (resistance != null) {
-            return resistance;
-        }
-        if (BlockView.isTagged(BlockTypeTagKeys.PLANKS, state)) {
-            return 3f;
-        }
-        if (BlockView.isTagged(BlockTypeTagKeys.LEAVES, state)) {
-            return 0.2f;
-        }
-        return DEFAULT_BLAST_RESISTANCE;
-    }
-
+    /**
+     * Hurts and pushes away the entities around an explosion, the closer and the less shielded by
+     * blocks the more: living entities are hurt, an experience orb loses health and vanishes once
+     * it has none, and anything that moves is pushed. An item on the ground is neither hurt nor
+     * pushed by an explosion kept from breaking blocks while {@code mob_griefing} is off.
+     */
     private static void damageEntities(
             final FidorialServer server,
             final ServerWorld world,
             final Location center,
             final float power,
-            final AbstractEntity source
+            final AbstractEntity source,
+            final boolean breaksBlocks
     ) {
         final double range = power * 2.0;
         final double rangeSq = range * range;
         final double cx = center.x();
         final double cy = center.y();
         final double cz = center.z();
+        final boolean affectsItems = breaksBlocks || world.gameRuleValues().getBoolean(GameRuleKeys.MOB_GRIEFING);
 
         final List<AbstractEntity> affected = new ArrayList<>();
         world.entityManager().forEachNear(center.chunk(), range, affected::add);
         final DamageSource damageSource = damageSource(source, center);
 
-        for (final AbstractEntity abstractEntity : affected) {
-            if (abstractEntity == source || abstractEntity.isRemoved()) {
+        for (final AbstractEntity entity : affected) {
+            if (entity == source || entity.isRemoved() || (entity instanceof ServerItemEntity && !affectsItems)) {
                 continue;
             }
-            final Location pos = abstractEntity.location();
+            final Location pos = entity.location();
 
             final double fx = pos.x() - cx;
             final double fy = pos.y() - cy;
@@ -223,11 +299,11 @@ public final class Explosion {
                 continue;
             }
             final double feetDist = Math.sqrt(feetDistSq);
-            final double exposure = getExposure(world, center, abstractEntity);
+            final double exposure = getExposure(world, center, entity);
             final double impact = (1.0 - feetDist / range) * exposure;
             final float damage = (float) ((impact * impact + impact) / 2.0 * 7.0 * range + 1.0);
 
-            final double eye = eyeHeight(abstractEntity);
+            final double eye = eyeHeight(entity);
             final double ex = pos.x() - cx;
             final double ey = pos.y() + eye - cy;
             final double ez = pos.z() - cz;
@@ -239,31 +315,31 @@ public final class Explosion {
                 knockZ = ez / eyeDist * impact;
             }
 
-            if (abstractEntity instanceof final AbstractLivingEntity living) {
-                server.entities().combat().damage(living, damageSource, damage);
-                pushAway(living, knockX, knockY, knockZ);
+            switch (entity) {
+                case final AbstractLivingEntity living -> server.entities().combat().damage(living, damageSource, damage);
+                case final ServerExperienceOrb orb -> orb.hurt(damage);
+                default -> {
+                    // an item, a projectile: nothing to hurt
+                }
             }
+            pushAway(server, entity, knockX, knockY, knockZ);
         }
     }
 
     /**
-     * Pushes a living entity away from an explosion, less if it resists the blast; a spectator and a
-     * creative player who flies are not pushed.
+     * Pushes an entity away from an explosion, a living one less if it resists the blast; a
+     * spectator and a creative player who flies are not pushed.
      */
-    private static void pushAway(final AbstractLivingEntity entity, final double x, final double y, final double z) {
-        switch (entity) {
-            case final ServerPlayer player -> {
-                if (player.gameMode() == GameMode.SPECTATOR || (player.gameMode() == GameMode.CREATIVE && player.isFlying())) {
-                    return;
-                }
-                final double kept = 1.0 - Math.clamp(player.attributeValue(AttributeKeys.EXPLOSION_KNOCKBACK_RESISTANCE), 0.0, 1.0);
-                FidorialServer.getInstance().entities().combat().addVelocity(player, x * kept, y * kept, z * kept);
-            }
-            case final AbstractMovingMob mob -> FidorialServer.getInstance().entities().combat().addVelocity(mob, x, y, z);
-            default -> {
-
-            }
+    private static void pushAway(final FidorialServer server, final AbstractEntity entity, final double x, final double y,
+                                 final double z) {
+        if (entity instanceof final ServerPlayer player
+                && (player.gameMode() == GameMode.SPECTATOR || (player.gameMode() == GameMode.CREATIVE && player.isFlying()))) {
+            return;
         }
+        final double kept = entity instanceof final AbstractLivingEntity living
+                ? 1.0 - Math.clamp(living.attributeValue(AttributeKeys.EXPLOSION_KNOCKBACK_RESISTANCE), 0.0, 1.0)
+                : 1.0;
+        server.entities().combat().addVelocity(entity, x * kept, y * kept, z * kept);
     }
 
     /**
@@ -297,7 +373,7 @@ public final class Explosion {
                     final double sx = lerp(fx, box[0], box[3]) + offX;
                     final double sy = lerp(fy, box[1], box[4]);
                     final double sz = lerp(fz, box[2], box[5]) + offZ;
-                    if (clearLineOfSight(world, sx, sy, sz, center.x(), center.y(), center.z())) {
+                    if (!BlockView.hitsCollision(world, sx, sy, sz, center.x(), center.y(), center.z())) {
                         clear++;
                     }
                     total++;
@@ -305,40 +381,6 @@ public final class Explosion {
             }
         }
         return total == 0 ? 0.0f : (float) clear / total;
-    }
-
-    private static boolean clearLineOfSight(
-            final ServerWorld world,
-            final double sx,
-            final double sy,
-            final double sz,
-            final double cx,
-            final double cy,
-            final double cz
-    ) {
-
-        final double dx = cx - sx;
-        final double dy = cy - sy;
-        final double dz = cz - sz;
-        final double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist < 1.0E-6) {
-            return true;
-        }
-        final int steps = (int) Math.ceil(dist / 0.3);
-        final double stepX = dx / steps;
-        final double stepY = dy / steps;
-        final double stepZ = dz / steps;
-        double x = sx, y = sy, z = sz;
-        for (int i = 0; i < steps; i++) {
-            x += stepX;
-            y += stepY;
-            z += stepZ;
-            final BlockState state = BlockView.blockAt(world, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
-            if (state != null && !state.isAir() && (!state.isFluid() || state.isWaterlogged())) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static double eyeHeight(final AbstractEntity entity) {

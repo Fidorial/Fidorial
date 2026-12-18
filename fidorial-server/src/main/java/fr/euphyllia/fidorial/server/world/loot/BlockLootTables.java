@@ -39,8 +39,9 @@ import java.util.random.RandomGenerator;
  * <p>Only what the tables of blocks need is understood: items, alternatives, the conditions on the
  * block state, on the tool and on chance, and the modifiers changing how many items drop. A
  * condition that cannot be evaluated here, such as one on an entity, never holds; a modifier that
- * cannot be applied, such as one copying components, is skipped. Nothing here knows about
- * explosions: every block survives, and no stack decays.</p>
+ * cannot be applied, such as one copying components, is skipped. A block an explosion breaks may
+ * not survive it, and its stacks decay, each item with a chance of one in the power of the
+ * explosion; whatever else breaks a block, it survives.</p>
  */
 public final class BlockLootTables {
 
@@ -158,7 +159,42 @@ public final class BlockLootTables {
      * @return the stacks to drop, empty for a block without a loot table
      */
     public List<ItemStack> drops(final BlockData state, final ItemStack tool, final RandomGenerator random) {
-        return roll(tableOf(state.key()), state, tool, random);
+        return drops(state, tool, random, 0.0f);
+    }
+
+    /**
+     * Rolls what a block drops when it is broken, by an explosion or not.
+     *
+     * @param state           the state being broken
+     * @param tool            what it is broken with, {@link ItemStack#EMPTY} for none
+     * @param random          the source of randomness
+     * @param explosionRadius the power of the explosion breaking it, for its drops to decay; {@code 0}
+     *                        for none
+     * @return the stacks to drop, empty for a block without a loot table
+     */
+    public List<ItemStack> drops(final BlockData state, final ItemStack tool, final RandomGenerator random,
+                                 final float explosionRadius) {
+        return roll(tableOf(state.key()), state, tool, random, explosionRadius);
+    }
+
+    /**
+     * {@return how many of {@code count} items survive an explosion}: each one with a chance of one
+     * in its power; all of them without an explosion
+     *
+     * @param explosionRadius the power of the explosion, {@code 0} for none
+     */
+    public static int decay(final int count, final float explosionRadius, final RandomGenerator random) {
+        if (explosionRadius <= 0.0f) {
+            return count;
+        }
+        final float chance = 1.0f / explosionRadius;
+        int survivors = 0;
+        for (int item = 0; item < count; item++) {
+            if (random.nextFloat() <= chance) {
+                survivors++;
+            }
+        }
+        return survivors;
     }
 
     /**
@@ -172,11 +208,16 @@ public final class BlockLootTables {
      */
     public List<ItemStack> roll(final Key table, final @Nullable BlockData state, final ItemStack tool,
                                 final RandomGenerator random) {
+        return roll(table, state, tool, random, 0.0f);
+    }
+
+    private List<ItemStack> roll(final Key table, final @Nullable BlockData state, final ItemStack tool,
+                                 final RandomGenerator random, final float explosionRadius) {
         final JsonObject definition = tables.get(table);
         if (definition == null) {
             return List.of();
         }
-        final Roll roll = new Roll(state, tool, random);
+        final Roll roll = new Roll(state, tool, random, explosionRadius);
         final List<ItemStack> drops = new ArrayList<>();
         try {
             final JsonElement pools = definition.get("pools");
@@ -303,6 +344,7 @@ public final class BlockLootTables {
             }
             case "apply_bonus" -> bonus(modifier, count, roll);
             case "limit_count" -> limit(modifier.get("limit"), count);
+            case "explosion_decay" -> decay(count, roll.explosionRadius(), roll.random());
             default -> count;
         };
     }
@@ -395,7 +437,8 @@ public final class BlockLootTables {
         }
         final JsonObject definition = condition.getAsJsonObject();
         return switch (type(definition)) {
-            case "survives_explosion" -> true;
+            case "survives_explosion" -> roll.explosionRadius() <= 0.0f
+                    || roll.random().nextFloat() <= 1.0f / roll.explosionRadius();
             case "all_of" -> holds(definition.get("terms"), roll);
             case "any_of" -> anyHolds(definition.get("terms"), roll);
             case "inverted" -> !holds(definition.get("term"), roll);
@@ -544,8 +587,10 @@ public final class BlockLootTables {
 
     /**
      * What one roll of a table is made about.
+     *
+     * @param explosionRadius the power of the explosion breaking the block, {@code 0} for none
      */
-    private record Roll(@Nullable BlockData state, ItemStack tool, RandomGenerator random) {
+    private record Roll(@Nullable BlockData state, ItemStack tool, RandomGenerator random, float explosionRadius) {
 
         int enchantment(final String name) {
             return BlockLootTables.enchantment(tool, name);
