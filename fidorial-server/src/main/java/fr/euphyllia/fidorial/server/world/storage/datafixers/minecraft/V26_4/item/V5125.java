@@ -35,7 +35,8 @@ public final class V5125 extends DataConverter<MapType, MapType> {
     }
 
     @Override
-    @Nullable public MapType convert(final @Nullable MapType itemStack, final long sourceVersion, final long toVersion) {
+    @Nullable
+    public MapType convert(final @Nullable MapType itemStack, final long sourceVersion, final long toVersion) {
         upgrade(itemStack);
         return itemStack;
     }

@@ -9,7 +9,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import fr.fidorial.status.ServerStatus;
 import net.kyori.adventure.key.Key;
 
-public record ClientboundStatusResponsePacket(ServerStatus status) implements ClientboundPacket<ClientboundStatusResponsePacket> {
+public record ClientboundStatusResponsePacket(
+        ServerStatus status) implements ClientboundPacket<ClientboundStatusResponsePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundStatusResponsePacket> CODEC = NetworkEncoder.field(
             StringLikeCodecs.json(StringLikeCodecs.MAX_STRING_LENGTH, ServerStatusCodecs.SERVER_STATUS_CODEC),

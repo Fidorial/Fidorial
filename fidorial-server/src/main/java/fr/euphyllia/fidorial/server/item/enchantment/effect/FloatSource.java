@@ -64,7 +64,8 @@ public interface FloatSource {
                 final float max = EffectJson.number(object, "max");
                 yield (level, random) -> Math.clamp(mean + (float) random.nextGaussian() * deviation, min, Math.max(min, max));
             }
-            default -> throw new UnsupportedEffectException("the number provider " + object.get("type") + " is not supported");
+            default ->
+                    throw new UnsupportedEffectException("the number provider " + object.get("type") + " is not supported");
         };
     }
 

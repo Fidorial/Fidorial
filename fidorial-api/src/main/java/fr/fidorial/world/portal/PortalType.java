@@ -198,7 +198,7 @@ public interface PortalType extends Keyed {
      * @param to     the world it goes to
      * @param create {@code false} to build nothing: the entity only comes out of what stands already
      * @return a future completed with the exit, empty when the entity may not go, or has nowhere to
-     *         come out
+     * come out
      * @since 0.1.0
      */
     CompletableFuture<Optional<PortalExit>> exit(Entity entity, World from, BlockPosition entry, World to, boolean create);

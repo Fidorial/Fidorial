@@ -315,7 +315,7 @@ public interface Arguments {
      * The match may stop before the end of the input. Only the pattern's source is sent to clients,
      * so it is necessary to use inline flags, such as {@code (?i)}, instead of {@link Pattern#flags()}.
      *
-     * @param pattern the pattern, without flags
+     * @param pattern      the pattern, without flags
      * @param errorMessage shown when the input doesn't match or {@code null}
      * @since 0.1.0
      */

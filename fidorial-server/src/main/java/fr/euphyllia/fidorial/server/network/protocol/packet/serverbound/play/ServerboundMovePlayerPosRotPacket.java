@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-public record ServerboundMovePlayerPosRotPacket(PositionData.Vec3D position, PositionData.FloatRotation rotation, int flags)
+public record ServerboundMovePlayerPosRotPacket(PositionData.Vec3D position, PositionData.FloatRotation rotation,
+                                                int flags)
         implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundMovePlayerPosRotPacket> DECODER = NetworkDecoder.composite(

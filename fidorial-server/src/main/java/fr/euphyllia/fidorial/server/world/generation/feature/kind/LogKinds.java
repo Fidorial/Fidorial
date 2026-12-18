@@ -35,7 +35,8 @@ final class LogKinds {
     /**
      * A fallen tree, as the data describes it.
      */
-    record FallenTreeConfig(StateSource.Definition trunkProvider, IntProvider logLength, List<TreeDecorations.Definition> stumpDecorators,
+    record FallenTreeConfig(StateSource.Definition trunkProvider, IntProvider logLength,
+                            List<TreeDecorations.Definition> stumpDecorators,
                             List<TreeDecorations.Definition> logDecorators) implements Feature.Definition {
         static final MapCodec<FallenTreeConfig> CODEC = RecordCodec.builder(FallenTreeConfig.class)
                 .required("trunk_provider", FallenTreeConfig::trunkProvider, StateSource.Definition.CODEC)

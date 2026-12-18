@@ -99,9 +99,9 @@ final class FaceOcclusion {
      */
     private static double[] projection(final CollisionShape shape, final int box, final int axis) {
         return switch (axis) {
-            case 0 -> new double[] {shape.minY(box), shape.minZ(box), shape.maxY(box), shape.maxZ(box)};
-            case 1 -> new double[] {shape.minX(box), shape.minZ(box), shape.maxX(box), shape.maxZ(box)};
-            default -> new double[] {shape.minX(box), shape.minY(box), shape.maxX(box), shape.maxY(box)};
+            case 0 -> new double[]{shape.minY(box), shape.minZ(box), shape.maxY(box), shape.maxZ(box)};
+            case 1 -> new double[]{shape.minX(box), shape.minZ(box), shape.maxX(box), shape.maxZ(box)};
+            default -> new double[]{shape.minX(box), shape.minY(box), shape.maxX(box), shape.maxY(box)};
         };
     }
 

@@ -24,10 +24,10 @@ import java.util.Objects;
  * @param localZ chunk-relative Z coordinate, 0-15
  * @param type   {@code minecraft:block_entity_type} identifier, e.g. {@code minecraft:chest}
  * @param data   block entity NBT without its X, Y and Z values, or {@code null}
- *
  * @since 0.1.0
  */
-public record BlockEntity(int localX, int y, int localZ, TypedKey<BlockEntityType> type, @Nullable CompoundBinaryTag data) {
+public record BlockEntity(int localX, int y, int localZ, TypedKey<BlockEntityType> type,
+                          @Nullable CompoundBinaryTag data) {
 
     public BlockEntity {
 
@@ -67,7 +67,6 @@ public record BlockEntity(int localX, int y, int localZ, TypedKey<BlockEntityTyp
      * @param localX chunk-relative X coordinate
      * @param y      absolute world height
      * @param localZ chunk-relative Z coordinate
-     *
      * @return a unique key for the position
      */
     public static int positionKey(final int localX, final int y, final int localZ) {

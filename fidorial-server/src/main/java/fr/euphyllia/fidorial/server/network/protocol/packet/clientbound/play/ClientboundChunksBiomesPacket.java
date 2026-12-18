@@ -14,7 +14,8 @@ import net.kyori.adventure.key.Key;
 import java.util.ArrayList;
 import java.util.List;
 
-public record ClientboundChunksBiomesPacket(List<ChunkBiomes> chunks) implements ClientboundPacket<ClientboundChunksBiomesPacket> {
+public record ClientboundChunksBiomesPacket(
+        List<ChunkBiomes> chunks) implements ClientboundPacket<ClientboundChunksBiomesPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundChunksBiomesPacket> CODEC = NetworkEncoder
             .field(ChunkBiomes.CODEC.listOf(PacketBuffer::writeVarInt), ClientboundChunksBiomesPacket::chunks);

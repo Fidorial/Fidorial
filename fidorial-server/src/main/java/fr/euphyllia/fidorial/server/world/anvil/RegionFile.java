@@ -141,7 +141,8 @@ public final class RegionFile implements Closeable {
      *
      * @param generation the value of {@link #generations} when it was read
      */
-    private record StoredChunk(RegionCompression compression, byte[] bytes, int dataOffset, int dataLength, int generation) {
+    private record StoredChunk(RegionCompression compression, byte[] bytes, int dataOffset, int dataLength,
+                               int generation) {
 
         InputStream decompressed() throws IOException {
             return new BufferedInputStream(compression.decompress(new ByteArrayInputStream(bytes, dataOffset, dataLength)), STREAM_BUFFER);

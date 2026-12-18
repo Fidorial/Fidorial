@@ -13,7 +13,8 @@ import net.kyori.adventure.text.Component;
 
 import java.util.function.Function;
 
-public record ClientboundDisguisedChatPacket(Component message, ChatType.Bound chatType, ServerPlayer player) implements ClientboundPacket<ClientboundDisguisedChatPacket> {
+public record ClientboundDisguisedChatPacket(Component message, ChatType.Bound chatType,
+                                             ServerPlayer player) implements ClientboundPacket<ClientboundDisguisedChatPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundDisguisedChatPacket> CODEC = NetworkEncoder
             .field(TextCodecs.COMPONENT, ClientboundDisguisedChatPacket::message)

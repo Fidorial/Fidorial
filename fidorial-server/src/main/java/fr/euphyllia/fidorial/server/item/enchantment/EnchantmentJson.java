@@ -138,8 +138,8 @@ public final class EnchantmentJson {
     /**
      * Writes an enchantment as data pack JSON.
      *
-     * @param definition  the enchantment
-     * @param items       maps a listed item to the one written, {@code null} to leave it out
+     * @param definition   the enchantment
+     * @param items        maps a listed item to the one written, {@code null} to leave it out
      * @param enchantments maps a listed enchantment to the one written, {@code null} to leave it out
      * @return the JSON object
      */

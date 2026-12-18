@@ -8,14 +8,15 @@ import org.jspecify.annotations.Nullable;
 public final class V4996_1 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 4996;
-    private static final String[] SIDES = { "back", "left", "right", "front" };
+    private static final String[] SIDES = {"back", "left", "right", "front"};
 
     public V4996_1() {
         super(TO_VERSION, 1);
     }
 
     @Override
-    @Nullable public MapType convert(final @Nullable MapType blockEntity, final long sourceVersion, final long toVersion) {
+    @Nullable
+    public MapType convert(final @Nullable MapType blockEntity, final long sourceVersion, final long toVersion) {
         if (blockEntity == null || !"minecraft:decorated_pot".equals(blockEntity.getString("id"))) {
             return blockEntity;
         }

@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 
-public record ClientboundSoundEntityPacket(Sound sound, int entityId) implements ClientboundPacket<ClientboundSoundEntityPacket> {
+public record ClientboundSoundEntityPacket(Sound sound,
+                                           int entityId) implements ClientboundPacket<ClientboundSoundEntityPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSoundEntityPacket> CODEC = NetworkEncoder
             .field(SoundEventWriter.SOUND_EVENT, (final ClientboundSoundEntityPacket packet) -> packet.sound.name())

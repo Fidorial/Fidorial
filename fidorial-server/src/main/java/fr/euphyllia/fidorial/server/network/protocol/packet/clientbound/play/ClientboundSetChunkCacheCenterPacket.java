@@ -7,7 +7,8 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-public record ClientboundSetChunkCacheCenterPacket(int chunkX, int chunkZ) implements ClientboundPacket<ClientboundSetChunkCacheCenterPacket> {
+public record ClientboundSetChunkCacheCenterPacket(int chunkX,
+                                                   int chunkZ) implements ClientboundPacket<ClientboundSetChunkCacheCenterPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetChunkCacheCenterPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundSetChunkCacheCenterPacket::chunkX)

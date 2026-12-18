@@ -11,7 +11,8 @@ import java.util.function.Function;
 ///
 /// @param data    how the value is stored, among the other keys of a map
 /// @param network how the value is sent
-public record UniformMapCodec<A extends @Nullable Object>(MapCodec<A> data, NetworkCodec<CodecAwarePacketBuffer, A> network) {
+public record UniformMapCodec<A extends @Nullable Object>(MapCodec<A> data,
+                                                          NetworkCodec<CodecAwarePacketBuffer, A> network) {
 
     /// A field that is stored but not sent; reading from the network gives `networkValue`.
     public static <A extends @Nullable Object> UniformMapCodec<A> dataOnly(final MapCodec<A> data, final A networkValue) {

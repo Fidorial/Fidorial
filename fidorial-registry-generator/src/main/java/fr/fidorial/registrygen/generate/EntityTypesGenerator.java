@@ -53,7 +53,6 @@ public final class EntityTypesGenerator {
      * @param entityPackage      package the class is written into, e.g.
      *                           {@code fr.euphyllia.fidorial.server.entity}
      * @param outputDirectory    generated Java source root
-     *
      * @throws IOException if the generated file cannot be written
      */
     public void generate(final List<RegistryEntryDefinition> entities,

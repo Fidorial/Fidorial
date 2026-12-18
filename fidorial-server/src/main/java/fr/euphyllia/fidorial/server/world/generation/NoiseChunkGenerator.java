@@ -89,7 +89,7 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
     private static final int BIOME_CELL_CACHE = 4096;
     private static final int PROTECTED_TOP = 7;
 
-    private static final Key AQUIFER_RANDOM = Key.key( "aquifer");
+    private static final Key AQUIFER_RANDOM = Key.key("aquifer");
 
     /**
      * What the generator reads from the server.
@@ -99,7 +99,8 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
      * @param biomeDefinitions the definition of a biome from the biome registry, or {@code null}
      * @param templates        a structure template of the loaded data packs, or {@code null} when none has that key
      */
-    public record Environment(WorldgenData data, BlockLookup blocks, Function<String, @Nullable JsonElement> biomeDefinitions,
+    public record Environment(WorldgenData data, BlockLookup blocks,
+                              Function<String, @Nullable JsonElement> biomeDefinitions,
                               Function<Key, @Nullable StructureTemplateImpl> templates) {
     }
 

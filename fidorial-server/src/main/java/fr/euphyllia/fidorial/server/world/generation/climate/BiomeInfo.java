@@ -13,14 +13,14 @@ import java.util.List;
 /**
  * What world generation needs to know about a biome: its climate, its carvers and its features.
  *
- * @param index               the number of the biome in its {@link BiomeTable}
- * @param key                 the biome
- * @param temperature         the base temperature
- * @param frozen              whether the temperature is lowered in patches, as in frozen oceans
- * @param downfall            how wet the biome is
- * @param hasPrecipitation    whether it rains or snows at all
- * @param carvers             the carvers started in the biome, by identifier
- * @param features            the placed features of each decoration step, by identifier
+ * @param index            the number of the biome in its {@link BiomeTable}
+ * @param key              the biome
+ * @param temperature      the base temperature
+ * @param frozen           whether the temperature is lowered in patches, as in frozen oceans
+ * @param downfall         how wet the biome is
+ * @param hasPrecipitation whether it rains or snows at all
+ * @param carvers          the carvers started in the biome, by identifier
+ * @param features         the placed features of each decoration step, by identifier
  */
 public record BiomeInfo(int index, TypedKey<BiomeDefinition> key, float temperature, boolean frozen, float downfall,
                         boolean hasPrecipitation, List<String> carvers, List<List<String>> features) {

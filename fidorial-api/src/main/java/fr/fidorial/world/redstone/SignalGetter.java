@@ -82,9 +82,9 @@ public interface SignalGetter extends BlockGetter {
     /**
      * Gets the signal a block feeds into the side of a repeater or a comparator.
      *
-     * @param position    the block on the side of the repeater or comparator
-     * @param direction   the direction from the repeater or comparator to {@code position}
-     * @param diodesOnly  {@code true} to only accept repeaters and comparators, what locks a repeater
+     * @param position   the block on the side of the repeater or comparator
+     * @param direction  the direction from the repeater or comparator to {@code position}
+     * @param diodesOnly {@code true} to only accept repeaters and comparators, what locks a repeater
      * @return the signal, from {@code 0} to {@code 15}
      * @since 0.1.0
      */

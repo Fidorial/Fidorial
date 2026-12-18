@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Acknowledge_Block_Change
-public record ClientboundBlockChangedAckPacket(int sequence) implements ClientboundPacket<ClientboundBlockChangedAckPacket> {
+public record ClientboundBlockChangedAckPacket(
+        int sequence) implements ClientboundPacket<ClientboundBlockChangedAckPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundBlockChangedAckPacket> CODEC =
             NetworkEncoder.field(PrimitiveCodecs.VAR_INT, ClientboundBlockChangedAckPacket::sequence);

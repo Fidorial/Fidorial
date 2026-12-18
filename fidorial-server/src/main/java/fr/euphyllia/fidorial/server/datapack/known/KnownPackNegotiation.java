@@ -35,6 +35,7 @@ public record KnownPackNegotiation(List<KnownPack> packs) {
 
         /**
          * Used when the server and client agree on all their known packs.
+         *
          * @param negotiated the packs both sides know
          */
         record Accepted(Set<KnownPack> negotiated) implements Result {
@@ -42,6 +43,7 @@ public record KnownPackNegotiation(List<KnownPack> packs) {
 
         /**
          * Used when the server and client disagree on at least one known pack.
+         *
          * @param empty an empty pack set
          */
         record Rejected(Set<KnownPack> empty) implements Result {

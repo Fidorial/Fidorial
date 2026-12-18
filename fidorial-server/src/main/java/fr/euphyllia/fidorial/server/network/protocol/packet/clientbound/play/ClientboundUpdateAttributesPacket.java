@@ -22,7 +22,8 @@ import java.util.List;
  * @param values   the attributes, each with its base value and the modifiers it carries; the client
  *                 drops the modifiers it had on these attributes and keeps the ones sent
  */
-public record ClientboundUpdateAttributesPacket(int entityId, List<Value> values) implements ClientboundPacket<ClientboundUpdateAttributesPacket> {
+public record ClientboundUpdateAttributesPacket(int entityId,
+                                                List<Value> values) implements ClientboundPacket<ClientboundUpdateAttributesPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundUpdateAttributesPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundUpdateAttributesPacket::entityId)

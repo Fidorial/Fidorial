@@ -7,7 +7,8 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-public record ClientboundEntityEventPacket(int entityId, byte eventId) implements ClientboundPacket<ClientboundEntityEventPacket> {
+public record ClientboundEntityEventPacket(int entityId,
+                                           byte eventId) implements ClientboundPacket<ClientboundEntityEventPacket> {
 
     /**
      * Sent to a player about itself: hides coordinates and other details from the debug screen.

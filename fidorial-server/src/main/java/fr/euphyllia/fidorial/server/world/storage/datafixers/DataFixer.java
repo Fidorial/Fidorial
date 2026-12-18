@@ -38,7 +38,8 @@ public final class DataFixer {
         return targetDataVersion;
     }
 
-    @Nullable public MapType update(final DataFixerType type, final @Nullable MapType data, final int sourceDataVersion) {
+    @Nullable
+    public MapType update(final DataFixerType type, final @Nullable MapType data, final int sourceDataVersion) {
         if (data == null) {
             return null;
         }

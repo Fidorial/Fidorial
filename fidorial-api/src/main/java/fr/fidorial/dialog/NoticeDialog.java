@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Contract;
  *
  * @param base   the shared title, contents and behaviour
  * @param action the only button of the dialog
- *
  * @since 0.1.0
  */
 @MinecraftData

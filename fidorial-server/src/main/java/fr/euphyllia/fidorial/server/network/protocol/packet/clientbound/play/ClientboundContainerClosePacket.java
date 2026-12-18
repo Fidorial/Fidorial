@@ -21,7 +21,8 @@ import net.kyori.adventure.key.Key;
  *
  * <p>https://minecraft.wiki/w/Java_Edition_protocol/Packets#Close_Container
  */
-public record ClientboundContainerClosePacket(int windowId) implements ClientboundPacket<ClientboundContainerClosePacket> {
+public record ClientboundContainerClosePacket(
+        int windowId) implements ClientboundPacket<ClientboundContainerClosePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundContainerClosePacket> CODEC =
             NetworkEncoder.field(PrimitiveCodecs.VAR_INT, ClientboundContainerClosePacket::windowId);

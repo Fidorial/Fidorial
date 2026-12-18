@@ -23,8 +23,10 @@ final class NbtMatching {
         }
 
         return switch (pattern) {
-            case final CompoundBinaryTag requiredFields -> candidate instanceof final CompoundBinaryTag actual && allFieldsSatisfied(requiredFields, actual);
-            case final ListBinaryTag requiredElements -> candidate instanceof final ListBinaryTag actual && allElementsSatisfiable(requiredElements, actual);
+            case final CompoundBinaryTag requiredFields ->
+                    candidate instanceof final CompoundBinaryTag actual && allFieldsSatisfied(requiredFields, actual);
+            case final ListBinaryTag requiredElements ->
+                    candidate instanceof final ListBinaryTag actual && allElementsSatisfiable(requiredElements, actual);
             default -> pattern.equals(candidate);
         };
     }

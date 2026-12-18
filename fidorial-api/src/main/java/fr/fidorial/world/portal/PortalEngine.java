@@ -67,7 +67,7 @@ public interface PortalEngine {
      * @param frame  the frame
      * @param opener the entity opening it, {@code null} for none
      * @return {@code false} if the frame no longer stands or is not complete, a listener cancelled the
-     *         event, or the calling thread does not own the blocks of the portal
+     * event, or the calling thread does not own the blocks of the portal
      * @since 0.1.0
      */
     boolean open(PortalFrame frame, @Nullable Entity opener);
@@ -83,7 +83,7 @@ public interface PortalEngine {
      * @param position one of the portal blocks
      * @param cause    the block whose change closes the portal, {@code null} for none
      * @return {@code false} if the block is no portal block, a listener cancelled the event, or the
-     *         calling thread does not own the block
+     * calling thread does not own the block
      * @since 0.1.0
      */
     boolean close(World world, BlockPosition position, @Nullable BlockPosition cause);
@@ -96,8 +96,8 @@ public interface PortalEngine {
      * @param entity   the entity
      * @param position the portal block it goes in through, in its world
      * @return a future completed with {@code true} once the entity came out on the other side, with
-     *         {@code false} when it did not travel: no portal block there, nowhere to go, a listener
-     *         stopping it, no exit, or the entity removed meanwhile
+     * {@code false} when it did not travel: no portal block there, nowhere to go, a listener
+     * stopping it, no exit, or the entity removed meanwhile
      * @since 0.1.0
      */
     CompletableFuture<Boolean> travel(Entity entity, BlockPosition position);
@@ -158,7 +158,7 @@ public interface PortalEngine {
      * @param position the block the item is used on
      * @param face     the face of that block the player clicked
      * @return {@code true} if a type did something with the item, and nothing else should be done with
-     *         it
+     * it
      * @since 0.1.0
      */
     boolean useItem(Player player, int slot, BlockPosition position, BlockFace face);
@@ -174,7 +174,7 @@ public interface PortalEngine {
      * @param player the player
      * @param portal the portal block they step into, in their world
      * @return {@code true} if the credits roll; {@code false} if the block is no portal block, the
-     *         player is already watching them, may not use a portal, or a listener cancelled the event
+     * player is already watching them, may not use a portal, or a listener cancelled the event
      * @since 0.1.0
      */
     boolean rollCredits(Player player, BlockPosition portal);
@@ -186,7 +186,7 @@ public interface PortalEngine {
      *
      * @param player the player
      * @return a future completed with {@code true} once the player came out, with {@code false} when
-     *         they were not watching the credits or did not travel: they then stay where they are
+     * they were not watching the credits or did not travel: they then stay where they are
      * @since 0.1.0
      */
     CompletableFuture<Boolean> closeCredits(Player player);

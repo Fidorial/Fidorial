@@ -36,14 +36,14 @@ public final class RegistryKeysGenerator {
     /**
      * Generates a typed registry-entry key class.
      *
-     * @param registryType    configured Java type information
-     * @param registry        parsed Mojang registry definition
+     * @param registryType       configured Java type information
+     * @param registry           parsed Mojang registry definition
      * @param registryKey        class holding the {@code RegistryKey} constants
      * @param apiRegistryPackage package of the API's {@code TypedKey}
-     * @param valueType       fully qualified type of the registry values
-     * @param keysPackage     package this class is written to (already resolved, including
-     *                        the registry type's own subpackage if any)
-     * @param outputDirectory generated Java source root
+     * @param valueType          fully qualified type of the registry values
+     * @param keysPackage        package this class is written to (already resolved, including
+     *                           the registry type's own subpackage if any)
+     * @param outputDirectory    generated Java source root
      * @throws IOException if the source file cannot be written
      */
     public void generate(final RegistryTypeDefinition registryType,

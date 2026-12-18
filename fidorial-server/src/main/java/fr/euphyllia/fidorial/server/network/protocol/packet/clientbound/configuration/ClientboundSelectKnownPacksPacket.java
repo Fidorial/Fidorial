@@ -11,7 +11,8 @@ import net.kyori.adventure.key.Key;
 
 import java.util.List;
 
-public record ClientboundSelectKnownPacksPacket(List<KnownPack> knownPacks) implements ClientboundPacket<ClientboundSelectKnownPacksPacket> {
+public record ClientboundSelectKnownPacksPacket(
+        List<KnownPack> knownPacks) implements ClientboundPacket<ClientboundSelectKnownPacksPacket> {
 
     private static final NetworkCodec<PacketBuffer, List<KnownPack>> KNOWN_PACKS =
             KnownPack.NETWORK_CODEC.listOf(PacketBuffer::readVarInt, PacketBuffer::writeVarInt, Integer.MAX_VALUE);

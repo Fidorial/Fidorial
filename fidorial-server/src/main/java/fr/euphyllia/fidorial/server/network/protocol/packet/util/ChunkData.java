@@ -24,7 +24,8 @@ public record ChunkData(Map<Heightmap, long[]> heightmaps, byte[] sections, List
             .then(PrimitiveCodecs.BYTE_ARRAY, ChunkData::sections)
             .then(BlockEntityInfo.CODEC.listOf(PacketBuffer::writeVarInt), ChunkData::blockEntities);
 
-    public record BlockEntityInfo(int packedXz, int y, TypedKey<BlockEntityType> type, @Nullable CompoundBinaryTag data) {
+    public record BlockEntityInfo(int packedXz, int y, TypedKey<BlockEntityType> type,
+                                  @Nullable CompoundBinaryTag data) {
         static final NetworkEncoder<CodecAwarePacketBuffer, BlockEntityInfo> CODEC = NetworkEncoder
                 .field(PrimitiveCodecs.UNSIGNED_BYTE, BlockEntityInfo::packedXz)
                 .then(PrimitiveCodecs.SHORT_INT, BlockEntityInfo::y)

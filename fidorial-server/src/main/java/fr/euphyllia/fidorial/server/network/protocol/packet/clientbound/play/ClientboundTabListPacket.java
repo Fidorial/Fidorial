@@ -9,7 +9,8 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Tab_List_Header_And_Footer
-public record ClientboundTabListPacket(Component header, Component footer) implements ClientboundPacket<ClientboundTabListPacket> {
+public record ClientboundTabListPacket(Component header,
+                                       Component footer) implements ClientboundPacket<ClientboundTabListPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundTabListPacket> CODEC = NetworkEncoder
             .field(TextCodecs.COMPONENT, ClientboundTabListPacket::header)

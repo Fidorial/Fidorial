@@ -7,7 +7,8 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-public record ClientboundUpdateEnabledFeaturesPacket(Key[] features) implements ClientboundPacket<ClientboundUpdateEnabledFeaturesPacket> {
+public record ClientboundUpdateEnabledFeaturesPacket(
+        Key[] features) implements ClientboundPacket<ClientboundUpdateEnabledFeaturesPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundUpdateEnabledFeaturesPacket> CODEC =
             NetworkEncoder.field(StringLikeCodecs.KEY_ARRAY, ClientboundUpdateEnabledFeaturesPacket::features);

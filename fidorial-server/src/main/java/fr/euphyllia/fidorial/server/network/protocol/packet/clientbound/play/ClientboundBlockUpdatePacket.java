@@ -9,7 +9,8 @@ import fr.fidorial.math.BlockPosition;
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Block_Update
-public record ClientboundBlockUpdatePacket(BlockPosition pos, int blockStateId) implements ClientboundPacket<ClientboundBlockUpdatePacket> {
+public record ClientboundBlockUpdatePacket(BlockPosition pos,
+                                           int blockStateId) implements ClientboundPacket<ClientboundBlockUpdatePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundBlockUpdatePacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.BLOCK_POS, ClientboundBlockUpdatePacket::pos)

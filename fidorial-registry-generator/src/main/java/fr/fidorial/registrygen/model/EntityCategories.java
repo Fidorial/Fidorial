@@ -9,7 +9,9 @@ import java.util.Map;
  */
 public final class EntityCategories {
 
-    /** Category name used when nothing better can be derived. */
+    /**
+     * Category name used when nothing better can be derived.
+     */
     public static final String DEFAULT = "MISC";
 
     /**

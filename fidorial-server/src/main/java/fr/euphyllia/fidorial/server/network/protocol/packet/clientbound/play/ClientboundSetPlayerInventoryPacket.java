@@ -14,9 +14,9 @@ import net.kyori.adventure.key.Key;
  *
  * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Player_Inventory_Slot">Set Player Inventory Slot</a></p>
  *
- * @param slot   the inventory slot: {@code 0}-{@code 8} for the hotbar, {@code 9}-{@code 35} for the
- *               main inventory, then armor and off hand
- * @param stack  the stack to show in it
+ * @param slot  the inventory slot: {@code 0}-{@code 8} for the hotbar, {@code 9}-{@code 35} for the
+ *              main inventory, then armor and off hand
+ * @param stack the stack to show in it
  */
 public record ClientboundSetPlayerInventoryPacket(int slot, ItemStack stack)
         implements ClientboundPacket<ClientboundSetPlayerInventoryPacket> {

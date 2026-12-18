@@ -10,7 +10,8 @@ import net.kyori.adventure.key.Key;
 
 import java.util.List;
 
-public record ClientboundSetTimePacket(long worldAge, List<Clock> clocks) implements ClientboundPacket<ClientboundSetTimePacket> {
+public record ClientboundSetTimePacket(long worldAge,
+                                       List<Clock> clocks) implements ClientboundPacket<ClientboundSetTimePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetTimePacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.LONG, ClientboundSetTimePacket::worldAge)

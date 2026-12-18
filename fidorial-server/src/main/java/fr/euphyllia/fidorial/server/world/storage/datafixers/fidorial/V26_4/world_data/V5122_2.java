@@ -21,7 +21,8 @@ public final class V5122_2 extends DataConverter<MapType, MapType> {
     }
 
     @Override
-    @Nullable public MapType convert(final @Nullable MapType root, final long sourceVersion, final long toVersion) {
+    @Nullable
+    public MapType convert(final @Nullable MapType root, final long sourceVersion, final long toVersion) {
         if (root == null || root.getMap(DATA, null) != null) {
             return root;
         }

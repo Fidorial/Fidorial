@@ -9,7 +9,8 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Subtitle_Text
-public record ClientboundSetSubtitleTextPacket(Component message) implements ClientboundPacket<ClientboundSetSubtitleTextPacket> {
+public record ClientboundSetSubtitleTextPacket(
+        Component message) implements ClientboundPacket<ClientboundSetSubtitleTextPacket> {
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetSubtitleTextPacket> CODEC =
             NetworkEncoder.field(TextCodecs.COMPONENT, ClientboundSetSubtitleTextPacket::message);
 

@@ -5,7 +5,8 @@ import fr.fidorial.entity.Entity;
 import fr.fidorial.math.Location;
 import org.jspecify.annotations.Nullable;
 
-record CommandSourceImpl(CommandSender sender, @Nullable Entity executor, @Nullable Location location) implements CommandSource {
+record CommandSourceImpl(CommandSender sender, @Nullable Entity executor,
+                         @Nullable Location location) implements CommandSource {
 
     @Override
     public CommandSource as(final Entity executor) {

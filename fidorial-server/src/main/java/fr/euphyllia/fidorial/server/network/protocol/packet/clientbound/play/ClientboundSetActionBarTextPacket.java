@@ -9,7 +9,8 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Action_Bar_Text
-public record ClientboundSetActionBarTextPacket(Component message) implements ClientboundPacket<ClientboundSetActionBarTextPacket> {
+public record ClientboundSetActionBarTextPacket(
+        Component message) implements ClientboundPacket<ClientboundSetActionBarTextPacket> {
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetActionBarTextPacket> CODEC =
             NetworkEncoder.field(TextCodecs.COMPONENT, ClientboundSetActionBarTextPacket::message);
 

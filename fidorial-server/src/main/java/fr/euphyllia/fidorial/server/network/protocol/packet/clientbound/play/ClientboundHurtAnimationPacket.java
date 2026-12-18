@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Hurt_Animation
-public record ClientboundHurtAnimationPacket(int entityId, float yaw) implements ClientboundPacket<ClientboundHurtAnimationPacket> {
+public record ClientboundHurtAnimationPacket(int entityId,
+                                             float yaw) implements ClientboundPacket<ClientboundHurtAnimationPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundHurtAnimationPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.VAR_INT, ClientboundHurtAnimationPacket::entityId)

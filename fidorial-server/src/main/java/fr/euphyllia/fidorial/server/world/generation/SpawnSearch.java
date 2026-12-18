@@ -127,7 +127,7 @@ public final class SpawnSearch {
                             continue;
                         }
                         if (safe(state)) {
-                            return new int[] {(chunkX << 4) + lx, y + 1, (chunkZ << 4) + lz};
+                            return new int[]{(chunkX << 4) + lx, y + 1, (chunkZ << 4) + lz};
                         }
                         break;
                     }

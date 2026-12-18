@@ -91,7 +91,7 @@ public interface PlayerInventory extends Container {
      *
      * @param slot the equipment slot
      * @return the inventory slot, {@code -1} for the main hand (it follows the selected hotbar slot)
-     *         and for the slots a player does not have
+     * and for the slots a player does not have
      * @since 0.1.0
      */
     static int slotOf(final EquipmentSlot slot) {
@@ -110,7 +110,7 @@ public interface PlayerInventory extends Container {
      *
      * @param slot an inventory slot
      * @return the equipment slot it holds, {@code null} for the hotbar, the main inventory and
-     *         the reserved slots
+     * the reserved slots
      * @since 0.1.0
      */
     static @Nullable EquipmentSlot equipmentSlotAt(final int slot) {

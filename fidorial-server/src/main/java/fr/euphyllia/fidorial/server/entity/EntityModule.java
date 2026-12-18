@@ -137,7 +137,7 @@ public final class EntityModule implements ServerModule {
      * with a small random push.
      *
      * @return the item, already in its world when called from the region thread owning
-     *         {@code (x, z)}, added by that thread shortly after otherwise
+     * {@code (x, z)}, added by that thread shortly after otherwise
      */
     public ServerItemEntity dropNaturally(final ServerWorld world, final double x, final double y, final double z,
                                           final ItemStack stack) {
@@ -199,7 +199,7 @@ public final class EntityModule implements ServerModule {
      *
      * @param thrower the entity credited with dropping it, or {@code null}
      * @return the item, already in its world when called from the region thread owning
-     *         {@code (x, z)}, added by that thread shortly after otherwise
+     * {@code (x, z)}, added by that thread shortly after otherwise
      */
     public ServerItemEntity dropItem(final ServerWorld world, final double x, final double y, final double z,
                                      final ItemStack stack,
@@ -246,7 +246,7 @@ public final class EntityModule implements ServerModule {
      * its chunk.
      *
      * @return the orb, already in its world when called from the region thread owning
-     *         {@code (x, z)}, added by that thread shortly after otherwise
+     * {@code (x, z)}, added by that thread shortly after otherwise
      */
     public ServerExperienceOrb spawnExperienceOrb(final ServerWorld world, final double x, final double y, final double z,
                                                   final int value) {

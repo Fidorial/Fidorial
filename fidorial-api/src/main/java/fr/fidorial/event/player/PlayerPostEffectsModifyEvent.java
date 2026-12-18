@@ -27,10 +27,10 @@ public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancella
     /**
      * Creates an event.
      *
-     * @param player the player whose post effects are about to be changed
-     * @param cause what triggered the change in active post effects
+     * @param player             the player whose post effects are about to be changed
+     * @param cause              what triggered the change in active post effects
      * @param currentPostEffects the currently active post effects
-     * @param newPostEffects the post effects about to be applied
+     * @param newPostEffects     the post effects about to be applied
      * @since 0.1.0
      */
     @ApiStatus.Internal
@@ -48,6 +48,7 @@ public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancella
 
     /**
      * {@return the new post effects}
+     *
      * @since 0.1.0
      */
     @Unmodifiable
@@ -57,6 +58,7 @@ public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancella
 
     /**
      * {@return the current active post effects}
+     *
      * @since 0.1.0
      */
     @Unmodifiable
@@ -66,6 +68,7 @@ public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancella
 
     /**
      * {@return what triggered the change in active post effects}
+     *
      * @since 0.1.0
      */
     public Cause cause() {
@@ -84,16 +87,19 @@ public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancella
 
     /**
      * What triggered the change in the player's active post effects
+     *
      * @since 0.1.0
      */
     public enum Cause {
         /**
          * A plugin called a post-effect mutating method on {@link Player}.
+         *
          * @since 0.1.0
          */
         API,
         /**
          * Someone ran the {@literal /posteffect} command.
+         *
          * @since 0.1.0
          */
         COMMAND

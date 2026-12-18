@@ -58,7 +58,8 @@ final class NetherKinds {
     private NetherKinds() {
     }
 
-    record PillarConfig(StateSource.Definition block, BlockTest.Definition canReplace, BlockFace direction, float chanceToContinue, @Nullable PlacedReference capFeature)
+    record PillarConfig(StateSource.Definition block, BlockTest.Definition canReplace, BlockFace direction,
+                        float chanceToContinue, @Nullable PlacedReference capFeature)
             implements Feature.Definition {
         static final MapCodec<PillarConfig> CODEC = RecordCodec.builder(PillarConfig.class)
                 .required("block", PillarConfig::block, StateSource.Definition.CODEC)
@@ -75,7 +76,8 @@ final class NetherKinds {
         }
     }
 
-    record NeighborSpreadConfig(StateSource.Definition block, KeySet<BlockType> acceptedNeighbors, BlockTest.Definition canReplace, IntProvider attempts, IntProvider xzOffset,
+    record NeighborSpreadConfig(StateSource.Definition block, KeySet<BlockType> acceptedNeighbors,
+                                BlockTest.Definition canReplace, IntProvider attempts, IntProvider xzOffset,
                                 IntProvider yOffset) implements Feature.Definition {
         static final MapCodec<NeighborSpreadConfig> CODEC = RecordCodec.builder(NeighborSpreadConfig.class)
                 .required("block", NeighborSpreadConfig::block, StateSource.Definition.CODEC)
@@ -92,7 +94,8 @@ final class NetherKinds {
         }
     }
 
-    record PatchySquareConfig(StateSource.Definition block, BlockTest.Definition projectThrough, IntProvider size, int maxProjectionHeight) implements Feature.Definition {
+    record PatchySquareConfig(StateSource.Definition block, BlockTest.Definition projectThrough, IntProvider size,
+                              int maxProjectionHeight) implements Feature.Definition {
         static final MapCodec<PatchySquareConfig> CODEC = RecordCodec.builder(PatchySquareConfig.class)
                 .required("block", PatchySquareConfig::block, StateSource.Definition.CODEC)
                 .required("project_through", PatchySquareConfig::projectThrough, BlockTest.Definition.CODEC)
@@ -106,8 +109,10 @@ final class NetherKinds {
         }
     }
 
-    record ColumnsConfig(StateSource.Definition block, BlockTest.Definition continueThrough, BlockTest.Definition canReplace, KeySet<BlockType> cannotPlaceOn, IntProvider clusterReach,
-                         IntProvider columnCount, IntProvider columnReach, IntProvider height) implements Feature.Definition {
+    record ColumnsConfig(StateSource.Definition block, BlockTest.Definition continueThrough,
+                         BlockTest.Definition canReplace, KeySet<BlockType> cannotPlaceOn, IntProvider clusterReach,
+                         IntProvider columnCount, IntProvider columnReach,
+                         IntProvider height) implements Feature.Definition {
         static final MapCodec<ColumnsConfig> CODEC = RecordCodec.builder(ColumnsConfig.class)
                 .required("block", ColumnsConfig::block, StateSource.Definition.CODEC)
                 .required("continue_through", ColumnsConfig::continueThrough, BlockTest.Definition.CODEC)
@@ -127,7 +132,8 @@ final class NetherKinds {
         }
     }
 
-    record DeltaConfig(BlockData contents, BlockData rim, IntProvider size, IntProvider rimSize) implements Feature.Definition {
+    record DeltaConfig(BlockData contents, BlockData rim, IntProvider size,
+                       IntProvider rimSize) implements Feature.Definition {
         static final MapCodec<DeltaConfig> CODEC = RecordCodec.builder(DeltaConfig.class)
                 .required("contents", DeltaConfig::contents, BlockStateCodecs.STATE)
                 .required("rim", DeltaConfig::rim, BlockStateCodecs.STATE)
@@ -154,7 +160,8 @@ final class NetherKinds {
         }
     }
 
-    record FungusConfig(BlockData validBaseBlock, BlockData stemState, BlockData hatState, BlockData decorState, BlockTest.Definition replaceableBlocks,
+    record FungusConfig(BlockData validBaseBlock, BlockData stemState, BlockData hatState, BlockData decorState,
+                        BlockTest.Definition replaceableBlocks,
                         boolean planted) implements Feature.Definition {
         static final MapCodec<FungusConfig> CODEC = RecordCodec.builder(FungusConfig.class)
                 .required("valid_base_block", FungusConfig::validBaseBlock, BlockStateCodecs.STATE)

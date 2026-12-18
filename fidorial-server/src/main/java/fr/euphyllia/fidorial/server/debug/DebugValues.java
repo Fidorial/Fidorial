@@ -87,7 +87,8 @@ public final class DebugValues {
             closedSet = List.copyOf(closedSet);
         }
 
-        public record Node(int x, int y, int z, float walkedDistance, float costMalus, boolean closed, int pathType, float f) {
+        public record Node(int x, int y, int z, float walkedDistance, float costMalus, boolean closed, int pathType,
+                           float f) {
 
             public static final int WALKABLE = 2;
 

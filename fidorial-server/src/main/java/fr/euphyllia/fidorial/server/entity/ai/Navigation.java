@@ -181,7 +181,7 @@ public class Navigation implements Navigator {
 
     /**
      * @return {@code true} if the mob is on its way to the goal: a path was asked for, or the one it
-     *         follows already leads there
+     * follows already leads there
      */
     private boolean request(final Location from, final Position goal) {
         // the path to a block is kept for as long as it is followed, and another block gets its own

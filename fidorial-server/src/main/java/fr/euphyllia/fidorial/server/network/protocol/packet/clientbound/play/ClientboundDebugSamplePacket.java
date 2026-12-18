@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Debug_Sample
-public record ClientboundDebugSamplePacket(long fullTick, long tick, long tasks, long idle) implements ClientboundPacket<ClientboundDebugSamplePacket> {
+public record ClientboundDebugSamplePacket(long fullTick, long tick, long tasks,
+                                           long idle) implements ClientboundPacket<ClientboundDebugSamplePacket> {
 
     private static final int TICK_TIME = 0;
 

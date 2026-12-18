@@ -63,7 +63,8 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
     /**
      * Winding tunnels that fork, as the data describes them.
      */
-    record CaveConfig(float probability, HeightSource y, IntProvider count, FloatSource thickness, boolean weirdThicknessBias,
+    record CaveConfig(float probability, HeightSource y, IntProvider count, FloatSource thickness,
+                      boolean weirdThicknessBias,
                       FloatSource roomVerticalRadiusMultiplier, FloatSource horizontalRadiusMultiplier,
                       FloatSource verticalRadiusMultiplier, FloatSource startVerticalRadiusMultiplier,
                       FloatSource floorLevel) implements Definition {
@@ -91,7 +92,8 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
     /**
      * Long, deep, narrow ravines, as the data describes them.
      */
-    record CanyonConfig(float probability, HeightSource y, FloatSource verticalRotation, Shape shape) implements Definition {
+    record CanyonConfig(float probability, HeightSource y, FloatSource verticalRotation,
+                        Shape shape) implements Definition {
         static final MapCodec<CanyonConfig> CODEC = RecordCodec.builder(CanyonConfig.class)
                 .required("probability", CanyonConfig::probability, Codec.floatRange(0.0F, 1.0F))
                 .required("y", CanyonConfig::y, HeightSource.CODEC)
@@ -106,7 +108,8 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
                     shape.yScale());
         }
 
-        record Shape(FloatSource distanceFactor, FloatSource thickness, int widthSmoothness, FloatSource horizontalRadiusFactor,
+        record Shape(FloatSource distanceFactor, FloatSource thickness, int widthSmoothness,
+                     FloatSource horizontalRadiusFactor,
                      float verticalRadiusDefaultFactor, float verticalRadiusCenterFactor, FloatSource yScale) {
             static final Codec<Shape> CODEC = RecordCodec.builder(Shape.class)
                     .required("distance_factor", Shape::distanceFactor, FloatSource.CODEC)

@@ -18,7 +18,7 @@ public record CraftingInputImpl(int width, int height, List<ItemStack> items) im
 
     public CraftingInputImpl {
         Preconditions.checkArgument(width >= 1 && height >= 1,
-                "A crafting grid must be at least 1x1, got %sx%s", width, height);
+                                    "A crafting grid must be at least 1x1, got %sx%s", width, height);
         Preconditions.checkArgument(items != null, "The items of a crafting grid must not be null");
         Preconditions.checkArgument(items.size() == width * height,
                 "A %sx%s crafting grid holds %s stacks, got %s", width, height, width * height, items.size());

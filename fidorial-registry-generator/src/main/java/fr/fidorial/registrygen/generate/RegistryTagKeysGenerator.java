@@ -33,13 +33,13 @@ public final class RegistryTagKeysGenerator {
     /**
      * Generates a tag key class.
      *
-     * @param registryType    configured Java type information
-     * @param tags            the vanilla tags of the registry
+     * @param registryType       configured Java type information
+     * @param tags               the vanilla tags of the registry
      * @param registryKey        class holding the {@code RegistryKey} constants
      * @param apiRegistryPackage package of the API's {@code TagKey}
-     * @param valueType       fully qualified type of the registry values
-     * @param keysPackage     package this class is written to
-     * @param outputDirectory generated Java source root
+     * @param valueType          fully qualified type of the registry values
+     * @param keysPackage        package this class is written to
+     * @param outputDirectory    generated Java source root
      * @throws IOException if the source file cannot be written
      */
     public void generate(final RegistryTypeDefinition registryType,

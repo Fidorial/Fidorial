@@ -13,9 +13,9 @@ import org.gradle.api.tasks.PathSensitive;
 import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
+import javax.inject.Inject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import javax.inject.Inject;
 
 @CacheableTask
 public abstract class GenerateBlockPropertiesTask extends DefaultTask {

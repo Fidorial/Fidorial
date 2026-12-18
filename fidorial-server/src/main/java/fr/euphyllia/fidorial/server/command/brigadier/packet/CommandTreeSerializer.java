@@ -185,7 +185,8 @@ public final class CommandTreeSerializer {
 
     private static @Nullable SuggestionSource clientSuggestionSource(final ArgumentType<?> type) {
         return switch (type) {
-            case final ClientSuggestions client -> new SuggestionSource(client.suggestionSource(), client.suggestionValues());
+            case final ClientSuggestions client ->
+                    new SuggestionSource(client.suggestionSource(), client.suggestionValues());
             case final MappedArgumentType<?, ?> mapped -> clientSuggestionSource(mapped.nativeType());
             default -> null;
         };

@@ -12,7 +12,8 @@ import java.util.Objects;
 import java.util.function.Function;
 
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Debug_Event
-public record ClientboundDebugEventPacket<T>(DebugChannel<T> channel, T value) implements ClientboundPacket<ClientboundDebugEventPacket<?>> {
+public record ClientboundDebugEventPacket<T>(DebugChannel<T> channel,
+                                             T value) implements ClientboundPacket<ClientboundDebugEventPacket<?>> {
 
     private static final NetworkEncoder<PacketBuffer, ClientboundDebugEventPacket<?>> VALUE =
             NetworkEncoder.member(ClientboundDebugEventPacket::writeValue);

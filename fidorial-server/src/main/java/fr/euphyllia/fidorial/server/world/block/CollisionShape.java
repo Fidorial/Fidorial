@@ -18,7 +18,7 @@ public final class CollisionShape {
     /**
      * A whole block.
      */
-    public static final CollisionShape FULL_BLOCK = new CollisionShape(new double[] {0, 0, 0, 1, 1, 1});
+    public static final CollisionShape FULL_BLOCK = new CollisionShape(new double[]{0, 0, 0, 1, 1, 1});
 
     private static final int MIN_X = 0;
     private static final int MIN_Y = 1;

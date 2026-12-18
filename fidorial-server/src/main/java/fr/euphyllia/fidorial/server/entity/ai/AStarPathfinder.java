@@ -78,7 +78,7 @@ public class AStarPathfinder {
      * walked counting for what it is, a diagonal for more than a side.
      *
      * @param swims     {@code true} for a mob that swims as well as it walks: its path then also goes
-     *              through the water, up, down and across, from one block of water to the next
+     *                  through the water, up, down and across, from one block of water to the next
      * @param halfWidth half the width of the mob; one wider than a block is stricter about diagonals
      */
     public static @Nullable Path find(final ServerWorld world, final Position start, final Position goal, final int maxNodes,
@@ -182,7 +182,7 @@ public class AStarPathfinder {
      * Counts the way to a node through another, if it is the shortest known.
      *
      * @return what the node costs the mob beyond the distance, {@link PathPenalty#BLOCKED} if the mob
-     *         keeps out of it
+     * keeps out of it
      */
     private static double relax(final ServerWorld world, final Long2ObjectOpenHashMap<Node> nodes, final PriorityQueue<Node> open,
                                 final Node current, final int nx, final int ny, final int nz, final BlockPosition to,

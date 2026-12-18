@@ -41,8 +41,8 @@ public interface CombatService {
      * @param source the origin of the damage
      * @param amount damage in half-hearts before reduction; values {@code <= 0} are ignored
      * @return {@code true} if the hit hurt the entity, even when armor took all of it; {@code false}
-     *         when it was refused or cancelled, absorbed by the invulnerability left by the last hit,
-     *         or blocked by a shield
+     * when it was refused or cancelled, absorbed by the invulnerability left by the last hit,
+     * or blocked by a shield
      * @since 0.1.0
      */
     boolean damage(LivingEntity target, DamageSource source, float amount);

@@ -8,7 +8,8 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
-public record ClientboundLoginDisconnectPacket(Component reason) implements ClientboundPacket<ClientboundLoginDisconnectPacket> {
+public record ClientboundLoginDisconnectPacket(
+        Component reason) implements ClientboundPacket<ClientboundLoginDisconnectPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundLoginDisconnectPacket> CODEC =
             NetworkEncoder.field(TextCodecs.COMPONENT_JSON, ClientboundLoginDisconnectPacket::reason);

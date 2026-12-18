@@ -11,7 +11,8 @@ import net.kyori.adventure.key.Key;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public record ClientboundGameRuleValuesPacket(Map<Key, String> values) implements ClientboundPacket<ClientboundGameRuleValuesPacket> {
+public record ClientboundGameRuleValuesPacket(
+        Map<Key, String> values) implements ClientboundPacket<ClientboundGameRuleValuesPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundGameRuleValuesPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.prefixedMap(StringLikeCodecs.KEY, StringLikeCodecs.STRING), ClientboundGameRuleValuesPacket::values);

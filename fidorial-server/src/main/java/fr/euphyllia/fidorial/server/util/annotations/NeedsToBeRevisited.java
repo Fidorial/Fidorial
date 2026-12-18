@@ -8,6 +8,7 @@ import java.lang.annotation.Target;
 /**
  * Marks a method that needs to be revisited in the future, either due to possible issues with it, an incomplete implementation or something else.
  * Annotating a method with this {@code annotation} produces compile-time warnings.
+ *
  * @since 0.1.0
  */
 @Retention(RetentionPolicy.SOURCE)

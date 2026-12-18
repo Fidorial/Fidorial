@@ -21,7 +21,8 @@ public final class V5122_1 extends DataConverter<MapType, MapType> {
     }
 
     @Override
-    @Nullable public MapType convert(final @Nullable MapType player, final long sourceVersion, final long toVersion) {
+    @Nullable
+    public MapType convert(final @Nullable MapType player, final long sourceVersion, final long toVersion) {
         if (player == null) {
             return null;
         }
@@ -41,7 +42,7 @@ public final class V5122_1 extends DataConverter<MapType, MapType> {
             if (x != null && y != null && z != null) {
                 final MapType respawn = player.createEmptyMap();
                 respawn.setString("dimension", player.getString("SpawnDimension", "minecraft:overworld"));
-                respawn.setInts("pos", new int[] {floor(x), floor(y), floor(z)});
+                respawn.setInts("pos", new int[]{floor(x), floor(y), floor(z)});
                 respawn.setFloat("yaw", floatOf(player, "SpawnAngle"));
                 respawn.setFloat("pitch", floatOf(player, "SpawnPitch"));
                 respawn.setBoolean("forced", player.getBoolean("SpawnForced", false));
