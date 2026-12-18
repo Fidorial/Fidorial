@@ -10,6 +10,7 @@ import fr.euphyllia.fidorial.server.entity.EntityModule;
 import fr.euphyllia.fidorial.server.entity.player.PlayerList;
 import fr.euphyllia.fidorial.server.entity.player.PlayerModule;
 import fr.euphyllia.fidorial.server.events.SimpleEventBus;
+import fr.euphyllia.fidorial.server.inventory.ServerCustomInventory;
 import fr.euphyllia.fidorial.server.lifecycle.ModuleManager;
 import fr.euphyllia.fidorial.server.lifecycle.Quietly;
 import fr.euphyllia.fidorial.server.lifecycle.ServerState;
@@ -30,6 +31,7 @@ import fr.fidorial.command.ConsoleCommandSender;
 import fr.fidorial.event.EventBus;
 import fr.fidorial.event.server.ServerStartedEvent;
 import fr.fidorial.event.server.ServerStoppingEvent;
+import fr.fidorial.inventory.CustomInventory;
 import fr.fidorial.scheduler.RegionizedScheduler;
 import fr.fidorial.service.ServiceRegistry;
 import fr.fidorial.version.BuildSpecification;
@@ -306,6 +308,11 @@ public final class FidorialServer implements Server {
     @Override
     public ConsoleCommandSender console() {
         return commands.console();
+    }
+
+    @Override
+    public CustomInventory createInventory(final int rows, final Component title) {
+        return new ServerCustomInventory(rows, title);
     }
 
     public WorkerModule workers() {

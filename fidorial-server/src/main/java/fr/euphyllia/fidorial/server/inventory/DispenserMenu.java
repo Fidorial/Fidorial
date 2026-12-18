@@ -42,12 +42,11 @@ public final class DispenserMenu extends ContainerMenu {
     }
 
     /**
-     * {@return the window of the dispenser or the dropper at {@code position}}
+     * {@return the window of the dispenser or the dropper}
      */
-    public static DispenserMenu of(final ServerPlayer player, final ServerWorld world, final BlockPosition position,
-                                   final DispenserBlock block) {
-        return new DispenserMenu(player, player.allocateWindowId(), world, position, block,
-                block.inventory(world, position));
+    public static DispenserMenu of(final ServerPlayer player, final BlockDispenserInventory dispenser) {
+        return new DispenserMenu(player, player.allocateWindowId(), dispenser.world(), dispenser.position(),
+                dispenser.isDropper() ? DispenserBlock.DROPPER : DispenserBlock.DISPENSER, dispenser);
     }
 
     @Override

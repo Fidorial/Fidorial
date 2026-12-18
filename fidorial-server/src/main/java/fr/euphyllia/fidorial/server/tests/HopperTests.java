@@ -103,7 +103,7 @@ public final class HopperTests {
         return world.chestAt(position).orElseThrow(() -> new AssertionError("No chest inventory at " + position));
     }
 
-    private static int count(final Container container, final TypedKey<Item> item) {
+    static int count(final Container container, final TypedKey<Item> item) {
         int count = 0;
         for (final ItemStack stack : container.contents()) {
             if (!stack.isEmpty() && stack.id().equals(item)) {

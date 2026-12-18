@@ -2,8 +2,11 @@ package fr.fidorial;
 
 import fr.fidorial.command.CommandRegistry;
 import fr.fidorial.command.ConsoleCommandSender;
+import fr.fidorial.entity.player.Player;
 import fr.fidorial.entity.player.PlayerManager;
 import fr.fidorial.event.EventBus;
+import fr.fidorial.inventory.Container;
+import fr.fidorial.inventory.CustomInventory;
 import fr.fidorial.map.MapManager;
 import fr.fidorial.network.ServerNetwork;
 import fr.fidorial.plugin.PluginContext;
@@ -15,6 +18,7 @@ import fr.fidorial.status.ServerListing;
 import fr.fidorial.version.BuildSpecification;
 import fr.fidorial.world.WorldManager;
 import net.kyori.adventure.audience.ForwardingAudience;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.translation.GlobalTranslator;
 import net.kyori.adventure.translation.Translator;
 import org.jetbrains.annotations.Contract;
@@ -188,4 +192,18 @@ public interface Server extends ForwardingAudience {
     /// @since 0.1.0
     @Contract(pure = true)
     ConsoleCommandSender console();
+
+    /**
+     * Creates an empty inventory of its own, which belongs to no block nor entity, to show to
+     * players through {@link Player#openInventory(Container)}.
+     *
+     * @param rows  how many rows of {@value CustomInventory#ROW_SIZE} slots it has, from {@code 1}
+     *              to {@value CustomInventory#MAX_ROWS}
+     * @param title the title of its windows
+     * @return a new inventory
+     * @throws IllegalArgumentException if {@code rows} is out of range
+     * @since 0.1.0
+     */
+    @Contract(value = "_, _ -> new", pure = true)
+    CustomInventory createInventory(int rows, Component title);
 }

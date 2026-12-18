@@ -16,9 +16,12 @@ import java.util.Objects;
  * it.</p>
  *
  * <p>Several positions share a lock: whoever takes the locks of several positions takes them in
- * the order of their {@linkplain #index index}, the same on every thread, so that two threads never
- * wait for each other. While holding one, a thread neither waits for another thread nor runs the
- * code of plugins.</p>
+ * the order of their {@linkplain #index(Key, BlockPosition) index}, the same on every thread, so
+ * that two threads never wait for each other. While holding one, a thread neither waits for
+ * another thread nor runs the code of plugins.</p>
+ *
+ * <p>The inventories of plugins, which belong to no block, are seen from as many threads, and take
+ * one of these locks too, by {@linkplain #index(Object) identity}.</p>
  */
 public final class BlockEntityLocks {
 
@@ -42,6 +45,15 @@ public final class BlockEntityLocks {
      */
     public static int index(final Key world, final BlockPosition position) {
         return Math.floorMod(Objects.hash(world, position), LOCKS.length);
+    }
+
+    /**
+     * {@return the index of the lock of an inventory that belongs to no block}
+     *
+     * @param inventory the inventory
+     */
+    public static int index(final Object inventory) {
+        return Math.floorMod(System.identityHashCode(inventory), LOCKS.length);
     }
 
     /**

@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.inventory;
 
+import com.google.common.base.Preconditions;
 import fr.fidorial.inventory.Container;
 import fr.fidorial.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -9,7 +10,8 @@ import java.util.Arrays;
 /**
  * A {@link Container} backed by an array, the base of the built-in inventories.
  *
- * <p>Instances are not thread-safe; touch them from the region thread owning their holder.</p>
+ * <p>Instances are not thread-safe; touch them from the region thread owning their holder, or use a
+ * {@link SharedContainer}.</p>
  */
 public class SimpleContainer implements Container {
 
@@ -70,5 +72,17 @@ public class SimpleContainer implements Container {
     @Override
     public ItemStack[] contents() {
         return slots.clone();
+    }
+
+    /**
+     * Replaces every slot at once, once {@code contents} is known to be there.
+     *
+     * @throws IllegalArgumentException if {@code contents} is {@code null}, the slots left as they
+     *                                  are
+     */
+    @Override
+    public void setContents(final @Nullable ItemStack[] contents) {
+        Preconditions.checkArgument(contents != null, "The new contents must not be null, but an empty array");
+        Container.super.setContents(contents);
     }
 }

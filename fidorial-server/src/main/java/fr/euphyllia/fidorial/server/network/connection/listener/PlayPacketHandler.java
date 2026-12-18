@@ -110,6 +110,7 @@ import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.block.BlockBreakEvent;
 import fr.fidorial.event.block.BlockPlaceEvent;
 import fr.fidorial.event.player.PlayerChatEvent;
+import fr.fidorial.event.player.PlayerCloseInventoryEvent;
 import fr.fidorial.event.player.PlayerDialogActionEvent;
 import fr.fidorial.event.player.PlayerDropItemEvent;
 import fr.fidorial.event.player.PlayerInputEvent;
@@ -317,7 +318,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
         if (player != null) {
             server.debug().subscribers().clear(player);
-            player.doCloseContainer();
+            player.doCloseContainer(PlayerCloseInventoryEvent.Reason.DISCONNECT);
             server.events().post(new PlayerQuitEvent(player));
             schedulePlayerRemoval(player);
         }
@@ -1030,7 +1031,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             if (menu.windowId() != packet.windowId()) {
                 return;
             }
-            if (acting.gameMode() == GameMode.SPECTATOR) {
+            if (acting.gameMode() == GameMode.SPECTATOR || acting.isDead()) {
                 menu.sendAllDataToRemote();
                 return;
             }
@@ -1039,9 +1040,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 return;
             }
             menu.click(packet);
-            // The client's prediction is not read (see ServerboundContainerClickPacket): it gets
-            // the whole window back, does when the state ID does not match.
-            menu.sendAllDataToRemote();
+            acting.containerMenu().sendAllDataToRemote();
         });
     }
 

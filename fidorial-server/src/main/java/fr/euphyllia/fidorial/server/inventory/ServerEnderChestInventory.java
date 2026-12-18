@@ -3,9 +3,11 @@ package fr.euphyllia.fidorial.server.inventory;
 import fr.fidorial.inventory.EnderChestInventory;
 
 /**
- * The 27 slots of a player's ender chest.
+ * The slots of a player's ender chest, which a plugin may open for another player.
  */
-public final class ServerEnderChestInventory extends SimpleContainer implements EnderChestInventory {
+public final class ServerEnderChestInventory extends SharedContainer implements EnderChestInventory {
+
+    private boolean retired;
 
     /**
      * Creates an empty ender chest.
@@ -26,5 +28,25 @@ public final class ServerEnderChestInventory extends SimpleContainer implements 
             copy.set(slot, source.get(slot));
         }
         return copy;
+    }
+
+    /**
+     * Retires the ender chest of a player leaving, before it is saved: the windows other players
+     * have open on it close, and a click in them no longer changes it, so that what is saved is
+     * what it holds.
+     */
+    public void retire() {
+        synchronized (lock()) {
+            retired = true;
+        }
+    }
+
+    /**
+     * {@return whether its player left, its windows closing}
+     */
+    boolean retired() {
+        synchronized (lock()) {
+            return retired;
+        }
     }
 }

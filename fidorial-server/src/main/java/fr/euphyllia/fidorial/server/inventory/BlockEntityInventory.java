@@ -192,6 +192,7 @@ public abstract class BlockEntityInventory implements BlockInventory {
 
     @Override
     public void setContents(final @Nullable ItemStack[] contents) {
+        Preconditions.checkArgument(contents != null, "The new contents must not be null, but an empty array");
         synchronized (lock) {
             final CompoundBinaryTag data = refresh();
             if (data == null) {
@@ -263,7 +264,8 @@ public abstract class BlockEntityInventory implements BlockInventory {
 
     /**
      * {@return {@code true} if every block entity a container shows the slots of is still there}:
-     * both halves of a large chest; always for a container that is not the slots of a block
+     * both halves of a large chest; for an ender chest, while its player has not left; always for
+     * another container that is not the slots of a block
      *
      * <p>Asked within {@link #atomically} over the container, the answer holds for the whole step:
      * a block removed meanwhile on the thread owning it takes its block entity away under the same
@@ -277,6 +279,9 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
         if (container instanceof LargeChestInventory(final ChestInventory first, final ChestInventory second)) {
             return present(first) && present(second);
+        }
+        if (container instanceof final ServerEnderChestInventory enderChest) {
+            return !enderChest.retired();
         }
         return true;
     }
@@ -309,7 +314,8 @@ public abstract class BlockEntityInventory implements BlockInventory {
      * other view over these blocks, on any thread, reads or writes them. A player taking the stack
      * they saw in a slot, or a hopper moving it, would otherwise hand out items another thread took
      * the moment before: players look into a block from the regions around it, each on its own
-     * thread. Containers that are not the slots of a block are left as they are.
+     * thread. A {@link SharedContainer} is held the same way; other containers that are not the
+     * slots of a block are left as they are.
      *
      * <p>The action must neither wait for another thread nor run the code of plugins, since other
      * threads may be waiting for these slots.</p>
@@ -328,6 +334,8 @@ public abstract class BlockEntityInventory implements BlockInventory {
     private static void collectLocks(final Container container, final Set<Integer> locks) {
         if (container instanceof final BlockEntityInventory block) {
             locks.add(block.lockIndex);
+        } else if (container instanceof final SharedContainer shared) {
+            locks.add(shared.lockIndex());
         } else if (container instanceof LargeChestInventory(
                 final ChestInventory first, final ChestInventory second
         )) {

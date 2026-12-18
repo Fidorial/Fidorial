@@ -37,7 +37,7 @@ public final class CraftingTests {
         return (ServerPlayer) helper.summonPlayer(name, Location.of(helper.world(), 0.5, 65, 0.5, 0f, 0f), GameMode.SURVIVAL);
     }
 
-    private static void click(final ContainerMenu menu, final int slot, final int button, final int mode) {
+    static void click(final ContainerMenu menu, final int slot, final int button, final int mode) {
         menu.click(new ServerboundContainerClickPacket(menu.windowId(), menu.stateId(), (short) slot, (byte) button, mode));
     }
 

@@ -313,6 +313,11 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         }
 
         @Override
+        public @Nullable Container inventory() {
+            return null;
+        }
+
+        @Override
         public void set(final ItemStack stack) {
             // Only crafting empties the result slot.
         }
