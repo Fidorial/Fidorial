@@ -133,7 +133,7 @@ public final class BossBarRegistry {
         if (entry == null) return;
 
         entry.bar.removeListener(entry.listener);
-        levelData.bossBars.remove(id);
+        levelData.removeBossBar(id);
 
         for (final ServerPlayer player : onlinePlayers.get()) {
             player.hideBossBar(entry.bar);
@@ -262,7 +262,7 @@ public final class BossBarRegistry {
     }
 
     private void persist(final Entry entry) {
-        levelData.bossBars.put(
+        levelData.putBossBar(
                 entry.id,
                 new LevelData.BossBarData(
                         entry.bar.name(),
@@ -286,7 +286,7 @@ public final class BossBarRegistry {
     }
 
     public void loadFromLevelData() {
-        for (final Map.Entry<Key, LevelData.BossBarData> entry : levelData.bossBars.entrySet()) {
+        for (final Map.Entry<Key, LevelData.BossBarData> entry : levelData.bossBars().entrySet()) {
             final LevelData.BossBarData data = entry.getValue();
 
             final BossBar bar = BossBar.bossBar(

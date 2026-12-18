@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -100,12 +101,14 @@ public final class LevelData {
 
     public final GameRuleValues gameRules = new GameRuleValues();
 
-    public final Map<Key, WorldTime> worldTimes = new LinkedHashMap<>();
-    public final Map<Key, BossBarData> bossBars = new LinkedHashMap<>();
+    // changed by the worlds and the boss bars from any thread, written along with the rest: both
+    // under the lock of this level data
+    private final Map<Key, WorldTime> worldTimes = new LinkedHashMap<>();
+    private final Map<Key, BossBarData> bossBars = new LinkedHashMap<>();
 
     private CompoundBinaryTag worldGenSettings = CompoundBinaryTag.empty();
 
-    public @Nullable WorldTime worldTime(final Key dimensionId) {
+    public synchronized @Nullable WorldTime worldTime(final Key dimensionId) {
         final WorldTime stored = worldTimes.get(dimensionId);
         if (stored != null) {
             return stored;
@@ -116,13 +119,29 @@ public final class LevelData {
         return null;
     }
 
-    public void setWorldTime(final Key dimensionId, final long worldAge, final long dayTime, final boolean doDaylightCycle) {
+    public synchronized void setWorldTime(final Key dimensionId, final long worldAge, final long dayTime,
+                                          final boolean doDaylightCycle) {
         worldTimes.put(dimensionId, new WorldTime(worldAge, dayTime, doDaylightCycle));
         if (Dimension.OVERWORLD.id().equals(dimensionId)) {
             this.time = worldAge;
             this.dayTime = dayTime;
             this.doDaylightCycle = doDaylightCycle;
         }
+    }
+
+    /**
+     * {@return the custom boss bars saved, in the order they were added}
+     */
+    public synchronized Map<Key, BossBarData> bossBars() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(bossBars));
+    }
+
+    public synchronized void putBossBar(final Key id, final BossBarData data) {
+        bossBars.put(id, data);
+    }
+
+    public synchronized void removeBossBar(final Key id) {
+        bossBars.remove(id);
     }
 
     public record WorldTime(long worldAge, long dayTime, boolean doDaylightCycle) {
@@ -266,7 +285,10 @@ public final class LevelData {
         }
     }
 
-    public void write(final Path dataDir, final Path levelDat) throws IOException {
+    /**
+     * Writes the level data, one thread at a time: two writing the same files at once would mix them.
+     */
+    public synchronized void write(final Path dataDir, final Path levelDat) throws IOException {
         writeLevelDat(levelDat);
         writeWorldData(dataDir);
     }
