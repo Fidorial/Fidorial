@@ -33,6 +33,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.gamerule.GameRuleOverrides;
@@ -636,9 +637,13 @@ public final class CombatEngine implements CombatService {
      * @return {@code true} if the hit hurt the victim: {@code false} when it was refused, absorbed
      *         by the invulnerability of the last hit or blocked by a shield
      */
-    // FIXME: the caller may not own the victim: a hit across a region border changes it from another thread
     public boolean hurt(final AbstractLivingEntity victim, final DamageSource source, final float amount,
                         final double knockback) {
+        if (victim.isRemoved()) {
+            return false;
+        }
+        ThreadContexts.checkOwnedByCurrentThread(victim,
+                "hurting an entity, whose health and state only the thread owning it may change");
         if (victim instanceof final AbstractMob mob) {
             // a mob may dodge the hit, or act whether it hurt or not
             return mob.takeHit(source, amount, knockback, () -> hurtUnchecked(victim, source, amount, knockback));
@@ -1165,12 +1170,13 @@ public final class CombatEngine implements CombatService {
         return entity instanceof final AbstractMovingMob mob ? mob.yaw() : entity.location().yaw();
     }
 
-    // FIXME: the caller may not own the victim: a hit across a region border changes it from another thread
     @Override
     public void kill(final LivingEntity target, final @Nullable Entity killer) {
-        if (!(target instanceof final AbstractLivingEntity victim) || victim.isDead()) {
+        if (!(target instanceof final AbstractLivingEntity victim) || victim.isDead() || victim.isRemoved()) {
             return;
         }
+        ThreadContexts.checkOwnedByCurrentThread(victim,
+                "killing an entity, whose health and state only the thread owning it may change");
         victim.setAbsorptionAmount(0f);
         victim.setHealth(0f);
         syncHealth(victim);

@@ -159,20 +159,24 @@ public interface LivingEntity extends Entity {
     /**
      * Hurts this entity, running the full pipeline of the {@link CombatService}: invulnerability
      * frames, shield, armor, Resistance, enchantments, absorption, events, client packets and death.
+     * Call it from the thread owning this entity.
      *
      * @param source the origin of the hit
      * @param amount the damage in half-hearts before reduction; {@code <= 0} is ignored
      * @return {@code true} if the hit hurt this entity, even when armor took all of it; {@code false}
      *         when it was refused or cancelled, absorbed by the invulnerability left by the last hit,
-     *         or blocked by a shield
+     *         or blocked by a shield, and when this entity was removed
+     * @throws IllegalStateException if the calling thread does not own this entity
      * @since 0.1.0
      */
     boolean damage(DamageSource source, float amount);
 
     /**
-     * Kills this entity outright, bypassing armor, shields, totems and invulnerability.
+     * Kills this entity outright, bypassing armor, shields, totems and invulnerability. An entity
+     * already dead or removed is left as it is. Call it from the thread owning this entity.
      *
      * @param killer the entity credited with the kill, or {@code null}
+     * @throws IllegalStateException if the calling thread does not own this entity
      * @since 0.1.0
      */
     void kill(@Nullable Entity killer);
