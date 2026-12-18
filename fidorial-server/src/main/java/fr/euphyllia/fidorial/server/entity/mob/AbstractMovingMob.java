@@ -19,6 +19,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.fluid.BubbleColumnBlock;
@@ -192,6 +193,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
      */
     @Override
     public final void setTarget(final @Nullable LivingEntity target) {
+        ThreadContexts.checkEntityChange(this, "setting the target of a mob");
         AbstractLivingEntity next = asTarget(target);
         if (next != null && next != this.target) {
             final MobTargetEvent event = server().events().post(new MobTargetEventImpl(this, this.target, next));
@@ -248,6 +250,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
 
     @Override
     public final void setFollowRange(final double range) {
+        ThreadContexts.checkEntityChange(this, "setting the follow range of a mob");
         this.followRangeOverride = range;
     }
 
@@ -262,6 +265,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
 
     @Override
     public final void setMoveSpeed(final double speed) {
+        ThreadContexts.checkEntityChange(this, "setting the speed of a mob");
         this.moveSpeed = speed;
     }
 
@@ -398,6 +402,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
 
     @Override
     public final void lookAt(final double x, final double y, final double z) {
+        ThreadContexts.checkEntityChange(this, "turning a mob");
         final Location self = location();
         final double dx = x - self.x();
         final double dy = y - (self.y() + 1.2);

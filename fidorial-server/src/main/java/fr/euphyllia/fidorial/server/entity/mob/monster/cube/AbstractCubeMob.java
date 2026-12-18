@@ -11,6 +11,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.mob.CubeSplitEventImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.fidorial.entity.EntityType;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.ai.Goal;
@@ -141,6 +142,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
      */
     @Override
     public void setSize(final int size, final boolean healed) {
+        ThreadContexts.checkEntityChange(this, "resizing a cube");
         resize(size, healed);
     }
 

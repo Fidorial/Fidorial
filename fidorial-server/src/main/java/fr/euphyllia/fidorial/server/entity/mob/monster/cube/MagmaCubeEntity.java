@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.entity.ai.goal.NearestAttackableTargetGoal;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMonster;
 import fr.euphyllia.fidorial.server.entity.mob.misc.IronGolem;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.monster.MagmaCube;
 import fr.fidorial.item.ItemStack;
@@ -78,6 +79,7 @@ public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube 
 
     @Override
     public void setSize(final int size, final boolean healed) {
+        ThreadContexts.checkEntityChange(this, "resizing a cube");
         this.requestedSize = size;
         super.setSize(size, healed);
     }

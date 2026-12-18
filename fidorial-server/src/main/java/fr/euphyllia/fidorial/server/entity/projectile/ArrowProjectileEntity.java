@@ -20,6 +20,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundTakeItemEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.combat.DamageSource;
@@ -189,6 +190,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
 
     @Override
     public void setBaseDamage(final double damage) {
+        ThreadContexts.checkEntityChange(this, "setting the damage of an arrow");
         this.baseDamage = damage;
     }
 

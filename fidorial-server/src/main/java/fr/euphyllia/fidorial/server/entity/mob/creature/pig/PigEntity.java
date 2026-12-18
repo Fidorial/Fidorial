@@ -15,6 +15,7 @@ import fr.euphyllia.fidorial.server.entity.mob.AbstractAnimal;
 import fr.euphyllia.fidorial.server.entity.mob.creature.FarmAnimalVariants;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.creature.Pig;
 import fr.fidorial.item.ItemStack;
@@ -160,6 +161,7 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
 
     @Override
     public void setVariant(final TypedKey<PigVariant> variant) {
+        ThreadContexts.checkEntityChange(this, "changing the variant of a pig");
         this.variant = variant;
         sendToTrackers(variantMetadata());
     }
@@ -171,6 +173,7 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
 
     @Override
     public void setSoundVariant(final TypedKey<PigSoundVariant> soundVariant) {
+        ThreadContexts.checkEntityChange(this, "changing the sounds of a pig");
         this.soundVariant = soundVariant;
         sendToTrackers(variantMetadata());
     }

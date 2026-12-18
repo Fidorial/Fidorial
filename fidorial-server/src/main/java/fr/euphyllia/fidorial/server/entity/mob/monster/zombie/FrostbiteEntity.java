@@ -18,6 +18,7 @@ import fr.euphyllia.fidorial.server.entity.mob.monster.LocalDifficulty;
 import fr.euphyllia.fidorial.server.entity.mob.monster.ZombifiedPiglin;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.entity.projectile.IceBallEntity;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.mob.monster.Frostbite;
@@ -143,6 +144,7 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
      */
     @Override
     public void setHoldsIceBall(final boolean holdsIceBall) {
+        ThreadContexts.checkEntityChange(this, "giving an ice ball to a frostbite");
         this.holdsIceBall = holdsIceBall;
     }
 
@@ -162,6 +164,7 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
      */
     @Override
     public void setRangedAttackUncertainty(final float uncertainty) {
+        ThreadContexts.checkEntityChange(this, "setting the aim of a frostbite");
         this.rangedAttackUncertainty = uncertainty;
     }
 

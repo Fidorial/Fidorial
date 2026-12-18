@@ -11,6 +11,7 @@ import fr.euphyllia.fidorial.server.item.data.DataComponentTypesImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.ItemEntity;
@@ -88,6 +89,7 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
 
     @Override
     public void setVariant(final Variant variant) {
+        ThreadContexts.checkEntityChange(this, "changing the variant of a mooshroom");
         this.variant = variant;
         sendToTrackers(variantMetadata());
     }

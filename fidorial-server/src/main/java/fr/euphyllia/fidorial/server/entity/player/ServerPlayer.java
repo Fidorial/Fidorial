@@ -745,6 +745,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void setFallDistance(final double fallDistance) {
+        ThreadContexts.checkEntityChange(this, "setting the fall distance of a player");
         Preconditions.checkArgument(Double.isFinite(fallDistance), "The fall distance of a player must be finite, got %s", fallDistance);
         this.fallDistance = Math.max(0.0, fallDistance);
     }
@@ -793,6 +794,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void setSeenCredits(final boolean seen) {
+        ThreadContexts.checkEntityChange(this, "marking the credits as seen by a player");
         this.seenCredits = seen;
     }
 
@@ -818,6 +820,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void setRespawnPoint(final @Nullable RespawnPoint point) {
+        ThreadContexts.checkEntityChange(this, "setting the respawn point of a player");
         this.respawnPoint = point;
     }
 
@@ -1005,6 +1008,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void giveExperience(final int points) {
+        ThreadContexts.checkEntityChange(this, "giving experience to a player");
         float progress = experienceProgress.get() + (float) points / experienceForNextLevel(experienceLevel.get());
         totalExperience.set((int) Math.clamp((long) totalExperience.get() + points, 0L, Integer.MAX_VALUE));
 
@@ -1029,6 +1033,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void giveExperienceLevels(final int levels) {
+        ThreadContexts.checkEntityChange(this, "giving experience to a player");
         if (levels == 0) {
             return;
         }
@@ -1065,6 +1070,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void setExperience(final int level, final float progress) {
+        ThreadContexts.checkEntityChange(this, "setting the experience of a player");
         if (level < 0) {
             throw new IllegalArgumentException("An experience level cannot be negative, got " + level);
         }
@@ -1547,6 +1553,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void setSelectedSlot(final int selectedSlot) {
+        ThreadContexts.checkEntityChange(this, "selecting a slot for a player");
         acceptSelectedSlot(selectedSlot);
         connection.send(new ClientboundSetHeldSlotPacket(selectedSlot));
     }
@@ -1570,6 +1577,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void setAttributeBase(final TypedKey<Attribute> attribute, final double base) {
+        ThreadContexts.checkEntityChange(this, "changing an attribute of a player");
         final int id = attributeId(attribute);
         if (!Double.isFinite(base)) {
             throw new IllegalArgumentException("Attribute base value must be finite: " + base);
@@ -1580,6 +1588,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void resetAttributeBase(final TypedKey<Attribute> attribute) {
+        ThreadContexts.checkEntityChange(this, "changing an attribute of a player");
         final int id = attributeId(attribute);
         if (attributeBases.remove(attribute) != null) {
             connection.send(new ClientboundUpdateAttributesPacket(entityId(), List.of(attributeSnapshot(attribute, id))));
@@ -1755,8 +1764,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public void closeInventory() {
-        ThreadContexts.checkOwnedByCurrentThread(this,
-                "closing the window of a player, whose windows and inventory only the thread owning them may change");
+        ThreadContexts.checkEntityChange(this, "closing the window of a player");
         closeContainer(PlayerCloseInventoryEvent.Reason.PLUGIN);
     }
 
@@ -1776,8 +1784,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
      */
     private boolean openInventoryWindow(final Container inventory, final @Nullable Component title) {
         Preconditions.checkArgument(inventory != null, "The inventory to open must not be null");
-        ThreadContexts.checkOwnedByCurrentThread(this,
-                "opening a window for a player, whose windows and inventory only the thread owning them may change");
+        ThreadContexts.checkEntityChange(this, "opening a window for a player");
         return openMenu(InventoryWindows.of(this, inventory, title));
     }
 

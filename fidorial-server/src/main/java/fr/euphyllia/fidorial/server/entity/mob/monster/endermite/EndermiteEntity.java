@@ -12,6 +12,7 @@ import fr.euphyllia.fidorial.server.entity.ai.goal.RandomStrollGoal;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMonster;
 import fr.euphyllia.fidorial.server.entity.mob.MobAttribute;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.monster.Endermite;
 import fr.fidorial.math.Location;
@@ -108,6 +109,7 @@ public final class EndermiteEntity extends AbstractMonster implements Endermite 
 
     @Override
     public void setLife(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting the life of an endermite");
         this.life = Math.max(0, ticks);
     }
 

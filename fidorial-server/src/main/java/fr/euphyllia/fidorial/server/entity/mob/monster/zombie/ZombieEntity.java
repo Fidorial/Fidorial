@@ -25,6 +25,7 @@ import fr.euphyllia.fidorial.server.entity.mob.monster.ZombifiedPiglin;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.combat.DamageSource;
@@ -238,6 +239,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
      */
     @Override
     public final void setBaby(final boolean baby) {
+        ThreadContexts.checkEntityChange(this, "changing the age of a zombie");
         if (this.baby == baby) {
             return;
         }
@@ -265,6 +267,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
      */
     @Override
     public final void setCanBreakDoors(final boolean canBreakDoors) {
+        ThreadContexts.checkEntityChange(this, "letting a zombie break doors");
         if (this.canBreakDoors == canBreakDoors) {
             return;
         }
@@ -290,6 +293,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
      */
     @Override
     public final void setReinforcementChance(final double chance) {
+        ThreadContexts.checkEntityChange(this, "setting the reinforcement chance of a zombie");
         reinforcementsAttribute.setBase(chance);
         reinforcementsAttribute.remove(LEADER_ZOMBIE_BONUS);
         reinforcementsAttribute.remove(REINFORCEMENT_CALLER_CHARGE);
@@ -454,6 +458,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
      */
     @Override
     public final void setInWaterTime(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting how long a zombie was under water");
         drowning.setAfflictionTime(ticks);
     }
 
@@ -463,6 +468,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
      */
     @Override
     public final void setFreezingTime(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting how long a zombie froze");
         freezing.setAfflictionTime(ticks);
     }
 

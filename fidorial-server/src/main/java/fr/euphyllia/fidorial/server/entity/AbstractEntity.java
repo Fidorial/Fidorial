@@ -9,6 +9,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.schedulers.RepeatingTask;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.portal.PortalProgress;
 import fr.fidorial.entity.Entity;
@@ -295,18 +296,21 @@ public abstract class AbstractEntity implements Entity {
     }
 
     /**
-     * Checks a velocity given to an entity.
+     * Checks a velocity given to this entity, and the thread giving it.
      *
      * @throws IllegalArgumentException if a component is not finite
+     * @throws IllegalStateException    if the calling thread does not own this entity
      */
-    protected static void checkVelocity(final double x, final double y, final double z) {
+    protected final void checkVelocity(final double x, final double y, final double z) {
         Preconditions.checkArgument(Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z),
                 "The velocity of an entity must be finite, got (%s, %s, %s)", x, y, z);
+        ThreadContexts.checkEntityChange(this, "setting the velocity of an entity");
     }
 
     @Override
     public final void setPortalCooldown(final int ticks) {
         Preconditions.checkArgument(ticks >= 0, "The portal cooldown of an entity must not be negative, got %s", ticks);
+        ThreadContexts.checkEntityChange(this, "setting the portal cooldown of an entity");
         this.portalCooldown = ticks;
     }
 

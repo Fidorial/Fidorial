@@ -13,6 +13,7 @@ import fr.euphyllia.fidorial.server.entity.mob.MobAttribute;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.mob.MobBlockChanges;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.InfestedBlocks;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
@@ -214,6 +215,7 @@ public final class SilverfishEntity extends AbstractMonster implements Silverfis
 
     @Override
     public void wakeUpFriends() {
+        ThreadContexts.checkEntityChange(this, "waking up the friends of a silverfish");
         wakeUpFriends.notifyHurt();
     }
 

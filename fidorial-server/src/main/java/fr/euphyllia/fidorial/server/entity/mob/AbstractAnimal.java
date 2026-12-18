@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.entity.mob;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityEventPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
@@ -156,6 +157,7 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
      */
     @Override
     public final void setInLove(final @Nullable Player cause) {
+        ThreadContexts.checkEntityChange(this, "making an animal fall in love");
         this.inLove = LOVE_TICKS;
         if (cause != null) {
             this.loveCause = cause.uuid();
@@ -165,6 +167,7 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
 
     @Override
     public final void resetLove() {
+        ThreadContexts.checkEntityChange(this, "making an animal fall out of love");
         this.inLove = 0;
     }
 

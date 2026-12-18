@@ -19,6 +19,7 @@ import fr.euphyllia.fidorial.server.events.mob.MobExplodeEventImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.Explosion;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.combat.DamageSource;
@@ -222,6 +223,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
 
     @Override
     public void setFuseTicks(final int ticks) {
+        ThreadContexts.checkEntityChange(this, "setting the fuse of a creeper");
         // saved as a short
         this.maxSwell = Math.clamp(ticks, 1, Short.MAX_VALUE);
     }
@@ -233,6 +235,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
 
     @Override
     public void setExplosionRadius(final int radius) {
+        ThreadContexts.checkEntityChange(this, "setting the explosion radius of a creeper");
         // saved as a byte
         this.explosionRadius = Math.clamp(radius, 0, Byte.MAX_VALUE);
     }
@@ -250,6 +253,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
      */
     @Override
     public void setPowered(final boolean powered) {
+        ThreadContexts.checkEntityChange(this, "powering a creeper");
         if (this.powered == powered) {
             return;
         }
@@ -271,6 +275,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
      */
     @Override
     public void ignite() {
+        ThreadContexts.checkEntityChange(this, "igniting a creeper");
         if (ignited) {
             return;
         }

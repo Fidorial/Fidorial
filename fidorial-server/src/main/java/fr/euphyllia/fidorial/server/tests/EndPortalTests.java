@@ -458,9 +458,10 @@ public final class EndPortalTests {
         final AtomicReference<Subscription> listener = new AtomicReference<>();
         helper.sequence()
                 .waitUntil(() -> end.entity(player.entityId()).isPresent(), "Expected the player in the End")
+                .execute(() -> player.execute(() -> player.setSeenCredits(true)))
+                .waitUntil(player::hasSeenCredits, "Expected the player to have seen the credits")
                 .execute(() -> {
                     listener.set(cooldownOnDeparture(new AtomicReference<>(player), cooldown));
-                    player.setSeenCredits(true);
                     end.setBlockStateId(portal, stateId(BlockTypeKeys.END_PORTAL));
                 })
                 .waitUntil(() -> player.world() == respawnWorld(), "Expected the player to come back where players respawn")
