@@ -38,8 +38,9 @@ public final class PersistentAnger {
     private final AbstractPathfinderMob mob;
     private final int minTicks;
     private final int maxTicks;
-    private long endTime = NO_END_TIME;
-    private @Nullable UUID angryAt;
+    // read by saving while the mob ticks
+    private volatile long endTime = NO_END_TIME;
+    private volatile @Nullable UUID angryAt;
 
     /**
      * @param mob      the mob that holds the grudge
@@ -204,8 +205,10 @@ public final class PersistentAnger {
      */
     public void save(final CompoundBinaryTag.Builder tag) {
         tag.putLong(TAG_END_TIME, endTime);
-        if (angryAt != null) {
-            tag.putIntArray(TAG_ANGRY_AT, AnvilEntitySerializer.uuidToInts(angryAt));
+        // the mob may calm down meanwhile
+        final UUID target = angryAt;
+        if (target != null) {
+            tag.putIntArray(TAG_ANGRY_AT, AnvilEntitySerializer.uuidToInts(target));
         }
     }
 
