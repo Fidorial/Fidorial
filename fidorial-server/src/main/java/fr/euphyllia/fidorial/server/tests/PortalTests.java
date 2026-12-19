@@ -71,6 +71,17 @@ public final class PortalTests {
     private static final String POI = "minecraft:nether_portal";
 
     /**
+     * Where the round trip goes in, along Z: the frames of the other tests lead to the same corner
+     * of the Nether, which they all share, and the traveller is to come out in a portal of its own.
+     */
+    private static final int ROUND_TRIP_Z = 450;
+
+    /**
+     * The height of the lowest block inside the portal waiting in the Nether for the round trip.
+     */
+    private static final int ROUND_TRIP_NETHER_BOTTOM = 70;
+
+    /**
      * How long an entity may take to come out on the other side: the chunks of the Nether around its
      * exit may have to be generated.
      */
@@ -92,7 +103,15 @@ public final class PortalTests {
      */
     private static void frame(final World world, final Orientable.Axis axis, final int x, final int z, final int width,
                               final int height) {
-        load(world, Position.block(x, Y, z));
+        frame(world, axis, x, Y + 1, z, width, height);
+    }
+
+    /**
+     * Builds an obsidian frame, its corners left out, the lowest block of its inside at {@code (x, bottom, z)}.
+     */
+    private static void frame(final World world, final Orientable.Axis axis, final int x, final int bottom, final int z,
+                              final int width, final int height) {
+        load(world, Position.block(x, bottom - 1, z));
         final BlockData obsidian = defaults(BlockTypeKeys.OBSIDIAN);
         for (int along = -1; along <= width; along++) {
             for (int up = -1; up <= height; up++) {
@@ -100,16 +119,50 @@ public final class PortalTests {
                 final boolean end = up == -1 || up == height;
                 // the edges, not the corners, which a frame does without
                 if (side != end) {
-                    set(world, at(axis, x, z, along, up), obsidian);
+                    set(world, at(axis, x, bottom, z, along, up), obsidian);
                 }
             }
         }
     }
 
     private static BlockPosition at(final Orientable.Axis axis, final int x, final int z, final int along, final int up) {
+        return at(axis, x, Y + 1, z, along, up);
+    }
+
+    private static BlockPosition at(final Orientable.Axis axis, final int x, final int bottom, final int z, final int along,
+                                    final int up) {
         return axis == Orientable.Axis.X
-                ? Position.block(x + along, Y + 1 + up, z)
-                : Position.block(x, Y + 1 + up, z + along);
+                ? Position.block(x + along, bottom + up, z)
+                : Position.block(x, bottom + up, z + along);
+    }
+
+    /**
+     * Opens a portal of 2 by 3 in the Nether along X, the lowest block of its inside at
+     * {@code (x, ROUND_TRIP_NETHER_BOTTOM, z)}, what stands there cleared first: on the thread owning it.
+     *
+     * @return when it is open, or could not be
+     */
+    private static CompletableFuture<Boolean> openNetherFrame(final World nether, final int x, final int z) {
+        final CompletableFuture<Boolean> opened = new CompletableFuture<>();
+        final BlockPosition bottom = Position.block(x, ROUND_TRIP_NETHER_BOTTOM, z);
+        final boolean scheduled = nether.scheduler().execute(nether.key(), bottom.chunk(), () -> {
+            try {
+                load(nether, bottom);
+                for (int along = -1; along <= 2; along++) {
+                    for (int up = -1; up <= 3; up++) {
+                        set(nether, at(Orientable.Axis.X, x, ROUND_TRIP_NETHER_BOTTOM, z, along, up), defaults(BlockTypeKeys.AIR));
+                    }
+                }
+                frame(nether, Orientable.Axis.X, x, ROUND_TRIP_NETHER_BOTTOM, z, 2, 3);
+                opened.complete(portals().findFrame(nether, bottom).map(frame -> portals().open(frame, null)).orElse(false));
+            } catch (final RuntimeException exception) {
+                opened.completeExceptionally(exception);
+            }
+        });
+        if (!scheduled) {
+            opened.complete(false);
+        }
+        return opened;
     }
 
     private static boolean isPortal(final World world, final BlockPosition position) {
@@ -369,16 +422,22 @@ public final class PortalTests {
         final AtomicReference<Subscription> listener = new AtomicReference<>();
         final AtomicReference<Subscription> redirect = new AtomicReference<>();
         final AtomicReference<CompletableFuture<Boolean>> back = new AtomicReference<>();
+        final AtomicReference<CompletableFuture<Boolean>> exit = new AtomicReference<>();
         helper.sequence()
                 .waitUntil(() -> world.entity(player.entityId()).isPresent(), "Expected the player in the world")
+                // right where the frame leads: a portal the trip builds may stand up to 16 blocks aside,
+                // and lead back beyond the reach of the search for the frame
+                .execute(() -> exit.set(openNetherFrame(nether, 0, ROUND_TRIP_Z / 8)))
+                .waitUntil(() -> exit.get().isDone(), "Expected a portal in the Nether where the frame leads")
                 .execute(() -> {
+                    helper.assertTrue(exit.get().join(), "The portal waiting in the Nether should open");
                     listener.set(server().events().subscribe(EntityPortalEvent.class, event -> {
                         if (event.entity() == player && event.type().key().equals(NETHER)) {
                             fired.add(event.getClass().getInterfaces()[0].getSimpleName());
                         }
                     }));
-                    entry.set(openFrame(helper, world, 2, 2));
-                    player.teleport(Location.of(world, 3.0, Y + 1, 2.5, 0f, 0f));
+                    entry.set(openFrame(helper, world, 2, ROUND_TRIP_Z));
+                    player.teleport(Location.of(world, 3.0, Y + 1, ROUND_TRIP_Z + 0.5, 0f, 0f));
                 })
                 .waitUntil(() -> player.world() == nether, "Expected the player to come out in the Nether")
                 // the travel is over once its exit event fired: a portal may take the player again
