@@ -137,11 +137,10 @@ public final class FidorialItemRegistry implements ItemRegistry {
         return components.build();
     }
 
-    @SuppressWarnings("unchecked")
     private static <T> void setErased(final DataComponentMap.Builder components,
                                       final DataComponentType<T> type,
                                       final Object value) {
-        components.set(type, (T) type.valueType().cast(value));
+        components.set(type, type.cast(value));
     }
 
     @Override

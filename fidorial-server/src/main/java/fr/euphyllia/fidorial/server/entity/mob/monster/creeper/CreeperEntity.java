@@ -19,6 +19,7 @@ import fr.euphyllia.fidorial.server.events.mob.MobExplodeEventImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.Explosion;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
@@ -32,6 +33,7 @@ import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
@@ -40,14 +42,15 @@ import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.ItemTagKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -143,7 +146,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
             setSwellDir(1);
         }
         if (swellDir > 0 && swell == 0) {
-            playSound(SoundEvents.CREEPER_PRIMED, 1.0f, PRIMED_SOUND_PITCH);
+            playSound(SoundEventKeys.ENTITY_CREEPER_PRIMED, 1.0f, PRIMED_SOUND_PITCH);
             server().debug().gameEvents().emit(world(), GameEventKeys.PRIME_FUSE, location());
         }
         swell = Math.max(0, swell + swellDir);
@@ -296,12 +299,12 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
                 || !server().registries().registry(RegistryKey.ITEM).isTagged(held.id(), ItemTagKeys.CREEPER_IGNITERS)) {
             return super.interact(player, hand);
         }
-        final Sound.Type sound = held.id().equals(ItemKeys.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE;
+        final TypedKey<SoundEventDefinition> sound = held.id().equals(ItemKeys.FIRE_CHARGE) ? SoundEventKeys.ITEM_FIRECHARGE_USE : SoundEventKeys.ITEM_FLINTANDSTEEL_USE;
         final Location at = location();
         // the player hears it from their own client, which predicts the click
         server().players().broadcastNear(world(), at.x(), at.y(), at.z(), new ClientboundSoundPacket(
-                Sound.sound(sound, soundSource(), 1.0f, ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f),
-                at.x(), at.y(), at.z()), player);
+                sound, soundSource(),
+                LocationPositionData.vec3(at), 1.0f, ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f), player);
         ignite();
         if (ItemDefaults.maxDamage(held.id(), held) > 0) {
             wearItem(player, slot);
@@ -374,13 +377,13 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return SoundEvents.CREEPER_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(SoundEventKeys.ENTITY_CREEPER_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return SoundEvents.CREEPER_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(SoundEventKeys.ENTITY_CREEPER_DEATH);
     }
 
     @Override

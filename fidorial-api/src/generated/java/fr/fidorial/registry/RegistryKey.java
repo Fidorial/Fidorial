@@ -4,6 +4,19 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.chat.ChatTypeDefinition;
 import fr.fidorial.dialog.DialogDefinition;
 import fr.fidorial.entity.EntityType;
+import fr.fidorial.entity.variant.CatSoundVariantDefinition;
+import fr.fidorial.entity.variant.CatVariantDefinition;
+import fr.fidorial.entity.variant.ChickenSoundVariantDefinition;
+import fr.fidorial.entity.variant.ChickenVariantDefinition;
+import fr.fidorial.entity.variant.CowSoundVariantDefinition;
+import fr.fidorial.entity.variant.CowVariantDefinition;
+import fr.fidorial.entity.variant.FrogVariantDefinition;
+import fr.fidorial.entity.variant.PaintingVariantDefinition;
+import fr.fidorial.entity.variant.PigSoundVariantDefinition;
+import fr.fidorial.entity.variant.PigVariantDefinition;
+import fr.fidorial.entity.variant.WolfSoundVariantDefinition;
+import fr.fidorial.entity.variant.WolfVariantDefinition;
+import fr.fidorial.entity.variant.ZombieNautilusVariantDefinition;
 import fr.fidorial.item.data.DataComponentType;
 import fr.fidorial.item.enchantment.EnchantmentDefinition;
 import fr.fidorial.registry.data.Attribute;
@@ -12,13 +25,7 @@ import fr.fidorial.registry.data.BlockEntityType;
 import fr.fidorial.registry.data.BlockSoundSet;
 import fr.fidorial.registry.data.BlockStateProvider;
 import fr.fidorial.registry.data.BlockTransformer;
-import fr.fidorial.registry.data.CatSoundVariant;
-import fr.fidorial.registry.data.CatVariant;
-import fr.fidorial.registry.data.ChickenSoundVariant;
-import fr.fidorial.registry.data.ChickenVariant;
 import fr.fidorial.registry.data.ConsumeEffectType;
-import fr.fidorial.registry.data.CowSoundVariant;
-import fr.fidorial.registry.data.CowVariant;
 import fr.fidorial.registry.data.CustomStat;
 import fr.fidorial.registry.data.DamageType;
 import fr.fidorial.registry.data.DebugSubscription;
@@ -26,7 +33,6 @@ import fr.fidorial.registry.data.DecoratedPotPattern;
 import fr.fidorial.registry.data.DispenseBehavior;
 import fr.fidorial.registry.data.DispenseBehaviorType;
 import fr.fidorial.registry.data.Fluid;
-import fr.fidorial.registry.data.FrogVariant;
 import fr.fidorial.registry.data.GameEvent;
 import fr.fidorial.registry.data.GameRule;
 import fr.fidorial.registry.data.Instrument;
@@ -35,15 +41,11 @@ import fr.fidorial.registry.data.JukeboxSong;
 import fr.fidorial.registry.data.MapDecorationType;
 import fr.fidorial.registry.data.MenuType;
 import fr.fidorial.registry.data.MobEffect;
-import fr.fidorial.registry.data.PaintingVariant;
 import fr.fidorial.registry.data.ParticleType;
-import fr.fidorial.registry.data.PigSoundVariant;
-import fr.fidorial.registry.data.PigVariant;
 import fr.fidorial.registry.data.Potion;
 import fr.fidorial.registry.data.RecipeBookCategory;
 import fr.fidorial.registry.data.RecipeDisplay;
 import fr.fidorial.registry.data.SlotDisplay;
-import fr.fidorial.registry.data.SoundEvent;
 import fr.fidorial.registry.data.StatType;
 import fr.fidorial.registry.data.SulfurCubeArchetype;
 import fr.fidorial.registry.data.TestEnvironment;
@@ -53,10 +55,8 @@ import fr.fidorial.registry.data.TrimMaterial;
 import fr.fidorial.registry.data.TrimPattern;
 import fr.fidorial.registry.data.VillagerProfession;
 import fr.fidorial.registry.data.VillagerType;
-import fr.fidorial.registry.data.WolfSoundVariant;
-import fr.fidorial.registry.data.WolfVariant;
 import fr.fidorial.registry.data.WorldClock;
-import fr.fidorial.registry.data.ZombieNautilusVariant;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
@@ -116,12 +116,12 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:cat_sound_variant}.
      */
-    public static final RegistryKey<CatSoundVariant> CAT_SOUND_VARIANT = of("cat_sound_variant");
+    public static final RegistryKey<CatSoundVariantDefinition> CAT_SOUND_VARIANT = of("cat_sound_variant");
 
     /**
      * Registry key for {@code minecraft:cat_variant}.
      */
-    public static final RegistryKey<CatVariant> CAT_VARIANT = of("cat_variant");
+    public static final RegistryKey<CatVariantDefinition> CAT_VARIANT = of("cat_variant");
 
     /**
      * Registry key for {@code minecraft:chat_type}.
@@ -131,12 +131,12 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:chicken_sound_variant}.
      */
-    public static final RegistryKey<ChickenSoundVariant> CHICKEN_SOUND_VARIANT = of("chicken_sound_variant");
+    public static final RegistryKey<ChickenSoundVariantDefinition> CHICKEN_SOUND_VARIANT = of("chicken_sound_variant");
 
     /**
      * Registry key for {@code minecraft:chicken_variant}.
      */
-    public static final RegistryKey<ChickenVariant> CHICKEN_VARIANT = of("chicken_variant");
+    public static final RegistryKey<ChickenVariantDefinition> CHICKEN_VARIANT = of("chicken_variant");
 
     /**
      * Registry key for {@code minecraft:consume_effect_type}.
@@ -146,12 +146,12 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:cow_sound_variant}.
      */
-    public static final RegistryKey<CowSoundVariant> COW_SOUND_VARIANT = of("cow_sound_variant");
+    public static final RegistryKey<CowSoundVariantDefinition> COW_SOUND_VARIANT = of("cow_sound_variant");
 
     /**
      * Registry key for {@code minecraft:cow_variant}.
      */
-    public static final RegistryKey<CowVariant> COW_VARIANT = of("cow_variant");
+    public static final RegistryKey<CowVariantDefinition> COW_VARIANT = of("cow_variant");
 
     /**
      * Registry key for {@code minecraft:custom_stat}.
@@ -211,7 +211,7 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:frog_variant}.
      */
-    public static final RegistryKey<FrogVariant> FROG_VARIANT = of("frog_variant");
+    public static final RegistryKey<FrogVariantDefinition> FROG_VARIANT = of("frog_variant");
 
     /**
      * Registry key for {@code minecraft:fluid}.
@@ -261,7 +261,7 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:painting_variant}.
      */
-    public static final RegistryKey<PaintingVariant> PAINTING_VARIANT = of("painting_variant");
+    public static final RegistryKey<PaintingVariantDefinition> PAINTING_VARIANT = of("painting_variant");
 
     /**
      * Registry key for {@code minecraft:particle_type}.
@@ -271,12 +271,12 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:pig_sound_variant}.
      */
-    public static final RegistryKey<PigSoundVariant> PIG_SOUND_VARIANT = of("pig_sound_variant");
+    public static final RegistryKey<PigSoundVariantDefinition> PIG_SOUND_VARIANT = of("pig_sound_variant");
 
     /**
      * Registry key for {@code minecraft:pig_variant}.
      */
-    public static final RegistryKey<PigVariant> PIG_VARIANT = of("pig_variant");
+    public static final RegistryKey<PigVariantDefinition> PIG_VARIANT = of("pig_variant");
 
     /**
      * Registry key for {@code minecraft:potion}.
@@ -301,7 +301,7 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:sound_event}.
      */
-    public static final RegistryKey<SoundEvent> SOUND_EVENT = of("sound_event");
+    public static final RegistryKey<SoundEventDefinition> SOUND_EVENT = of("sound_event");
 
     /**
      * Registry key for {@code minecraft:stat_type}.
@@ -351,12 +351,12 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:wolf_sound_variant}.
      */
-    public static final RegistryKey<WolfSoundVariant> WOLF_SOUND_VARIANT = of("wolf_sound_variant");
+    public static final RegistryKey<WolfSoundVariantDefinition> WOLF_SOUND_VARIANT = of("wolf_sound_variant");
 
     /**
      * Registry key for {@code minecraft:wolf_variant}.
      */
-    public static final RegistryKey<WolfVariant> WOLF_VARIANT = of("wolf_variant");
+    public static final RegistryKey<WolfVariantDefinition> WOLF_VARIANT = of("wolf_variant");
 
     /**
      * Registry key for {@code minecraft:world_clock}.
@@ -366,7 +366,7 @@ public record RegistryKey<T>(Key key) {
     /**
      * Registry key for {@code minecraft:zombie_nautilus_variant}.
      */
-    public static final RegistryKey<ZombieNautilusVariant> ZOMBIE_NAUTILUS_VARIANT = of("zombie_nautilus_variant");
+    public static final RegistryKey<ZombieNautilusVariantDefinition> ZOMBIE_NAUTILUS_VARIANT = of("zombie_nautilus_variant");
 
     public RegistryKey {
         Objects.requireNonNull(key, "key");

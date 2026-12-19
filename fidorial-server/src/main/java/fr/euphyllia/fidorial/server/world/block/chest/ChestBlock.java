@@ -13,7 +13,7 @@ import fr.fidorial.entity.player.Player;
 import fr.fidorial.inventory.Container;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.SoundEvent;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockBehaviour;
@@ -50,8 +50,8 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
     private final ChestFamily family;
     private final int oxidation;
     private final boolean waxed;
-    private final TypedKey<SoundEvent> openSound;
-    private final TypedKey<SoundEvent> closeSound;
+    private final TypedKey<SoundEventDefinition> openSound;
+    private final TypedKey<SoundEventDefinition> closeSound;
 
     /**
      * @param key        the block type
@@ -63,7 +63,7 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
      * @param closeSound what plays when the last player closes it
      */
     ChestBlock(final TypedKey<BlockType> key, final ChestFamily family, final int oxidation, final boolean waxed,
-               final TypedKey<SoundEvent> openSound, final TypedKey<SoundEvent> closeSound) {
+               final TypedKey<SoundEventDefinition> openSound, final TypedKey<SoundEventDefinition> closeSound) {
         Preconditions.checkArgument(key != null, "A chest needs the block type it drives");
         Preconditions.checkArgument(family != null, "The chest %s needs the family of chests it joins", key);
         Preconditions.checkArgument(oxidation >= 0 && oxidation <= 3,
@@ -108,11 +108,11 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return waxed;
     }
 
-    public final TypedKey<SoundEvent> openSound() {
+    public final TypedKey<SoundEventDefinition> openSound() {
         return openSound;
     }
 
-    public final TypedKey<SoundEvent> closeSound() {
+    public final TypedKey<SoundEventDefinition> closeSound() {
         return closeSound;
     }
 

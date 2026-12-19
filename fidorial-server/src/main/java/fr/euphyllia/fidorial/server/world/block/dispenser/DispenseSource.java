@@ -4,12 +4,14 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.inventory.BlockDispenserInventory;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
+import fr.fidorial.registry.Reference;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockData;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 
 import java.util.ArrayList;
@@ -175,7 +177,7 @@ public final class DispenseSource {
      * Plays a sound out of the middle of the front face of the block, to the players that can hear
      * it.
      */
-    public void playSoundAtFront(final Key sound, final float volume, final float pitch) {
+    public void playSoundAtFront(final Reference<SoundEventDefinition> sound, final float volume, final float pitch) {
         if (!FidorialServer.isInitialized()) {
             return;
         }
@@ -183,6 +185,6 @@ public final class DispenseSource {
         final double y = position.blockY() + 0.5 + facing.dy() * 0.5;
         final double z = position.blockZ() + 0.5 + facing.dz() * 0.5;
         FidorialServer.getInstance().players().broadcastNear(world, x, y, z,
-                new ClientboundSoundPacket(Sound.sound(sound, Sound.Source.BLOCK, volume, pitch), x, y, z), null);
+                new ClientboundSoundPacket(sound, Sound.Source.BLOCK, new PositionData.Vec3D(x, y, z), volume, pitch), null);
     }
 }

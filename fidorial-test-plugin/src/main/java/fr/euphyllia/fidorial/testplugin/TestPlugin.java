@@ -29,6 +29,8 @@ import fr.fidorial.Server;
 import fr.fidorial.command.CommandRegistry;
 import fr.fidorial.command.CommandSender;
 import fr.fidorial.entity.player.Player;
+import fr.fidorial.entity.variant.ChickenSoundVariantDefinition;
+import fr.fidorial.entity.variant.CowSoundVariantDefinition;
 import fr.fidorial.event.EventPriority;
 import fr.fidorial.event.block.BlockBreakEvent;
 import fr.fidorial.event.block.BlockPlaceEvent;
@@ -45,11 +47,14 @@ import fr.fidorial.event.server.ServerStoppingEvent;
 import fr.fidorial.plugin.Plugin;
 import fr.fidorial.plugin.PluginContext;
 import fr.fidorial.registry.RegistryKey;
+import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.GameRuleKeys;
+import fr.fidorial.registry.keys.SoundEventKeys;
 import fr.fidorial.service.ServicePriority;
 import fr.fidorial.status.ServerStatus;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.chat.SignedMessage;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
 import net.kyori.adventure.text.Component;
@@ -64,6 +69,7 @@ import org.jspecify.annotations.Nullable;
 import java.net.URI;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -86,7 +92,7 @@ public final class TestPlugin implements Plugin {
     private @Nullable PluginContext context;
     private volatile @Nullable PregenTask task;
     private volatile @Nullable ResourcePackRequest resourcePackRequest;
-    private boolean forceDisablePlugin = false;
+    private boolean forceDisablePlugin = Boolean.getBoolean("testplugin.forceDisable");
 
     public PregenTask getTask() {
         return task;
@@ -127,6 +133,8 @@ public final class TestPlugin implements Plugin {
         CompanionMobs.register(context.server().registries().mobs(), this, context.logger());
         TestEffects.registerAll(context.server().registries().effects(), this, context.logger());
         TestEnchantments.registerAll(context.server().registries(), this, context.logger());
+
+        registerCustomSounds();
 
         logger.info(
                 "[TestPlugin] onLoad OK - id={} version={} dataFolder={}",
@@ -172,11 +180,40 @@ public final class TestPlugin implements Plugin {
         TestRecipes.unregisterAll(server.registries().recipes(), this);
         TestFarming.unregisterAll(server.registries().farming(), this);
         TestPortals.unregisterAll(server.registries().portals(), this);
+        server.registries().writable(RegistryKey.CHICKEN_SOUND_VARIANT).unregisterAll(this);
+        server.registries().writable(RegistryKey.COW_SOUND_VARIANT).unregisterAll(this);
         TestPluginTranslations.unregister();
     }
 
     public void msg(final Audience audience, final String miniMessageText) {
         audience.sendMessage(MM.deserialize(miniMessageText));
+    }
+
+    // the sounds for mobs are chosen randomly from their sound variant registries while spawning, which includes plugin added entries too.
+    private void registerCustomSounds() {
+        // chicken but cow
+        final TypedKey<ChickenSoundVariantDefinition> chickenCowSounds =
+                TypedKey.withRegistry(RegistryKey.CHICKEN_SOUND_VARIANT, Key.key("testplugin", "moody_chicken_cow"));
+        final ChickenSoundVariantDefinition.Sounds chickenCow = new ChickenSoundVariantDefinition.Sounds(
+                Optional.of(SoundEventKeys.ENTITY_COW_MOODY_AMBIENT),
+                Optional.of(SoundEventKeys.ENTITY_COW_MOODY_HURT),
+                Optional.of(SoundEventKeys.ENTITY_COW_MOODY_DEATH),
+                Optional.of(SoundEventKeys.ENTITY_COW_MOODY_STEP));
+
+        context.server().registries().writable(RegistryKey.CHICKEN_SOUND_VARIANT)
+                .register(chickenCowSounds, new ChickenSoundVariantDefinition(chickenCow, chickenCow), this);
+
+        // cow but dolphin
+        final TypedKey<CowSoundVariantDefinition> cowDolphinSounds =
+                TypedKey.withRegistry(RegistryKey.COW_SOUND_VARIANT, Key.key("testplugin", "cow_dolphin"));
+        final CowSoundVariantDefinition cowDolphin = new CowSoundVariantDefinition(
+                Optional.of(SoundEventKeys.ENTITY_DOLPHIN_AMBIENT),
+                Optional.of(SoundEventKeys.ENTITY_DOLPHIN_HURT),
+                Optional.of(SoundEventKeys.ENTITY_DOLPHIN_DEATH),
+                Optional.of(SoundEventKeys.ENTITY_DOLPHIN_SPLASH));
+
+        context.server().registries().writable(RegistryKey.COW_SOUND_VARIANT)
+                .register(cowDolphinSounds, cowDolphin, this);
     }
 
     private void createResourcePack() {

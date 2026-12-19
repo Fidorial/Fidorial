@@ -1,9 +1,9 @@
 package fr.fidorial.registry.keys;
 
 import fr.fidorial.annotation.MinecraftData;
+import fr.fidorial.entity.variant.ChickenSoundVariantDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.ChickenSoundVariant;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
@@ -16,14 +16,14 @@ public final class ChickenSoundVariantKeys {
     /**
      * Key for {@code minecraft:classic}.
      */
-    public static final TypedKey<ChickenSoundVariant> CLASSIC = create("classic");
+    public static final TypedKey<ChickenSoundVariantDefinition> CLASSIC = create("classic");
 
     /**
      * Key for {@code minecraft:picky}.
      */
-    public static final TypedKey<ChickenSoundVariant> PICKY = create("picky");
+    public static final TypedKey<ChickenSoundVariantDefinition> PICKY = create("picky");
 
-    private static final List<TypedKey<ChickenSoundVariant>> VALUES = List.of(
+    private static final List<TypedKey<ChickenSoundVariantDefinition>> VALUES = List.of(
         CLASSIC,
         PICKY
     );
@@ -32,7 +32,7 @@ public final class ChickenSoundVariantKeys {
         throw new UnsupportedOperationException("ChickenSoundVariantKeys cannot be instantiated.");
     }
 
-    private static TypedKey<ChickenSoundVariant> create(@KeyPattern final String value) {
+    private static TypedKey<ChickenSoundVariantDefinition> create(@KeyPattern final String value) {
         return TypedKey.withRegistry(RegistryKey.CHICKEN_SOUND_VARIANT, value);
     }
 
@@ -41,7 +41,7 @@ public final class ChickenSoundVariantKeys {
      *
      * @return a stream of registry keys
      */
-    public static Stream<TypedKey<ChickenSoundVariant>> values() {
+    public static Stream<TypedKey<ChickenSoundVariantDefinition>> values() {
         return VALUES.stream();
     }
 }

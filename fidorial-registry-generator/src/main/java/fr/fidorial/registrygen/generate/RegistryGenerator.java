@@ -57,6 +57,7 @@ public final class RegistryGenerator {
     private final FrozenRegistriesGenerator frozenRegistriesGenerator;
     private final RegistryTagKeysGenerator tagKeysGenerator;
     private final RegistryValuesGenerator registryValuesGenerator;
+    private final SoundEventsGenerator soundEventsGenerator;
     private final PrismarineBlockEntityReportParser prismarineBlockEntityReportParser;
     private final BlockEntityTypeBlocksGenerator blockEntityTypeBlocksGenerator;
 
@@ -132,6 +133,7 @@ public final class RegistryGenerator {
         this.frozenRegistriesGenerator = new FrozenRegistriesGenerator();
         this.tagKeysGenerator = new RegistryTagKeysGenerator();
         this.registryValuesGenerator = new RegistryValuesGenerator();
+        this.soundEventsGenerator = new SoundEventsGenerator();
         this.prismarineBlockEntityReportParser = new PrismarineBlockEntityReportParser();
         this.blockEntityTypeBlocksGenerator = new BlockEntityTypeBlocksGenerator();
     }
@@ -240,6 +242,10 @@ public final class RegistryGenerator {
 
             if (registryType.identifier().equals(SupportedRegistries.DIMENSION_TYPE.identifier())) {
                 dimensionTypesGenerator.generate(registryType, registryDefinition.get(), registryType.keysPackage(keysPackage), outputDirectory);
+            }
+            if (registryType.identifier().equals(SupportedRegistries.SOUND_EVENT.identifier())) {
+                soundEventsGenerator.generate(registryType, registryDefinition.get(), apiRegistryPackage,
+                        registryType.keysPackage(keysPackage), outputDirectory);
             }
         }
 

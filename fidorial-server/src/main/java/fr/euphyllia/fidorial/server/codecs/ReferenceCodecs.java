@@ -31,25 +31,29 @@ public final class ReferenceCodecs {
      * {@return a key of {@code registry}, as a {@code namespace:value} string}
      */
     public static <T> Codec<TypedKey<T>> key(final RegistryKey<T> registry) {
-        return CommonCodecs.KEY_CODEC.xmap(key -> TypedKey.withRegistry(registry, key), TypedKey::key);
+        return CommonCodecs.KEY_CODEC.flatComapMap(
+                key -> TypedKey.withRegistry(registry, key),
+                key -> checkRegistry(registry, key.registry()).map(_ -> key.key()));
     }
 
     /**
      * {@return a tag of {@code registry}, as a {@code #namespace:value} string}
      */
     public static <T> Codec<TagKey<T>> tag(final RegistryKey<T> registry) {
-        return Codec.STRING.comapFlatMap(
+        return Codec.STRING.flatXmap(
                 s -> s.startsWith("#") && Key.parseable(s.substring(1))
                         ? DataResult.success(TagKey.withRegistry(registry, Key.key(s.substring(1))))
                         : DataResult.error(() -> "Expected a #tag, got: " + s),
-                tag -> "#" + tag.key().asString());
+                tag -> checkRegistry(registry, tag.registry()).map(_ -> "#" + tag.key().asString()));
     }
 
     /**
      * {@return a tag of {@code registry}, as a {@code namespace:value} string without {@code #}}
      */
     public static <T> Codec<TagKey<T>> tagId(final RegistryKey<T> registry) {
-        return CommonCodecs.KEY_CODEC.xmap(key -> TagKey.withRegistry(registry, key), TagKey::key);
+        return CommonCodecs.KEY_CODEC.flatComapMap(
+                key -> TagKey.withRegistry(registry, key),
+                tag -> checkRegistry(registry, tag.registry()).map(_ -> tag.key()));
     }
 
     /**
@@ -95,6 +99,13 @@ public final class ReferenceCodecs {
      */
     public static <T> NetworkCodec<CodecAwarePacketBuffer, Reference<T>> networkReference(final ServerRegistry<T> registry, final NetworkCodec<CodecAwarePacketBuffer, T> inline) {
         return RegistryNetworkCodecs.reference(registry.registryKey(), inline);
+    }
+
+    private static <T> DataResult<RegistryKey<T>> checkRegistry(final RegistryKey<T> registry, final RegistryKey<T> other) {
+        return registry.equals(other)
+                ? DataResult.success(registry)
+                : DataResult.error(() -> "A key of the registry " + other.key().asString()
+                        + " was used on the registry " + registry.key().asString());
     }
 
     private static <T> int networkId(final ServerRegistry<T> registry, final TypedKey<T> key) {

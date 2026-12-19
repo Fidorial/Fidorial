@@ -34,9 +34,10 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.ChunkPos;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
@@ -749,15 +750,15 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         syncMotion();
     }
 
-    protected Key hitSound() {
-        return fromCrossbow ? SoundEventKeys.ITEM_CROSSBOW_HIT.key() : SoundEventKeys.ENTITY_ARROW_HIT.key();
+    protected Reference<SoundEventDefinition> hitSound() {
+        return fromCrossbow ? SoundEventKeys.ITEM_CROSSBOW_HIT : SoundEventKeys.ENTITY_ARROW_HIT;
     }
 
-    protected Key blockHitSound() {
+    protected Reference<SoundEventDefinition> blockHitSound() {
         return hitSound();
     }
 
-    protected final void playSound(final Key sound, final float volume, final float pitch) {
+    protected final void playSound(final Reference<SoundEventDefinition> sound, final float volume, final float pitch) {
         combat().playAt(this, sound, volume, pitch);
     }
 

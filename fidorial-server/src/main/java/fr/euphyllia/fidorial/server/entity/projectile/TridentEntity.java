@@ -16,8 +16,9 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.item.component.ItemEnchantments;
 import fr.fidorial.item.data.DataComponentTypes;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.keys.SoundEventKeys;
-import net.kyori.adventure.key.Key;
+import fr.fidorial.sound.SoundEventDefinition;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -72,13 +73,13 @@ public final class TridentEntity extends ArrowProjectileEntity implements Triden
     }
 
     @Override
-    protected Key hitSound() {
-        return SoundEventKeys.ITEM_TRIDENT_HIT.key();
+    protected Reference<SoundEventDefinition> hitSound() {
+        return SoundEventKeys.ITEM_TRIDENT_HIT;
     }
 
     @Override
-    protected Key blockHitSound() {
-        return SoundEventKeys.ITEM_TRIDENT_HIT_GROUND.key();
+    protected Reference<SoundEventDefinition> blockHitSound() {
+        return SoundEventKeys.ITEM_TRIDENT_HIT_GROUND;
     }
 
     @Override
@@ -132,7 +133,7 @@ public final class TridentEntity extends ArrowProjectileEntity implements Triden
         }
         if (!returning) {
             returning = true;
-            playSound(SoundEventKeys.ITEM_TRIDENT_RETURN.key(), 10.0f, 1.0f);
+            playSound(SoundEventKeys.ITEM_TRIDENT_RETURN, 10.0f, 1.0f);
         }
         return false;
     }
