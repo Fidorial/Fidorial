@@ -51,6 +51,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
@@ -60,6 +62,9 @@ public final class ServerWorldManager implements AutoCloseable {
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ServerWorldManager.class);
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    // saves and lets go of the worlds unloaded, away from the regions whose stop it waits for
+    private static final ExecutorService UNLOADS =
+            Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("fidorial-world-unload-", 0).factory());
 
     private final WorldPathsImpl paths;
     private final LevelData levelData;
@@ -486,47 +491,57 @@ public final class ServerWorldManager implements AutoCloseable {
         return world;
     }
 
-    // FIXME: VERY likely needs a rework to use the scheduler, this can cause races, when entities/players are mid-teleport into this world, causing this method to miss them.
+    // FIXME: a teleport already on its way when the world starts unloading may still arrive in it, or be dropped with its regions
+    /**
+     * Unloads a world. Its regions stop first, so that nothing changes it while it is saved: what it
+     * holds is then saved as it is, and let go of.
+     *
+     * @return whether the world was unloaded, once it is: {@code false} at once, without anything
+     *         done, when there is no such world, it is the last one, or players are in it
+     */
     @NeedsToBeRevisited("Is prone to a race")
-    public @Nullable ServerWorld unloadWorld(final Key key, final boolean save) throws IOException {
+    public CompletableFuture<Boolean> unloadWorld(final Key key, final boolean save) {
         final ServerWorld world = world(key);
         if (world == null) {
-            return null;
+            return CompletableFuture.completedFuture(false);
         }
 
         if (worlds.size() <= 1) {
             LOGGER.warn("Refusal to unload {}: it is the last loaded world.", key);
-            return null;
+            return CompletableFuture.completedFuture(false);
         }
 
         final boolean hasPlayers = FidorialServer.getInstance().players().online().stream().anyMatch(player -> player.world().equals(world));
         if (hasPlayers) {
             LOGGER.warn("Refusal to unload {}: players are still present there.", key);
-            return null;
+            return CompletableFuture.completedFuture(false);
         }
 
-        for (final AbstractEntity entity : List.copyOf(world.entityManager().all())) {
-            if (entity instanceof ServerPlayer) {
-                continue;
-            }
-            FidorialServer.getInstance().entities().despawn(entity);
-        }
-
-        if (save) {
-            final WorldTimeEngine cycle = world.dayNightCycle();
-            levelData.setWorldTime(world.dimension().id(), cycle.worldAge(), cycle.time(), cycle.doDaylightCycle());
-            levelData.write(paths.dataDir(), paths.levelDat());
-            world.saveAll();
-            world.savePortals();
-            saveForcedChunks(world);
-            saveGameRuleOverrides(world);
-            saveWeather(world);
-            saveBorder(world);
-        }
+        LOGGER.debug("Unloading world '{}' (save={})", key, save);
+        world.markUnloading();
         world.forcedChunks().releaseTickets();
-        worlds.remove(key);
         // its chunks go with it, without being unloaded one by one: its regions stop with it
-        FidorialServer.getInstance().workers().regionizer().forgetWorld(key);
+        return FidorialServer.getInstance().workers().regionizer().forgetWorld(key)
+                .thenComposeAsync(_ -> save ? saveWorld(world) : CompletableFuture.completedFuture(null), UNLOADS)
+                .handleAsync((_, failure) -> {
+                    if (failure != null) {
+                        LOGGER.error("Saving world {} before unloading it failed", key, failure);
+                    }
+                    forget(world);
+                    return true;
+                }, UNLOADS);
+    }
+
+    /**
+     * Lets go of a world whose regions stopped: no thread owns its entities any longer.
+     */
+    private void forget(final ServerWorld world) {
+        final Key key = world.key();
+        for (final AbstractEntity entity : world.entityManager().all()) {
+            entity.remove();
+            FidorialServer.getInstance().entities().tracker().untrack(entity);
+        }
+        worlds.remove(key);
         configurations.unloadWorld(key);
         reassignDefaultWorld();
 
@@ -534,10 +549,8 @@ public final class ServerWorldManager implements AutoCloseable {
         if (structureService != null) {
             structureService.forget(key);
         }
-        LOGGER.debug("Removing world '{}' from manager (save={})", key, save);
+        LOGGER.debug("Removed world '{}' from manager", key);
         FidorialServer.getInstance().players().online().forEach(ServerPlayer::enterConfigurationPhase);
-
-        return world;
     }
 
     /**
@@ -594,14 +607,41 @@ public final class ServerWorldManager implements AutoCloseable {
         captureTimes();
         levelData.write(paths.dataDir(), paths.levelDat());
         for (final ServerWorld w : worlds.values()) {
-            w.saveAll();
-            w.savePortals();
-            saveForcedChunks(w);
-            saveGameRuleOverrides(w);
-            saveWeather(w);
-            saveBorder(w);
+            saveFiles(w);
         }
         LOGGER.info("World saved ({} dimension(s))", worlds.size());
+    }
+
+    /**
+     * Saves a world on its own, with its time in the level data.
+     *
+     * @return when its chunks and entities are saved, or failed to be
+     */
+    private CompletableFuture<@Nullable Void> saveWorld(final ServerWorld world) {
+        final WorldTimeEngine cycle = world.dayNightCycle();
+        levelData.setWorldTime(world.dimension().id(), cycle.worldAge(), cycle.time(), cycle.doDaylightCycle());
+        try {
+            levelData.write(paths.dataDir(), paths.levelDat());
+            return saveFiles(world);
+        } catch (final IOException e) {
+            return CompletableFuture.failedFuture(e);
+        }
+    }
+
+    /**
+     * Saves what belongs to a world: its chunks and entities, its portals, forced chunks, rules,
+     * weather and border.
+     *
+     * @return when its chunks and entities are saved
+     */
+    private CompletableFuture<@Nullable Void> saveFiles(final ServerWorld world) throws IOException {
+        final CompletableFuture<@Nullable Void> chunks = world.saveAll();
+        world.savePortals();
+        saveForcedChunks(world);
+        saveGameRuleOverrides(world);
+        saveWeather(world);
+        saveBorder(world);
+        return chunks;
     }
 
     /**

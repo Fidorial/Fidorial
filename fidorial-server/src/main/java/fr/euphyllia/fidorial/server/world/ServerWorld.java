@@ -152,6 +152,7 @@ public final class ServerWorld implements World {
     private volatile @Nullable IntSupplier entityIdSupplier;
     private volatile @Nullable EntitySpawnBridge entityBridge;
     private volatile @Nullable Iterable<? extends Audience> adventure$audiences;
+    private volatile boolean unloading;
     private static final int SEA_LEVEL = 63;
 
     public ServerWorld(
@@ -398,6 +399,20 @@ public final class ServerWorld implements World {
             throw new IllegalArgumentException("Cannot drop experience into the unloaded chunk " + chunk + " of " + key());
         }
         FidorialServer.getInstance().entities().awardExperience(this, location.x(), location.y(), location.z(), amount);
+    }
+
+    /**
+     * {@return whether the server unloads this world}: nothing is to come into it any longer
+     */
+    public boolean isUnloading() {
+        return unloading;
+    }
+
+    /**
+     * Marks this world as unloading, so that nothing comes into it any longer.
+     */
+    public void markUnloading() {
+        unloading = true;
     }
 
     public void addEntity(final AbstractEntity entity) {
@@ -913,13 +928,19 @@ public final class ServerWorld implements World {
         });
     }
 
-    public void saveAll() {
+    /**
+     * Saves every chunk loaded, and the entities of those where they changed, once their light is
+     * flushed.
+     *
+     * @return when they are saved
+     */
+    public CompletableFuture<@Nullable Void> saveAll() {
         final LongSet keys = new LongOpenHashSet(loaded.size());
         final BaseLongIterator loadedKeys = loaded.keyIterator();
         while (loadedKeys.hasNext()) {
             keys.add(loadedKeys.nextLong());
         }
-        lightFlushFuture(keys).whenComplete((_, _) -> {
+        return lightFlushFuture(keys).whenComplete((_, _) -> {
             final BaseObjectIterator<@Nullable ChunkColumn> columns = loaded.valueIterator();
             while (columns.hasNext()) {
                 final ChunkColumn column = columns.next();

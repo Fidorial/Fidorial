@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The worlds of the server: loading, creating and unloading them, and what they share (base game
@@ -77,21 +78,27 @@ public interface WorldManager {
     /**
      * Unloads the world identified by {@code key}, optionally saving it to disk first.
      *
-     * <p>Unloading removes the world from {@link #all()} and stops it being ticked; entities it
-     * held are released. The call is refused, returning {@code false} without side effects, when:</p>
+     * <p>Unloading stops the world being ticked, then saves what it holds as it is, entities
+     * included, releases them and removes the world from {@link #all()}. Nothing teleports into
+     * the world once it unloads. The call is refused, completing with {@code false} at once without
+     * side effects, when:</p>
      * <ul>
      *   <li>no world is registered under {@code key};</li>
      *   <li>the world is the only one currently loaded; at least one world must always remain; or</li>
      *   <li>players are still present in the world; relocate them with another world first.</li>
      * </ul>
      *
+     * <p>The world stops once the tick of each of its regions ends: a thread of that world must not
+     * wait for the returned future, which would never complete.</p>
+     *
      * @param key  the key of the world to unload
      * @param save whether to save the world before unloading it
-     * @return {@code true} if the world was unloaded, {@code false} if the call was refused
+     * @return a future completing with {@code true} once the world was unloaded, or with
+     * {@code false} if the call was refused
      * @since 0.1.0
      */
     @Contract(mutates = "this")
-    boolean unload(Key key, boolean save);
+    CompletableFuture<Boolean> unload(Key key, boolean save);
 
     /**
      * {@return the key of the world currently preferred as the server's default, or {@linkplain Optional#empty()}
