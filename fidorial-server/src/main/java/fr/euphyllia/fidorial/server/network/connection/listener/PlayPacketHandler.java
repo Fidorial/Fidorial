@@ -307,6 +307,18 @@ public final class PlayPacketHandler implements PlayPacketListener {
 
     @Override
     public void onDisconnect() {
+        leave(true);
+    }
+
+    /**
+     * Takes the player out of the game. What the connection holds goes right away; the player goes
+     * on its own thread, which ticks it: its window closes, {@link PlayerQuitEvent} fires while it is
+     * still in its world and online, it leaves them, then what it carries is saved.
+     *
+     * @param disconnecting whether the connection closes, rather than going back to the configuration
+     * @return when the player left and its files were saved
+     */
+    public CompletableFuture<@Nullable Void> leave(final boolean disconnecting) {
         if (chunkView != null) {
             chunkView.close();
             chunkView.world().removeViewer(chunkView);
@@ -316,26 +328,54 @@ public final class PlayPacketHandler implements PlayPacketListener {
             server.workers().regionizer().removeTicket(worldId(), ticket);
             ticket = null;
         }
-        if (player != null) {
-            server.debug().subscribers().clear(player);
-            player.doCloseContainer(PlayerCloseInventoryEvent.Reason.DISCONNECT);
-            server.events().post(new PlayerQuitEvent(player));
-            schedulePlayerRemoval(player);
+        final ServerPlayer leaving = player;
+        if (leaving == null) {
+            if (disconnecting) {
+                server.players().disconnect(connection);
+            }
+            return CompletableFuture.completedFuture(null);
         }
+        server.debug().subscribers().clear(leaving);
+        final CompletableFuture<@Nullable Void> left = new CompletableFuture<>();
+        final Runnable leave = () -> {
+            try {
+                try {
+                    leaving.doCloseContainer(PlayerCloseInventoryEvent.Reason.DISCONNECT);
+                    server.events().post(new PlayerQuitEvent(leaving));
+                } finally {
+                    if (disconnecting) {
+                        server.players().disconnect(connection);
+                    }
+                    removePlayer(leaving);
+                }
+            } finally {
+                connection.saveInventoryOnDisconnect().whenComplete((_, failure) -> {
+                    if (failure != null) {
+                        left.completeExceptionally(failure);
+                    } else {
+                        left.complete(null);
+                    }
+                });
+            }
+        };
+        // a player no thread ticks any more, removed or with its region gone, leaves from here
+        if (leaving.isOwnedByCurrentThread() || !leaving.execute(leave, leave)) {
+            leave.run();
+        }
+        return left;
     }
 
-    private void schedulePlayerRemoval(final ServerPlayer leaving) {
-        leaving.execute(() -> {
-            final ServerWorld world = (ServerWorld) leaving.world();
-            world.removeEntity(leaving);
-            leaving.permissions().revokeAll();
-            leaving.remove();
-            server.entities().tracker().untrack(leaving);
-            for (final ServerPlayer other : server.players().online()) {
-                if (other == leaving) continue;
-                other.connection().send(new ClientboundPlayerInfoRemovePacket(leaving.uuid()));
-            }
-        });
+    private void removePlayer(final ServerPlayer leaving) {
+        if (leaving.isOwnedByCurrentThread()) {
+            ((ServerWorld) leaving.world()).removeEntity(leaving);
+        }
+        leaving.permissions().revokeAll();
+        leaving.remove();
+        server.entities().tracker().untrack(leaving);
+        for (final ServerPlayer other : server.players().online()) {
+            if (other == leaving) continue;
+            other.connection().send(new ClientboundPlayerInfoRemovePacket(leaving.uuid()));
+        }
     }
 
     /**
@@ -492,10 +532,9 @@ public final class PlayPacketHandler implements PlayPacketListener {
         LOGGER.debug("Switching player {}, uuid {} from PLAY -> CONFIGURATION phase", player.name(), player.uuid());
         connection.addExemptPacket(ServerboundAcknowledgeConfigurationPacket.class);
         connection.setRejectedState(ConnectionState.PLAY);
-        // removes the player fully and creates a new one, so we do the same
-        onDisconnect();
         connection.pauseKeepAlive();
-        return connection.saveInventoryOnDisconnect().thenApplyAsync(_ -> {
+        // removes the player fully and creates a new one, so we do the same
+        return leave(false).thenApplyAsync(_ -> {
             connection.send(new ClientboundStartConfigurationPacket(), true);
             return connection.isActive(); // check if the client disconnected while saving
         }, connection::execute);

@@ -160,7 +160,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private boolean transferred;
     private @Nullable String username;
     private @Nullable PlayerProfile profile;
-    private @Nullable ServerPlayer player;
+    private volatile @Nullable ServerPlayer player;
     private int displayedSkinParts = 0x7F; // toutes les couches activees par defaut
     private int viewDistance = 2; // minimum
     private volatile @Nullable InetSocketAddress forwardedAddress;
@@ -670,23 +670,31 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             keepAliveTask.cancel(false);
         }
         cancelCookieRequests();
+        CompletableFuture<@Nullable Void> left = CompletableFuture.completedFuture(null);
         try {
-            listener.onDisconnect();
+            if (listener instanceof final PlayPacketHandler play) {
+                // the player leaves on its own thread, then is saved
+                left = play.leave(true);
+            } else {
+                listener.onDisconnect();
+                server.players().disconnect(this);
+            }
         } catch (final Throwable t) {
             LOGGER.error("Error during onDisconnect", t);
+            server.players().disconnect(this);
         }
-        server.players().disconnect(this);
-        saveInventoryOnDisconnect().exceptionally(throwable -> {
-            LOGGER.error("Unable to save inventory on disconnect", throwable);
-            return null;
-        });
-        if (loginIntent) {
-            try {
-                server.events().post(new ConnectionCloseEvent(this));
-            } catch (final Throwable t) {
-                LOGGER.error("Error during the close event of {}", username == null ? "<unknown>" : username, t);
+        left.whenComplete((_, failure) -> {
+            if (failure != null) {
+                LOGGER.error("Unable to save inventory on disconnect", failure);
             }
-        }
+            if (loginIntent) {
+                try {
+                    server.events().post(new ConnectionCloseEvent(this));
+                } catch (final Throwable t) {
+                    LOGGER.error("Error during the close event of {}", username == null ? "<unknown>" : username, t);
+                }
+            }
+        });
     }
 
     public CompletableFuture<Boolean> enterConfiguration() {
