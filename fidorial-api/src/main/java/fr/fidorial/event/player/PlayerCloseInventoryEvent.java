@@ -12,8 +12,7 @@ import fr.fidorial.entity.player.Player;
  * another one, unless the player is {@linkplain Reason#DISCONNECT leaving}: none opens for them any
  * more.</p>
  *
- * <p>Fired on the thread of the player, except as they disconnect, where {@link PlayerQuitEvent}
- * follows.</p>
+ * <p>Fired on the thread of the player. As they disconnect, {@link PlayerQuitEvent} follows.</p>
  *
  * @since 0.1.0
  */
