@@ -14,6 +14,7 @@ import fr.euphyllia.fidorial.server.configuration.ServerConfiguration;
 import fr.euphyllia.fidorial.server.debug.ChunkDebugValues;
 import fr.euphyllia.fidorial.server.debug.DebugChannels;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
+import fr.euphyllia.fidorial.server.entity.display.ServerInteraction;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.block.BlockBreakEventImpl;
@@ -1656,6 +1657,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
             final AbstractEntity target = serverWorld().entityManager().byId(packet.entityId());
             if (target == null) {
                 LOGGER.debug("{} is attacking the entity {} which does not exist or no longer exists.", player.name(), packet.entityId());
+                return;
+            }
+            if (target instanceof ServerInteraction && !withinInteractionReach(player, target)) {
+                LOGGER.debug("{} is attacking the entity {} out of reach.", player.name(), packet.entityId());
                 return;
             }
             server.entities().combat().attack(player, target);

@@ -4,6 +4,9 @@ import fr.euphyllia.fidorial.server.VersionConstants;
 import fr.euphyllia.fidorial.server.codecs.container.ContainerCodecs;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
+import fr.euphyllia.fidorial.server.entity.display.AbstractDisplayedEntity;
+import fr.euphyllia.fidorial.server.entity.display.ServerInteraction;
+import fr.euphyllia.fidorial.server.entity.display.ServerItemDisplay;
 import fr.euphyllia.fidorial.server.entity.item.ServerExperienceOrb;
 import fr.euphyllia.fidorial.server.entity.item.ServerItemEntity;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
@@ -11,9 +14,12 @@ import fr.euphyllia.fidorial.server.entity.mob.AbstractPathfinderMob;
 import fr.euphyllia.fidorial.server.entity.mob.MobFactories;
 import fr.euphyllia.fidorial.server.entity.mob.PluginMob;
 import fr.fidorial.entity.EntityType;
+import fr.fidorial.entity.ItemDisplay;
 import fr.fidorial.entity.LivingEntity;
 import fr.fidorial.item.ItemStack;
+import fr.fidorial.math.FinePosition;
 import fr.fidorial.math.Location;
+import fr.fidorial.math.Position;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.world.World;
@@ -25,6 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -49,6 +56,12 @@ public class AnvilEntitySerializer {
      */
     private static final String PORTAL_COOLDOWN = "PortalCooldown";
 
+    /**
+     * The names vanilla saves the transforms of an item display under, in their declaration order.
+     */
+    private static final String[] ITEM_DISPLAY_NAMES = {"none", "thirdperson_lefthand", "thirdperson_righthand",
+            "firstperson_lefthand", "firstperson_righthand", "head", "gui", "ground", "fixed"};
+
     private final int dataVersion;
 
     public AnvilEntitySerializer() {
@@ -61,6 +74,9 @@ public class AnvilEntitySerializer {
 
     public static boolean isPersistable(final AbstractEntity entity) {
         if (entity instanceof ServerItemEntity || entity instanceof ServerExperienceOrb) {
+            return !entity.isRemoved();
+        }
+        if (entity instanceof AbstractDisplayedEntity) {
             return !entity.isRemoved();
         }
         if (!(entity instanceof AbstractMob) || entity.isRemoved()) {
@@ -124,6 +140,54 @@ public class AnvilEntitySerializer {
         }
         item.setOnGround(c.getBoolean("OnGround"));
         return item;
+    }
+
+    private static void writeItemDisplay(final CompoundBinaryTag.Builder c, final ServerItemDisplay display) {
+        if (!display.item().isEmpty()) {
+            try {
+                c.put("item", ContainerCodecs.writeItem(display.item()));
+            } catch (final IOException exception) {
+                LOGGER.warn("Unable to save the stack {} of the item display {}", display.item(), display.uuid(), exception);
+            }
+        }
+        c.putString("item_display", ITEM_DISPLAY_NAMES[display.transform().ordinal()]);
+        final FinePosition translation = display.translation();
+        final FinePosition scale = display.scale();
+        c.put("transformation", CompoundBinaryTag.builder()
+                .put("translation", floatList((float) translation.x(), (float) translation.y(), (float) translation.z()))
+                .put("left_rotation", floatList(0f, 0f, 0f, 1f))
+                .put("scale", floatList((float) scale.x(), (float) scale.y(), (float) scale.z()))
+                .put("right_rotation", floatList(0f, 0f, 0f, 1f))
+                .build());
+    }
+
+    private static ServerItemDisplay readItemDisplay(final CompoundBinaryTag c, final Location location,
+                                                     final IntSupplier idAllocator) {
+        final int[] uuid = c.getIntArray("UUID");
+        final BinaryTag itemTag = c.get("item");
+        final ItemStack stack = itemTag == null ? ItemStack.EMPTY : ContainerCodecs.readItem(itemTag).orElse(ItemStack.EMPTY);
+        final ServerItemDisplay display = new ServerItemDisplay(idAllocator.getAsInt(),
+                uuid.length == 4 ? uuidFromInts(uuid) : UUID.randomUUID(), location, stack);
+        final int transform = Arrays.asList(ITEM_DISPLAY_NAMES).indexOf(c.getString("item_display", "none"));
+        display.setTransform(ItemDisplay.Transform.values()[Math.max(0, transform)]);
+        final CompoundBinaryTag transformation = c.getCompound("transformation");
+        final ListBinaryTag translation = transformation.getList("translation");
+        if (translation.size() == 3) {
+            display.setTranslation(Position.fine(floatAt(translation, 0), floatAt(translation, 1), floatAt(translation, 2)));
+        }
+        final ListBinaryTag scale = transformation.getList("scale");
+        if (scale.size() == 3) {
+            display.setScale(Position.fine(floatAt(scale, 0), floatAt(scale, 1), floatAt(scale, 2)));
+        }
+        return display;
+    }
+
+    private static ServerInteraction readInteraction(final CompoundBinaryTag c, final Location location,
+                                                     final IntSupplier idAllocator) {
+        final int[] uuid = c.getIntArray("UUID");
+        return new ServerInteraction(idAllocator.getAsInt(),
+                uuid.length == 4 ? uuidFromInts(uuid) : UUID.randomUUID(), location,
+                Math.max(0f, c.getFloat("width", 1f)), Math.max(0f, c.getFloat("height", 1f)));
     }
 
     private static ServerExperienceOrb readExperienceOrb(final CompoundBinaryTag c, final Location location,
@@ -215,6 +279,13 @@ public class AnvilEntitySerializer {
             c.putShort("Value", (short) orb.value());
             c.putInt("Count", orb.count());
         }
+        if (entity instanceof final ServerItemDisplay display) {
+            writeItemDisplay(c, display);
+        }
+        if (entity instanceof final ServerInteraction interaction) {
+            c.putFloat("width", interaction.width());
+            c.putFloat("height", interaction.height());
+        }
         if (entity instanceof final AbstractMob mob) {
             mob.saveAdditional(c);
         }
@@ -246,7 +317,8 @@ public class AnvilEntitySerializer {
 
         final EntityType type = EntityTypes.get(TypedKey.withRegistry(RegistryKey.ENTITY_TYPE, id));
         if (type == null
-                || (type != EntityTypes.ITEM && type != EntityTypes.EXPERIENCE_ORB && !MobFactories.isMob(type))) {
+                || (type != EntityTypes.ITEM && type != EntityTypes.EXPERIENCE_ORB
+                && type != EntityTypes.ITEM_DISPLAY && type != EntityTypes.INTERACTION && !MobFactories.isMob(type))) {
             return null;
         }
 
@@ -264,6 +336,10 @@ public class AnvilEntitySerializer {
             entity = readItemEntity(c, location, idAllocator);
         } else if (type == EntityTypes.EXPERIENCE_ORB) {
             entity = readExperienceOrb(c, location, idAllocator);
+        } else if (type == EntityTypes.ITEM_DISPLAY) {
+            entity = readItemDisplay(c, location, idAllocator);
+        } else if (type == EntityTypes.INTERACTION) {
+            entity = readInteraction(c, location, idAllocator);
         } else {
             entity = readMob(c, type, location, idAllocator);
         }
