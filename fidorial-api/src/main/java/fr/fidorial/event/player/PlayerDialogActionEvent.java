@@ -13,6 +13,8 @@ import net.kyori.adventure.key.Key;
  * {@link DialogAction#custom(Key) custom} or
  * {@link DialogAction#dynamicCustom(Key) dynamic custom} action.
  *
+ * <p>Fired on the thread of the player.</p>
+ *
  * @since 0.1.0
  */
 @SinceMinecraft("1.21.6")
