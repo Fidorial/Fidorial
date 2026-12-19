@@ -676,18 +676,21 @@ public final class ApiTestCommand {
             final CommandContext<CommandSource> ctx, final Key key) {
         final CommandSource source = ctx.getSource();
 
-        final boolean unloaded = plugin.server().worlds().unload(key, true);
-        if (unloaded) {
-            plugin.msg(
-                    source,
-                    "[TestPlugin] World unloaded: " + key
-                            + " | total=" + plugin.server().worlds().all().size());
-        } else {
-            plugin.msg(
-                    source,
-                    "[TestPlugin] Unload refused for " + key
-                            + " (unknown world, last loaded world, or players still in it).");
-        }
+        plugin.server().worlds().unload(key, true).whenComplete((unloaded, error) -> {
+            if (error != null) {
+                plugin.msg(source, "<red>[TestPlugin] Unloading " + key + " failed: " + error.getMessage() + "</red>");
+            } else if (unloaded) {
+                plugin.msg(
+                        source,
+                        "[TestPlugin] World unloaded: " + key
+                                + " | total=" + plugin.server().worlds().all().size());
+            } else {
+                plugin.msg(
+                        source,
+                        "[TestPlugin] Unload refused for " + key
+                                + " (unknown world, last loaded world, already unloading, or players in it).");
+            }
+        });
 
         return Command.SINGLE_SUCCESS;
     }
