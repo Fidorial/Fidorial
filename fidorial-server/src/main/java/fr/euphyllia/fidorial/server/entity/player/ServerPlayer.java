@@ -54,6 +54,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundTabListPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundUpdateAttributesPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundUpdateMobEffectPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.network.serialization.util.nbt.ComponentResolver;
 import fr.euphyllia.fidorial.server.util.annotations.NeedsToBeRevisited;
@@ -96,6 +97,7 @@ import fr.fidorial.registry.keys.AttributeKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.registry.keys.ItemKeys;
+import fr.fidorial.registry.keys.SoundEventKeys;
 import fr.fidorial.sound.SoundEvents;
 import fr.fidorial.world.border.WorldBorder;
 import net.kyori.adventure.bossbar.BossBar;
@@ -1060,8 +1062,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
             final float volume = level > 30 ? 1.0f : level / 30.0f;
             final Location at = location();
             final ClientboundSoundPacket sound = new ClientboundSoundPacket(
-                    Sound.sound(SoundEvents.PLAYER_LEVELUP, Sound.Source.PLAYER, volume * 0.75f, 1.0f),
-                    at.x(), at.y(), at.z());
+                    SoundEventKeys.ENTITY_PLAYER_LEVELUP, Sound.Source.PLAYER,
+                    LocationPositionData.vec3(at), volume * 0.75f, 1.0f);
             connection.send(sound);
             sendToTrackers(sound);
             lastLevelUpTick = ticksLived;
@@ -1263,7 +1265,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
             return 0f;
         }
         playSound(Sound.sound(
-                damage > SMALL_FALL_THRESHOLD ? SoundEvents.PLAYER_BIG_FALL : SoundEvents.PLAYER_SMALL_FALL,
+                damage > SMALL_FALL_THRESHOLD ? SoundEvents.ENTITY_PLAYER_BIG_FALL : SoundEvents.ENTITY_PLAYER_SMALL_FALL,
                 Sound.Source.PLAYER, 1.0f, 1.0f));
         damage(DamageSourceFactoryImpl.INSTANCE.fall(), damage);
         return damage;
@@ -1346,12 +1348,12 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     @Override
     public void playSound(final Sound sound) {
         final Location loc = location();
-        connection.send(new ClientboundSoundPacket(sound, loc.x(), loc.y(), loc.z()));
+        connection.send(new ClientboundSoundPacket(sound, LocationPositionData.vec3(loc)));
     }
 
     @Override
     public void playSound(final Sound sound, final double x, final double y, final double z) {
-        connection.send(new ClientboundSoundPacket(sound, x, y, z));
+        connection.send(new ClientboundSoundPacket(sound, new PositionData.Vec3D(x, y, z)));
     }
 
     @Override

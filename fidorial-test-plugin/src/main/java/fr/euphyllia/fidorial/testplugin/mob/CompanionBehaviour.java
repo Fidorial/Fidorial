@@ -18,8 +18,8 @@ public final class CompanionBehaviour implements MobBehaviour {
 
     private static final int IDLE_SOUND_CHANCE = 200;
 
-    private static final Sound.Type IDLE = SoundEvents.of("entity.axolotl.idle_air");
-    private static final Sound.Type SPLASH = SoundEvents.of("entity.axolotl.splash");
+    private static final Sound.Type IDLE = SoundEvents.ENTITY_AXOLOTL_IDLE_AIR;
+    private static final Sound.Type SPLASH = SoundEvents.ENTITY_AXOLOTL_SPLASH;
 
     private final Mob mob;
 

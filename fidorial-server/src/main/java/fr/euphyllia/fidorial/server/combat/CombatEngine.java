@@ -31,6 +31,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundPlayerCombatKillPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMotionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
@@ -57,6 +58,7 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DamageType;
@@ -71,9 +73,9 @@ import fr.fidorial.registry.keys.ItemTagKeys;
 import fr.fidorial.registry.keys.MobEffectKeys;
 import fr.fidorial.registry.keys.ParticleTypeKeys;
 import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.sound.SoundEvents;
 import fr.fidorial.world.World;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -244,7 +246,7 @@ public final class CombatEngine implements CombatService {
         final float healthBefore = victim.health();
         final boolean hurt = hurt(victim, source, event.damage(), BASE_KNOCKBACK);
         if (!hurt) {
-            playAt(player, SoundEventKeys.ENTITY_PLAYER_ATTACK_NODAMAGE.key(), 1.0f, 1.0f);
+            playAt(player, SoundEventKeys.ENTITY_PLAYER_ATTACK_NODAMAGE, 1.0f, 1.0f);
             return false;
         }
 
@@ -512,8 +514,8 @@ public final class CombatEngine implements CombatService {
 
         final boolean grounded = target instanceof final AbstractMovingMob mob ? mob.onGround()
                 : target instanceof final ServerPlayer player && player.onGround();
-        final Key sound = !grounded ? SoundEventKeys.ITEM_MACE_SMASH_AIR.key()
-                : heavy ? SoundEventKeys.ITEM_MACE_SMASH_GROUND_HEAVY.key() : SoundEventKeys.ITEM_MACE_SMASH_GROUND.key();
+        final TypedKey<SoundEventDefinition> sound = !grounded ? SoundEventKeys.ITEM_MACE_SMASH_AIR
+                : heavy ? SoundEventKeys.ITEM_MACE_SMASH_GROUND_HEAVY : SoundEventKeys.ITEM_MACE_SMASH_GROUND;
         playAt(attacker, sound, 1.0f, 1.0f);
         if (grounded) {
             final BlockPosition below = Position.block((int) Math.floor(center.x()), (int) Math.floor(center.y() - 0.2),
@@ -548,7 +550,7 @@ public final class CombatEngine implements CombatService {
             hurt(nearby, source, EnchantmentEngine.modifyDamage(attacker, nearby, source, sweepDamage) * strength,
                     BASE_KNOCKBACK);
         }
-        playAt(attacker, SoundEventKeys.ENTITY_PLAYER_ATTACK_SWEEP.key(), 1.0f, 1.0f);
+        playAt(attacker, SoundEventKeys.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
         final double[] look = Hitboxes.look(from.yaw(), 0f);
         final double x = from.x() + look[0];
         final double z = from.z() + look[2];
@@ -600,15 +602,15 @@ public final class CombatEngine implements CombatService {
 
     private void playAttackSound(final ServerPlayer attacker, final boolean strong, final boolean critical,
                                  final boolean sprintKnockback) {
-        final Key sound;
+        final TypedKey<SoundEventDefinition> sound;
         if (sprintKnockback) {
-            sound = SoundEventKeys.ENTITY_PLAYER_ATTACK_KNOCKBACK.key();
+            sound = SoundEventKeys.ENTITY_PLAYER_ATTACK_KNOCKBACK;
         } else if (critical) {
-            sound = SoundEventKeys.ENTITY_PLAYER_ATTACK_CRIT.key();
+            sound = SoundEventKeys.ENTITY_PLAYER_ATTACK_CRIT;
         } else if (strong) {
-            sound = SoundEventKeys.ENTITY_PLAYER_ATTACK_STRONG.key();
+            sound = SoundEventKeys.ENTITY_PLAYER_ATTACK_STRONG;
         } else {
-            sound = SoundEventKeys.ENTITY_PLAYER_ATTACK_WEAK.key();
+            sound = SoundEventKeys.ENTITY_PLAYER_ATTACK_WEAK;
         }
         playAt(attacker, sound, 1.0f, 1.0f);
     }
@@ -1218,7 +1220,7 @@ public final class CombatEngine implements CombatService {
         final PlayerDeathEvent event = server.events().post(new PlayerDeathEventImpl(player, killer, message, keepInventory));
 
         sendToViewersAndSelf(player, new ClientboundEntityEventPacket(player.entityId(), ENTITY_EVENT_DEATH));
-        player.playSound(Sound.sound(SoundEvents.PLAYER_DEATH, Sound.Source.PLAYER, 1.0f, 1.0f));
+        player.playSound(Sound.sound(SoundEvents.ENTITY_PLAYER_DEATH, Sound.Source.PLAYER, 1.0f, 1.0f));
 
         final Component shown = gameRulesOf(player).getBoolean(GameRuleKeys.SHOW_DEATH_MESSAGES)
                 ? event.deathMessage()
@@ -1365,10 +1367,10 @@ public final class CombatEngine implements CombatService {
     /**
      * Plays a sound at an entity, to everyone near it.
      */
-    public void playAt(final AbstractEntity entity, final Key sound, final float volume, final float pitch) {
+    public void playAt(final AbstractEntity entity, final Reference<SoundEventDefinition> sound, final float volume, final float pitch) {
         final Location at = entity.location();
         server.players().broadcastNear(entity.world(), at.x(), at.y(), at.z(),
-                new ClientboundSoundPacket(Sound.sound(sound, entity.soundSource(), volume, pitch), at.x(), at.y(), at.z()),
+                new ClientboundSoundPacket(sound, entity.soundSource(), LocationPositionData.vec3(at), volume, pitch),
                 null);
     }
 

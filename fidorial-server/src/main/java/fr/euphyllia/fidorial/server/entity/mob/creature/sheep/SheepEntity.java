@@ -20,6 +20,7 @@ import fr.euphyllia.fidorial.server.item.DyeColors;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
@@ -29,6 +30,7 @@ import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.item.DyeColor;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
@@ -37,12 +39,14 @@ import fr.fidorial.registry.keys.DamageTypeTagKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.ItemTagKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.biome.BiomeDefinition;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -271,7 +275,7 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
                 final Location at = location();
                 // the player hears the sound from their own client, which predicts the click
                 server().players().broadcastNear(world(), at.x(), at.y(), at.z(), new ClientboundSoundPacket(
-                        Sound.sound(SoundEvents.DYE_USE, Sound.Source.PLAYER, 1.0f, 1.0f), at.x(), at.y(), at.z()), player);
+                        SoundEventKeys.ITEM_DYE_USE, Sound.Source.PLAYER, LocationPositionData.vec3(at), 1.0f, 1.0f), player);
                 setColor(dye);
                 consumeItem(player, slot);
             }
@@ -293,7 +297,7 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
     public void shear() {
         final Location at = location();
         sendToTrackers(new ClientboundSoundPacket(
-                Sound.sound(SoundEvents.SHEEP_SHEAR, Sound.Source.PLAYER, 1.0f, 1.0f), at.x(), at.y(), at.z()));
+                SoundEventKeys.ENTITY_SHEEP_SHEAR, Sound.Source.PLAYER, LocationPositionData.vec3(at), 1.0f, 1.0f));
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final ServerWorld world = serverWorld();
         final int wool = random.nextInt(MIN_WOOL_WHEN_SHEARED, MAX_WOOL_WHEN_SHEARED + 1);
@@ -356,22 +360,22 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
 
     @Override
     protected void onStep() {
-        playSound(SoundEvents.SHEEP_STEP, STEP_VOLUME, 1.0f);
+        playSound(SoundEventKeys.ENTITY_SHEEP_STEP, STEP_VOLUME, 1.0f);
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return SoundEvents.SHEEP_AMBIENT;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.of(SoundEventKeys.ENTITY_SHEEP_AMBIENT);
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return SoundEvents.SHEEP_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(SoundEventKeys.ENTITY_SHEEP_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return SoundEvents.SHEEP_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(SoundEventKeys.ENTITY_SHEEP_DEATH);
     }
 
     @Override

@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundGameEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.BlockEditService;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
@@ -26,8 +27,8 @@ import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.GameEvent;
-import fr.fidorial.registry.data.SoundEvent;
 import fr.fidorial.registry.keys.GameEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
@@ -951,7 +952,7 @@ public final class FidorialPortalEngine implements PortalEngine {
         return result;
     }
 
-    static void playSound(final ServerWorld world, final BlockPosition position, final TypedKey<SoundEvent> sound, final float pitch,
+    static void playSound(final ServerWorld world, final BlockPosition position, final TypedKey<SoundEventDefinition> sound, final float pitch,
                           final @Nullable Player except) {
         if (!FidorialServer.isInitialized()) {
             return;
@@ -960,7 +961,7 @@ public final class FidorialPortalEngine implements PortalEngine {
         final double y = position.blockY() + 0.5;
         final double z = position.blockZ() + 0.5;
         FidorialServer.getInstance().players().broadcastNear(world, x, y, z,
-                new ClientboundSoundPacket(Sound.sound(sound.key(), Sound.Source.BLOCK, 1.0f, pitch), x, y, z), except);
+                new ClientboundSoundPacket(sound, Sound.Source.BLOCK, new PositionData.Vec3D(x, y, z), 1.0f, pitch), except);
     }
 
     static void gameEvent(final ServerWorld world, final TypedKey<GameEvent> event, final BlockPosition position) {

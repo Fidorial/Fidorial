@@ -3,10 +3,11 @@ package fr.euphyllia.fidorial.server.inventory;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundBlockEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.SoundEvent;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.sound.Sound;
 
 import java.util.List;
@@ -34,7 +35,7 @@ final class BlockLid {
      * @param sound what plays, once for all the blocks, when nobody looked into them before
      */
     static void open(final FidorialServer server, final ServerWorld world, final List<BlockPosition> blocks,
-                     final TypedKey<SoundEvent> sound) {
+                     final TypedKey<SoundEventDefinition> sound) {
         boolean first = false;
         for (final BlockPosition block : blocks) {
             final int viewers = server.players().blockViewers().open(world.key(), block);
@@ -52,7 +53,7 @@ final class BlockLid {
      * @param sound what plays, once for all the blocks, when nobody looks into them any more
      */
     static void close(final FidorialServer server, final ServerWorld world, final List<BlockPosition> blocks,
-                      final TypedKey<SoundEvent> sound) {
+                      final TypedKey<SoundEventDefinition> sound) {
         boolean last = false;
         for (final BlockPosition block : blocks) {
             final int viewers = server.players().blockViewers().close(world.key(), block);
@@ -73,7 +74,7 @@ final class BlockLid {
      * Plays a sound at the middle of the blocks, the middle of a large chest.
      */
     private static void sound(final FidorialServer server, final ServerWorld world, final List<BlockPosition> blocks,
-                              final TypedKey<SoundEvent> sound) {
+                              final TypedKey<SoundEventDefinition> sound) {
         double x = 0;
         double y = 0;
         double z = 0;
@@ -87,6 +88,6 @@ final class BlockLid {
         z /= blocks.size();
         final float pitch = ThreadLocalRandom.current().nextFloat() * 0.1f + 0.9f;
         server.players().broadcastNear(world, x, y, z,
-                new ClientboundSoundPacket(Sound.sound(sound.key(), Sound.Source.BLOCK, VOLUME, pitch), x, y, z), null);
+                new ClientboundSoundPacket(sound, Sound.Source.BLOCK, new PositionData.Vec3D(x, y, z), VOLUME, pitch), null);
     }
 }

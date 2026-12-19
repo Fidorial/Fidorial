@@ -18,7 +18,7 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.projectile.IceBall;
 import fr.fidorial.math.Location;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
 import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
@@ -226,9 +226,8 @@ public final class IceBallEntity extends AbstractEntity implements IceBall {
         final Location location = location();
         sendToTrackers(new ClientboundEntityEventPacket(entityId(), ENTITY_EVENT_BREAK));
         sendToTrackers(new ClientboundSoundPacket(
-                Sound.sound(SoundEvents.ICE_BALL_BREAK, soundSource(), BREAK_VOLUME,
-                        0.4f / (ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f)),
-                location.x(), location.y(), location.z()));
+                SoundEventKeys.ENTITY_ICE_BALL_BREAK, soundSource(),
+                LocationPositionData.vec3(location), BREAK_VOLUME, 0.4f / (ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f)));
         server().entities().despawn(this);
     }
 

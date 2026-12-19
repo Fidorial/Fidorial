@@ -1,9 +1,9 @@
 package fr.fidorial.entity.mob.creature;
 
 import fr.fidorial.entity.mob.Animal;
+import fr.fidorial.entity.variant.CowSoundVariantDefinition;
+import fr.fidorial.entity.variant.CowVariantDefinition;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.CowSoundVariant;
-import fr.fidorial.registry.data.CowVariant;
 
 /**
  * A cow ({@code minecraft:cow}): it gives milk to a bucket, and looks and sounds after the biome it
@@ -20,7 +20,7 @@ public interface Cow extends Animal {
      *
      * @since 0.1.0
      */
-    TypedKey<CowVariant> variant();
+    TypedKey<CowVariantDefinition> variant();
 
     /**
      * Changes how this cow looks.
@@ -28,14 +28,14 @@ public interface Cow extends Animal {
      * @param variant the new look
      * @since 0.1.0
      */
-    void setVariant(TypedKey<CowVariant> variant);
+    void setVariant(TypedKey<CowVariantDefinition> variant);
 
     /**
      * {@return how this cow sounds}
      *
      * @since 0.1.0
      */
-    TypedKey<CowSoundVariant> soundVariant();
+    TypedKey<CowSoundVariantDefinition> soundVariant();
 
     /**
      * Changes how this cow sounds.
@@ -43,5 +43,5 @@ public interface Cow extends Animal {
      * @param soundVariant the new sounds
      * @since 0.1.0
      */
-    void setSoundVariant(TypedKey<CowSoundVariant> soundVariant);
+    void setSoundVariant(TypedKey<CowSoundVariantDefinition> soundVariant);
 }

@@ -3,7 +3,9 @@ package fr.euphyllia.fidorial.server.world.block.dispenser;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.codecs.api.sound.SoundEventCodecs;
 import fr.euphyllia.fidorial.server.combat.Hitboxes;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
@@ -27,6 +29,7 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.item.data.DataComponentTypes;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DispenseBehaviorType;
@@ -36,6 +39,7 @@ import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.ItemTagKeys;
 import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
@@ -324,7 +328,7 @@ public final class DispenseActions {
         @Override
         public void playSuccessSound(final DispenseSource source) {
             if (sound == null) {
-                source.playSoundAtFront(SoundEventKeys.BLOCK_DISPENSER_LAUNCH.key(), DEFAULT_LAUNCH_VOLUME, DEFAULT_LAUNCH_PITCH);
+                source.playSoundAtFront(SoundEventKeys.BLOCK_DISPENSER_LAUNCH, DEFAULT_LAUNCH_VOLUME, DEFAULT_LAUNCH_PITCH);
                 return;
             }
             final ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -340,16 +344,16 @@ public final class DispenseActions {
      * @param volume how loud, drawn on every shot
      * @param pitch  how high, drawn on every shot
      */
-    record LaunchSound(Key sound, FloatSource volume, FloatSource pitch) {
+    record LaunchSound(Reference<SoundEventDefinition> sound, FloatSource volume, FloatSource pitch) {
 
         static LaunchSound parse(final JsonObject definition) {
             final JsonElement event = definition.get("sound");
             if (event == null) {
                 throw new IllegalArgumentException("The sound of a projectile names a sound event: " + definition);
             }
-            // a sound event given inline rather than by key
-            final String name = event instanceof final JsonObject inline ? inline.get("sound_id").getAsString() : event.getAsString();
-            return new LaunchSound(Key.key(name),
+            final Reference<SoundEventDefinition> sound = SoundEventCodecs.REFERENCE.parse(JsonOps.INSTANCE, event)
+                    .getOrThrow(error -> new IllegalArgumentException("Invalid sound of a projectile: " + error));
+            return new LaunchSound(sound,
                     definition.has("volume") ? FloatSource.parse(definition.get("volume")) : (level, random) -> 1.0f,
                     definition.has("pitch") ? FloatSource.parse(definition.get("pitch")) : (level, random) -> 1.0f);
         }

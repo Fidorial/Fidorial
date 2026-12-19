@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.fidorial.entity.EntityType;
 import fr.fidorial.entity.mob.Ageable;
@@ -13,7 +14,7 @@ import fr.fidorial.math.Location;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.keys.EntityTypeTagKeys;
 import fr.fidorial.registry.keys.ItemKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.sound.Sound;
 
@@ -177,9 +178,8 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
             consumeItem(player, slot);
             final Location at = location();
             final ClientboundSoundPacket sound = new ClientboundSoundPacket(
-                    Sound.sound(ageLocked ? SoundEvents.GOLDEN_DANDELION_USE : SoundEvents.GOLDEN_DANDELION_UNUSE,
-                            Sound.Source.PLAYER, 1.0f, 1.0f),
-                    Math.floor(at.x()) + 0.5, Math.floor(at.y()) + 0.5, Math.floor(at.z()) + 0.5);
+                    ageLocked ? SoundEventKeys.ITEM_GOLDEN_DANDELION_USE : SoundEventKeys.ITEM_GOLDEN_DANDELION_UNUSE, Sound.Source.PLAYER,
+                    new PositionData.Vec3D(Math.floor(at.x()) + 0.5, Math.floor(at.y()) + 0.5, Math.floor(at.z()) + 0.5), 1.0f, 1.0f);
             sendToTrackers(sound);
             return true;
         }

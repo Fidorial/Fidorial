@@ -3,10 +3,10 @@ package fr.euphyllia.fidorial.server.world.block.redstone;
 import fr.euphyllia.fidorial.server.world.redstone.RedstoneEvents;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.SoundEvent;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.block.data.Openable;
@@ -74,10 +74,10 @@ public final class PoweredFenceGate extends PoweredOpenable {
         BAMBOO(SoundEventKeys.BLOCK_BAMBOO_WOOD_FENCE_GATE_OPEN, SoundEventKeys.BLOCK_BAMBOO_WOOD_FENCE_GATE_CLOSE),
         NETHER_WOOD(SoundEventKeys.BLOCK_NETHER_WOOD_FENCE_GATE_OPEN, SoundEventKeys.BLOCK_NETHER_WOOD_FENCE_GATE_CLOSE);
 
-        private final TypedKey<SoundEvent> open;
-        private final TypedKey<SoundEvent> close;
+        private final TypedKey<SoundEventDefinition> open;
+        private final TypedKey<SoundEventDefinition> close;
 
-        Sounds(final TypedKey<SoundEvent> open, final TypedKey<SoundEvent> close) {
+        Sounds(final TypedKey<SoundEventDefinition> open, final TypedKey<SoundEventDefinition> close) {
             this.open = open;
             this.close = close;
         }

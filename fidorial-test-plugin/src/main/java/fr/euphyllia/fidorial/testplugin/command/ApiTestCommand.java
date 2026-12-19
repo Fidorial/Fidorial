@@ -23,9 +23,9 @@ import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
 import fr.fidorial.nbt.NbtPath;
 import fr.fidorial.registry.RegistryKey;
-import fr.fidorial.registry.data.SoundEvent;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.scheduler.RegionTps;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.Chunk;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
@@ -377,7 +377,7 @@ public final class ApiTestCommand {
             return Command.SINGLE_SUCCESS;
         }
 
-        final SoundEvent sound = ctx.getArgument("key", SoundEvent.class);
+        final SoundEventDefinition sound = ctx.getArgument("key", SoundEventDefinition.class);
         final Key soundKey = sound.key();
 
         player.playSound(Sound.sound(soundKey, Sound.Source.MASTER, volume, pitch));

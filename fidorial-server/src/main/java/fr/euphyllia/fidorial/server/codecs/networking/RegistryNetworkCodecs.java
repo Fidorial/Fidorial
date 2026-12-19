@@ -48,9 +48,18 @@ public final class RegistryNetworkCodecs {
         };
     }
 
-    /// Writes a reference to an entry of `registry` that is always sent as its network ID plus one, never inline.
-    public static <T> NetworkEncoder<CodecAwarePacketBuffer, TypedKey<T>> keyReference(final RegistryKey<T> registry) {
-        return (buf, key) -> buf.writeVarInt(networkId(buf, registry, key) + 1);
+    /// A reference to an entry of `registry` that is always sent as its network ID plus one, never inline.
+    /// A `0`, which would start an inline value, is rejected.
+    public static <T> NetworkCodec<CodecAwarePacketBuffer, TypedKey<T>> keyReference(final RegistryKey<T> registry) {
+        return NetworkCodec.of(
+                buf -> {
+                    final int raw = buf.readVarInt();
+                    if (raw == 0) {
+                        throw new DecoderException("Inline " + registry.key().asString() + " entries are not supported");
+                    }
+                    return byNetworkId(buf, registry, raw - 1);
+                },
+                (buf, key) -> buf.writeVarInt(networkId(buf, registry, key) + 1));
     }
 
     private static <T> TypedKey<T> byNetworkId(final CodecAwarePacketBuffer buf, final RegistryKey<T> registry, final int id) {

@@ -3,11 +3,12 @@ package fr.euphyllia.fidorial.server.world.farming;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.GameEvent;
-import fr.fidorial.registry.data.SoundEvent;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.World;
 import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
@@ -50,7 +51,7 @@ public final class FarmingEffects {
      * @param except the player left out, whose client already played the sound of the item it
      *               used; {@code null} for none
      */
-    public static void playSound(final World world, final BlockPosition position, final TypedKey<SoundEvent> sound,
+    public static void playSound(final World world, final BlockPosition position, final TypedKey<SoundEventDefinition> sound,
                                  final float volume, final float pitch, final @Nullable Player except) {
         if (!FidorialServer.isInitialized()) {
             return;
@@ -59,7 +60,7 @@ public final class FarmingEffects {
         final double y = position.blockY() + 0.5;
         final double z = position.blockZ() + 0.5;
         FidorialServer.getInstance().players().broadcastNear(world, x, y, z,
-                new ClientboundSoundPacket(Sound.sound(sound.key(), Sound.Source.BLOCK, volume, pitch), x, y, z), except);
+                new ClientboundSoundPacket(sound, Sound.Source.BLOCK, new PositionData.Vec3D(x, y, z), volume, pitch), except);
     }
 
     /**

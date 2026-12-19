@@ -20,7 +20,7 @@ public final class BullBehaviour implements MobBehaviour {
     private static final int CHARGE_PRIORITY = -1;
     private static final int WANDER_PRIORITY = 5;
 
-    private static final Sound.Type SNORT = SoundEvents.of("entity.ravager.ambient");
+    private static final Sound.Type SNORT = SoundEvents.ENTITY_RAVAGER_AMBIENT;
 
     private final Mob mob;
 

@@ -39,6 +39,9 @@ public final class SupportedRegistries {
 
     public static final RegistryTypeDefinition ITEM = registry("minecraft:item", "Item", RegistrySync.FROZEN);
 
+    public static final RegistryTypeDefinition SOUND_EVENT = registry("minecraft:sound_event", "SoundEvent", RegistrySync.FROZEN)
+            .bind("fr.fidorial.sound.SoundEventDefinition");
+
     public static final List<RegistryTypeDefinition> ALL = List.of(
             // ARGUMENT_TYPE, - we don't want keys for it in the API
             registry("minecraft:attribute", "Attribute", RegistrySync.FROZEN),
@@ -49,14 +52,20 @@ public final class SupportedRegistries {
             registry("minecraft:block_transformer", "BlockTransformer", RegistrySync.DYNAMIC),
             BLOCK,
             registry("minecraft:worldgen/block_state_provider", "BlockStateProvider", RegistrySync.DYNAMIC),
-            registry("minecraft:cat_sound_variant", "CatSoundVariant", RegistrySync.DYNAMIC),
-            registry("minecraft:cat_variant", "CatVariant", RegistrySync.DYNAMIC),
+            registry("minecraft:cat_sound_variant", "CatSoundVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.CatSoundVariantDefinition"),
+            registry("minecraft:cat_variant", "CatVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.CatVariantDefinition"),
             registry("minecraft:chat_type", "ChatType", RegistrySync.DYNAMIC).bind("fr.fidorial.chat.ChatTypeDefinition"),
-            registry("minecraft:chicken_sound_variant", "ChickenSoundVariant", RegistrySync.DYNAMIC),
-            registry("minecraft:chicken_variant", "ChickenVariant", RegistrySync.DYNAMIC),
+            registry("minecraft:chicken_sound_variant", "ChickenSoundVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.ChickenSoundVariantDefinition"),
+            registry("minecraft:chicken_variant", "ChickenVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.ChickenVariantDefinition"),
             registry("minecraft:consume_effect_type", "ConsumeEffectType", RegistrySync.FROZEN),
-            registry("minecraft:cow_sound_variant", "CowSoundVariant", RegistrySync.DYNAMIC),
-            registry("minecraft:cow_variant", "CowVariant", RegistrySync.DYNAMIC),
+            registry("minecraft:cow_sound_variant", "CowSoundVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.CowSoundVariantDefinition"),
+            registry("minecraft:cow_variant", "CowVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.CowVariantDefinition"),
             registry("minecraft:custom_stat", "CustomStat", RegistrySync.FROZEN),
             registry("minecraft:damage_type", "DamageType", RegistrySync.DYNAMIC),
             registry("minecraft:data_component_type", "DataComponentType", RegistrySync.FROZEN)
@@ -70,7 +79,8 @@ public final class SupportedRegistries {
             registry("minecraft:enchantment", "Enchantment", RegistrySync.DYNAMIC).bind("fr.fidorial.item.enchantment.EnchantmentDefinition"),
             ENTITY_TYPE,
             // registry("minecraft:environment_attribute", "EnvironmentAttribute", RegistrySync.FROZEN).bind("fr.fidorial.world.environment.EnvironmentAttributes"), TODO - i do not know if it entirely fits the API type
-            registry("minecraft:frog_variant", "FrogVariant", RegistrySync.DYNAMIC),
+            registry("minecraft:frog_variant", "FrogVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.FrogVariantDefinition"),
             registry("minecraft:fluid", "Fluid", RegistrySync.FROZEN),
             registry("minecraft:game_event", "GameEvent", RegistrySync.FROZEN),
             registry("minecraft:game_rule", "GameRule", RegistrySync.FROZEN),
@@ -80,16 +90,19 @@ public final class SupportedRegistries {
             registry("minecraft:map_decoration_type", "MapDecorationType", RegistrySync.FROZEN),
             registry("minecraft:menu", "MenuType", RegistrySync.FROZEN),
             registry("minecraft:mob_effect", "MobEffect", RegistrySync.FROZEN),
-            registry("minecraft:painting_variant", "PaintingVariant", RegistrySync.DYNAMIC),
+            registry("minecraft:painting_variant", "PaintingVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.PaintingVariantDefinition"),
             registry("minecraft:particle_type", "ParticleType", RegistrySync.FROZEN),
-            registry("minecraft:pig_sound_variant", "PigSoundVariant", RegistrySync.DYNAMIC),
-            registry("minecraft:pig_variant", "PigVariant", RegistrySync.DYNAMIC),
+            registry("minecraft:pig_sound_variant", "PigSoundVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.PigSoundVariantDefinition"),
+            registry("minecraft:pig_variant", "PigVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.PigVariantDefinition"),
             // TODO: those should prob be bound to existing APIs
             registry("minecraft:potion", "Potion", RegistrySync.FROZEN),
             registry("minecraft:recipe_book_category", "RecipeBookCategory", RegistrySync.FROZEN),
             registry("minecraft:recipe_display", "RecipeDisplay", RegistrySync.FROZEN),
             registry("minecraft:slot_display", "SlotDisplay", RegistrySync.FROZEN),
-            registry("minecraft:sound_event", "SoundEvent", RegistrySync.FROZEN),
+            SOUND_EVENT,
             registry("minecraft:stat_type", "StatType", RegistrySync.FROZEN),
             registry("minecraft:sulfur_cube_archetype", "SulfurCubeArchetype", RegistrySync.DYNAMIC),
             registry("minecraft:test_environment", "TestEnvironment", RegistrySync.DYNAMIC),
@@ -99,10 +112,13 @@ public final class SupportedRegistries {
             registry("minecraft:trim_pattern", "TrimPattern", RegistrySync.DYNAMIC),
             registry("minecraft:villager_profession", "VillagerProfession", RegistrySync.FROZEN),
             registry("minecraft:villager_type", "VillagerType", RegistrySync.FROZEN),
-            registry("minecraft:wolf_sound_variant", "WolfSoundVariant", RegistrySync.DYNAMIC),
-            registry("minecraft:wolf_variant", "WolfVariant", RegistrySync.DYNAMIC),
+            registry("minecraft:wolf_sound_variant", "WolfSoundVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.WolfSoundVariantDefinition"),
+            registry("minecraft:wolf_variant", "WolfVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.WolfVariantDefinition"),
             registry("minecraft:world_clock", "WorldClock", RegistrySync.DYNAMIC),
-            registry("minecraft:zombie_nautilus_variant", "ZombieNautilusVariant", RegistrySync.DYNAMIC));
+            registry("minecraft:zombie_nautilus_variant", "ZombieNautilusVariant", RegistrySync.DYNAMIC)
+                    .bind("fr.fidorial.entity.variant.ZombieNautilusVariantDefinition"));
 
     /**
      * The registries only the server reads, the world generation data and the types of its codecs,

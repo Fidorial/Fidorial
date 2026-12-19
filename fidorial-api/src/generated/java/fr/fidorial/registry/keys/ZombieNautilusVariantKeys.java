@@ -1,9 +1,9 @@
 package fr.fidorial.registry.keys;
 
 import fr.fidorial.annotation.MinecraftData;
+import fr.fidorial.entity.variant.ZombieNautilusVariantDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.ZombieNautilusVariant;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
@@ -16,14 +16,14 @@ public final class ZombieNautilusVariantKeys {
     /**
      * Key for {@code minecraft:temperate}.
      */
-    public static final TypedKey<ZombieNautilusVariant> TEMPERATE = create("temperate");
+    public static final TypedKey<ZombieNautilusVariantDefinition> TEMPERATE = create("temperate");
 
     /**
      * Key for {@code minecraft:warm}.
      */
-    public static final TypedKey<ZombieNautilusVariant> WARM = create("warm");
+    public static final TypedKey<ZombieNautilusVariantDefinition> WARM = create("warm");
 
-    private static final List<TypedKey<ZombieNautilusVariant>> VALUES = List.of(
+    private static final List<TypedKey<ZombieNautilusVariantDefinition>> VALUES = List.of(
         TEMPERATE,
         WARM
     );
@@ -32,7 +32,8 @@ public final class ZombieNautilusVariantKeys {
         throw new UnsupportedOperationException("ZombieNautilusVariantKeys cannot be instantiated.");
     }
 
-    private static TypedKey<ZombieNautilusVariant> create(@KeyPattern final String value) {
+    private static TypedKey<ZombieNautilusVariantDefinition> create(
+            @KeyPattern final String value) {
         return TypedKey.withRegistry(RegistryKey.ZOMBIE_NAUTILUS_VARIANT, value);
     }
 
@@ -41,7 +42,7 @@ public final class ZombieNautilusVariantKeys {
      *
      * @return a stream of registry keys
      */
-    public static Stream<TypedKey<ZombieNautilusVariant>> values() {
+    public static Stream<TypedKey<ZombieNautilusVariantDefinition>> values() {
         return VALUES.stream();
     }
 }

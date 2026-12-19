@@ -16,18 +16,33 @@ import fr.euphyllia.fidorial.server.codecs.uniform.UniformCodec;
 import fr.euphyllia.fidorial.server.codecs.uniform.UniformRecordCodec;
 import fr.euphyllia.fidorial.server.combat.ChargedProjectiles;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
+import fr.fidorial.entity.variant.CatSoundVariantDefinition;
+import fr.fidorial.entity.variant.CatVariantDefinition;
+import fr.fidorial.entity.variant.ChickenSoundVariantDefinition;
+import fr.fidorial.entity.variant.ChickenVariantDefinition;
+import fr.fidorial.entity.variant.CowSoundVariantDefinition;
+import fr.fidorial.entity.variant.CowVariantDefinition;
+import fr.fidorial.entity.variant.FrogVariantDefinition;
+import fr.fidorial.entity.variant.PaintingVariantDefinition;
+import fr.fidorial.entity.variant.PigSoundVariantDefinition;
+import fr.fidorial.entity.variant.PigVariantDefinition;
+import fr.fidorial.entity.variant.WolfSoundVariantDefinition;
+import fr.fidorial.entity.variant.WolfVariantDefinition;
+import fr.fidorial.entity.variant.ZombieNautilusVariantDefinition;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.item.component.ItemEnchantments;
 import fr.fidorial.item.component.ItemLore;
 import fr.fidorial.item.component.MapItemDecorations;
 import fr.fidorial.item.component.SuspiciousStewEffects;
 import fr.fidorial.item.component.SwingAnimation;
+import fr.fidorial.item.component.TooltipDisplay;
 import fr.fidorial.item.component.WrittenBookContent;
 import fr.fidorial.item.data.DataComponentType;
 import fr.fidorial.item.data.DataComponentTypes;
 import fr.fidorial.item.enchantment.EnchantmentDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.VillagerType;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -144,10 +159,59 @@ public final class DataComponentTypesImpl {
     public static final UniformCodec<SuspiciousStewEffects> SUSPICIOUS_STEW_EFFECTS = register(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS,
             STEW_EFFECT.wrappedList(Integer.MAX_VALUE, SuspiciousStewEffects::new, SuspiciousStewEffects::effects));
 
+    public static final UniformCodec<TooltipDisplay> TOOLTIP_DISPLAY = register(DataComponentTypes.TOOLTIP_DISPLAY,
+            UniformRecordCodec.builder()
+                    .optional("split_lines", TooltipDisplay::splitLines, BOOL, TooltipDisplay.DEFAULT.splitLines())
+                    .optional("hide_tooltip", TooltipDisplay::hideTooltip, BOOL, TooltipDisplay.DEFAULT.hideTooltip())
+                    .optional("hidden_components", TooltipDisplay::hiddenComponents, reference(RegistryKey.DATA_COMPONENT_TYPE).list(Integer.MAX_VALUE), TooltipDisplay.DEFAULT.hiddenComponents())
+                    .build(TooltipDisplay::new));
+
     /// At most {@value #MAX_CHARGED_PROJECTILES} stacks; on the network, empty and unknown ones are left out.
     public static final UniformCodec<ChargedProjectiles> CHARGED_PROJECTILES = register(ChargedProjectiles.TYPE,
             TEMPLATE.list(MAX_CHARGED_PROJECTILES, (buf, stack) -> !stack.isEmpty() && ItemStackData.networkId(stack, buf.registries()) >= 0)
                     .xmap(ChargedProjectiles::new, ChargedProjectiles::items));
+
+    public static final UniformCodec<TypedKey<PaintingVariantDefinition>> PAINTING_VARIANT =
+            register(DataComponentTypes.PAINTING_VARIANT, UniformCodec.keyReference(RegistryKey.PAINTING_VARIANT));
+
+    public static final UniformCodec<TypedKey<VillagerType>> VILLAGER_VARIANT =
+            register(DataComponentTypes.VILLAGER_VARIANT, reference(RegistryKey.VILLAGER_TYPE));
+
+    public static final UniformCodec<TypedKey<WolfVariantDefinition>> WOLF_VARIANT =
+            register(DataComponentTypes.WOLF_VARIANT, reference(RegistryKey.WOLF_VARIANT));
+
+    public static final UniformCodec<TypedKey<WolfSoundVariantDefinition>> WOLF_SOUND_VARIANT =
+            register(DataComponentTypes.WOLF_SOUND_VARIANT, reference(RegistryKey.WOLF_SOUND_VARIANT));
+
+    public static final UniformCodec<TypedKey<PigVariantDefinition>> PIG_VARIANT =
+            register(DataComponentTypes.PIG_VARIANT, reference(RegistryKey.PIG_VARIANT));
+
+    public static final UniformCodec<TypedKey<PigSoundVariantDefinition>> PIG_SOUND_VARIANT =
+            register(DataComponentTypes.PIG_SOUND_VARIANT, reference(RegistryKey.PIG_SOUND_VARIANT));
+
+    public static final UniformCodec<TypedKey<CowVariantDefinition>> COW_VARIANT =
+            register(DataComponentTypes.COW_VARIANT, reference(RegistryKey.COW_VARIANT));
+
+    public static final UniformCodec<TypedKey<CowSoundVariantDefinition>> COW_SOUND_VARIANT =
+            register(DataComponentTypes.COW_SOUND_VARIANT, reference(RegistryKey.COW_SOUND_VARIANT));
+
+    public static final UniformCodec<TypedKey<ChickenVariantDefinition>> CHICKEN_VARIANT =
+            register(DataComponentTypes.CHICKEN_VARIANT, reference(RegistryKey.CHICKEN_VARIANT));
+
+    public static final UniformCodec<TypedKey<ChickenSoundVariantDefinition>> CHICKEN_SOUND_VARIANT =
+            register(DataComponentTypes.CHICKEN_SOUND_VARIANT, reference(RegistryKey.CHICKEN_SOUND_VARIANT));
+
+    public static final UniformCodec<TypedKey<ZombieNautilusVariantDefinition>> ZOMBIE_NAUTILUS_VARIANT =
+            register(DataComponentTypes.ZOMBIE_NAUTILUS_VARIANT, reference(RegistryKey.ZOMBIE_NAUTILUS_VARIANT));
+
+    public static final UniformCodec<TypedKey<FrogVariantDefinition>> FROG_VARIANT =
+            register(DataComponentTypes.FROG_VARIANT, reference(RegistryKey.FROG_VARIANT));
+
+    public static final UniformCodec<TypedKey<CatVariantDefinition>> CAT_VARIANT =
+            register(DataComponentTypes.CAT_VARIANT, reference(RegistryKey.CAT_VARIANT));
+
+    public static final UniformCodec<TypedKey<CatSoundVariantDefinition>> CAT_SOUND_VARIANT =
+            register(DataComponentTypes.CAT_SOUND_VARIANT, reference(RegistryKey.CAT_SOUND_VARIANT));
 
     private DataComponentTypesImpl() {
         throw new UnsupportedOperationException("DataComponentTypesImpl cannot be instantiated.");

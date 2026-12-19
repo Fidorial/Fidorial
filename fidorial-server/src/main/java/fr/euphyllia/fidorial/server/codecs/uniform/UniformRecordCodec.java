@@ -20,6 +20,7 @@ import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -86,6 +87,11 @@ public final class UniformRecordCodec {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
         }
 
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <R, A> Builder1<R, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
+        }
+
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
         public <R, A> Builder1<R, A> lenientOptional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.lenientOptionalFieldOf(name, defaultValue));
@@ -116,6 +122,11 @@ public final class UniformRecordCodec {
         /// A field left out of the stored form while it equals `defaultValue`, and always sent.
         public <A> Builder2<R, A1, A> optional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
+        }
+
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder2<R, A1, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
         }
 
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
@@ -159,6 +170,11 @@ public final class UniformRecordCodec {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
         }
 
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder3<R, A1, A2, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
+        }
+
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
         public <A> Builder3<R, A1, A2, A> lenientOptional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.lenientOptionalFieldOf(name, defaultValue));
@@ -198,6 +214,11 @@ public final class UniformRecordCodec {
         /// A field left out of the stored form while it equals `defaultValue`, and always sent.
         public <A> Builder4<R, A1, A2, A3, A> optional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
+        }
+
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder4<R, A1, A2, A3, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
         }
 
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
@@ -241,6 +262,11 @@ public final class UniformRecordCodec {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
         }
 
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder5<R, A1, A2, A3, A4, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
+        }
+
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
         public <A> Builder5<R, A1, A2, A3, A4, A> lenientOptional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.lenientOptionalFieldOf(name, defaultValue));
@@ -280,6 +306,11 @@ public final class UniformRecordCodec {
         /// A field left out of the stored form while it equals `defaultValue`, and always sent.
         public <A> Builder6<R, A1, A2, A3, A4, A5, A> optional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
+        }
+
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder6<R, A1, A2, A3, A4, A5, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
         }
 
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
@@ -323,6 +354,11 @@ public final class UniformRecordCodec {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
         }
 
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder7<R, A1, A2, A3, A4, A5, A6, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
+        }
+
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
         public <A> Builder7<R, A1, A2, A3, A4, A5, A6, A> lenientOptional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.lenientOptionalFieldOf(name, defaultValue));
@@ -362,6 +398,11 @@ public final class UniformRecordCodec {
         /// A field left out of the stored form while it equals `defaultValue`, and always sent.
         public <A> Builder8<R, A1, A2, A3, A4, A5, A6, A7, A> optional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
+        }
+
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder8<R, A1, A2, A3, A4, A5, A6, A7, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
         }
 
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
@@ -405,6 +446,11 @@ public final class UniformRecordCodec {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
         }
 
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder9<R, A1, A2, A3, A4, A5, A6, A7, A8, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
+        }
+
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
         public <A> Builder9<R, A1, A2, A3, A4, A5, A6, A7, A8, A> lenientOptional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.lenientOptionalFieldOf(name, defaultValue));
@@ -444,6 +490,11 @@ public final class UniformRecordCodec {
         /// A field left out of the stored form while it equals `defaultValue`, and always sent.
         public <A> Builder10<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A> optional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
+        }
+
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder10<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
         }
 
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
@@ -487,6 +538,11 @@ public final class UniformRecordCodec {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
         }
 
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder11<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
+        }
+
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
         public <A> Builder11<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A> lenientOptional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.lenientOptionalFieldOf(name, defaultValue));
@@ -526,6 +582,11 @@ public final class UniformRecordCodec {
         /// A field left out of the stored form while it equals `defaultValue`, and always sent.
         public <A> Builder12<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A> optional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
+        }
+
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder12<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
         }
 
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
@@ -569,6 +630,11 @@ public final class UniformRecordCodec {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
         }
 
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder13<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
+        }
+
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
         public <A> Builder13<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A> lenientOptional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.lenientOptionalFieldOf(name, defaultValue));
@@ -608,6 +674,11 @@ public final class UniformRecordCodec {
         /// A field left out of the stored form while it equals `defaultValue`, and always sent.
         public <A> Builder14<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A> optional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
+        }
+
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder14<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
         }
 
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
@@ -651,6 +722,11 @@ public final class UniformRecordCodec {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
         }
 
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder15<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
+        }
+
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.
         public <A> Builder15<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A> lenientOptional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.lenientOptionalFieldOf(name, defaultValue));
@@ -690,6 +766,11 @@ public final class UniformRecordCodec {
         /// A field left out of the stored form while it equals `defaultValue`, and always sent.
         public <A> Builder16<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A> optional(final String name, final Function<R, A> getter, final UniformCodec<A> codec, final A defaultValue) {
             return field(getter, codec.optionalFieldOf(name, defaultValue));
+        }
+
+        /// A field that may be absent; on the network, a presence boolean followed by the value.
+        public <A> Builder16<R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, Optional<A>> optional(final String name, final Function<R, Optional<A>> getter, final UniformCodec<A> codec) {
+            return field(getter, codec.optionalFieldOf(name));
         }
 
         /// Like `optional`, but an invalid stored value also falls back to `defaultValue`.

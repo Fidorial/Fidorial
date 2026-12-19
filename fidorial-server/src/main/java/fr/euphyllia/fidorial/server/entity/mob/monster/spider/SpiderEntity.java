@@ -24,15 +24,17 @@ import fr.fidorial.entity.effect.MobEffectInstance;
 import fr.fidorial.entity.mob.monster.Spider;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.MobEffect;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.MobEffectKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -213,23 +215,23 @@ public class SpiderEntity extends AbstractMonster implements Spider {
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return SoundEvents.SPIDER_AMBIENT;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.of(SoundEventKeys.ENTITY_SPIDER_AMBIENT);
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return SoundEvents.SPIDER_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(SoundEventKeys.ENTITY_SPIDER_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return SoundEvents.SPIDER_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(SoundEventKeys.ENTITY_SPIDER_DEATH);
     }
 
     @Override
     protected void onStep() {
-        playSound(SoundEvents.SPIDER_STEP, STEP_VOLUME, 1.0f);
+        playSound(SoundEventKeys.ENTITY_SPIDER_STEP, STEP_VOLUME, 1.0f);
     }
 
     /**
