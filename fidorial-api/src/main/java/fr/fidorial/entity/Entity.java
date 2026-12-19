@@ -124,8 +124,8 @@ public interface Entity extends HoverEventSource<HoverEvent.ShowEntity>, Sound.E
      * @param location the destination position and orientation
      * @param cause    what teleports this entity
      * @return a future completing with {@code true} if the teleport happened, {@code false} if it was
-     * refused (for example because the entity has been {@linkplain #isRemoved() removed}, or a listener
-     * cancelled the teleport of a player)
+     * refused (for example because the entity has been {@linkplain #isRemoved() removed}, the world of
+     * the location is being unloaded, or a listener cancelled the teleport of a player)
      * @since 0.1.0
      */
     CompletableFuture<Boolean> teleport(Location location, TeleportCause cause);

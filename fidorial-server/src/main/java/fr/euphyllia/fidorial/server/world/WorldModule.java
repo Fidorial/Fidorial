@@ -76,6 +76,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -322,13 +323,8 @@ public final class WorldModule implements ServerModule, WorldManager {
     }
 
     @Override
-    public boolean unload(final Key key, final boolean save) {
-        try {
-            return manager.unloadWorld(key, save) != null;
-        } catch (final IOException e) {
-            LOGGER.error("Saving world {} before unloading failed", key, e);
-            return false;
-        }
+    public CompletableFuture<Boolean> unload(final Key key, final boolean save) {
+        return manager.unloadWorld(key, save);
     }
 
     @Override

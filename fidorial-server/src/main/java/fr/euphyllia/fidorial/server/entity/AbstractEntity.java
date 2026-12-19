@@ -215,6 +215,12 @@ public abstract class AbstractEntity implements Entity {
                     return;
                 }
 
+                if (target.isUnloading()) {
+                    // its regions stop: the entity would never arrive
+                    result.complete(false);
+                    return;
+                }
+
                 old.removeEntity(this);
                 onLeftWorld(old, fromChunk);
 
