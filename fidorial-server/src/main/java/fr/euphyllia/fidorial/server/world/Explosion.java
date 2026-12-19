@@ -105,7 +105,7 @@ public final class Explosion {
                         power,
                         reach.positions(),
                         emitterParticle ? ParticleTypeKeys.EXPLOSION_EMITTER : ParticleTypeKeys.EXPLOSION,
-                        SoundEvents.GENERIC_EXPLODE,
+                        SoundEvents.ENTITY_GENERIC_EXPLODE,
                         BLOCK_PARTICLES), null);
     }
 

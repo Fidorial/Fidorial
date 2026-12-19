@@ -7,7 +7,7 @@ import fr.fidorial.math.Location;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
-import fr.fidorial.registry.data.SoundEvent;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
@@ -679,7 +679,7 @@ public interface PortalType extends Keyed {
              * @return this
              * @since 0.1.0
              */
-            Ignition item(TagKey<Item> tag, @Nullable TypedKey<SoundEvent> sound, float minPitch, float maxPitch, boolean predicted);
+            Ignition item(TagKey<Item> tag, @Nullable TypedKey<SoundEventDefinition> sound, float minPitch, float maxPitch, boolean predicted);
 
             /**
              * Adds an item opening a frame.
@@ -692,7 +692,7 @@ public interface PortalType extends Keyed {
              * @return this
              * @since 0.1.0
              */
-            Ignition item(TypedKey<Item> item, @Nullable TypedKey<SoundEvent> sound, float minPitch, float maxPitch, boolean predicted);
+            Ignition item(TypedKey<Item> item, @Nullable TypedKey<SoundEventDefinition> sound, float minPitch, float maxPitch, boolean predicted);
         }
 
         /**

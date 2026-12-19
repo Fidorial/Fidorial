@@ -112,6 +112,12 @@ public record UniformCodec<T extends @Nullable Object>(Codec<T> data, NetworkCod
         return of(ReferenceCodecs.key(registry), RegistryNetworkCodecs.id(registry));
     }
 
+    /// A registry entry, stored as its key and sent as its network id plus one, the way entries that could also be
+    /// given inline are sent.
+    public static <T> UniformCodec<TypedKey<T>> keyReference(final RegistryKey<T> registry) {
+        return of(ReferenceCodecs.key(registry), RegistryNetworkCodecs.keyReference(registry));
+    }
+
     /// An enum constant, stored as its lowercase name and sent as the VarInt `networkId` gives it.
     public static <E extends Enum<E>> UniformCodec<E> enumOf(final Class<E> type, final ToIntFunction<E> networkId) {
         final E[] values = type.getEnumConstants();
@@ -250,6 +256,11 @@ public record UniformCodec<T extends @Nullable Object>(Codec<T> data, NetworkCod
     /// Like [#optionalFieldOf(String, Object)], but an invalid stored value also falls back to `defaultValue`.
     public UniformMapCodec<T> lenientOptionalFieldOf(final String name, final T defaultValue) {
         return new UniformMapCodec<>(data.lenientOptionalFieldOf(name, defaultValue), named(name, network));
+    }
+
+    /// Like [#optionalFieldOf(String)], but an invalid stored value also reads as empty.
+    public UniformMapCodec<Optional<T>> lenientOptionalFieldOf(final String name) {
+        return new UniformMapCodec<>(data.lenientOptionalFieldOf(name), named(name, PrimitiveCodecs.prefixedOptional(network)));
     }
 
     /// Both sides fail on values `test` rejects.

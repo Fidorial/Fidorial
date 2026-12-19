@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.entity.mob.creature;
 
+import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
@@ -60,12 +61,32 @@ public final class FarmAnimalVariants {
     }
 
     /**
+     * Checks that a variant is registered, so it can be sent to clients.
+     *
+     * @throws IllegalArgumentException if it is not
+     */
+    public static <T> void checkRegistered(final TypedKey<T> variant) {
+        Preconditions.checkArgument(FidorialServer.getInstance().registries().registry(variant.registry()).contains(variant),
+                "No entry %s in %s", variant.key().asString(), variant.registry().key().asString());
+    }
+
+    /**
+     * {@return the value of a variant}, or that of {@code fallback} once the variant is no longer
+     * registered
+     */
+    public static <T> T value(final RegistryKey<T> registry, final TypedKey<T> variant, final TypedKey<T> fallback) {
+        final ServerRegistry<T> entries = FidorialServer.getInstance().registries().registry(registry);
+        return entries.find(variant).orElseGet(() -> entries.get(fallback));
+    }
+
+    /**
      * {@return the entity data entry of a variant}: the id of its registry entry, under the id of
      * the serializer of that registry
      */
     public static <T> ClientboundSetEntityMetadataPacket.Entry<?> metadata(final int index, final int serializerId,
                                                                  final RegistryKey<T> registry, final TypedKey<T> variant) {
         final int id = FidorialServer.getInstance().registries().registry(registry).networkId(variant);
+        Preconditions.checkState(id >= 0, "No entry %s in %s", variant.key().asString(), registry.key().asString());
         return ClientboundSetEntityMetadataPacket.Entry.raw(index, serializerId, PrimitiveCodecs.VAR_INT, id);
     }
 

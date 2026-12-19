@@ -109,7 +109,7 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
                                 final TypedDataComponentValue<?> value) {
         Preconditions.checkArgument(type.equals(value.type()),
                 "The value of the data component %s is a value of %s", type, value.type());
-        components.set(type, type.valueType().cast(value.value()));
+        components.set(type, type.cast(value.value()));
     }
 
     /**
@@ -262,7 +262,7 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
     }
 
     private static <T> TypedDataComponentValue<T> hoverValue(final DataComponentType<T> type, final Object value) {
-        return TypedDataComponentValue.of(type, type.valueType().cast(value));
+        return TypedDataComponentValue.of(type, type.cast(value));
     }
 
     @Override

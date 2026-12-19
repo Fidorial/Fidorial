@@ -2,15 +2,30 @@ package fr.fidorial.item.data;
 
 import com.google.common.base.Preconditions;
 import fr.fidorial.annotation.MinecraftData;
+import fr.fidorial.entity.variant.CatSoundVariantDefinition;
+import fr.fidorial.entity.variant.CatVariantDefinition;
+import fr.fidorial.entity.variant.ChickenSoundVariantDefinition;
+import fr.fidorial.entity.variant.ChickenVariantDefinition;
+import fr.fidorial.entity.variant.CowSoundVariantDefinition;
+import fr.fidorial.entity.variant.CowVariantDefinition;
+import fr.fidorial.entity.variant.FrogVariantDefinition;
+import fr.fidorial.entity.variant.PaintingVariantDefinition;
+import fr.fidorial.entity.variant.PigSoundVariantDefinition;
+import fr.fidorial.entity.variant.PigVariantDefinition;
+import fr.fidorial.entity.variant.WolfSoundVariantDefinition;
+import fr.fidorial.entity.variant.WolfVariantDefinition;
+import fr.fidorial.entity.variant.ZombieNautilusVariantDefinition;
 import fr.fidorial.item.component.ItemEnchantments;
 import fr.fidorial.item.component.ItemLore;
 import fr.fidorial.item.component.MapItemDecorations;
 import fr.fidorial.item.component.SuspiciousStewEffects;
 import fr.fidorial.item.component.SwingAnimation;
+import fr.fidorial.item.component.TooltipDisplay;
 import fr.fidorial.item.component.WrittenBookContent;
 import fr.fidorial.map.MapManager;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.registry.data.VillagerType;
 import fr.fidorial.registry.keys.DataComponentTypeKeys;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -139,13 +154,110 @@ public class DataComponentTypes {
     public static final DataComponentType<Key> DISPENSE_BEHAVIOR =
             register(DataComponentTypeKeys.DISPENSE_BEHAVIOR, Key.class);
 
+    /**
+     * How the tooltip of a stack is shown, such as which components leave their lines out of it.
+     */
+    public static final DataComponentType<TooltipDisplay> TOOLTIP_DISPLAY =
+            register(DataComponentTypeKeys.TOOLTIP_DISPLAY, TooltipDisplay.class);
+
+    /**
+     * The variant of the painting a {@code painting} places.
+     */
+    public static final DataComponentType<TypedKey<PaintingVariantDefinition>> PAINTING_VARIANT =
+            register(DataComponentTypeKeys.PAINTING_VARIANT, RegistryKey.PAINTING_VARIANT);
+
+    /**
+     * The type of a villager, which sets its outfit.
+     */
+    public static final DataComponentType<TypedKey<VillagerType>> VILLAGER_VARIANT =
+            register(DataComponentTypeKeys.VILLAGER_VARIANT, RegistryKey.VILLAGER_TYPE);
+
+    /**
+     * The variant of a wolf, which sets its textures.
+     */
+    public static final DataComponentType<TypedKey<WolfVariantDefinition>> WOLF_VARIANT =
+            register(DataComponentTypeKeys.WOLF_VARIANT, RegistryKey.WOLF_VARIANT);
+
+    /**
+     * The sounds a wolf makes.
+     */
+    public static final DataComponentType<TypedKey<WolfSoundVariantDefinition>> WOLF_SOUND_VARIANT =
+            register(DataComponentTypeKeys.WOLF_SOUND_VARIANT, RegistryKey.WOLF_SOUND_VARIANT);
+
+    /**
+     * The variant of a pig, which sets its model and textures.
+     */
+    public static final DataComponentType<TypedKey<PigVariantDefinition>> PIG_VARIANT =
+            register(DataComponentTypeKeys.PIG_VARIANT, RegistryKey.PIG_VARIANT);
+
+    /**
+     * The sounds a pig makes.
+     */
+    public static final DataComponentType<TypedKey<PigSoundVariantDefinition>> PIG_SOUND_VARIANT =
+            register(DataComponentTypeKeys.PIG_SOUND_VARIANT, RegistryKey.PIG_SOUND_VARIANT);
+
+    /**
+     * The variant of a cow, which sets its model and textures.
+     */
+    public static final DataComponentType<TypedKey<CowVariantDefinition>> COW_VARIANT =
+            register(DataComponentTypeKeys.COW_VARIANT, RegistryKey.COW_VARIANT);
+
+    /**
+     * The sounds a cow makes.
+     */
+    public static final DataComponentType<TypedKey<CowSoundVariantDefinition>> COW_SOUND_VARIANT =
+            register(DataComponentTypeKeys.COW_SOUND_VARIANT, RegistryKey.COW_SOUND_VARIANT);
+
+    /**
+     * The variant of a chicken, which sets its model and textures.
+     */
+    public static final DataComponentType<TypedKey<ChickenVariantDefinition>> CHICKEN_VARIANT =
+            register(DataComponentTypeKeys.CHICKEN_VARIANT, RegistryKey.CHICKEN_VARIANT);
+
+    /**
+     * The sounds a chicken makes.
+     */
+    public static final DataComponentType<TypedKey<ChickenSoundVariantDefinition>> CHICKEN_SOUND_VARIANT =
+            register(DataComponentTypeKeys.CHICKEN_SOUND_VARIANT, RegistryKey.CHICKEN_SOUND_VARIANT);
+
+    /**
+     * The variant of a zombie nautilus, which sets its model and texture.
+     */
+    public static final DataComponentType<TypedKey<ZombieNautilusVariantDefinition>> ZOMBIE_NAUTILUS_VARIANT =
+            register(DataComponentTypeKeys.ZOMBIE_NAUTILUS_VARIANT, RegistryKey.ZOMBIE_NAUTILUS_VARIANT);
+
+    /**
+     * The variant of a frog, which sets its texture.
+     */
+    public static final DataComponentType<TypedKey<FrogVariantDefinition>> FROG_VARIANT =
+            register(DataComponentTypeKeys.FROG_VARIANT, RegistryKey.FROG_VARIANT);
+
+    /**
+     * The variant of a cat, which sets its textures.
+     */
+    public static final DataComponentType<TypedKey<CatVariantDefinition>> CAT_VARIANT =
+            register(DataComponentTypeKeys.CAT_VARIANT, RegistryKey.CAT_VARIANT);
+
+    /**
+     * The sounds a cat makes.
+     */
+    public static final DataComponentType<TypedKey<CatSoundVariantDefinition>> CAT_SOUND_VARIANT =
+            register(DataComponentTypeKeys.CAT_SOUND_VARIANT, RegistryKey.CAT_SOUND_VARIANT);
+
     private DataComponentTypes() {
         throw new UnsupportedOperationException("DataComponentTypes cannot be instantiated.");
     }
 
     private static <T> DataComponentType<T> register(final TypedKey<DataComponentType<?>> key, final Class<T> valueType) {
-        final DataComponentType<T> type = DataComponentType.of(key, valueType);
-        BY_KEY.put(key, type);
+        return register(DataComponentType.of(key, valueType));
+    }
+
+    private static <T> DataComponentType<TypedKey<T>> register(final TypedKey<DataComponentType<?>> key, final RegistryKey<T> registry) {
+        return register(DataComponentType.ofRegistry(key, registry));
+    }
+
+    private static <T> DataComponentType<T> register(final DataComponentType<T> type) {
+        BY_KEY.put(type.key(), type);
         return type;
     }
 

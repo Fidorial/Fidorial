@@ -4,16 +4,20 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import fr.euphyllia.fidorial.server.codecs.api.sound.SoundEventCodecs;
 import fr.euphyllia.fidorial.server.item.enchantment.effect.EffectJson;
 import fr.fidorial.attribute.AttributeModifier;
 import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.item.ItemStack;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DamageType;
 import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.data.MobEffect;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
@@ -172,8 +176,8 @@ public final class ItemCombatData {
                 List.copyOf(reductions),
                 itemDamage,
                 bypassedBy == null ? null : TagKey.withRegistry(RegistryKey.DAMAGE_TYPE, Key.key(bypassedBy.substring(1))),
-                key(blocks, "block_sound"),
-                key(blocks, "disabled_sound"));
+                sound(blocks, "block_sound"),
+                sound(blocks, "disabled_sound"));
     }
 
     private static @Nullable List<TypeFilter> typeFilter(final @Nullable JsonElement element) {
@@ -208,9 +212,10 @@ public final class ItemCombatData {
                             decimal(effect, "probability", 1f)));
                     case "remove_effects" -> effects.add(new DeathEffect.Remove(removedEffects(effect.get("effects"))));
                     case "play_sound" -> {
-                        final JsonElement sound = effect.get("sound");
-                        final String id = sound.isJsonObject() ? sound.getAsJsonObject().get("sound_id").getAsString() : sound.getAsString();
-                        effects.add(new DeathEffect.PlaySound(Key.key(id)));
+                        final Reference<SoundEventDefinition> sound = sound(effect, "sound");
+                        if (sound != null) {
+                            effects.add(new DeathEffect.PlaySound(sound));
+                        }
                     }
                     default -> LOGGER.debug("Death effect {} is not run by the server", type);
                 }
@@ -259,7 +264,7 @@ public final class ItemCombatData {
     }
 
     private static PiercingWeapon piercingWeapon(final JsonObject piercing) {
-        return new PiercingWeapon(bool(piercing, "deals_knockback", true), key(piercing, "sound"), key(piercing, "hit_sound"));
+        return new PiercingWeapon(bool(piercing, "deals_knockback", true), sound(piercing, "sound"), sound(piercing, "hit_sound"));
     }
 
     private static UseCooldown useCooldown(final JsonObject cooldown) {
@@ -286,14 +291,13 @@ public final class ItemCombatData {
 
     private static @Nullable Key key(final JsonObject object, final String name) {
         final JsonElement value = object.get(name);
-        if (value == null) {
-            return null;
-        }
-        if (value.isJsonObject()) {
-            final JsonElement id = value.getAsJsonObject().get("sound_id");
-            return id == null ? null : Key.key(id.getAsString());
-        }
-        return Key.key(value.getAsString());
+        return value == null ? null : Key.key(value.getAsString());
+    }
+
+    private static @Nullable Reference<SoundEventDefinition> sound(final JsonObject object, final String name) {
+        final JsonElement value = object.get(name);
+        return value == null ? null : SoundEventCodecs.REFERENCE.parse(JsonOps.INSTANCE, value)
+                .getOrThrow(error -> new IllegalArgumentException("Invalid " + name + ": " + error));
     }
 
     /**
@@ -331,7 +335,7 @@ public final class ItemCombatData {
      * @param sound          the sound of the thrust, {@code null} for none
      * @param hitSound       the sound of each entity hit, {@code null} for none
      */
-    public record PiercingWeapon(boolean dealsKnockback, @Nullable Key sound, @Nullable Key hitSound) {
+    public record PiercingWeapon(boolean dealsKnockback, @Nullable Reference<SoundEventDefinition> sound, @Nullable Reference<SoundEventDefinition> hitSound) {
     }
 
     /**
@@ -360,8 +364,8 @@ public final class ItemCombatData {
             List<DamageReduction> damageReductions,
             ItemDamage itemDamage,
             @Nullable TagKey<DamageType> bypassedBy,
-            @Nullable Key blockSound,
-            @Nullable Key disabledSound
+            @Nullable Reference<SoundEventDefinition> blockSound,
+            @Nullable Reference<SoundEventDefinition> disabledSound
     ) {
     }
 
@@ -429,7 +433,7 @@ public final class ItemCombatData {
         /**
          * Plays a sound.
          */
-        record PlaySound(Key sound) implements DeathEffect {
+        record PlaySound(Reference<SoundEventDefinition> sound) implements DeathEffect {
         }
     }
 

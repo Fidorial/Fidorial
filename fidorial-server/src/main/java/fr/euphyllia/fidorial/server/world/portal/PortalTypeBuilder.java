@@ -9,7 +9,7 @@ import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
-import fr.fidorial.registry.data.SoundEvent;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
@@ -529,7 +529,7 @@ final class PortalTypeBuilder implements PortalType.Builder {
         private final BlockSet blocks = new BlockSet();
         private final List<IgniterBuilder> igniters = new ArrayList<>();
 
-        private record IgniterBuilder(Predicate<TypedKey<Item>> items, @Nullable TypedKey<SoundEvent> sound,
+        private record IgniterBuilder(Predicate<TypedKey<Item>> items, @Nullable TypedKey<SoundEventDefinition> sound,
                                       float minPitch,
                                       float maxPitch, boolean predicted) {
         }
@@ -558,7 +558,7 @@ final class PortalTypeBuilder implements PortalType.Builder {
         }
 
         @Override
-        public Ignition item(final TagKey<Item> tag, final @Nullable TypedKey<SoundEvent> sound, final float minPitch,
+        public Ignition item(final TagKey<Item> tag, final @Nullable TypedKey<SoundEventDefinition> sound, final float minPitch,
                              final float maxPitch, final boolean predicted) {
             final ItemSet items = new ItemSet();
             items.add(tag, "Ignition.item()");
@@ -566,14 +566,14 @@ final class PortalTypeBuilder implements PortalType.Builder {
         }
 
         @Override
-        public Ignition item(final TypedKey<Item> item, final @Nullable TypedKey<SoundEvent> sound, final float minPitch,
+        public Ignition item(final TypedKey<Item> item, final @Nullable TypedKey<SoundEventDefinition> sound, final float minPitch,
                              final float maxPitch, final boolean predicted) {
             final ItemSet items = new ItemSet();
             items.add(item, "Ignition.item()");
             return item(items, sound, minPitch, maxPitch, predicted);
         }
 
-        private Ignition item(final ItemSet items, final @Nullable TypedKey<SoundEvent> sound, final float minPitch,
+        private Ignition item(final ItemSet items, final @Nullable TypedKey<SoundEventDefinition> sound, final float minPitch,
                               final float maxPitch, final boolean predicted) {
             Preconditions.checkArgument(minPitch <= maxPitch, "The lowest pitch must not be above the highest, got [%s, %s]", minPitch, maxPitch);
             igniters.add(new IgniterBuilder(items.matcher(), sound, minPitch, maxPitch, predicted));

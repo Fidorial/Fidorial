@@ -11,6 +11,7 @@ import fr.euphyllia.fidorial.server.item.data.DataComponentTypesImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
@@ -27,7 +28,7 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.ItemKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
 import io.papermc.adventurex.nbt.dfu.BinaryTagOps;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
@@ -139,7 +140,7 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         }
         lastLightningBolt = lightningBolt;
         setVariant(variant == Variant.RED ? Variant.BROWN : Variant.RED);
-        playSound(SoundEvents.MOOSHROOM_CONVERT, LOUD_VOLUME, 1.0f);
+        playSound(SoundEventKeys.ENTITY_MOOSHROOM_CONVERT, LOUD_VOLUME, 1.0f);
     }
 
     @Override
@@ -171,7 +172,7 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
                 if (stewEffects == null) {
                     consumeItem(player, slot);
                     stewEffects = effects;
-                    playSound(SoundEvents.MOOSHROOM_EAT, LOUD_VOLUME, 1.0f);
+                    playSound(SoundEventKeys.ENTITY_MOOSHROOM_EAT, LOUD_VOLUME, 1.0f);
                 }
                 return true;
             }
@@ -192,7 +193,7 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
             stew = ItemStack.of(ItemKeys.MUSHROOM_STEW, 1);
         }
         fillItem(player, slot, stew, false);
-        playSound(effects != null ? SoundEvents.MOOSHROOM_SUSPICIOUS_MILK : SoundEvents.MOOSHROOM_MILK, 1.0f, 1.0f);
+        playSound(effects != null ? SoundEventKeys.ENTITY_MOOSHROOM_SUSPICIOUS_MILK : SoundEventKeys.ENTITY_MOOSHROOM_MILK, 1.0f, 1.0f);
     }
 
     public boolean readyForShearing() {
@@ -223,7 +224,7 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
             return false;
         }
         sendToTrackers(new ClientboundSoundPacket(
-                Sound.sound(SoundEvents.MOOSHROOM_SHEAR, Sound.Source.PLAYER, 1.0f, 1.0f), at.x(), at.y(), at.z()));
+                SoundEventKeys.ENTITY_MOOSHROOM_SHEAR, Sound.Source.PLAYER, LocationPositionData.vec3(at), 1.0f, 1.0f));
         // TODO: the explosion particle, once particles exist
 
         final ThreadLocalRandom random = ThreadLocalRandom.current();

@@ -33,19 +33,21 @@ import fr.fidorial.entity.EntityType;
 import fr.fidorial.entity.mob.monster.Zombie;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.keys.EntityTypeTagKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.registry.keys.ItemKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.ChunkPos;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -371,22 +373,22 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return SoundEvents.ZOMBIE_AMBIENT;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.of(SoundEventKeys.ENTITY_ZOMBIE_AMBIENT);
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return SoundEvents.ZOMBIE_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(SoundEventKeys.ENTITY_ZOMBIE_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return SoundEvents.ZOMBIE_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(SoundEventKeys.ENTITY_ZOMBIE_DEATH);
     }
 
-    protected Sound.Type stepSound() {
-        return SoundEvents.ZOMBIE_STEP;
+    protected Reference<SoundEventDefinition> stepSound() {
+        return SoundEventKeys.ENTITY_ZOMBIE_STEP;
     }
 
     @Override
@@ -411,8 +413,8 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
     /**
      * {@return the sound of this zombie turning into its {@linkplain #drownedForm drowned form}}
      */
-    protected Sound.Type drownedSound() {
-        return SoundEvents.ZOMBIE_CONVERTED_TO_DROWNED;
+    protected Reference<SoundEventDefinition> drownedSound() {
+        return SoundEventKeys.ENTITY_ZOMBIE_CONVERTED_TO_DROWNED;
     }
 
     /**
@@ -432,8 +434,8 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
     /**
      * {@return the sound of this zombie turning into its {@linkplain #frozenForm frozen form}}
      */
-    protected Sound.Type frozenSound() {
-        return SoundEvents.ZOMBIE_CONVERTED_TO_FROSTBITE;
+    protected Reference<SoundEventDefinition> frozenSound() {
+        return SoundEventKeys.ENTITY_ZOMBIE_CONVERTED_TO_FROSTBITE;
     }
 
     /**
@@ -534,7 +536,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
      *
      * @return {@code false} if a plugin kept this zombie as it is
      */
-    private boolean convertInto(final ZombieEntity converted, final Sound.Type sound) {
+    private boolean convertInto(final ZombieEntity converted, final Reference<SoundEventDefinition> sound) {
         converted.setBaby(baby);
         if (canBreakDoors) {
             converted.setCanBreakDoors(true);
@@ -687,7 +689,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final float first = random.nextFloat();
         final float second = random.nextFloat();
-        playPositionalSound(SoundEvents.ZOMBIE_INFECT, CONVERSION_VOLUME, (first - second) * 0.2f + 1.0f);
+        playPositionalSound(SoundEventKeys.ENTITY_ZOMBIE_INFECT, CONVERSION_VOLUME, (first - second) * 0.2f + 1.0f);
     }
 
     @Override

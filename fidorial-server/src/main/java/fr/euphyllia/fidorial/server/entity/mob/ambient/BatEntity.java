@@ -24,13 +24,15 @@ import fr.fidorial.entity.mob.ambient.Bat;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -331,7 +333,7 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
         }
         igniteForTicks(LAVA_FIRE_TICKS);
         if (damage(DamageSourceFactoryImpl.INSTANCE.lava(), LAVA_DAMAGE)) {
-            playSound(SoundEvents.GENERIC_BURN, LAVA_BURN_VOLUME, 2.0f + ThreadLocalRandom.current().nextFloat() * 0.4f);
+            playSound(SoundEventKeys.ENTITY_GENERIC_BURN, LAVA_BURN_VOLUME, 2.0f + ThreadLocalRandom.current().nextFloat() * 0.4f);
         }
     }
 
@@ -347,18 +349,18 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
     }
 
     @Override
-    protected Sound.@Nullable Type ambientSound() {
-        return resting && ThreadLocalRandom.current().nextInt(RESTING_SILENCE_CHANCE) != 0 ? null : SoundEvents.BAT_AMBIENT;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.of(resting && ThreadLocalRandom.current().nextInt(RESTING_SILENCE_CHANCE) != 0 ? null : SoundEventKeys.ENTITY_BAT_AMBIENT);
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return SoundEvents.BAT_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(SoundEventKeys.ENTITY_BAT_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return SoundEvents.BAT_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(SoundEventKeys.ENTITY_BAT_DEATH);
     }
 
     @Override

@@ -3,22 +3,27 @@ package fr.euphyllia.fidorial.server.entity.mob.monster.cube;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.codecs.api.sound.SoundEventCodecs;
 import fr.euphyllia.fidorial.server.entity.mob.MobAttribute;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
 import fr.fidorial.item.ItemStack;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DamageType;
 import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.data.SulfurCubeArchetype;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -36,8 +41,8 @@ final class SulfurCubeArchetypes {
     /**
      * The sounds of a sulfur cube whose block no entry covers.
      */
-    static final Sounds DEFAULT_SOUNDS = new Sounds(sound("entity.sulfur_cube.regular.hit"),
-            sound("entity.sulfur_cube.regular.push"), 0.2f, 0.5f);
+    static final Sounds DEFAULT_SOUNDS = new Sounds(Optional.of(SoundEventKeys.ENTITY_SULFUR_CUBE_REGULAR_HIT),
+            Optional.of(SoundEventKeys.ENTITY_SULFUR_CUBE_REGULAR_PUSH), 0.2f, 0.5f);
 
     private SulfurCubeArchetypes() {
     }
@@ -130,10 +135,8 @@ final class SulfurCubeArchetypes {
                 number(object, "push_sound_cooldown", DEFAULT_SOUNDS.pushCooldown()));
     }
 
-    private static Sound.@Nullable Type soundOf(final @Nullable JsonElement data) {
-        final String name = data instanceof final JsonObject object ? string(object, "sound_id")
-                : data != null && data.isJsonPrimitive() ? data.getAsString() : "";
-        return Key.parseable(name) && !name.isEmpty() ? sound(name) : null;
+    private static Optional<Reference<SoundEventDefinition>> soundOf(final @Nullable JsonElement data) {
+        return data == null ? Optional.empty() : SoundEventCodecs.REFERENCE.parse(JsonOps.INSTANCE, data).result();
     }
 
     private static @Nullable ContactDamage contactDamage(final @Nullable JsonElement data) {
@@ -177,11 +180,6 @@ final class SulfurCubeArchetypes {
         return value != null && value.isJsonPrimitive() ? value.getAsFloat() : fallback;
     }
 
-    private static Sound.Type sound(final String name) {
-        final Key key = Key.key(name);
-        return () -> key;
-    }
-
     /**
      * One entry of the registry, as a sulfur cube uses it.
      *
@@ -216,7 +214,8 @@ final class SulfurCubeArchetypes {
      * @param pushImpulseThreshold how fast a push has to send the cube for it to sound
      * @param pushCooldown         how long the cube keeps quiet after a push sounded, in seconds
      */
-    record Sounds(Sound.@Nullable Type hit, Sound.@Nullable Type push, float pushImpulseThreshold, float pushCooldown) {
+    record Sounds(Optional<Reference<SoundEventDefinition>> hit, Optional<Reference<SoundEventDefinition>> push,
+                  float pushImpulseThreshold, float pushCooldown) {
     }
 
     /**

@@ -1,9 +1,9 @@
 package fr.fidorial.registry.keys;
 
 import fr.fidorial.annotation.MinecraftData;
+import fr.fidorial.entity.variant.CowSoundVariantDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.CowSoundVariant;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
@@ -16,14 +16,14 @@ public final class CowSoundVariantKeys {
     /**
      * Key for {@code minecraft:classic}.
      */
-    public static final TypedKey<CowSoundVariant> CLASSIC = create("classic");
+    public static final TypedKey<CowSoundVariantDefinition> CLASSIC = create("classic");
 
     /**
      * Key for {@code minecraft:moody}.
      */
-    public static final TypedKey<CowSoundVariant> MOODY = create("moody");
+    public static final TypedKey<CowSoundVariantDefinition> MOODY = create("moody");
 
-    private static final List<TypedKey<CowSoundVariant>> VALUES = List.of(
+    private static final List<TypedKey<CowSoundVariantDefinition>> VALUES = List.of(
         CLASSIC,
         MOODY
     );
@@ -32,7 +32,7 @@ public final class CowSoundVariantKeys {
         throw new UnsupportedOperationException("CowSoundVariantKeys cannot be instantiated.");
     }
 
-    private static TypedKey<CowSoundVariant> create(@KeyPattern final String value) {
+    private static TypedKey<CowSoundVariantDefinition> create(@KeyPattern final String value) {
         return TypedKey.withRegistry(RegistryKey.COW_SOUND_VARIANT, value);
     }
 
@@ -41,7 +41,7 @@ public final class CowSoundVariantKeys {
      *
      * @return a stream of registry keys
      */
-    public static Stream<TypedKey<CowSoundVariant>> values() {
+    public static Stream<TypedKey<CowSoundVariantDefinition>> values() {
         return VALUES.stream();
     }
 }

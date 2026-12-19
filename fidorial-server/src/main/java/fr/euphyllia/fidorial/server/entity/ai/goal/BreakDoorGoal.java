@@ -7,16 +7,19 @@ import fr.euphyllia.fidorial.server.events.mob.MobBlockChanges;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundBlockDestructionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.ai.Goal;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.data.Bisected;
@@ -145,7 +148,7 @@ public final class BreakDoorGoal implements Goal {
         progress++;
 
         if (ThreadLocalRandom.current().nextInt(SHAKE_INTERVAL) == 0) {
-            playSound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 2.0f);
+            playSound(SoundEventKeys.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, 2.0f);
             mob.swingMainHand();
         }
 
@@ -184,7 +187,7 @@ public final class BreakDoorGoal implements Goal {
         server.players().broadcastNear(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5,
                 new ClientboundLevelEventPacket(ClientboundLevelEventPacket.BLOCK_BREAK, pos,
                         data == null ? 0 : data.networkId(), false), null);
-        playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 2.0f);
+        playSound(SoundEventKeys.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, 2.0f);
 
         door = null;
         progress = 0;
@@ -238,7 +241,7 @@ public final class BreakDoorGoal implements Goal {
         }
     }
 
-    private void playSound(final Sound.Type type, final float volume) {
+    private void playSound(final Reference<SoundEventDefinition> sound, final float volume) {
         final BlockPosition pos = this.door;
         if (pos == null) {
             return;
@@ -248,7 +251,7 @@ public final class BreakDoorGoal implements Goal {
         final float second = random.nextFloat();
         final float pitch = (first - second) * 0.2f + 1.0f;
         mob.sendToTrackers(new ClientboundSoundPacket(
-                Sound.sound(type, Sound.Source.HOSTILE, volume, pitch),
-                pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5));
+                sound, Sound.Source.HOSTILE,
+                new PositionData.Vec3D(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5), volume, pitch));
     }
 }

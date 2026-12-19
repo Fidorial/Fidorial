@@ -1,9 +1,9 @@
 package fr.fidorial.registry.keys;
 
 import fr.fidorial.annotation.MinecraftData;
+import fr.fidorial.entity.variant.PaintingVariantDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.PaintingVariant;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
@@ -16,259 +16,259 @@ public final class PaintingVariantKeys {
     /**
      * Key for {@code minecraft:alban}.
      */
-    public static final TypedKey<PaintingVariant> ALBAN = create("alban");
+    public static final TypedKey<PaintingVariantDefinition> ALBAN = create("alban");
 
     /**
      * Key for {@code minecraft:aztec}.
      */
-    public static final TypedKey<PaintingVariant> AZTEC = create("aztec");
+    public static final TypedKey<PaintingVariantDefinition> AZTEC = create("aztec");
 
     /**
      * Key for {@code minecraft:aztec2}.
      */
-    public static final TypedKey<PaintingVariant> AZTEC2 = create("aztec2");
+    public static final TypedKey<PaintingVariantDefinition> AZTEC2 = create("aztec2");
 
     /**
      * Key for {@code minecraft:backyard}.
      */
-    public static final TypedKey<PaintingVariant> BACKYARD = create("backyard");
+    public static final TypedKey<PaintingVariantDefinition> BACKYARD = create("backyard");
 
     /**
      * Key for {@code minecraft:baroque}.
      */
-    public static final TypedKey<PaintingVariant> BAROQUE = create("baroque");
+    public static final TypedKey<PaintingVariantDefinition> BAROQUE = create("baroque");
 
     /**
      * Key for {@code minecraft:bomb}.
      */
-    public static final TypedKey<PaintingVariant> BOMB = create("bomb");
+    public static final TypedKey<PaintingVariantDefinition> BOMB = create("bomb");
 
     /**
      * Key for {@code minecraft:bouquet}.
      */
-    public static final TypedKey<PaintingVariant> BOUQUET = create("bouquet");
+    public static final TypedKey<PaintingVariantDefinition> BOUQUET = create("bouquet");
 
     /**
      * Key for {@code minecraft:burning_skull}.
      */
-    public static final TypedKey<PaintingVariant> BURNING_SKULL = create("burning_skull");
+    public static final TypedKey<PaintingVariantDefinition> BURNING_SKULL = create("burning_skull");
 
     /**
      * Key for {@code minecraft:bust}.
      */
-    public static final TypedKey<PaintingVariant> BUST = create("bust");
+    public static final TypedKey<PaintingVariantDefinition> BUST = create("bust");
 
     /**
      * Key for {@code minecraft:cavebird}.
      */
-    public static final TypedKey<PaintingVariant> CAVEBIRD = create("cavebird");
+    public static final TypedKey<PaintingVariantDefinition> CAVEBIRD = create("cavebird");
 
     /**
      * Key for {@code minecraft:changing}.
      */
-    public static final TypedKey<PaintingVariant> CHANGING = create("changing");
+    public static final TypedKey<PaintingVariantDefinition> CHANGING = create("changing");
 
     /**
      * Key for {@code minecraft:cotan}.
      */
-    public static final TypedKey<PaintingVariant> COTAN = create("cotan");
+    public static final TypedKey<PaintingVariantDefinition> COTAN = create("cotan");
 
     /**
      * Key for {@code minecraft:courbet}.
      */
-    public static final TypedKey<PaintingVariant> COURBET = create("courbet");
+    public static final TypedKey<PaintingVariantDefinition> COURBET = create("courbet");
 
     /**
      * Key for {@code minecraft:creebet}.
      */
-    public static final TypedKey<PaintingVariant> CREEBET = create("creebet");
+    public static final TypedKey<PaintingVariantDefinition> CREEBET = create("creebet");
 
     /**
      * Key for {@code minecraft:dennis}.
      */
-    public static final TypedKey<PaintingVariant> DENNIS = create("dennis");
+    public static final TypedKey<PaintingVariantDefinition> DENNIS = create("dennis");
 
     /**
      * Key for {@code minecraft:donkey_kong}.
      */
-    public static final TypedKey<PaintingVariant> DONKEY_KONG = create("donkey_kong");
+    public static final TypedKey<PaintingVariantDefinition> DONKEY_KONG = create("donkey_kong");
 
     /**
      * Key for {@code minecraft:earth}.
      */
-    public static final TypedKey<PaintingVariant> EARTH = create("earth");
+    public static final TypedKey<PaintingVariantDefinition> EARTH = create("earth");
 
     /**
      * Key for {@code minecraft:endboss}.
      */
-    public static final TypedKey<PaintingVariant> ENDBOSS = create("endboss");
+    public static final TypedKey<PaintingVariantDefinition> ENDBOSS = create("endboss");
 
     /**
      * Key for {@code minecraft:fern}.
      */
-    public static final TypedKey<PaintingVariant> FERN = create("fern");
+    public static final TypedKey<PaintingVariantDefinition> FERN = create("fern");
 
     /**
      * Key for {@code minecraft:fighters}.
      */
-    public static final TypedKey<PaintingVariant> FIGHTERS = create("fighters");
+    public static final TypedKey<PaintingVariantDefinition> FIGHTERS = create("fighters");
 
     /**
      * Key for {@code minecraft:finding}.
      */
-    public static final TypedKey<PaintingVariant> FINDING = create("finding");
+    public static final TypedKey<PaintingVariantDefinition> FINDING = create("finding");
 
     /**
      * Key for {@code minecraft:fire}.
      */
-    public static final TypedKey<PaintingVariant> FIRE = create("fire");
+    public static final TypedKey<PaintingVariantDefinition> FIRE = create("fire");
 
     /**
      * Key for {@code minecraft:graham}.
      */
-    public static final TypedKey<PaintingVariant> GRAHAM = create("graham");
+    public static final TypedKey<PaintingVariantDefinition> GRAHAM = create("graham");
 
     /**
      * Key for {@code minecraft:humble}.
      */
-    public static final TypedKey<PaintingVariant> HUMBLE = create("humble");
+    public static final TypedKey<PaintingVariantDefinition> HUMBLE = create("humble");
 
     /**
      * Key for {@code minecraft:kebab}.
      */
-    public static final TypedKey<PaintingVariant> KEBAB = create("kebab");
+    public static final TypedKey<PaintingVariantDefinition> KEBAB = create("kebab");
 
     /**
      * Key for {@code minecraft:lowmist}.
      */
-    public static final TypedKey<PaintingVariant> LOWMIST = create("lowmist");
+    public static final TypedKey<PaintingVariantDefinition> LOWMIST = create("lowmist");
 
     /**
      * Key for {@code minecraft:match}.
      */
-    public static final TypedKey<PaintingVariant> MATCH = create("match");
+    public static final TypedKey<PaintingVariantDefinition> MATCH = create("match");
 
     /**
      * Key for {@code minecraft:meditative}.
      */
-    public static final TypedKey<PaintingVariant> MEDITATIVE = create("meditative");
+    public static final TypedKey<PaintingVariantDefinition> MEDITATIVE = create("meditative");
 
     /**
      * Key for {@code minecraft:orb}.
      */
-    public static final TypedKey<PaintingVariant> ORB = create("orb");
+    public static final TypedKey<PaintingVariantDefinition> ORB = create("orb");
 
     /**
      * Key for {@code minecraft:owlemons}.
      */
-    public static final TypedKey<PaintingVariant> OWLEMONS = create("owlemons");
+    public static final TypedKey<PaintingVariantDefinition> OWLEMONS = create("owlemons");
 
     /**
      * Key for {@code minecraft:passage}.
      */
-    public static final TypedKey<PaintingVariant> PASSAGE = create("passage");
+    public static final TypedKey<PaintingVariantDefinition> PASSAGE = create("passage");
 
     /**
      * Key for {@code minecraft:pigscene}.
      */
-    public static final TypedKey<PaintingVariant> PIGSCENE = create("pigscene");
+    public static final TypedKey<PaintingVariantDefinition> PIGSCENE = create("pigscene");
 
     /**
      * Key for {@code minecraft:plant}.
      */
-    public static final TypedKey<PaintingVariant> PLANT = create("plant");
+    public static final TypedKey<PaintingVariantDefinition> PLANT = create("plant");
 
     /**
      * Key for {@code minecraft:pointer}.
      */
-    public static final TypedKey<PaintingVariant> POINTER = create("pointer");
+    public static final TypedKey<PaintingVariantDefinition> POINTER = create("pointer");
 
     /**
      * Key for {@code minecraft:pond}.
      */
-    public static final TypedKey<PaintingVariant> POND = create("pond");
+    public static final TypedKey<PaintingVariantDefinition> POND = create("pond");
 
     /**
      * Key for {@code minecraft:pool}.
      */
-    public static final TypedKey<PaintingVariant> POOL = create("pool");
+    public static final TypedKey<PaintingVariantDefinition> POOL = create("pool");
 
     /**
      * Key for {@code minecraft:prairie_ride}.
      */
-    public static final TypedKey<PaintingVariant> PRAIRIE_RIDE = create("prairie_ride");
+    public static final TypedKey<PaintingVariantDefinition> PRAIRIE_RIDE = create("prairie_ride");
 
     /**
      * Key for {@code minecraft:sea}.
      */
-    public static final TypedKey<PaintingVariant> SEA = create("sea");
+    public static final TypedKey<PaintingVariantDefinition> SEA = create("sea");
 
     /**
      * Key for {@code minecraft:skeleton}.
      */
-    public static final TypedKey<PaintingVariant> SKELETON = create("skeleton");
+    public static final TypedKey<PaintingVariantDefinition> SKELETON = create("skeleton");
 
     /**
      * Key for {@code minecraft:skull_and_roses}.
      */
-    public static final TypedKey<PaintingVariant> SKULL_AND_ROSES = create("skull_and_roses");
+    public static final TypedKey<PaintingVariantDefinition> SKULL_AND_ROSES = create("skull_and_roses");
 
     /**
      * Key for {@code minecraft:stage}.
      */
-    public static final TypedKey<PaintingVariant> STAGE = create("stage");
+    public static final TypedKey<PaintingVariantDefinition> STAGE = create("stage");
 
     /**
      * Key for {@code minecraft:sunflowers}.
      */
-    public static final TypedKey<PaintingVariant> SUNFLOWERS = create("sunflowers");
+    public static final TypedKey<PaintingVariantDefinition> SUNFLOWERS = create("sunflowers");
 
     /**
      * Key for {@code minecraft:sunset}.
      */
-    public static final TypedKey<PaintingVariant> SUNSET = create("sunset");
+    public static final TypedKey<PaintingVariantDefinition> SUNSET = create("sunset");
 
     /**
      * Key for {@code minecraft:tides}.
      */
-    public static final TypedKey<PaintingVariant> TIDES = create("tides");
+    public static final TypedKey<PaintingVariantDefinition> TIDES = create("tides");
 
     /**
      * Key for {@code minecraft:unpacked}.
      */
-    public static final TypedKey<PaintingVariant> UNPACKED = create("unpacked");
+    public static final TypedKey<PaintingVariantDefinition> UNPACKED = create("unpacked");
 
     /**
      * Key for {@code minecraft:void}.
      */
-    public static final TypedKey<PaintingVariant> VOID = create("void");
+    public static final TypedKey<PaintingVariantDefinition> VOID = create("void");
 
     /**
      * Key for {@code minecraft:wanderer}.
      */
-    public static final TypedKey<PaintingVariant> WANDERER = create("wanderer");
+    public static final TypedKey<PaintingVariantDefinition> WANDERER = create("wanderer");
 
     /**
      * Key for {@code minecraft:wasteland}.
      */
-    public static final TypedKey<PaintingVariant> WASTELAND = create("wasteland");
+    public static final TypedKey<PaintingVariantDefinition> WASTELAND = create("wasteland");
 
     /**
      * Key for {@code minecraft:water}.
      */
-    public static final TypedKey<PaintingVariant> WATER = create("water");
+    public static final TypedKey<PaintingVariantDefinition> WATER = create("water");
 
     /**
      * Key for {@code minecraft:wind}.
      */
-    public static final TypedKey<PaintingVariant> WIND = create("wind");
+    public static final TypedKey<PaintingVariantDefinition> WIND = create("wind");
 
     /**
      * Key for {@code minecraft:wither}.
      */
-    public static final TypedKey<PaintingVariant> WITHER = create("wither");
+    public static final TypedKey<PaintingVariantDefinition> WITHER = create("wither");
 
-    private static final List<TypedKey<PaintingVariant>> VALUES = List.of(
+    private static final List<TypedKey<PaintingVariantDefinition>> VALUES = List.of(
         ALBAN,
         AZTEC,
         AZTEC2,
@@ -326,7 +326,7 @@ public final class PaintingVariantKeys {
         throw new UnsupportedOperationException("PaintingVariantKeys cannot be instantiated.");
     }
 
-    private static TypedKey<PaintingVariant> create(@KeyPattern final String value) {
+    private static TypedKey<PaintingVariantDefinition> create(@KeyPattern final String value) {
         return TypedKey.withRegistry(RegistryKey.PAINTING_VARIANT, value);
     }
 
@@ -335,7 +335,7 @@ public final class PaintingVariantKeys {
      *
      * @return a stream of registry keys
      */
-    public static Stream<TypedKey<PaintingVariant>> values() {
+    public static Stream<TypedKey<PaintingVariantDefinition>> values() {
         return VALUES.stream();
     }
 }

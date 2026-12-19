@@ -20,11 +20,12 @@ import fr.fidorial.entity.mob.monster.CubeMob;
 import fr.fidorial.event.mob.CubeSplitEvent;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.keys.MobEffectKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 
 import java.util.Set;
 import java.util.UUID;
@@ -114,9 +115,9 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
      */
     protected abstract AbstractCubeMob newSplitCube(int entityId, Location location);
 
-    protected abstract Sound.Type jumpSound();
+    protected abstract Reference<SoundEventDefinition> jumpSound();
 
-    protected abstract Sound.Type squishSound();
+    protected abstract Reference<SoundEventDefinition> squishSound();
 
     /**
      * {@return the size of this cube, from 1 to 127}
@@ -350,7 +351,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
             final ThreadLocalRandom random = ThreadLocalRandom.current();
             final float first = random.nextFloat();
             final float second = random.nextFloat();
-            playSound(SoundEvents.SLIME_ATTACK, 1.0f, (first - second) * 0.2f + 1.0f);
+            playSound(SoundEventKeys.ENTITY_SLIME_ATTACK, 1.0f, (first - second) * 0.2f + 1.0f);
         }
     }
 

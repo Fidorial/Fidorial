@@ -2,24 +2,28 @@ package fr.euphyllia.fidorial.server.item.enchantment.effect;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.codecs.api.sound.SoundEventCodecs;
 import fr.euphyllia.fidorial.server.combat.DamageSourceFactoryImpl;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.entity.projectile.ArrowProjectileEntity;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.LivingEntity;
 import fr.fidorial.entity.effect.MobEffectInstance;
 import fr.fidorial.entity.effect.MobEffectRegistry;
 import fr.fidorial.item.enchantment.EnchantedItem;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.DamageType;
 import fr.fidorial.registry.data.MobEffect;
-import net.kyori.adventure.key.Key;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.sound.Sound;
 
 import java.util.ArrayList;
@@ -138,8 +142,8 @@ public interface EntityEffect {
         };
     }
 
-    private static List<Key> sounds(final JsonElement element) {
-        final List<Key> sounds = new ArrayList<>();
+    private static List<Reference<SoundEventDefinition>> sounds(final JsonElement element) {
+        final List<Reference<SoundEventDefinition>> sounds = new ArrayList<>();
         if (element != null && element.isJsonArray()) {
             for (final JsonElement sound : EffectJson.list(element, "'sound'")) {
                 sounds.add(sound(sound));
@@ -153,24 +157,21 @@ public interface EntityEffect {
         return List.copyOf(sounds);
     }
 
-    private static Key sound(final JsonElement element) {
-        if (element != null && element.isJsonObject()) {
-            return EffectJson.key(element.getAsJsonObject(), "sound_id");
+    private static Reference<SoundEventDefinition> sound(final JsonElement element) {
+        if (element == null) {
+            throw new IllegalArgumentException("A sound must be an id or a sound event, got null");
         }
-        if (element == null || !element.isJsonPrimitive()) {
-            throw new IllegalArgumentException("A sound must be an id or a sound event, got " + element);
-        }
-        return EffectJson.key(element.getAsString());
+        return SoundEventCodecs.REFERENCE.parse(JsonOps.INSTANCE, element)
+                .getOrThrow(error -> new IllegalArgumentException("A sound must be an id or a sound event: " + error));
     }
 
-    private static EntityEffect playSound(final List<Key> sounds, final FloatSource volume, final FloatSource pitch) {
+    private static EntityEffect playSound(final List<Reference<SoundEventDefinition>> sounds, final FloatSource volume, final FloatSource pitch) {
         return (context, item, affected) -> {
-            final Key sound = sounds.get(Math.clamp(context.level() - 1, 0, sounds.size() - 1));
+            final Reference<SoundEventDefinition> sound = sounds.get(Math.clamp(context.level() - 1, 0, sounds.size() - 1));
             final Sound.Source source = affected instanceof ServerPlayer ? Sound.Source.PLAYER : Sound.Source.NEUTRAL;
             final Location at = affected.location();
-            final ClientboundSoundPacket packet = new ClientboundSoundPacket(Sound.sound(sound, source,
-                    volume.sample(context.level(), context.random()), pitch.sample(context.level(), context.random())),
-                    at.x(), at.y(), at.z());
+            final ClientboundSoundPacket packet = new ClientboundSoundPacket(sound, source, LocationPositionData.vec3(at),
+                    volume.sample(context.level(), context.random()), pitch.sample(context.level(), context.random()));
             if (affected instanceof final AbstractEntity entity) {
                 entity.sendToTrackers(packet);
             }

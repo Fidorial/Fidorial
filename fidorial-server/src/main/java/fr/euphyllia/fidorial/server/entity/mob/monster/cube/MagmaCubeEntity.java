@@ -10,10 +10,12 @@ import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.monster.MagmaCube;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.keys.ItemKeys;
-import fr.fidorial.sound.SoundEvents;
-import net.kyori.adventure.sound.Sound;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -157,22 +159,22 @@ public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube 
     }
 
     @Override
-    protected Sound.Type jumpSound() {
-        return SoundEvents.MAGMA_CUBE_JUMP;
+    protected Reference<SoundEventDefinition> jumpSound() {
+        return SoundEventKeys.ENTITY_MAGMA_CUBE_JUMP;
     }
 
     @Override
-    protected Sound.Type squishSound() {
-        return isTiny() ? SoundEvents.MAGMA_CUBE_SQUISH_SMALL : SoundEvents.MAGMA_CUBE_SQUISH;
+    protected Reference<SoundEventDefinition> squishSound() {
+        return isTiny() ? SoundEventKeys.ENTITY_MAGMA_CUBE_SQUISH_SMALL : SoundEventKeys.ENTITY_MAGMA_CUBE_SQUISH;
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return isTiny() ? SoundEvents.MAGMA_CUBE_HURT_SMALL : SoundEvents.MAGMA_CUBE_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(isTiny() ? SoundEventKeys.ENTITY_MAGMA_CUBE_HURT_SMALL : SoundEventKeys.ENTITY_MAGMA_CUBE_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return isTiny() ? SoundEvents.MAGMA_CUBE_DEATH_SMALL : SoundEvents.MAGMA_CUBE_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(isTiny() ? SoundEventKeys.ENTITY_MAGMA_CUBE_DEATH_SMALL : SoundEventKeys.ENTITY_MAGMA_CUBE_DEATH);
     }
 }

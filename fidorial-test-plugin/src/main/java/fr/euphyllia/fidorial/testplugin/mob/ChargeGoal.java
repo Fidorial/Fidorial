@@ -31,9 +31,9 @@ public final class ChargeGoal implements Goal {
 
     private static final int REPATH_INTERVAL = 4;
 
-    private static final Sound.Type WARMUP_SOUND = SoundEvents.of("entity.ravager.step");
-    private static final Sound.Type CHARGE_SOUND = SoundEvents.of("entity.ravager.roar");
-    private static final Sound.Type IMPACT_SOUND = SoundEvents.of("entity.ravager.attack");
+    private static final Sound.Type WARMUP_SOUND = SoundEvents.ENTITY_RAVAGER_STEP;
+    private static final Sound.Type CHARGE_SOUND = SoundEvents.ENTITY_RAVAGER_ROAR;
+    private static final Sound.Type IMPACT_SOUND = SoundEvents.ENTITY_RAVAGER_ATTACK;
 
     private final Mob mob;
     private final int priority;

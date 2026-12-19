@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BarrelBlock;
 import fr.euphyllia.fidorial.server.world.block.ContainerBlocks;
@@ -12,8 +13,8 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.MenuType;
-import fr.fidorial.registry.data.SoundEvent;
 import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.data.Directional;
 import net.kyori.adventure.sound.Sound;
@@ -135,7 +136,7 @@ public final class BarrelMenu extends ContainerMenu {
     /**
      * Plays a sound at the opening of the barrel, to the players near it.
      */
-    private void sound(final TypedKey<SoundEvent> sound) {
+    private void sound(final TypedKey<SoundEventDefinition> sound) {
         final BlockFace facing = ContainerBlocks.stateAt(world, position) instanceof final Directional directional
                 ? directional.getFacing()
                 : BlockFace.UP;
@@ -144,6 +145,6 @@ public final class BarrelMenu extends ContainerMenu {
         final double z = position.blockZ() + 0.5 + facing.dz() * 0.5;
         final float pitch = ThreadLocalRandom.current().nextFloat() * 0.1f + 0.9f;
         server().players().broadcastNear(world, x, y, z,
-                new ClientboundSoundPacket(Sound.sound(sound.key(), Sound.Source.BLOCK, VOLUME, pitch), x, y, z), null);
+                new ClientboundSoundPacket(sound, Sound.Source.BLOCK, new PositionData.Vec3D(x, y, z), VOLUME, pitch), null);
     }
 }
