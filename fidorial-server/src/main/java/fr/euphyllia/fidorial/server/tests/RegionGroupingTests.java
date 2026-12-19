@@ -11,7 +11,9 @@ import net.kyori.adventure.key.Key;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Regions forming around what is loaded: two areas lying apart tick apart, each on its own thread,
@@ -79,6 +81,7 @@ public final class RegionGroupingTests {
         final ChunkPos chunk = new ChunkPos(0, 0);
         final AtomicInteger ticks = new AtomicInteger();
         final AtomicInteger seenOnceForgotten = new AtomicInteger();
+        final AtomicReference<CompletableFuture<?>> stopped = new AtomicReference<>(new CompletableFuture<>());
         final int[] waited = {0};
         regionizer.registerTickHandler((key, sectionX, sectionZ, tick) -> {
             if (key.equals(world)) {
@@ -89,11 +92,12 @@ public final class RegionGroupingTests {
                 .execute(() -> regionizer.addTicket(world, chunk))
                 .waitUntil(() -> ticks.get() > 0, "A world held by a ticket should tick")
                 .execute(() -> {
-                    regionizer.forgetWorld(world);
+                    stopped.set(regionizer.forgetWorld(world));
                     helper.assertTrue(regionizer.describeOwningThread(world, chunk) == null,
                             "A forgotten world should have no region left");
                 })
                 // a tick of its region already running when it was forgotten ends meanwhile
+                .waitUntil(() -> stopped.get().isDone(), "The world should tell once its last region stopped")
                 .execute(() -> seenOnceForgotten.set(ticks.get()))
                 .waitUntil(() -> helper.assertTrue(++waited[0] >= 10, "Waiting for ten game ticks"))
                 .execute(() -> {

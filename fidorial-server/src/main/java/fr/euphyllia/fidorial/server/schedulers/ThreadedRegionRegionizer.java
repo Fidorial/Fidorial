@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
@@ -397,11 +398,14 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
     /**
      * Stops the regions of a world the server unloaded, and forgets its sections: what waits there
      * goes with the world. A region running ends its run first.
+     *
+     * @return when no region of the world runs any longer: completed on the thread of the last one,
+     *         which never sees it complete if it waits for it
      */
-    public void forgetWorld(final Key worldName) {
-        final WorldRegions world = worlds.remove(worldName);
+    public CompletableFuture<@Nullable Void> forgetWorld(final Key worldKey) {
+        final WorldRegions world = worlds.remove(worldKey);
         if (world == null) {
-            return;
+            return CompletableFuture.completedFuture(null);
         }
         world.lock.lock();
         try {
@@ -411,10 +415,11 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
                     world.kill(region);
                 }
             }
+            world.stopIfForgotten();
         } finally {
             world.lock.unlock();
         }
-        LOGGER.debug("Regions of {} stopped", worldName.asString());
+        return world.stopped;
     }
 
     /**
@@ -624,6 +629,11 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
          */
         boolean forgotten;
 
+        /**
+         * Completed once this world is forgotten and its last region stopped.
+         */
+        final CompletableFuture<@Nullable Void> stopped = new CompletableFuture<>();
+
         WorldRegions(final Key key) {
             this.key = key;
         }
@@ -802,6 +812,16 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             region.refreshSnapshot();
             regions.remove(region);
             scheduler.cancel(region);
+            stopIfForgotten();
+        }
+
+        /**
+         * Tells that the world stopped, once forgotten with no region left. Holding {@link #lock}.
+         */
+        void stopIfForgotten() {
+            if (forgotten && regions.isEmpty() && stopped.complete(null)) {
+                LOGGER.debug("Regions of {} stopped", key.asString());
+            }
         }
 
         /**
