@@ -1109,7 +1109,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             final DialogResponse response = packet.payload() instanceof final CompoundBinaryTag values
                     ? new DialogResponse(values)
                     : DialogResponse.EMPTY;
-            server.events().post(new PlayerDialogActionEvent(player, packet.id(), response));
+            player.execute(() -> server.events().post(new PlayerDialogActionEvent(player, packet.id(), response)));
             return;
         }
 
@@ -1126,7 +1126,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             LOGGER.debug("{} sent an invalid click callback payload for {}", player.name(), packet.id(), e);
             return;
         }
-        server.commands().clickCallbacks().handleClick(player, packet.id(), uuid);
+        player.execute(() -> server.commands().clickCallbacks().handleClick(player, packet.id(), uuid));
     }
 
     @Override

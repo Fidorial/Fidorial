@@ -87,7 +87,8 @@ public sealed interface DialogAction
     /**
      * Runs server-side code when the button is pressed.
      *
-     * @param callback the code to run, receiving the player who clicked
+     * @param callback the code to run, receiving who clicked: a player on their own thread, or a
+     *                 connection still in the configuration on its network thread
      * @return the action
      * @since 0.1.0
      */
@@ -99,7 +100,8 @@ public sealed interface DialogAction
     /**
      * Runs server-side code when the button is pressed.
      *
-     * @param callback the code to run, receiving the player who clicked
+     * @param callback the code to run, receiving who clicked: a player on their own thread, or a
+     *                connection still in the configuration on its network thread
      * @param options  how long the callback lives and how often it may fire
      * @return the action
      * @since 0.1.0
