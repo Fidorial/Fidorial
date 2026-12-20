@@ -16,12 +16,12 @@ import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.Blocks;
+import fr.fidorial.world.block.PropertyValue;
 import fr.fidorial.world.portal.PortalRegistry;
 import fr.fidorial.world.portal.PortalType;
 import net.kyori.adventure.key.Key;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -30,6 +30,8 @@ import static fr.euphyllia.fidorial.server.tests.BlockDropTests.player;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.set;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.defaults;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
+import static fr.fidorial.world.block.BlockProperties.LEVEL_0_15;
+import static fr.fidorial.world.block.BlockProperties.WATERLOGGED;
 
 /**
  * Portal types put together with the builder of the API: the pieces it checks, the states of a block
@@ -79,7 +81,7 @@ public final class CustomPortalTests {
                 .pattern(pattern -> pattern
                         .rows("GGG", "G.G", "GGG")
                         .upright(true)
-                        .frameCell('G', BlockTypeTagKeys.ENCHANTMENT_POWER_PROVIDER, Map.of(), Map.of())
+                        .frameCell('G', BlockTypeTagKeys.ENCHANTMENT_POWER_PROVIDER, List.of(), List.of())
                         .portalCell('.')
                         .portal(defaults(BlockTypeKeys.BOOKSHELF)));
     }
@@ -105,7 +107,7 @@ public final class CustomPortalTests {
                     helper.assertTrue(throwsOn(IllegalStateException.class, () -> registry().builder(GATE)
                                     .closedBlock(air)
                                     .pattern(pattern -> pattern.rows("G.G").frameCell('G', BlockTypeTagKeys.ENCHANTMENT_POWER_PROVIDER,
-                                            Map.of(), Map.of()).portalCell('.').portal(air))
+                                            List.of(), List.of()).portalCell('.').portal(air))
                                     .build()),
                             "A type without portal blocks should be refused");
                     helper.assertTrue(throwsOn(IllegalStateException.class, () -> registry().builder(GATE)
@@ -115,7 +117,7 @@ public final class CustomPortalTests {
                             "A type without frame should be refused");
                     helper.assertTrue(throwsOn(IllegalStateException.class, () -> gate()
                                     .pattern(pattern -> pattern.rows("GXG").frameCell('G', BlockTypeTagKeys.ENCHANTMENT_POWER_PROVIDER,
-                                            Map.of(), Map.of()).portalCell('.').portal(air))
+                                            List.of(), List.of()).portalCell('.').portal(air))
                                     .build()),
                             "A character of the pattern standing for nothing should be refused");
                     helper.assertTrue(throwsOn(IllegalStateException.class, () -> gate()
@@ -129,8 +131,11 @@ public final class CustomPortalTests {
                     helper.assertTrue(throwsOn(IllegalArgumentException.class,
                                     () -> gate().frame(frame -> frame.portal(defaults(BlockTypeKeys.NETHER_PORTAL), null))),
                             "A frame without portal block along Z should be refused");
-                    helper.assertTrue(throwsOn(IllegalArgumentException.class, () -> gate().portalBlocks(BlockTypeKeys.LIGHT, null)),
+                    helper.assertTrue(throwsOn(IllegalArgumentException.class, () -> gate().portalBlocks(BlockTypeKeys.LIGHT, (PropertyValue<?>[]) null)),
                             "Portal blocks without properties should be refused");
+                    helper.assertTrue(throwsOn(IllegalArgumentException.class,
+                                    () -> gate().portalBlocks(BlockTypeKeys.LIGHT, LEVEL_0_15.is(7), LEVEL_0_15.is(3))),
+                            "Portal blocks given two values of one property should be refused");
                     helper.assertTrue(throwsOn(IllegalArgumentException.class, () -> gate().exit(exit -> {
                             })),
                             "An exit picking nothing should be refused");
@@ -144,7 +149,7 @@ public final class CustomPortalTests {
                 .execute(() -> {
                     final Plugin owner = owner();
                     final PortalType lights = gate()
-                            .portalBlocks(BlockTypeKeys.LIGHT, Map.of("level", "7", "waterlogged", "false"))
+                            .portalBlocks(BlockTypeKeys.LIGHT, LEVEL_0_15.is(7), WATERLOGGED.is(false))
                             .build();
                     final BlockData light = defaults(BlockTypeKeys.LIGHT);
                     final BlockData set = Objects.requireNonNull(Blocks.data("minecraft:light[level=7,waterlogged=false]"));
@@ -178,7 +183,7 @@ public final class CustomPortalTests {
         helper.sequence()
                 .execute(() -> {
                     registry().register(registry().builder(POOL)
-                            .portalBlocks(BlockTypeKeys.LIGHT, Map.of("level", "3"))
+                            .portalBlocks(BlockTypeKeys.LIGHT, LEVEL_0_15.is(3))
                             .closedBlock(defaults(BlockTypeKeys.AIR))
                             .frame(frame -> frame
                                     .blocks(BlockTypeKeys.LODESTONE)

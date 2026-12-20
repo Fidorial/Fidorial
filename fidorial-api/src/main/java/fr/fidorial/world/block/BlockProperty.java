@@ -53,6 +53,15 @@ public sealed interface BlockProperty<T> permits BlockProperty.Flag, BlockProper
         return values().indexOf(value);
     }
 
+    /// {@return this property taking a value}, for instance `BlockProperties.LIT.is(true)`
+    ///
+    /// @param value one of the values
+    /// @throws IllegalArgumentException if the value is not accepted
+    /// @since 0.1.0
+    default PropertyValue<T> is(final T value) {
+        return new PropertyValue<>(this, value);
+    }
+
     /// A property that is either `true` or `false`.
     ///
     /// @param name the property name

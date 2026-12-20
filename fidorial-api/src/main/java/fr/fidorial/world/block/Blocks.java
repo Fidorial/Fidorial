@@ -64,6 +64,20 @@ public final class Blocks {
         return registry().type(key).orElse(null);
     }
 
+    /// {@return a state of a block}: its default one, with some properties taking other values
+    ///
+    /// ```java
+    /// BlockData litFurnace = Blocks.data(BlockTypeKeys.FURNACE, BlockProperties.LIT.is(true));
+    /// ```
+    ///
+    /// @param key    the block key
+    /// @param values the values of the properties to change
+    /// @throws IllegalArgumentException if the block is unknown, or does not declare one of the properties
+    /// @since 0.1.0
+    public static BlockData data(final TypedKey<BlockType> key, final PropertyValue<?>... values) {
+        return registry().data(key, values);
+    }
+
     /**
      * Parses a state in command syntax.
      *

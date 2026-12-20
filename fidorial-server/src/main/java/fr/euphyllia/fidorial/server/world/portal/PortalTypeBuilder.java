@@ -13,11 +13,13 @@ import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.block.PropertyValue;
 import fr.fidorial.world.portal.PortalType;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -67,26 +69,16 @@ final class PortalTypeBuilder implements PortalType.Builder {
     }
 
     @Override
-    public PortalType.Builder portalBlocks(final TagKey<BlockType> tag) {
-        portalBlocks.add(tag, "PortalType.Builder.portalBlocks()");
+    public PortalType.Builder portalBlocks(final TagKey<BlockType> tag, final PropertyValue<?>... properties) {
+        portalBlocks.add(tag, properties(properties, "properties passed to PortalType.Builder.portalBlocks()"),
+                "PortalType.Builder.portalBlocks()");
         return this;
     }
 
     @Override
-    public PortalType.Builder portalBlocks(final TypedKey<BlockType> block) {
-        portalBlocks.add(block, "PortalType.Builder.portalBlocks()");
-        return this;
-    }
-
-    @Override
-    public PortalType.Builder portalBlocks(final TagKey<BlockType> tag, final Map<String, String> properties) {
-        portalBlocks.add(tag, properties, "PortalType.Builder.portalBlocks()");
-        return this;
-    }
-
-    @Override
-    public PortalType.Builder portalBlocks(final TypedKey<BlockType> block, final Map<String, String> properties) {
-        portalBlocks.add(block, properties, "PortalType.Builder.portalBlocks()");
+    public PortalType.Builder portalBlocks(final TypedKey<BlockType> block, final PropertyValue<?>... properties) {
+        portalBlocks.add(block, properties(properties, "properties passed to PortalType.Builder.portalBlocks()"),
+                "PortalType.Builder.portalBlocks()");
         return this;
     }
 
@@ -98,12 +90,12 @@ final class PortalTypeBuilder implements PortalType.Builder {
     }
 
     @Override
-    public PortalType.Builder inside(final Map<String, String> when, final double minX, final double minY, final double minZ,
-                                     final double maxX, final double maxY, final double maxZ) {
-        Preconditions.checkArgument(when != null, "The properties passed to PortalType.Builder.inside() must not be null");
+    public PortalType.Builder inside(final double minX, final double minY, final double minZ,
+                                     final double maxX, final double maxY, final double maxZ, final PropertyValue<?>... when) {
+        final Map<String, String> having = properties(when, "properties passed to PortalType.Builder.inside()");
         Preconditions.checkArgument(minX <= maxX && minY <= maxY && minZ <= maxZ,
                 "The part passed to PortalType.Builder.inside() must not end before it starts");
-        inside.add(new InsideBox(when, minX, minY, minZ, maxX, maxY, maxZ));
+        inside.add(new InsideBox(having, minX, minY, minZ, maxX, maxY, maxZ));
         return this;
     }
 
@@ -251,8 +243,7 @@ final class PortalTypeBuilder implements PortalType.Builder {
             blocks.add(block);
         }
 
-        void add(final @Nullable TagKey<BlockType> tag, final @Nullable Map<String, String> properties, final String method) {
-            final Map<String, String> having = properties(properties, "properties passed to " + method);
+        void add(final @Nullable TagKey<BlockType> tag, final Map<String, String> having, final String method) {
             if (having.isEmpty()) {
                 add(tag, method);
                 return;
@@ -261,8 +252,7 @@ final class PortalTypeBuilder implements PortalType.Builder {
             someStates.add(new SomeStates(state -> state.isTagged(tag), having));
         }
 
-        void add(final @Nullable TypedKey<BlockType> block, final @Nullable Map<String, String> properties, final String method) {
-            final Map<String, String> having = properties(properties, "properties passed to " + method);
+        void add(final @Nullable TypedKey<BlockType> block, final Map<String, String> having, final String method) {
             if (having.isEmpty()) {
                 add(block, method);
                 return;
@@ -338,9 +328,23 @@ final class PortalTypeBuilder implements PortalType.Builder {
         }
     }
 
-    private static Map<String, String> properties(final @Nullable Map<String, String> properties, final String what) {
-        Preconditions.checkArgument(properties != null, "The %s must not be null", what);
-        return Map.copyOf(properties);
+    private static Map<String, String> properties(final PropertyValue<?>[] values, final String what) {
+        Preconditions.checkArgument(values != null, "The %s must not be null", what);
+        return properties(Arrays.asList(values), what);
+    }
+
+    /// {@return property values by the names they are written with}, as the shapes compare them with
+    /// the blocks
+    private static Map<String, String> properties(final List<? extends PropertyValue<?>> values, final String what) {
+        Preconditions.checkArgument(values != null, "The %s must not be null", what);
+        final Map<String, String> names = new HashMap<>();
+        for (final PropertyValue<?> value : values) {
+            Preconditions.checkArgument(value != null, "The %s must not be null", what);
+            final String previous = names.putIfAbsent(value.property().name(), value.valueName());
+            Preconditions.checkArgument(previous == null || previous.equals(value.valueName()),
+                    "The %s give two values to '%s'", what, value.property().name());
+        }
+        return Map.copyOf(names);
     }
 
     private static final class FrameBuilder implements PortalType.Builder.Frame {
@@ -458,23 +462,23 @@ final class PortalTypeBuilder implements PortalType.Builder {
         }
 
         @Override
-        public Pattern frameCell(final char symbol, final TagKey<BlockType> tag, final Map<String, String> properties,
-                                 final Map<String, String> complete) {
+        public Pattern frameCell(final char symbol, final TagKey<BlockType> tag, final List<? extends PropertyValue<?>> properties,
+                                 final List<? extends PropertyValue<?>> complete) {
             final BlockSet blocks = new BlockSet();
             blocks.add(tag, "Pattern.frameCell()");
             return frameCell(symbol, blocks, properties, complete);
         }
 
         @Override
-        public Pattern frameCell(final char symbol, final TypedKey<BlockType> block, final Map<String, String> properties,
-                                 final Map<String, String> complete) {
+        public Pattern frameCell(final char symbol, final TypedKey<BlockType> block, final List<? extends PropertyValue<?>> properties,
+                                 final List<? extends PropertyValue<?>> complete) {
             final BlockSet blocks = new BlockSet();
             blocks.add(block, "Pattern.frameCell()");
             return frameCell(symbol, blocks, properties, complete);
         }
 
-        private Pattern frameCell(final char symbol, final BlockSet blocks, final Map<String, String> properties,
-                                  final Map<String, String> complete) {
+        private Pattern frameCell(final char symbol, final BlockSet blocks, final List<? extends PropertyValue<?>> properties,
+                                  final List<? extends PropertyValue<?>> complete) {
             Preconditions.checkArgument(symbol != ' ', "A space stands for any block");
             key.put(symbol, new PatternShape.Cell(blocks.matcher(), properties(properties, "properties of a frame cell"),
                     properties(complete, "complete properties of a frame cell")));
@@ -623,9 +627,11 @@ final class PortalTypeBuilder implements PortalType.Builder {
         }
 
         @Override
-        public Filling property(final String name, final String value) {
-            Preconditions.checkArgument(name != null && value != null, "The property passed to Filling.property() must not be null");
-            properties.put(name, value);
+        public Filling property(final PropertyValue<?> value) {
+            Preconditions.checkArgument(value != null, "The property value passed to Filling.property() must not be null");
+            final String previous = properties.putIfAbsent(value.property().name(), value.valueName());
+            Preconditions.checkArgument(previous == null || previous.equals(value.valueName()),
+                    "The property values passed to Filling.property() give two values to '%s'", value.property().name());
             return this;
         }
 
