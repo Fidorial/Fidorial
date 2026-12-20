@@ -3,13 +3,13 @@ package fr.fidorial.world.structure;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 
-/// A structure template read from a datapack `.nbt` file
-/// (`data/<namespace>/structure/<path>.nbt`).
+/// A structure template, read from a datapack `.nbt` file
+/// (`data/<namespace>/structure/<path>.nbt`) or from a file of a plugin.
 ///
 /// @since 0.1.0
 public interface StructureTemplate extends Keyed {
 
-    /// @return the template identifier, e.g. `terralith:spire/layer1`
+    /// @return the template identifier
     @Override
     Key key();
 
@@ -33,4 +33,9 @@ public interface StructureTemplate extends Keyed {
 
     /// @return the number of jigsaw blocks the template exposes
     int jigsawCount();
+
+    /// {@return the number of entities saved with the template}
+    ///
+    /// @since 0.1.0
+    int entityCount();
 }

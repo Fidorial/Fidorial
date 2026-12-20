@@ -26,6 +26,27 @@ public final class Rotations {
         };
     }
 
+    /// {@return the X of a point of a template once turned}, landing in the block [#x(StructureRotation, int, int)]
+    /// turns the block of the point to
+    public static double x(final StructureRotation rotation, final double x, final double z) {
+        return switch (rotation) {
+            case NONE -> x;
+            case CLOCKWISE_90 -> 1.0 - z;
+            case CLOCKWISE_180 -> 1.0 - x;
+            case COUNTERCLOCKWISE_90 -> z;
+        };
+    }
+
+    /// {@return the Z of a point of a template once turned}
+    public static double z(final StructureRotation rotation, final double x, final double z) {
+        return switch (rotation) {
+            case NONE -> z;
+            case CLOCKWISE_90 -> x;
+            case CLOCKWISE_180 -> 1.0 - z;
+            case COUNTERCLOCKWISE_90 -> 1.0 - x;
+        };
+    }
+
     public static Box box(final int originX, final int originY, final int originZ,
                           final int sizeX, final int sizeY, final int sizeZ, final StructureRotation rotation) {
         final int ex = Math.max(0, sizeX - 1);

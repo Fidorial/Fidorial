@@ -140,7 +140,22 @@ public final class TemplateParser {
         return new StructureTemplateImpl(
                 key, sizeX, sizeY, sizeZ, palettes,
                 trim(xs, kept), trim(ys, kept), trim(zs, kept), trim(states, kept),
-                java.util.Arrays.copyOf(nbt, kept), jigsaws, markers);
+                java.util.Arrays.copyOf(nbt, kept), jigsaws, markers, entities(root));
+    }
+
+    /// {@return the entities saved with a template}, those without data left out
+    private static List<TemplateEntity> entities(final CompoundBinaryTag root) {
+        final List<TemplateEntity> entities = new ArrayList<>();
+        for (final BinaryTag tag : root.getList("entities")) {
+            if (!(tag instanceof final CompoundBinaryTag entity) || !(entity.get("nbt") instanceof final CompoundBinaryTag nbt)) {
+                continue;
+            }
+            final ListBinaryTag pos = entity.getList("pos");
+            final ListBinaryTag blockPos = entity.getList("blockPos");
+            entities.add(new TemplateEntity(pos.getDouble(0), pos.getDouble(1), pos.getDouble(2),
+                    blockPos.getInt(0), blockPos.getInt(1), blockPos.getInt(2), nbt));
+        }
+        return entities;
     }
 
     private static int[] trim(final int[] values, final int length) {
