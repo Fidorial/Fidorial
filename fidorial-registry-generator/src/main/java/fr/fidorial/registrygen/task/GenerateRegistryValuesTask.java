@@ -18,12 +18,10 @@ import org.gradle.api.tasks.TaskAction;
 import java.io.IOException;
 import java.nio.file.Path;
 
-/**
- * Generates {@code RegistryValues}, the server-side values of every supported registry without a
- * bound API type.
- *
- * @since 0.1.0
- */
+/// Generates `RegistryValues`, the server-side values of every supported registry without a
+/// bound API type.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateRegistryValuesTask extends DefaultTask {
 

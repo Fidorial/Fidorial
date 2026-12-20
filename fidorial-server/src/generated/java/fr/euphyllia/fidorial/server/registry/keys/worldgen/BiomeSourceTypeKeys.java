@@ -8,29 +8,19 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:worldgen/biome_source} registry.
- */
+/// Typed keys for entries in the `minecraft:worldgen/biome_source` registry.
 @MinecraftData
 public final class BiomeSourceTypeKeys {
-    /**
-     * Key for {@code minecraft:checkerboard}.
-     */
+    /// Key for `minecraft:checkerboard`.
     public static final TypedKey<BiomeSourceType> CHECKERBOARD = create("checkerboard");
 
-    /**
-     * Key for {@code minecraft:fixed}.
-     */
+    /// Key for `minecraft:fixed`.
     public static final TypedKey<BiomeSourceType> FIXED = create("fixed");
 
-    /**
-     * Key for {@code minecraft:multi_noise}.
-     */
+    /// Key for `minecraft:multi_noise`.
     public static final TypedKey<BiomeSourceType> MULTI_NOISE = create("multi_noise");
 
-    /**
-     * Key for {@code minecraft:the_end}.
-     */
+    /// Key for `minecraft:the_end`.
     public static final TypedKey<BiomeSourceType> THE_END = create("the_end");
 
     private static final List<TypedKey<BiomeSourceType>> VALUES = List.of(
@@ -48,11 +38,9 @@ public final class BiomeSourceTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.BIOME_SOURCE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<BiomeSourceType>> values() {
         return VALUES.stream();
     }

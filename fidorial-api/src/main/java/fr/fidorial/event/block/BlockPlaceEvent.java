@@ -11,13 +11,11 @@ import fr.fidorial.world.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
 
-/**
- * Fired when a player places a block, before the block is written to the world.
- *
- * <p>Cancelling the event leaves the world untouched and resyncs the position to the client.</p>
- *
- * @since 0.1.0
- */
+/// Fired when a player places a block, before the block is written to the world.
+///
+/// Cancelling the event leaves the world untouched and resyncs the position to the client.
+///
+/// @since 0.1.0
 public final class BlockPlaceEvent implements PlayerEvent, Cancellable {
 
     private final Player player;
@@ -25,14 +23,12 @@ public final class BlockPlaceEvent implements PlayerEvent, Cancellable {
     private final int stateId;
     private boolean cancelled;
 
-    /**
-     * Creates an event.
-     *
-     * @param player   the player placing the block
-     * @param position the position of the block, in the player's world
-     * @param stateId  the network identifier of the block state about to be placed
-     * @since 0.1.0
-     */
+    /// Creates an event.
+    ///
+    /// @param player   the player placing the block
+    /// @param position the position of the block, in the player's world
+    /// @param stateId  the network identifier of the block state about to be placed
+    /// @since 0.1.0
     public BlockPlaceEvent(final Player player, final BlockPosition position, final int stateId) {
         Preconditions.checkArgument(player != null, "The player of a block place event must not be null");
         Preconditions.checkArgument(position != null, "The position of a block place event must not be null");
@@ -46,41 +42,33 @@ public final class BlockPlaceEvent implements PlayerEvent, Cancellable {
         return player;
     }
 
-    /**
-     * {@return the world the block belongs to, that is the world of the player}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the world the block belongs to, that is the world of the player}
+    ///
+    /// @since 0.1.0
     public World world() {
         return player.world();
     }
 
-    /**
-     * {@return the position of the block}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the position of the block}
+    ///
+    /// @since 0.1.0
     public BlockPosition position() {
         return position;
     }
 
-    /**
-     * {@return the network identifier of the block state about to be placed}
-     *
-     * @see #blockData()
-     * @since 0.1.0
-     */
+    /// {@return the network identifier of the block state about to be placed}
+    ///
+    /// @see #blockData()
+    /// @since 0.1.0
     public int stateId() {
         return stateId;
     }
 
-    /**
-     * Resolves the block state about to be placed.
-     *
-     * @return the block state, or {@code null} if {@link #stateId()} is unknown to the
-     * {@linkplain Blocks#registry() block registry}
-     * @since 0.1.0
-     */
+    /// Resolves the block state about to be placed.
+    ///
+    /// @return the block state, or `null` if [#stateId()] is unknown to the
+    /// [block registry][Blocks#registry()]
+    /// @since 0.1.0
     public @Nullable BlockData blockData() {
         return Blocks.registry().fromNetworkId(stateId);
     }

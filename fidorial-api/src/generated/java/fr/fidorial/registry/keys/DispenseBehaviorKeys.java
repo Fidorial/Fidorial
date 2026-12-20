@@ -8,144 +8,88 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:dispense_behavior} registry.
- */
+/// Typed keys for entries in the `minecraft:dispense_behavior` registry.
 @MinecraftData
 public final class DispenseBehaviorKeys {
-    /**
-     * Key for {@code minecraft:armor_stand}.
-     */
+    /// Key for `minecraft:armor_stand`.
     public static final TypedKey<DispenseBehavior> ARMOR_STAND = create("armor_stand");
 
-    /**
-     * Key for {@code minecraft:boat}.
-     */
+    /// Key for `minecraft:boat`.
     public static final TypedKey<DispenseBehavior> BOAT = create("boat");
 
-    /**
-     * Key for {@code minecraft:bone_meal}.
-     */
+    /// Key for `minecraft:bone_meal`.
     public static final TypedKey<DispenseBehavior> BONE_MEAL = create("bone_meal");
 
-    /**
-     * Key for {@code minecraft:brush}.
-     */
+    /// Key for `minecraft:brush`.
     public static final TypedKey<DispenseBehavior> BRUSH = create("brush");
 
-    /**
-     * Key for {@code minecraft:carved_pumpkin}.
-     */
+    /// Key for `minecraft:carved_pumpkin`.
     public static final TypedKey<DispenseBehavior> CARVED_PUMPKIN = create("carved_pumpkin");
 
-    /**
-     * Key for {@code minecraft:chest}.
-     */
+    /// Key for `minecraft:chest`.
     public static final TypedKey<DispenseBehavior> CHEST = create("chest");
 
-    /**
-     * Key for {@code minecraft:default}.
-     */
+    /// Key for `minecraft:default`.
     public static final TypedKey<DispenseBehavior> DEFAULT = create("default");
 
-    /**
-     * Key for {@code minecraft:default_projectile}.
-     */
+    /// Key for `minecraft:default_projectile`.
     public static final TypedKey<DispenseBehavior> DEFAULT_PROJECTILE = create("default_projectile");
 
-    /**
-     * Key for {@code minecraft:dropper}.
-     */
+    /// Key for `minecraft:dropper`.
     public static final TypedKey<DispenseBehavior> DROPPER = create("dropper");
 
-    /**
-     * Key for {@code minecraft:empty_bucket}.
-     */
+    /// Key for `minecraft:empty_bucket`.
     public static final TypedKey<DispenseBehavior> EMPTY_BUCKET = create("empty_bucket");
 
-    /**
-     * Key for {@code minecraft:equipment}.
-     */
+    /// Key for `minecraft:equipment`.
     public static final TypedKey<DispenseBehavior> EQUIPMENT = create("equipment");
 
-    /**
-     * Key for {@code minecraft:filled_bucket}.
-     */
+    /// Key for `minecraft:filled_bucket`.
     public static final TypedKey<DispenseBehavior> FILLED_BUCKET = create("filled_bucket");
 
-    /**
-     * Key for {@code minecraft:fire_charge}.
-     */
+    /// Key for `minecraft:fire_charge`.
     public static final TypedKey<DispenseBehavior> FIRE_CHARGE = create("fire_charge");
 
-    /**
-     * Key for {@code minecraft:firework_rocket}.
-     */
+    /// Key for `minecraft:firework_rocket`.
     public static final TypedKey<DispenseBehavior> FIREWORK_ROCKET = create("firework_rocket");
 
-    /**
-     * Key for {@code minecraft:flint_and_steel}.
-     */
+    /// Key for `minecraft:flint_and_steel`.
     public static final TypedKey<DispenseBehavior> FLINT_AND_STEEL = create("flint_and_steel");
 
-    /**
-     * Key for {@code minecraft:glass_bottle}.
-     */
+    /// Key for `minecraft:glass_bottle`.
     public static final TypedKey<DispenseBehavior> GLASS_BOTTLE = create("glass_bottle");
 
-    /**
-     * Key for {@code minecraft:glowstone}.
-     */
+    /// Key for `minecraft:glowstone`.
     public static final TypedKey<DispenseBehavior> GLOWSTONE = create("glowstone");
 
-    /**
-     * Key for {@code minecraft:honeycomb}.
-     */
+    /// Key for `minecraft:honeycomb`.
     public static final TypedKey<DispenseBehavior> HONEYCOMB = create("honeycomb");
 
-    /**
-     * Key for {@code minecraft:minecart}.
-     */
+    /// Key for `minecraft:minecart`.
     public static final TypedKey<DispenseBehavior> MINECART = create("minecart");
 
-    /**
-     * Key for {@code minecraft:potion}.
-     */
+    /// Key for `minecraft:potion`.
     public static final TypedKey<DispenseBehavior> POTION = create("potion");
 
-    /**
-     * Key for {@code minecraft:shears}.
-     */
+    /// Key for `minecraft:shears`.
     public static final TypedKey<DispenseBehavior> SHEARS = create("shears");
 
-    /**
-     * Key for {@code minecraft:shulker_box}.
-     */
+    /// Key for `minecraft:shulker_box`.
     public static final TypedKey<DispenseBehavior> SHULKER_BOX = create("shulker_box");
 
-    /**
-     * Key for {@code minecraft:spawn_egg}.
-     */
+    /// Key for `minecraft:spawn_egg`.
     public static final TypedKey<DispenseBehavior> SPAWN_EGG = create("spawn_egg");
 
-    /**
-     * Key for {@code minecraft:thrown_potion}.
-     */
+    /// Key for `minecraft:thrown_potion`.
     public static final TypedKey<DispenseBehavior> THROWN_POTION = create("thrown_potion");
 
-    /**
-     * Key for {@code minecraft:tnt}.
-     */
+    /// Key for `minecraft:tnt`.
     public static final TypedKey<DispenseBehavior> TNT = create("tnt");
 
-    /**
-     * Key for {@code minecraft:wind_charge}.
-     */
+    /// Key for `minecraft:wind_charge`.
     public static final TypedKey<DispenseBehavior> WIND_CHARGE = create("wind_charge");
 
-    /**
-     * Key for {@code minecraft:wither_skeleton_skull}.
-     */
+    /// Key for `minecraft:wither_skeleton_skull`.
     public static final TypedKey<DispenseBehavior> WITHER_SKELETON_SKULL = create("wither_skeleton_skull");
 
     private static final List<TypedKey<DispenseBehavior>> VALUES = List.of(
@@ -186,11 +130,9 @@ public final class DispenseBehaviorKeys {
         return TypedKey.withRegistry(RegistryKey.DISPENSE_BEHAVIOR, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<DispenseBehavior>> values() {
         return VALUES.stream();
     }

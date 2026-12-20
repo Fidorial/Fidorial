@@ -8,19 +8,13 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:worldgen/carver_type} registry.
- */
+/// Typed keys for entries in the `minecraft:worldgen/carver_type` registry.
 @MinecraftData
 public final class CarverTypeKeys {
-    /**
-     * Key for {@code minecraft:canyon}.
-     */
+    /// Key for `minecraft:canyon`.
     public static final TypedKey<CarverType> CANYON = create("canyon");
 
-    /**
-     * Key for {@code minecraft:cave}.
-     */
+    /// Key for `minecraft:cave`.
     public static final TypedKey<CarverType> CAVE = create("cave");
 
     private static final List<TypedKey<CarverType>> VALUES = List.of(
@@ -36,11 +30,9 @@ public final class CarverTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.CARVER_TYPE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<CarverType>> values() {
         return VALUES.stream();
     }

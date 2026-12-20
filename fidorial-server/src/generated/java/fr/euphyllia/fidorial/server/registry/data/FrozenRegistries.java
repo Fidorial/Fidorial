@@ -7,15 +7,13 @@ import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.key.Key;
 
-/**
- * Entries and tags of the registries whose network IDs the client hard-codes,
- * in {@code protocol_id} order.
- *
- * <p>Generated from Mojang's registry report and tag files; do not edit.</p>
- *
- * <p>Every list is indexed by network ID. An ID Mojang leaves unused is
- * padded with a {@code fidorial:unused_<id>} placeholder so the indices stay aligned.</p>
- */
+/// Entries and tags of the registries whose network IDs the client hard-codes,
+/// in `protocol_id` order.
+///
+/// Generated from Mojang's registry report and tag files; do not edit.
+///
+/// Every list is indexed by network ID. An ID Mojang leaves unused is
+/// padded with a `fidorial:unused_<id>` placeholder so the indices stay aligned.
 @MinecraftData
 public final class FrozenRegistries {
     private static final Map<Key, List<Key>> ENTRIES = Map.ofEntries(
@@ -78,19 +76,15 @@ public final class FrozenRegistries {
         throw new UnsupportedOperationException("FrozenRegistries cannot be instantiated.");
     }
 
-    /**
-     * @return every frozen registry, keyed by registry identifier;
-     *         each list is indexed by network ID
-     */
+    /// @return every frozen registry, keyed by registry identifier;
+    ///         each list is indexed by network ID
     public static Map<Key, List<Key>> entries() {
         return ENTRIES;
     }
 
-    /**
-     * @return the tags of every frozen registry, keyed by registry identifier
-     *         then by tag identifier; a registry without tags maps to an
-     *         empty map rather than being absent
-     */
+    /// @return the tags of every frozen registry, keyed by registry identifier
+    ///         then by tag identifier; a registry without tags maps to an
+    ///         empty map rather than being absent
     public static Map<Key, Map<Key, List<Key>>> tags() {
         return TAGS;
     }
@@ -138,18 +132,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("waypoint_receive_range"));
     }
 
-    /**
-     * @return {@code minecraft:attribute}, indexed by network ID
-     */
+    /// @return `minecraft:attribute`, indexed by network ID
     private static List<Key> attribute() {
         final List<Key> entries = new ArrayList<>(40);
         attribute0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:attribute}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:attribute`, keyed by tag identifier
     private static Map<Key, List<Key>> attributeTags() {
         return Map.of();
     }
@@ -1486,9 +1476,7 @@ public final class FrozenRegistries {
         entries.add(Key.key("firefly_bush"));
     }
 
-    /**
-     * @return {@code minecraft:block}, indexed by network ID
-     */
+    /// @return `minecraft:block`, indexed by network ID
     private static List<Key> block() {
         final List<Key> entries = new ArrayList<>(1311);
         block0(entries);
@@ -8130,9 +8118,7 @@ public final class FrozenRegistries {
                 Key.key("yellow_wool_stairs")));
     }
 
-    /**
-     * @return the tags of {@code minecraft:block}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:block`, keyed by tag identifier
     private static Map<Key, List<Key>> blockTags() {
         final Map<Key, List<Key>> tags = LinkedHashMap.newLinkedHashMap(318);
         blockTags0(tags);
@@ -8225,18 +8211,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("potent_sulfur"));
     }
 
-    /**
-     * @return {@code minecraft:block_entity_type}, indexed by network ID
-     */
+    /// @return `minecraft:block_entity_type`, indexed by network ID
     private static List<Key> blockEntityType() {
         final List<Key> entries = new ArrayList<>(49);
         blockEntityType0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:block_entity_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:block_entity_type`, keyed by tag identifier
     private static Map<Key, List<Key>> blockEntityTypeTags() {
         return Map.of();
     }
@@ -8249,18 +8231,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("play_sound"));
     }
 
-    /**
-     * @return {@code minecraft:consume_effect_type}, indexed by network ID
-     */
+    /// @return `minecraft:consume_effect_type`, indexed by network ID
     private static List<Key> consumeEffectType() {
         final List<Key> entries = new ArrayList<>(5);
         consumeEffectType0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:consume_effect_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:consume_effect_type`, keyed by tag identifier
     private static Map<Key, List<Key>> consumeEffectTypeTags() {
         return Map.of();
     }
@@ -8346,18 +8324,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("interact_with_smithing_table"));
     }
 
-    /**
-     * @return {@code minecraft:custom_stat}, indexed by network ID
-     */
+    /// @return `minecraft:custom_stat`, indexed by network ID
     private static List<Key> customStat() {
         final List<Key> entries = new ArrayList<>(78);
         customStat0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:custom_stat}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:custom_stat`, keyed by tag identifier
     private static Map<Key, List<Key>> customStatTags() {
         return Map.of();
     }
@@ -8488,18 +8462,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("cushion/color"));
     }
 
-    /**
-     * @return {@code minecraft:data_component_type}, indexed by network ID
-     */
+    /// @return `minecraft:data_component_type`, indexed by network ID
     private static List<Key> dataComponentType() {
         final List<Key> entries = new ArrayList<>(123);
         dataComponentType0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:data_component_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:data_component_type`, keyed by tag identifier
     private static Map<Key, List<Key>> dataComponentTypeTags() {
         return Map.of();
     }
@@ -8523,18 +8493,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("game_events"));
     }
 
-    /**
-     * @return {@code minecraft:debug_subscription}, indexed by network ID
-     */
+    /// @return `minecraft:debug_subscription`, indexed by network ID
     private static List<Key> debugSubscription() {
         final List<Key> entries = new ArrayList<>(16);
         debugSubscription0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:debug_subscription}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:debug_subscription`, keyed by tag identifier
     private static Map<Key, List<Key>> debugSubscriptionTags() {
         return Map.of();
     }
@@ -8566,18 +8532,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("transform_block"));
     }
 
-    /**
-     * @return {@code minecraft:dispense_behavior_type}, indexed by network ID
-     */
+    /// @return `minecraft:dispense_behavior_type`, indexed by network ID
     private static List<Key> dispenseBehaviorType() {
         final List<Key> entries = new ArrayList<>(24);
         dispenseBehaviorType0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:dispense_behavior_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:dispense_behavior_type`, keyed by tag identifier
     private static Map<Key, List<Key>> dispenseBehaviorTypeTags() {
         return Map.of();
     }
@@ -8748,9 +8710,7 @@ public final class FrozenRegistries {
         entries.add(Key.key("fishing_bobber"));
     }
 
-    /**
-     * @return {@code minecraft:entity_type}, indexed by network ID
-     */
+    /// @return `minecraft:entity_type`, indexed by network ID
     private static List<Key> entityType() {
         final List<Key> entries = new ArrayList<>(163);
         entityType0(entries);
@@ -8938,9 +8898,7 @@ public final class FrozenRegistries {
                 Key.key("zombified_piglin")));
     }
 
-    /**
-     * @return the tags of {@code minecraft:entity_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:entity_type`, keyed by tag identifier
     private static Map<Key, List<Key>> entityTypeTags() {
         final Map<Key, List<Key>> tags = LinkedHashMap.newLinkedHashMap(53);
         entityTypeTags0(tags);
@@ -8955,9 +8913,7 @@ public final class FrozenRegistries {
         entries.add(Key.key("lava"));
     }
 
-    /**
-     * @return {@code minecraft:fluid}, indexed by network ID
-     */
+    /// @return `minecraft:fluid`, indexed by network ID
     private static List<Key> fluid() {
         final List<Key> entries = new ArrayList<>(3);
         fluid0(entries);
@@ -8978,9 +8934,7 @@ public final class FrozenRegistries {
         tags.put(Key.key("water"), List.of(Key.key("water")));
     }
 
-    /**
-     * @return the tags of {@code minecraft:fluid}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:fluid`, keyed by tag identifier
     private static Map<Key, List<Key>> fluidTags() {
         final Map<Key, List<Key>> tags = LinkedHashMap.newLinkedHashMap(11);
         fluidTags0(tags);
@@ -9051,9 +9005,7 @@ public final class FrozenRegistries {
         entries.add(Key.key("resonate_15"));
     }
 
-    /**
-     * @return {@code minecraft:game_event}, indexed by network ID
-     */
+    /// @return `minecraft:game_event`, indexed by network ID
     private static List<Key> gameEvent() {
         final List<Key> entries = new ArrayList<>(61);
         gameEvent0(entries);
@@ -9107,9 +9059,7 @@ public final class FrozenRegistries {
                 Key.key("teleport"), Key.key("unequip")));
     }
 
-    /**
-     * @return the tags of {@code minecraft:game_event}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:game_event`, keyed by tag identifier
     private static Map<Key, List<Key>> gameEventTags() {
         final Map<Key, List<Key>> tags = LinkedHashMap.newLinkedHashMap(5);
         gameEventTags0(tags);
@@ -9178,18 +9128,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("water_source_conversion"));
     }
 
-    /**
-     * @return {@code minecraft:game_rule}, indexed by network ID
-     */
+    /// @return `minecraft:game_rule`, indexed by network ID
     private static List<Key> gameRule() {
         final List<Key> entries = new ArrayList<>(59);
         gameRule0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:game_rule}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:game_rule`, keyed by tag identifier
     private static Map<Key, List<Key>> gameRuleTags() {
         return Map.of();
     }
@@ -10907,9 +10853,7 @@ public final class FrozenRegistries {
         entries.add(Key.key("ominous_bottle"));
     }
 
-    /**
-     * @return {@code minecraft:item}, indexed by network ID
-     */
+    /// @return `minecraft:item`, indexed by network ID
     private static List<Key> item() {
         final List<Key> entries = new ArrayList<>(1686);
         item0(entries);
@@ -12356,9 +12300,7 @@ public final class FrozenRegistries {
         tags.put(Key.key("zombie_horse_food"), List.of(Key.key("red_mushroom")));
     }
 
-    /**
-     * @return the tags of {@code minecraft:item}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:item`, keyed by tag identifier
     private static Map<Key, List<Key>> itemTags() {
         final Map<Key, List<Key>> tags = LinkedHashMap.newLinkedHashMap(241);
         itemTags0(tags);
@@ -12424,18 +12366,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("ocean_ruin_warm"));
     }
 
-    /**
-     * @return {@code minecraft:map_decoration_type}, indexed by network ID
-     */
+    /// @return `minecraft:map_decoration_type`, indexed by network ID
     private static List<Key> mapDecorationType() {
         final List<Key> entries = new ArrayList<>(40);
         mapDecorationType0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:map_decoration_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:map_decoration_type`, keyed by tag identifier
     private static Map<Key, List<Key>> mapDecorationTypeTags() {
         return Map.of();
     }
@@ -12469,18 +12407,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("stonecutter"));
     }
 
-    /**
-     * @return {@code minecraft:menu}, indexed by network ID
-     */
+    /// @return `minecraft:menu`, indexed by network ID
     private static List<Key> menu() {
         final List<Key> entries = new ArrayList<>(26);
         menu0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:menu}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:menu`, keyed by tag identifier
     private static Map<Key, List<Key>> menuTags() {
         return Map.of();
     }
@@ -12529,18 +12463,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("freezing"));
     }
 
-    /**
-     * @return {@code minecraft:mob_effect}, indexed by network ID
-     */
+    /// @return `minecraft:mob_effect`, indexed by network ID
     private static List<Key> mobEffect() {
         final List<Key> entries = new ArrayList<>(41);
         mobEffect0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:mob_effect}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:mob_effect`, keyed by tag identifier
     private static Map<Key, List<Key>> mobEffectTags() {
         return Map.of();
     }
@@ -12676,18 +12606,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("sulfur_cube_goo"));
     }
 
-    /**
-     * @return {@code minecraft:particle_type}, indexed by network ID
-     */
+    /// @return `minecraft:particle_type`, indexed by network ID
     private static List<Key> particleType() {
         final List<Key> entries = new ArrayList<>(128);
         particleType0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:particle_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:particle_type`, keyed by tag identifier
     private static Map<Key, List<Key>> particleTypeTags() {
         return Map.of();
     }
@@ -12743,9 +12669,7 @@ public final class FrozenRegistries {
         entries.add(Key.key("long_freezing"));
     }
 
-    /**
-     * @return {@code minecraft:potion}, indexed by network ID
-     */
+    /// @return `minecraft:potion`, indexed by network ID
     private static List<Key> potion() {
         final List<Key> entries = new ArrayList<>(48);
         potion0(entries);
@@ -12775,9 +12699,7 @@ public final class FrozenRegistries {
                 Key.key("wind_charged")));
     }
 
-    /**
-     * @return the tags of {@code minecraft:potion}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:potion`, keyed by tag identifier
     private static Map<Key, List<Key>> potionTags() {
         final Map<Key, List<Key>> tags = LinkedHashMap.newLinkedHashMap(5);
         potionTags0(tags);
@@ -12800,18 +12722,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("campfire"));
     }
 
-    /**
-     * @return {@code minecraft:recipe_book_category}, indexed by network ID
-     */
+    /// @return `minecraft:recipe_book_category`, indexed by network ID
     private static List<Key> recipeBookCategory() {
         final List<Key> entries = new ArrayList<>(13);
         recipeBookCategory0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:recipe_book_category}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:recipe_book_category`, keyed by tag identifier
     private static Map<Key, List<Key>> recipeBookCategoryTags() {
         return Map.of();
     }
@@ -12824,18 +12742,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("smithing"));
     }
 
-    /**
-     * @return {@code minecraft:recipe_display}, indexed by network ID
-     */
+    /// @return `minecraft:recipe_display`, indexed by network ID
     private static List<Key> recipeDisplay() {
         final List<Key> entries = new ArrayList<>(5);
         recipeDisplay0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:recipe_display}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:recipe_display`, keyed by tag identifier
     private static Map<Key, List<Key>> recipeDisplayTags() {
         return Map.of();
     }
@@ -12854,18 +12768,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("composite"));
     }
 
-    /**
-     * @return {@code minecraft:slot_display}, indexed by network ID
-     */
+    /// @return `minecraft:slot_display`, indexed by network ID
     private static List<Key> slotDisplay() {
         final List<Key> entries = new ArrayList<>(11);
         slotDisplay0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:slot_display}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:slot_display`, keyed by tag identifier
     private static Map<Key, List<Key>> slotDisplayTags() {
         return Map.of();
     }
@@ -14952,9 +14862,7 @@ public final class FrozenRegistries {
         entries.add(Key.key("block.cactus_flower.place"));
     }
 
-    /**
-     * @return {@code minecraft:sound_event}, indexed by network ID
-     */
+    /// @return `minecraft:sound_event`, indexed by network ID
     private static List<Key> soundEvent() {
         final List<Key> entries = new ArrayList<>(2049);
         soundEvent0(entries);
@@ -14971,9 +14879,7 @@ public final class FrozenRegistries {
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:sound_event}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:sound_event`, keyed by tag identifier
     private static Map<Key, List<Key>> soundEventTags() {
         return Map.of();
     }
@@ -14990,18 +14896,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("custom"));
     }
 
-    /**
-     * @return {@code minecraft:stat_type}, indexed by network ID
-     */
+    /// @return `minecraft:stat_type`, indexed by network ID
     private static List<Key> statType() {
         final List<Key> entries = new ArrayList<>(9);
         statType0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:stat_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:stat_type`, keyed by tag identifier
     private static Map<Key, List<Key>> statTypeTags() {
         return Map.of();
     }
@@ -15024,18 +14926,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("weaponsmith"));
     }
 
-    /**
-     * @return {@code minecraft:villager_profession}, indexed by network ID
-     */
+    /// @return `minecraft:villager_profession`, indexed by network ID
     private static List<Key> villagerProfession() {
         final List<Key> entries = new ArrayList<>(15);
         villagerProfession0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:villager_profession}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:villager_profession`, keyed by tag identifier
     private static Map<Key, List<Key>> villagerProfessionTags() {
         return Map.of();
     }
@@ -15050,18 +14948,14 @@ public final class FrozenRegistries {
         entries.add(Key.key("taiga"));
     }
 
-    /**
-     * @return {@code minecraft:villager_type}, indexed by network ID
-     */
+    /// @return `minecraft:villager_type`, indexed by network ID
     private static List<Key> villagerType() {
         final List<Key> entries = new ArrayList<>(7);
         villagerType0(entries);
         return List.copyOf(entries);
     }
 
-    /**
-     * @return the tags of {@code minecraft:villager_type}, keyed by tag identifier
-     */
+    /// @return the tags of `minecraft:villager_type`, keyed by tag identifier
     private static Map<Key, List<Key>> villagerTypeTags() {
         return Map.of();
     }

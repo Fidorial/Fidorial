@@ -11,20 +11,18 @@ import java.security.PublicKey;
 import java.util.Arrays;
 import java.util.Random;
 
-/**
- * The keys agreed on by a {@link SessionKeyExchange}, seen from the server ({@code A}) towards a
- * client ({@code B}).
- *
- * @param protocolVersion         the protocol version of the connection
- * @param salt                    the salt announced to the client
- * @param authenticationRequested whether the client was asked to authenticate with Mojang
- * @param server                  the server's public key and name
- * @param client                  the client's public key and name
- * @param streamAToB              the AES key of what the server sends
- * @param streamBToA              the AES key of what the client sends
- * @param authSignature           the HMAC key of the digest sent to Mojang's session server
- * @param integritySignature      the HMAC key of the session's integrity digest
- */
+/// The keys agreed on by a [SessionKeyExchange], seen from the server (`A`) towards a
+/// client (`B`).
+///
+/// @param protocolVersion         the protocol version of the connection
+/// @param salt                    the salt announced to the client
+/// @param authenticationRequested whether the client was asked to authenticate with Mojang
+/// @param server                  the server's public key and name
+/// @param client                  the client's public key and name
+/// @param streamAToB              the AES key of what the server sends
+/// @param streamBToA              the AES key of what the client sends
+/// @param authSignature           the HMAC key of the digest sent to Mojang's session server
+/// @param integritySignature      the HMAC key of the session's integrity digest
 public record SessionKeys(
         int protocolVersion,
         long salt,
@@ -37,14 +35,10 @@ public record SessionKeys(
         SecretKey integritySignature
 ) {
 
-    /**
-     * The MAC of both digests.
-     */
+    /// The MAC of both digests.
     static final String SIGNATURE_ALGORITHM = "HmacSHA256";
 
-    /**
-     * The length of the integrity digest the client sends in the key packet.
-     */
+    /// The length of the integrity digest the client sends in the key packet.
     public static final int INTEGRITY_DIGEST_LENGTH = 32;
 
     private static final byte DIGEST_SEPARATOR = '+';
@@ -52,13 +46,11 @@ public record SessionKeys(
     private static final int IV_BYTES = 16;
     private static final char[] BASE32_HEX = "0123456789ABCDEFGHIJKLMNOPQRSTUV".toCharArray();
 
-    /**
-     * One end of the exchange.
-     *
-     * @param publicKey its X25519 public key
-     * @param name      the name it uses in the derivation: {@link SessionKeyExchange#SERVER_NAME} for
-     *                  the server, the player name for the client
-     */
+    /// One end of the exchange.
+    ///
+    /// @param publicKey its X25519 public key
+    /// @param name      the name it uses in the derivation: [SessionKeyExchange#SERVER_NAME] for
+    ///                  the server, the player name for the client
     public record Peer(PublicKey publicKey, String name) {
 
         private void addToDigest(final Mac mac) {
@@ -68,21 +60,17 @@ public record SessionKeys(
         }
     }
 
-    /**
-     * The initialization vectors of both streams, drawn from the integrity digest.
-     *
-     * @param serverToClient the IV of what the server sends
-     * @param clientToServer the IV of what the client sends
-     */
+    /// The initialization vectors of both streams, drawn from the integrity digest.
+    ///
+    /// @param serverToClient the IV of what the server sends
+    /// @param clientToServer the IV of what the client sends
     public record InitializationVectors(IvParameterSpec serverToClient, IvParameterSpec clientToServer) {
     }
 
-    /**
-     * The digest the server gives Mojang's session server in place of the old SHA-1
-     * {@code serverId}: the first 25 bytes of an HMAC over both public keys, in upper case base32hex.
-     *
-     * @return the 40 characters of the digest
-     */
+    /// The digest the server gives Mojang's session server in place of the old SHA-1
+    /// `serverId`: the first 25 bytes of an HMAC over both public keys, in upper case base32hex.
+    ///
+    /// @return the 40 characters of the digest
     public String computeKeysAuthenticationDigest() {
         try {
             final Mac mac = Mac.getInstance(SIGNATURE_ALGORITHM);
@@ -96,12 +84,10 @@ public record SessionKeys(
         }
     }
 
-    /**
-     * The digest of the session parameters both ends computed. The client sends its own in the key
-     * packet; a mismatch means the exchange was tampered with.
-     *
-     * @return the {@value #INTEGRITY_DIGEST_LENGTH} bytes of the digest
-     */
+    /// The digest of the session parameters both ends computed. The client sends its own in the key
+    /// packet; a mismatch means the exchange was tampered with.
+    ///
+    /// @return the {@value #INTEGRITY_DIGEST_LENGTH} bytes of the digest
     public byte[] computeIntegrityDigest() {
         try {
             final Mac mac = Mac.getInstance(SIGNATURE_ALGORITHM);
@@ -121,24 +107,20 @@ public record SessionKeys(
         }
     }
 
-    /**
-     * Checks the integrity digest a client sent, in constant time.
-     *
-     * @param signature the digest from the key packet
-     * @return whether it matches the one computed by the server
-     */
+    /// Checks the integrity digest a client sent, in constant time.
+    ///
+    /// @param signature the digest from the key packet
+    /// @return whether it matches the one computed by the server
     public boolean verifyIntegrity(final byte[] signature) {
         return MessageDigest.isEqual(computeIntegrityDigest(), signature);
     }
 
-    /**
-     * Draws the initialization vectors of both streams. They come from a {@link Random} seeded
-     * with the hash of the integrity digest, as the client draws them: first the server's, then the
-     * client's.
-     *
-     * @param integrityDigest the integrity digest of the session
-     * @return the initialization vectors
-     */
+    /// Draws the initialization vectors of both streams. They come from a [Random] seeded
+    /// with the hash of the integrity digest, as the client draws them: first the server's, then the
+    /// client's.
+    ///
+    /// @param integrityDigest the integrity digest of the session
+    /// @return the initialization vectors
     public static InitializationVectors initializationVectors(final byte[] integrityDigest) {
         final Random random = new Random(Arrays.hashCode(integrityDigest));
         final byte[] serverToClient = new byte[IV_BYTES];
@@ -148,9 +130,7 @@ public record SessionKeys(
         return new InitializationVectors(new IvParameterSpec(serverToClient), new IvParameterSpec(clientToServer));
     }
 
-    /**
-     * Encodes in base32hex (RFC 4648, upper case), padded with {@code =}.
-     */
+    /// Encodes in base32hex (RFC 4648, upper case), padded with `=`.
     static String base32Hex(final byte[] data) {
         final StringBuilder out = new StringBuilder((data.length + 4) / 5 * 8);
         int buffer = 0;

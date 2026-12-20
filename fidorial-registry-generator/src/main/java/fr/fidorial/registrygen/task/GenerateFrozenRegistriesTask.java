@@ -22,12 +22,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Generates {@code FrozenRegistries} — the entries and tags of the registries whose
- * network IDs the client hard-codes, ordered by Mojang's {@code protocol_id}.
- *
- * @since 0.1.0
- */
+/// Generates `FrozenRegistries` — the entries and tags of the registries whose
+/// network IDs the client hard-codes, ordered by Mojang's `protocol_id`.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateFrozenRegistriesTask extends DefaultTask {
 

@@ -4,13 +4,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Represents an immutable definition for a registry in a registry system.
- * Each registry is identified by a unique identifier and contains a set of registry entries,
- * a protocol ID, and an optional default entry.
- *
- * @since 0.1.0
- */
+/// Represents an immutable definition for a registry in a registry system.
+/// Each registry is identified by a unique identifier and contains a set of registry entries,
+/// a protocol ID, and an optional default entry.
+///
+/// @since 0.1.0
 public record RegistryDefinition(String identifier,
                                  int protocolId,
                                  String defaultEntry,
@@ -18,8 +16,8 @@ public record RegistryDefinition(String identifier,
 
     public RegistryDefinition {
 
-        Objects.requireNonNull(identifier, "identifier");
-        Objects.requireNonNull(entries, "entries");
+        Objects.requireNonNull(identifier, "The identifier of a registry definition must not be null");
+        Objects.requireNonNull(entries, "The entries of a registry definition must not be null");
 
         if (identifier.isBlank()) {
             throw new IllegalArgumentException("Registry identifier cannot be blank.");

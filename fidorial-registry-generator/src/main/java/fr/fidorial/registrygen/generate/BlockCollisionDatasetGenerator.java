@@ -18,39 +18,35 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 
-/**
- * Writes the collision shape of every block state: the boxes entities bump into, stand on and
- * walk through.
- *
- * <p>Built from PrismarineJS's {@code minecraft-data} {@code blockCollisionShapes.json}. A shape is
- * a list of boxes {@code [minX, minY, minZ, maxX, maxY, maxZ]}, in blocks, relative to the corner of
- * the block; most stay within it, a fence or a wall reaches up to 1.5. An empty shape is a block
- * nothing collides with, such as air, water, grass or a flower.</p>
- *
- * <p>The output holds the distinct shapes once, under {@code "shapes"}, the empty one first and the
- * full block second, and maps each block to the index of its shape, or to one index per state, in
- * network order, when its states differ, under {@code "blocks"}.</p>
- *
- * <p>The shapes are those of an entity alone in the world. The few blocks whose collision depends
- * on who touches them, such as powder snow or scaffolding, are left for the server to handle.</p>
- *
- * @since 0.1.0
- */
+/// Writes the collision shape of every block state: the boxes entities bump into, stand on and
+/// walk through.
+///
+/// Built from PrismarineJS's `minecraft-data` `blockCollisionShapes.json`. A shape is
+/// a list of boxes `[minX, minY, minZ, maxX, maxY, maxZ]`, in blocks, relative to the corner of
+/// the block; most stay within it, a fence or a wall reaches up to 1.5. An empty shape is a block
+/// nothing collides with, such as air, water, grass or a flower.
+///
+/// The output holds the distinct shapes once, under `"shapes"`, the empty one first and the
+/// full block second, and maps each block to the index of its shape, or to one index per state, in
+/// network order, when its states differ, under `"blocks"`.
+///
+/// The shapes are those of an entity alone in the world. The few blocks whose collision depends
+/// on who touches them, such as powder snow or scaffolding, are left for the server to handle.
+///
+/// @since 0.1.0
 public final class BlockCollisionDatasetGenerator {
 
     private static final String NAMESPACE = "minecraft:";
 
-    /**
-     * @param prismarineShapes Prismarine's {@code blockCollisionShapes.json}
-     * @param prismarineBlocks Prismarine's {@code blocks.json}
-     * @param outputFile       the dataset to write, replaced when it exists
-     * @return how many blocks were written
-     * @throws IOException if an input cannot be read or the dataset cannot be written
-     */
+    /// @param prismarineShapes Prismarine's `blockCollisionShapes.json`
+    /// @param prismarineBlocks Prismarine's `blocks.json`
+    /// @param outputFile       the dataset to write, replaced when it exists
+    /// @return how many blocks were written
+    /// @throws IOException if an input cannot be read or the dataset cannot be written
     public int generate(final Path prismarineShapes, final Path prismarineBlocks, final Path outputFile) throws IOException {
-        Objects.requireNonNull(prismarineShapes, "prismarineShapes");
-        Objects.requireNonNull(prismarineBlocks, "prismarineBlocks");
-        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(prismarineShapes, "The Prismarine shapes passed to BlockCollisionDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(prismarineBlocks, "The Prismarine blocks passed to BlockCollisionDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(outputFile, "The output file passed to BlockCollisionDatasetGenerator.generate() must not be null");
 
         final JsonObject shapesReport = parse(prismarineShapes).getAsJsonObject();
         final JsonObject blockShapes = shapesReport.getAsJsonObject("blocks");
@@ -112,9 +108,7 @@ public final class BlockCollisionDatasetGenerator {
         });
     }
 
-    /**
-     * {@return a shape as a compact JSON array, its numbers written as briefly as they can be}
-     */
+    /// {@return a shape as a compact JSON array, its numbers written as briefly as they can be}
     private static String encode(final JsonArray boxes) {
         final StringBuilder out = new StringBuilder("[");
         for (int i = 0; i < boxes.size(); i++) {

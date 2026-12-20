@@ -14,21 +14,17 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Parses PrismarineJS's {@code minecraft-data} {@code blocks.json} report.
- * Currently only parses the block name, light emission and opacity
- *
- * @since 0.1.0
- */
+/// Parses PrismarineJS's `minecraft-data` `blocks.json` report.
+/// Currently only parses the block name, light emission and opacity
+///
+/// @since 0.1.0
 public final class PrismarineBlockReportParser {
 
-    /**
-     * Parses a Prismarine {@code blocks.json} file into a name-keyed lighting lookup.
-     *
-     * @param blocksJson path to Prismarine's {@code blocks.json}
-     * @return lighting definitions keyed by plain block name
-     * @throws IOException if the file cannot be read or isn't the expected array shape
-     */
+    /// Parses a Prismarine `blocks.json` file into a name-keyed lighting lookup.
+    ///
+    /// @param blocksJson path to Prismarine's `blocks.json`
+    /// @return lighting definitions keyed by plain block name
+    /// @throws IOException if the file cannot be read or isn't the expected array shape
     public Map<String, PrismarineBlockLightPropertiesDefinition> parse(final Path blocksJson) throws IOException {
 
         final JsonArray root;

@@ -8,44 +8,28 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:villager_type} registry.
- */
+/// Typed keys for entries in the `minecraft:villager_type` registry.
 @MinecraftData
 public final class VillagerTypeKeys {
-    /**
-     * Key for {@code minecraft:desert}.
-     */
+    /// Key for `minecraft:desert`.
     public static final TypedKey<VillagerType> DESERT = create("desert");
 
-    /**
-     * Key for {@code minecraft:jungle}.
-     */
+    /// Key for `minecraft:jungle`.
     public static final TypedKey<VillagerType> JUNGLE = create("jungle");
 
-    /**
-     * Key for {@code minecraft:plains}.
-     */
+    /// Key for `minecraft:plains`.
     public static final TypedKey<VillagerType> PLAINS = create("plains");
 
-    /**
-     * Key for {@code minecraft:savanna}.
-     */
+    /// Key for `minecraft:savanna`.
     public static final TypedKey<VillagerType> SAVANNA = create("savanna");
 
-    /**
-     * Key for {@code minecraft:snow}.
-     */
+    /// Key for `minecraft:snow`.
     public static final TypedKey<VillagerType> SNOW = create("snow");
 
-    /**
-     * Key for {@code minecraft:swamp}.
-     */
+    /// Key for `minecraft:swamp`.
     public static final TypedKey<VillagerType> SWAMP = create("swamp");
 
-    /**
-     * Key for {@code minecraft:taiga}.
-     */
+    /// Key for `minecraft:taiga`.
     public static final TypedKey<VillagerType> TAIGA = create("taiga");
 
     private static final List<TypedKey<VillagerType>> VALUES = List.of(
@@ -66,11 +50,9 @@ public final class VillagerTypeKeys {
         return TypedKey.withRegistry(RegistryKey.VILLAGER_TYPE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<VillagerType>> values() {
         return VALUES.stream();
     }

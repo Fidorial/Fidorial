@@ -18,16 +18,14 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
-/**
- * Bundles the vanilla loot tables, and the predicates they refer to by name, into one dataset the
- * server reads at startup.
- *
- * <p>The output is a JSON object with two members, {@code loot_tables} and {@code predicates},
- * each mapping an identifier to the file exactly as Mojang wrote it, one per line and sorted by
- * identifier so that a version bump shows up as a readable diff.</p>
- *
- * @since 0.1.0
- */
+/// Bundles the vanilla loot tables, and the predicates they refer to by name, into one dataset the
+/// server reads at startup.
+///
+/// The output is a JSON object with two members, `loot_tables` and `predicates`,
+/// each mapping an identifier to the file exactly as Mojang wrote it, one per line and sorted by
+/// identifier so that a version bump shows up as a readable diff.
+///
+/// @since 0.1.0
 public final class LootTableDatasetGenerator {
 
     private static final String LOOT_TABLE_DIRECTORY = "loot_table";
@@ -35,18 +33,16 @@ public final class LootTableDatasetGenerator {
     private static final String JSON_EXTENSION = ".json";
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
-    /**
-     * Reads every {@code <namespace>/loot_table/**.json} and {@code <namespace>/predicate/**.json}
-     * of the vanilla data and writes the dataset.
-     *
-     * @param vanillaDataDirectory the {@code data} directory produced by the {@code --server} flag
-     * @param outputFile           the dataset to write, replaced when it exists
-     * @return how many loot tables were written
-     * @throws IOException if a file cannot be read or the dataset cannot be written
-     */
+    /// Reads every `<namespace>/loot_table/**.json` and `<namespace>/predicate/**.json`
+    /// of the vanilla data and writes the dataset.
+    ///
+    /// @param vanillaDataDirectory the `data` directory produced by the `--server` flag
+    /// @param outputFile           the dataset to write, replaced when it exists
+    /// @return how many loot tables were written
+    /// @throws IOException if a file cannot be read or the dataset cannot be written
     public int generate(final Path vanillaDataDirectory, final Path outputFile) throws IOException {
-        Objects.requireNonNull(vanillaDataDirectory, "vanillaDataDirectory");
-        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(vanillaDataDirectory, "The vanilla data directory passed to LootTableDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(outputFile, "The output file passed to LootTableDatasetGenerator.generate() must not be null");
 
         final Map<String, Map<String, JsonObject>> sections = new LinkedHashMap<>();
         sections.put("loot_tables", read(vanillaDataDirectory, LOOT_TABLE_DIRECTORY));
@@ -78,12 +74,10 @@ public final class LootTableDatasetGenerator {
         return sections.get("loot_tables").size();
     }
 
-    /**
-     * @param vanillaDataDirectory the {@code data} directory produced by the {@code --server} flag
-     * @param directory            the directory under each namespace, such as {@code loot_table}
-     * @return every file of that directory, keyed by namespaced identifier and sorted
-     * @throws IOException if a file cannot be read
-     */
+    /// @param vanillaDataDirectory the `data` directory produced by the `--server` flag
+    /// @param directory            the directory under each namespace, such as `loot_table`
+    /// @return every file of that directory, keyed by namespaced identifier and sorted
+    /// @throws IOException if a file cannot be read
     public Map<String, JsonObject> read(final Path vanillaDataDirectory, final String directory) throws IOException {
         final Map<String, JsonObject> files = new TreeMap<>();
         if (!Files.isDirectory(vanillaDataDirectory)) {

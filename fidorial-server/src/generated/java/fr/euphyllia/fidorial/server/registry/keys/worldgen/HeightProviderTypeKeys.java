@@ -8,39 +8,25 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:height_provider_type} registry.
- */
+/// Typed keys for entries in the `minecraft:height_provider_type` registry.
 @MinecraftData
 public final class HeightProviderTypeKeys {
-    /**
-     * Key for {@code minecraft:biased_to_bottom}.
-     */
+    /// Key for `minecraft:biased_to_bottom`.
     public static final TypedKey<HeightProviderType> BIASED_TO_BOTTOM = create("biased_to_bottom");
 
-    /**
-     * Key for {@code minecraft:constant}.
-     */
+    /// Key for `minecraft:constant`.
     public static final TypedKey<HeightProviderType> CONSTANT = create("constant");
 
-    /**
-     * Key for {@code minecraft:trapezoid}.
-     */
+    /// Key for `minecraft:trapezoid`.
     public static final TypedKey<HeightProviderType> TRAPEZOID = create("trapezoid");
 
-    /**
-     * Key for {@code minecraft:uniform}.
-     */
+    /// Key for `minecraft:uniform`.
     public static final TypedKey<HeightProviderType> UNIFORM = create("uniform");
 
-    /**
-     * Key for {@code minecraft:very_biased_to_bottom}.
-     */
+    /// Key for `minecraft:very_biased_to_bottom`.
     public static final TypedKey<HeightProviderType> VERY_BIASED_TO_BOTTOM = create("very_biased_to_bottom");
 
-    /**
-     * Key for {@code minecraft:weighted_list}.
-     */
+    /// Key for `minecraft:weighted_list`.
     public static final TypedKey<HeightProviderType> WEIGHTED_LIST = create("weighted_list");
 
     private static final List<TypedKey<HeightProviderType>> VALUES = List.of(
@@ -60,11 +46,9 @@ public final class HeightProviderTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.HEIGHT_PROVIDER_TYPE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<HeightProviderType>> values() {
         return VALUES.stream();
     }

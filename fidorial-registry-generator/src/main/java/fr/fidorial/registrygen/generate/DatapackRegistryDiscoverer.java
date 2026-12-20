@@ -13,28 +13,24 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/**
- * Synthesizes a {@link RegistryDefinition} for a datapack-driven registry by scanning
- * the vanilla data dump's {@code data/minecraft/<registry path>/} directory.
- *
- * @since 0.1.0
- */
+/// Synthesizes a [RegistryDefinition] for a datapack-driven registry by scanning
+/// the vanilla data dump's `data/minecraft/<registry path>/` directory.
+///
+/// @since 0.1.0
 public final class DatapackRegistryDiscoverer {
 
     private static final String MINECRAFT_NAMESPACE = "minecraft";
     private static final String JSON_EXTENSION = ".json";
 
-    /**
-     * Scans the vanilla data dump for a registry's entries.
-     *
-     * @param vanillaDataDirectory root of the extracted vanilla data (the {@code data}
-     *                             directory produced by the {@code --server} data
-     *                             generator flag), or {@code null}/non-existent to skip
-     * @param registryType         the registry to scan for
-     * @return the synthesized registry definition, or empty when the registry's directory
-     * doesn't exist in the vanilla data dump either
-     * @throws IOException if a matching directory exists but cannot be read
-     */
+    /// Scans the vanilla data dump for a registry's entries.
+    ///
+    /// @param vanillaDataDirectory root of the extracted vanilla data (the `data`
+    ///                             directory produced by the `--server` data
+    ///                             generator flag), or `null`/non-existent to skip
+    /// @param registryType         the registry to scan for
+    /// @return the synthesized registry definition, or empty when the registry's directory
+    /// doesn't exist in the vanilla data dump either
+    /// @throws IOException if a matching directory exists but cannot be read
     public Optional<RegistryDefinition> scan(final Path vanillaDataDirectory,
                                              final RegistryTypeDefinition registryType) throws IOException {
 

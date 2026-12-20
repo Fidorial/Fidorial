@@ -17,12 +17,10 @@ import javax.inject.Inject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-/**
- * Generates {@code BlockEntityTypeBlocks} by joining Mojang's block and block entity type
- * registries with PrismarineJS's block entities report.
- *
- * @since 0.1.0
- */
+/// Generates `BlockEntityTypeBlocks` by joining Mojang's block and block entity type
+/// registries with PrismarineJS's block entities report.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateBlockEntityTypeBlocksTask extends DefaultTask {
 

@@ -14,12 +14,10 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * The block tags of the vanilla datapack, as Mojang's data generator writes them
- * ({@code data/minecraft/tags/block}), with the tags they include resolved.
- *
- * @since 0.1.0
- */
+/// The block tags of the vanilla datapack, as Mojang's data generator writes them
+/// (`data/minecraft/tags/block`), with the tags they include resolved.
+///
+/// @since 0.1.0
 final class BlockTags {
 
     private static final String NAMESPACE = "minecraft:";
@@ -33,20 +31,16 @@ final class BlockTags {
         this.directory = directory;
     }
 
-    /**
-     * {@return the blocks of a tag, without namespace}
-     *
-     * @param tag the tag, without namespace nor {@code #}
-     */
+    /// {@return the blocks of a tag, without namespace}
+    ///
+    /// @param tag the tag, without namespace nor `#`
     Set<String> blocks(final String tag) {
         final Set<String> blocks = new HashSet<>();
         collect(tag, blocks, new HashSet<>());
         return blocks;
     }
 
-    /**
-     * {@return the blocks named in {@code entries}, a {@code #tag} standing for all its blocks}
-     */
+    /// {@return the blocks named in `entries`, a `#tag` standing for all its blocks}
     Set<String> expand(final Collection<String> entries) {
         final Set<String> blocks = new HashSet<>();
         for (final String entry : entries) {

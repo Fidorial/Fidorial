@@ -8,14 +8,10 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:worldgen/root_placer_type} registry.
- */
+/// Typed keys for entries in the `minecraft:worldgen/root_placer_type` registry.
 @MinecraftData
 public final class RootPlacerTypeKeys {
-    /**
-     * Key for {@code minecraft:mangrove_root_placer}.
-     */
+    /// Key for `minecraft:mangrove_root_placer`.
     public static final TypedKey<RootPlacerType> MANGROVE_ROOT_PLACER = create("mangrove_root_placer");
 
     private static final List<TypedKey<RootPlacerType>> VALUES = List.of(
@@ -30,11 +26,9 @@ public final class RootPlacerTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.ROOT_PLACER_TYPE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<RootPlacerType>> values() {
         return VALUES.stream();
     }

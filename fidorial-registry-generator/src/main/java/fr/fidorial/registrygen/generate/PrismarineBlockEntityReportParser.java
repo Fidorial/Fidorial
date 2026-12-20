@@ -14,21 +14,17 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Parses PrismarineJS's {@code minecraft-data} {@code blockEntities.json} report.
- *
- * @since 0.1.0
- */
+/// Parses PrismarineJS's `minecraft-data` `blockEntities.json` report.
+///
+/// @since 0.1.0
 public final class PrismarineBlockEntityReportParser {
 
-    /**
-     * Parses a Prismarine {@code blockEntities.json} file.
-     *
-     * @param blockEntitiesJson path to Prismarine's {@code blockEntities.json}
-     * @return block entity definitions, in report order
-     *
-     * @throws IOException if the file cannot be read or isn't the expected array shape
-     */
+    /// Parses a Prismarine `blockEntities.json` file.
+    ///
+    /// @param blockEntitiesJson path to Prismarine's `blockEntities.json`
+    /// @return block entity definitions, in report order
+    ///
+    /// @throws IOException if the file cannot be read or isn't the expected array shape
     public List<PrismarineBlockEntityDefinition> parse(final Path blockEntitiesJson) throws IOException {
 
         final JsonArray root;

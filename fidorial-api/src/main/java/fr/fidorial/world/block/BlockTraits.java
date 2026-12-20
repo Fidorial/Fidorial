@@ -7,13 +7,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Detects the trait interfaces a block type implements from its properties.
- *
- * <p>The rules live on the traits themselves, as {@link BlockTrait} annotations; this class only evaluates them.
- * The list of traits, {@code BlockTraitIndex}, is generated at compile time by the {@code BlockTraitIndexProcessor}
- * of fidorial-annotation-processor: adding a trait only means annotating its interface.</p>
- */
+/// Detects the trait interfaces a block type implements from its properties.
+///
+/// The rules live on the traits themselves, as [BlockTrait] annotations; this class only evaluates them.
+/// The list of traits, `BlockTraitIndex`, is generated at compile time by the `BlockTraitIndexProcessor`
+/// of fidorial-annotation-processor: adding a trait only means annotating its interface.
 final class BlockTraits {
 
     private static final List<Rule> RULES = BlockTraitIndex.TRAITS.stream().map(BlockTraits::rule).toList();
@@ -39,9 +37,7 @@ final class BlockTraits {
         return property.values().stream().map(property::nameOf).toList();
     }
 
-    /**
-     * Merges the {@link BlockTrait} of a trait with the ones of every trait it extends.
-     */
+    /// Merges the [BlockTrait] of a trait with the ones of every trait it extends.
     private static Rule rule(final Class<? extends BlockData> trait) {
         if (!trait.isAnnotationPresent(BlockTrait.class)) {
             throw new IllegalStateException(trait.getName() + " is listed as a block trait but has no @BlockTrait");

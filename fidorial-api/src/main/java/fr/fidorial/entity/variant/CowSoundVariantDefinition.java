@@ -7,15 +7,13 @@ import fr.fidorial.sound.SoundEventDefinition;
 
 import java.util.Optional;
 
-/**
- * A cow sound variant: the sounds a cow makes.
- *
- * @param ambientSound the sound played now and then, empty for none
- * @param hurtSound    the sound played when it is hurt, empty for none
- * @param deathSound   the sound played when it dies, empty for none
- * @param stepSound    the sound played as it walks, empty for none
- * @since 0.1.0
- */
+/// A cow sound variant: the sounds a cow makes.
+///
+/// @param ambientSound the sound played now and then, empty for none
+/// @param hurtSound    the sound played when it is hurt, empty for none
+/// @param deathSound   the sound played when it dies, empty for none
+/// @param stepSound    the sound played as it walks, empty for none
+/// @since 0.1.0
 @MinecraftData
 public record CowSoundVariantDefinition(
         Optional<Reference<SoundEventDefinition>> ambientSound,

@@ -8,19 +8,13 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:world_clock} registry.
- */
+/// Typed keys for entries in the `minecraft:world_clock` registry.
 @MinecraftData
 public final class WorldClockKeys {
-    /**
-     * Key for {@code minecraft:overworld}.
-     */
+    /// Key for `minecraft:overworld`.
     public static final TypedKey<WorldClock> OVERWORLD = create("overworld");
 
-    /**
-     * Key for {@code minecraft:the_end}.
-     */
+    /// Key for `minecraft:the_end`.
     public static final TypedKey<WorldClock> THE_END = create("the_end");
 
     private static final List<TypedKey<WorldClock>> VALUES = List.of(
@@ -36,11 +30,9 @@ public final class WorldClockKeys {
         return TypedKey.withRegistry(RegistryKey.WORLD_CLOCK, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<WorldClock>> values() {
         return VALUES.stream();
     }

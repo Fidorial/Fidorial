@@ -8,29 +8,19 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:block_transformer} registry.
- */
+/// Typed keys for entries in the `minecraft:block_transformer` registry.
 @MinecraftData
 public final class BlockTransformerKeys {
-    /**
-     * Key for {@code minecraft:axe}.
-     */
+    /// Key for `minecraft:axe`.
     public static final TypedKey<BlockTransformer> AXE = create("axe");
 
-    /**
-     * Key for {@code minecraft:hoe}.
-     */
+    /// Key for `minecraft:hoe`.
     public static final TypedKey<BlockTransformer> HOE = create("hoe");
 
-    /**
-     * Key for {@code minecraft:honeycomb}.
-     */
+    /// Key for `minecraft:honeycomb`.
     public static final TypedKey<BlockTransformer> HONEYCOMB = create("honeycomb");
 
-    /**
-     * Key for {@code minecraft:shovel}.
-     */
+    /// Key for `minecraft:shovel`.
     public static final TypedKey<BlockTransformer> SHOVEL = create("shovel");
 
     private static final List<TypedKey<BlockTransformer>> VALUES = List.of(
@@ -48,11 +38,9 @@ public final class BlockTransformerKeys {
         return TypedKey.withRegistry(RegistryKey.BLOCK_TRANSFORMER, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<BlockTransformer>> values() {
         return VALUES.stream();
     }

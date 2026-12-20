@@ -16,22 +16,18 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 
-/**
- * Writes the dataset the server fights with: the default components of every item that take part
- * in a fight.
- *
- * <p>The output is a JSON object with one member, {@code items}, which maps an item to the subset
- * of its default components listed in {@link #COMBAT_COMPONENTS}, exactly as Mojang's item
- * components report gives them. An item with none of them is left out, as is an empty
- * {@code minecraft:attribute_modifiers} list. One item per line, sorted by identifier.</p>
- *
- * @since 0.1.0
- */
+/// Writes the dataset the server fights with: the default components of every item that take part
+/// in a fight.
+///
+/// The output is a JSON object with one member, `items`, which maps an item to the subset
+/// of its default components listed in [#COMBAT_COMPONENTS], exactly as Mojang's item
+/// components report gives them. An item with none of them is left out, as is an empty
+/// `minecraft:attribute_modifiers` list. One item per line, sorted by identifier.
+///
+/// @since 0.1.0
 public final class ItemCombatDatasetGenerator {
 
-    /**
-     * The components the server reads to settle a hit, a block, a shot or a death.
-     */
+    /// The components the server reads to settle a hit, a block, a shot or a death.
     public static final Set<String> COMBAT_COMPONENTS = Set.of(
             "minecraft:attack_range",
             "minecraft:attribute_modifiers",
@@ -48,16 +44,14 @@ public final class ItemCombatDatasetGenerator {
     private static final String ATTRIBUTE_MODIFIERS = "minecraft:attribute_modifiers";
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
-    /**
-     * @param itemComponentsReport Mojang's item components report: the per-item directory
-     *                             ({@code reports/minecraft/components/item}) or a single file
-     * @param outputFile           the dataset to write, replaced when it exists
-     * @return how many items were written
-     * @throws IOException if the report cannot be read or the dataset cannot be written
-     */
+    /// @param itemComponentsReport Mojang's item components report: the per-item directory
+    ///                             (`reports/minecraft/components/item`) or a single file
+    /// @param outputFile           the dataset to write, replaced when it exists
+    /// @return how many items were written
+    /// @throws IOException if the report cannot be read or the dataset cannot be written
     public int generate(final Path itemComponentsReport, final Path outputFile) throws IOException {
-        Objects.requireNonNull(itemComponentsReport, "itemComponentsReport");
-        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(itemComponentsReport, "The item components report passed to ItemCombatDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(outputFile, "The output file passed to ItemCombatDatasetGenerator.generate() must not be null");
 
         final Map<String, JsonObject> items = new TreeMap<>();
         for (final Map.Entry<String, JsonObject> item : new ItemComponentsReportParser().parseComponents(itemComponentsReport).entrySet()) {

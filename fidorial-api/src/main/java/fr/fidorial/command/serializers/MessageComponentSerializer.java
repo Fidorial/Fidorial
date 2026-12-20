@@ -7,19 +7,15 @@ import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ServiceLoader;
 
-/**
- * Converts between Brigadier {@link Message}s and {@link Component}s, for exception and tooltip messages.
- *
- * @since 0.1.0
- */
+/// Converts between Brigadier [Message]s and [Component]s, for exception and tooltip messages.
+///
+/// @since 0.1.0
 @ApiStatus.NonExtendable
 public interface MessageComponentSerializer extends ComponentSerializer<Component, Component, Message> {
 
-    /**
-     * {@return the serializer}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the serializer}
+    ///
+    /// @since 0.1.0
     static MessageComponentSerializer message() {
         final class Holder {
             static final MessageComponentSerializer INSTANCE = ServiceLoader

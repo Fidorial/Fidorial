@@ -2,28 +2,26 @@ package fr.fidorial.registrygen.model;
 
 import java.util.List;
 
-/**
- * Represents a collection of supported registries used within a Minecraft-related
- * registry system. Each registry is defined through a {@link RegistryTypeDefinition}.
- * <p>
- * This class provides a predefined list of registry types that are supported by
- * the system. Each registry is described using:
- * - An identifier: The unique string identifier for the registry.
- * - A type name: The descriptive name of the registry type.
- * - A keys class name: A derived name based on the type name, used for key management.
- * - A {@link RegistrySync}: whether the registry is baked into the client, synced
- * during the configuration phase, or never sent at all.
- * <p>
- * This list is the single source of truth for what gets generated: {@code ALL} drives
- * both the generated {@code *Keys} classes and the runtime registry dataset. Nothing
- * in Mojang's {@code registries.json} tells a datapack registry apart from a
- * client-side one, which is why {@link RegistrySync} is declared by hand here.
- * <p>
- * A registry {@linkplain RegistryTypeDefinition#bind(String) bound} to an existing API type uses
- * it for its values instead of a generated marker interface.
- *
- * @since 0.1.0
- */
+/// Represents a collection of supported registries used within a Minecraft-related
+/// registry system. Each registry is defined through a [RegistryTypeDefinition].
+///
+/// This class provides a predefined list of registry types that are supported by
+/// the system. Each registry is described using:
+/// - An identifier: The unique string identifier for the registry.
+/// - A type name: The descriptive name of the registry type.
+/// - A keys class name: A derived name based on the type name, used for key management.
+/// - A [RegistrySync]: whether the registry is baked into the client, synced
+/// during the configuration phase, or never sent at all.
+///
+/// This list is the single source of truth for what gets generated: `ALL` drives
+/// both the generated `*Keys` classes and the runtime registry dataset. Nothing
+/// in Mojang's `registries.json` tells a datapack registry apart from a
+/// client-side one, which is why [RegistrySync] is declared by hand here.
+///
+/// A registry [bound][RegistryTypeDefinition#bind(String)] to an existing API type uses
+/// it for its values instead of a generated marker interface.
+///
+/// @since 0.1.0
 public final class SupportedRegistries {
 
     public static final RegistryTypeDefinition ARGUMENT_TYPE = registry("minecraft:command_argument_type", "ArgumentType", RegistrySync./*FROZEN*/NONE);
@@ -120,10 +118,8 @@ public final class SupportedRegistries {
             registry("minecraft:zombie_nautilus_variant", "ZombieNautilusVariant", RegistrySync.DYNAMIC)
                     .bind("fr.fidorial.entity.variant.ZombieNautilusVariantDefinition"));
 
-    /**
-     * The registries only the server reads, the world generation data and the types of its codecs,
-     * whose keys are generated into the server module instead of the API.
-     */
+    /// The registries only the server reads, the world generation data and the types of its codecs,
+    /// whose keys are generated into the server module instead of the API.
     public static final List<RegistryTypeDefinition> SERVER_ONLY = List.of(
             registry("minecraft:block_predicate_type", "worldgen.BlockPredicateType", RegistrySync.SERVER_ONLY),
             registry("minecraft:float_provider_type", "worldgen.FloatProviderType", RegistrySync.SERVER_ONLY),

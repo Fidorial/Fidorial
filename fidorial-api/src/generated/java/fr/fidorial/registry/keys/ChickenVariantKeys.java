@@ -8,24 +8,16 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:chicken_variant} registry.
- */
+/// Typed keys for entries in the `minecraft:chicken_variant` registry.
 @MinecraftData
 public final class ChickenVariantKeys {
-    /**
-     * Key for {@code minecraft:cold}.
-     */
+    /// Key for `minecraft:cold`.
     public static final TypedKey<ChickenVariantDefinition> COLD = create("cold");
 
-    /**
-     * Key for {@code minecraft:temperate}.
-     */
+    /// Key for `minecraft:temperate`.
     public static final TypedKey<ChickenVariantDefinition> TEMPERATE = create("temperate");
 
-    /**
-     * Key for {@code minecraft:warm}.
-     */
+    /// Key for `minecraft:warm`.
     public static final TypedKey<ChickenVariantDefinition> WARM = create("warm");
 
     private static final List<TypedKey<ChickenVariantDefinition>> VALUES = List.of(
@@ -42,11 +34,9 @@ public final class ChickenVariantKeys {
         return TypedKey.withRegistry(RegistryKey.CHICKEN_VARIANT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<ChickenVariantDefinition>> values() {
         return VALUES.stream();
     }

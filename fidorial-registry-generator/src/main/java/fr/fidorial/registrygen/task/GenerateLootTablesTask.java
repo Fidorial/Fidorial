@@ -18,12 +18,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Bundles the vanilla loot tables and predicates dumped by Mojang's data generator into the
- * dataset the server loads.
- *
- * @since 0.1.0
- */
+/// Bundles the vanilla loot tables and predicates dumped by Mojang's data generator into the
+/// dataset the server loads.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateLootTablesTask extends DefaultTask {
 

@@ -8,139 +8,85 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:menu} registry.
- */
+/// Typed keys for entries in the `minecraft:menu` registry.
 @MinecraftData
 public final class MenuTypeKeys {
-    /**
-     * Key for {@code minecraft:anvil}.
-     */
+    /// Key for `minecraft:anvil`.
     public static final TypedKey<MenuType> ANVIL = create("anvil");
 
-    /**
-     * Key for {@code minecraft:beacon}.
-     */
+    /// Key for `minecraft:beacon`.
     public static final TypedKey<MenuType> BEACON = create("beacon");
 
-    /**
-     * Key for {@code minecraft:blast_furnace}.
-     */
+    /// Key for `minecraft:blast_furnace`.
     public static final TypedKey<MenuType> BLAST_FURNACE = create("blast_furnace");
 
-    /**
-     * Key for {@code minecraft:brewing_stand}.
-     */
+    /// Key for `minecraft:brewing_stand`.
     public static final TypedKey<MenuType> BREWING_STAND = create("brewing_stand");
 
-    /**
-     * Key for {@code minecraft:cartography_table}.
-     */
+    /// Key for `minecraft:cartography_table`.
     public static final TypedKey<MenuType> CARTOGRAPHY_TABLE = create("cartography_table");
 
-    /**
-     * Key for {@code minecraft:crafter_3x3}.
-     */
+    /// Key for `minecraft:crafter_3x3`.
     public static final TypedKey<MenuType> CRAFTER_3X3 = create("crafter_3x3");
 
-    /**
-     * Key for {@code minecraft:crafting}.
-     */
+    /// Key for `minecraft:crafting`.
     public static final TypedKey<MenuType> CRAFTING = create("crafting");
 
-    /**
-     * Key for {@code minecraft:enchantment}.
-     */
+    /// Key for `minecraft:enchantment`.
     public static final TypedKey<MenuType> ENCHANTMENT = create("enchantment");
 
-    /**
-     * Key for {@code minecraft:furnace}.
-     */
+    /// Key for `minecraft:furnace`.
     public static final TypedKey<MenuType> FURNACE = create("furnace");
 
-    /**
-     * Key for {@code minecraft:generic_3x3}.
-     */
+    /// Key for `minecraft:generic_3x3`.
     public static final TypedKey<MenuType> GENERIC_3X3 = create("generic_3x3");
 
-    /**
-     * Key for {@code minecraft:generic_9x1}.
-     */
+    /// Key for `minecraft:generic_9x1`.
     public static final TypedKey<MenuType> GENERIC_9X1 = create("generic_9x1");
 
-    /**
-     * Key for {@code minecraft:generic_9x2}.
-     */
+    /// Key for `minecraft:generic_9x2`.
     public static final TypedKey<MenuType> GENERIC_9X2 = create("generic_9x2");
 
-    /**
-     * Key for {@code minecraft:generic_9x3}.
-     */
+    /// Key for `minecraft:generic_9x3`.
     public static final TypedKey<MenuType> GENERIC_9X3 = create("generic_9x3");
 
-    /**
-     * Key for {@code minecraft:generic_9x4}.
-     */
+    /// Key for `minecraft:generic_9x4`.
     public static final TypedKey<MenuType> GENERIC_9X4 = create("generic_9x4");
 
-    /**
-     * Key for {@code minecraft:generic_9x5}.
-     */
+    /// Key for `minecraft:generic_9x5`.
     public static final TypedKey<MenuType> GENERIC_9X5 = create("generic_9x5");
 
-    /**
-     * Key for {@code minecraft:generic_9x6}.
-     */
+    /// Key for `minecraft:generic_9x6`.
     public static final TypedKey<MenuType> GENERIC_9X6 = create("generic_9x6");
 
-    /**
-     * Key for {@code minecraft:grindstone}.
-     */
+    /// Key for `minecraft:grindstone`.
     public static final TypedKey<MenuType> GRINDSTONE = create("grindstone");
 
-    /**
-     * Key for {@code minecraft:hopper}.
-     */
+    /// Key for `minecraft:hopper`.
     public static final TypedKey<MenuType> HOPPER = create("hopper");
 
-    /**
-     * Key for {@code minecraft:jukebox}.
-     */
+    /// Key for `minecraft:jukebox`.
     public static final TypedKey<MenuType> JUKEBOX = create("jukebox");
 
-    /**
-     * Key for {@code minecraft:lectern}.
-     */
+    /// Key for `minecraft:lectern`.
     public static final TypedKey<MenuType> LECTERN = create("lectern");
 
-    /**
-     * Key for {@code minecraft:loom}.
-     */
+    /// Key for `minecraft:loom`.
     public static final TypedKey<MenuType> LOOM = create("loom");
 
-    /**
-     * Key for {@code minecraft:merchant}.
-     */
+    /// Key for `minecraft:merchant`.
     public static final TypedKey<MenuType> MERCHANT = create("merchant");
 
-    /**
-     * Key for {@code minecraft:shulker_box}.
-     */
+    /// Key for `minecraft:shulker_box`.
     public static final TypedKey<MenuType> SHULKER_BOX = create("shulker_box");
 
-    /**
-     * Key for {@code minecraft:smithing}.
-     */
+    /// Key for `minecraft:smithing`.
     public static final TypedKey<MenuType> SMITHING = create("smithing");
 
-    /**
-     * Key for {@code minecraft:smoker}.
-     */
+    /// Key for `minecraft:smoker`.
     public static final TypedKey<MenuType> SMOKER = create("smoker");
 
-    /**
-     * Key for {@code minecraft:stonecutter}.
-     */
+    /// Key for `minecraft:stonecutter`.
     public static final TypedKey<MenuType> STONECUTTER = create("stonecutter");
 
     private static final List<TypedKey<MenuType>> VALUES = List.of(
@@ -180,11 +126,9 @@ public final class MenuTypeKeys {
         return TypedKey.withRegistry(RegistryKey.MENU, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<MenuType>> values() {
         return VALUES.stream();
     }

@@ -17,11 +17,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 
-/**
- * Generates {@code SoundEvents}: the definition of every vanilla sound event, each built from its key.
- *
- * @since 0.1.0
- */
+/// Generates `SoundEvents`: the definition of every vanilla sound event, each built from its key.
+///
+/// @since 0.1.0
 public final class SoundEventsGenerator {
 
     private static final String PACKAGE = "fr.fidorial.sound";
@@ -38,8 +36,8 @@ public final class SoundEventsGenerator {
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("""
                         The vanilla sound events, which can be played through Adventure.
-                        <p>
-                        For their registry keys, see {@link $T}.
+
+                        For their registry keys, see [$T].
 
                         @since 0.1.0
                         """, registryKeysClass);
@@ -48,7 +46,7 @@ public final class SoundEventsGenerator {
             final String fieldName = GenerationUtils.constantName(entry.identifier());
             type.addField(FieldSpec.builder(SOUND_EVENT_DEFINITION, fieldName, Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
                     .initializer("of($T.$N)", registryKeysClass, fieldName)
-                    .addJavadoc("The {@code $L} sound event.\n", entry.identifier())
+                    .addJavadoc("The `$L` sound event.\n", entry.identifier())
                     .build());
         }
 
@@ -71,10 +69,9 @@ public final class SoundEventsGenerator {
                 .addStatement("return new $T(key.key(), $T.empty())", SOUND_EVENT_DEFINITION, Optional.class)
                 .build());
 
-        JavaFile.builder(PACKAGE, type.build())
+        GenerationUtils.write(JavaFile.builder(PACKAGE, type.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 }

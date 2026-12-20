@@ -25,21 +25,19 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Generates {@code FrozenRegistries} — the entries <em>and tags</em> of every registry
- * whose network IDs the client hard-codes, ordered by {@code protocol_id}.
- *
- * <p>These registries are never sent in {@code registry_data}, so the server has to
- * agree with the client on their ordering by itself. The order comes from Mojang's
- * {@code protocol_id} rather than from the identifier: {@code RegistryReportParser}
- * sorts entries alphabetically, which is the wrong order for the wire.</p>
- *
- * <p>Tags are emitted alongside the entries so that the runtime never needs the
- * {@code registries_frozen.json} dataset: this class is the single source of truth
- * for everything the server knows about a frozen registry.</p>
- *
- * @since 0.1.0
- */
+/// Generates `FrozenRegistries` — the entries _and tags_ of every registry
+/// whose network IDs the client hard-codes, ordered by `protocol_id`.
+///
+/// These registries are never sent in `registry_data`, so the server has to
+/// agree with the client on their ordering by itself. The order comes from Mojang's
+/// `protocol_id` rather than from the identifier: `RegistryReportParser`
+/// sorts entries alphabetically, which is the wrong order for the wire.
+///
+/// Tags are emitted alongside the entries so that the runtime never needs the
+/// `registries_frozen.json` dataset: this class is the single source of truth
+/// for everything the server knows about a frozen registry.
+///
+/// @since 0.1.0
 public final class FrozenRegistriesGenerator {
 
     private static final String CLASS_NAME = "FrozenRegistries";
@@ -49,48 +47,40 @@ public final class FrozenRegistriesGenerator {
     private static final String TAGS_PARAMETER = "tags";
     private static final String TAGS_ACCESSOR_SUFFIX = "Tags";
 
-    /**
-     * Entries per generated method, matching {@code ItemPropertiesGenerator}. The JVM caps
-     * a method body at 64 KB and one {@code entries.add(...)} line is a dozen bytes, so this
-     * leaves a very wide margin.
-     */
+    /// Entries per generated method, matching `ItemPropertiesGenerator`. The JVM caps
+    /// a method body at 64 KB and one `entries.add(...)` line is a dozen bytes, so this
+    /// leaves a very wide margin.
     private static final int ENTRIES_PER_METHOD = 200;
 
-    /**
-     * Budget of tag members per generated tag method. A tag is always emitted as a single
-     * statement, so a tag larger than the budget simply gets a method of its own; at roughly
-     * a dozen bytes per member even {@code minecraft:blocks_fluid_flow} stays far below the
-     * 64 KB method limit.
-     */
+    /// Budget of tag members per generated tag method. A tag is always emitted as a single
+    /// statement, so a tag larger than the budget simply gets a method of its own; at roughly
+    /// a dozen bytes per member even `minecraft:blocks_fluid_flow` stays far below the
+    /// 64 KB method limit.
     private static final int TAG_MEMBERS_PER_METHOD = 150;
 
-    /**
-     * Placeholder for an ID Mojang leaves unused. Network IDs resolve to a list index,
-     * so a gap has to be padded rather than skipped.
-     */
+    /// Placeholder for an ID Mojang leaves unused. Network IDs resolve to a list index,
+    /// so a gap has to be padded rather than skipped.
     private static final String GAP_NAMESPACE = "fidorial";
     private static final String GAP_PATH = "unused_";
 
-    /**
-     * Generates the {@code FrozenRegistries} class.
-     *
-     * @param registries          the registries to emit, in the order they should be declared
-     * @param tagsByRegistry      resolved tags, keyed by namespaced registry identifier; a
-     *                            registry absent from the map, or mapped to an empty list,
-     *                            is emitted with no tags
-     * @param registryDataPackage package the class is written into
-     * @param outputDirectory     generated Java source root
-     * @throws IOException if the generated file cannot be written
-     */
+    /// Generates the `FrozenRegistries` class.
+    ///
+    /// @param registries          the registries to emit, in the order they should be declared
+    /// @param tagsByRegistry      resolved tags, keyed by namespaced registry identifier; a
+    ///                            registry absent from the map, or mapped to an empty list,
+    ///                            is emitted with no tags
+    /// @param registryDataPackage package the class is written into
+    /// @param outputDirectory     generated Java source root
+    /// @throws IOException if the generated file cannot be written
     public void generate(final List<RegistryDefinition> registries,
                          final Map<String, List<RegistryTagDefinition>> tagsByRegistry,
                          final String registryDataPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(registries, "registries");
-        Objects.requireNonNull(tagsByRegistry, "tagsByRegistry");
-        Objects.requireNonNull(registryDataPackage, "registryDataPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registries, "The registries passed to FrozenRegistriesGenerator.generate() must not be null");
+        Objects.requireNonNull(tagsByRegistry, "The tags by registry passed to FrozenRegistriesGenerator.generate() must not be null");
+        Objects.requireNonNull(registryDataPackage, "The registry data package passed to FrozenRegistriesGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to FrozenRegistriesGenerator.generate() must not be null");
 
         final ParameterizedTypeName keyListType =
                 ParameterizedTypeName.get(ClassName.get(List.class), ClassName.get(Key.class));
@@ -107,10 +97,10 @@ public final class FrozenRegistriesGenerator {
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Entries and tags of the registries whose network IDs the client hard-codes,\n")
-                .addJavadoc("in {@code protocol_id} order.\n\n")
-                .addJavadoc("<p>Generated from Mojang's registry report and tag files; do not edit.</p>\n\n")
-                .addJavadoc("<p>Every list is indexed by network ID. An ID Mojang leaves unused is\n")
-                .addJavadoc("padded with a {@code $L:$L<id>} placeholder so the indices stay aligned.</p>\n",
+                .addJavadoc("in `protocol_id` order.\n\n")
+                .addJavadoc("Generated from Mojang's registry report and tag files; do not edit.\n\n")
+                .addJavadoc("Every list is indexed by network ID. An ID Mojang leaves unused is\n")
+                .addJavadoc("padded with a `$L:$L<id>` placeholder so the indices stay aligned.\n",
                         GAP_NAMESPACE, GAP_PATH)
                 .addField(mapField(ENTRIES_FIELD, entriesMapType, registries, accessorsByRegistry, ""))
                 .addField(mapField(TAGS_FIELD, tagsMapType, registries, accessorsByRegistry, TAGS_ACCESSOR_SUFFIX))
@@ -128,11 +118,10 @@ public final class FrozenRegistriesGenerator {
                     tagsByRegistry.getOrDefault(registry.identifier(), List.of()));
         }
 
-        JavaFile.builder(registryDataPackage, type.build())
+        GenerationUtils.write(JavaFile.builder(registryDataPackage, type.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 
     private static FieldSpec mapField(final String name,
@@ -226,7 +215,7 @@ public final class FrozenRegistriesGenerator {
         final MethodSpec.Builder assembler = MethodSpec.methodBuilder(accessor)
                 .addModifiers(Modifier.PRIVATE, Modifier.STATIC)
                 .returns(keyListType)
-                .addJavadoc("@return {@code $L}, indexed by network ID\n", registry.identifier())
+                .addJavadoc("@return `$L`, indexed by network ID\n", registry.identifier())
                 .addStatement("final $T $N = new $T<>($L)", keyListType, ENTRIES_PARAMETER,
                         ClassName.get(ArrayList.class), ordered.size());
 
@@ -239,11 +228,9 @@ public final class FrozenRegistriesGenerator {
                 .build());
     }
 
-    /**
-     * Emits one {@code <accessor>Tags()} assembler plus as many chunk methods as the
-     * tag members require. Each tag is a single {@code tags.put(...)} statement, so a
-     * chunk is closed as soon as its member budget is exhausted.
-     */
+    /// Emits one `<accessor>Tags()` assembler plus as many chunk methods as the
+    /// tag members require. Each tag is a single `tags.put(...)` statement, so a
+    /// chunk is closed as soon as its member budget is exhausted.
     private static void addTagMethods(final TypeSpec.Builder type,
                                       final RegistryDefinition registry,
                                       final String accessor,
@@ -255,7 +242,7 @@ public final class FrozenRegistriesGenerator {
         final MethodSpec.Builder assembler = MethodSpec.methodBuilder(assemblerName)
                 .addModifiers(Modifier.PRIVATE, Modifier.STATIC)
                 .returns(tagMapType)
-                .addJavadoc("@return the tags of {@code $L}, keyed by tag identifier\n", registry.identifier());
+                .addJavadoc("@return the tags of `$L`, keyed by tag identifier\n", registry.identifier());
 
         if (tags.isEmpty()) {
             type.addMethod(assembler
@@ -310,9 +297,7 @@ public final class FrozenRegistriesGenerator {
                 .build());
     }
 
-    /**
-     * Renders a tag's members as a single {@code List.of(...)} expression.
-     */
+    /// Renders a tag's members as a single `List.of(...)` expression.
     private static CodeBlock tagMembers(final List<String> members) {
 
         if (members.isEmpty()) {
@@ -333,9 +318,7 @@ public final class FrozenRegistriesGenerator {
         return values.add(")").build();
     }
 
-    /**
-     * Expands a registry into a list indexed by network ID, padding unused IDs.
-     */
+    /// Expands a registry into a list indexed by network ID, padding unused IDs.
     private static List<String> orderedEntries(final RegistryDefinition registry) {
 
         final Map<Integer, String> byProtocolId = new HashMap<>();
@@ -362,10 +345,8 @@ public final class FrozenRegistriesGenerator {
         return ordered;
     }
 
-    /**
-     * Derives one accessor method name per registry, e.g. {@code minecraft:data_component_type}
-     * &rarr; {@code dataComponentType}.
-     */
+    /// Derives one accessor method name per registry, e.g. `minecraft:data_component_type`
+    /// → `dataComponentType`.
     private static Map<String, String> accessorNames(final List<RegistryDefinition> registries) {
 
         final Map<String, String> names = new LinkedHashMap<>();

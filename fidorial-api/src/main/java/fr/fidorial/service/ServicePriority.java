@@ -1,33 +1,21 @@
 package fr.fidorial.service;
 
-/**
- * The rank of a service implementation; when several are registered for the same service, the
- * highest one wins.
- *
- * <p>The server registers its own implementations at {@link #LOWEST}, so any plugin implementation
- * replaces them.</p>
- *
- * @since 0.1.0
- */
+/// The rank of a service implementation; when several are registered for the same service, the
+/// highest one wins.
+///
+/// The server registers its own implementations at [#LOWEST], so any plugin implementation
+/// replaces them.
+///
+/// @since 0.1.0
 public enum ServicePriority {
-    /**
-     * Used by the server for its built-in implementations.
-     */
+    /// Used by the server for its built-in implementations.
     LOWEST,
-    /**
-     * Below the default.
-     */
+    /// Below the default.
     LOW,
-    /**
-     * The default priority.
-     */
+    /// The default priority.
     NORMAL,
-    /**
-     * Above the default.
-     */
+    /// Above the default.
     HIGH,
-    /**
-     * Wins over every other implementation.
-     */
+    /// Wins over every other implementation.
     HIGHEST
 }

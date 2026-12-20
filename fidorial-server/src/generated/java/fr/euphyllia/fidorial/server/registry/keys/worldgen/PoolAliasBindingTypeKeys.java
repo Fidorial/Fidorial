@@ -8,24 +8,16 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:worldgen/pool_alias_binding} registry.
- */
+/// Typed keys for entries in the `minecraft:worldgen/pool_alias_binding` registry.
 @MinecraftData
 public final class PoolAliasBindingTypeKeys {
-    /**
-     * Key for {@code minecraft:direct}.
-     */
+    /// Key for `minecraft:direct`.
     public static final TypedKey<PoolAliasBindingType> DIRECT = create("direct");
 
-    /**
-     * Key for {@code minecraft:random}.
-     */
+    /// Key for `minecraft:random`.
     public static final TypedKey<PoolAliasBindingType> RANDOM = create("random");
 
-    /**
-     * Key for {@code minecraft:random_group}.
-     */
+    /// Key for `minecraft:random_group`.
     public static final TypedKey<PoolAliasBindingType> RANDOM_GROUP = create("random_group");
 
     private static final List<TypedKey<PoolAliasBindingType>> VALUES = List.of(
@@ -42,11 +34,9 @@ public final class PoolAliasBindingTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.POOL_ALIAS_BINDING, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<PoolAliasBindingType>> values() {
         return VALUES.stream();
     }

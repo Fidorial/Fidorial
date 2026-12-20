@@ -17,37 +17,29 @@ import java.security.spec.NamedParameterSpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.time.Duration;
 
-/**
- * The server side of the login key exchange used since 26.4-snapshot-9, replacing the RSA
- * encrypted shared secret.
- *
- * <p>Both ends hold an X25519 key pair. The server announces its public key and a per-connection
- * salt in the {@code hello} (key) packet, the client answers with its own public key and the
- * integrity digest of the session. The shared secret of the X25519 agreement goes through HKDF
- * (SHA-256) to derive one AES key per direction and two HMAC keys: one whose digest replaces the
- * old SHA-1 {@code serverId} sent to Mojang's session server, one that signs the session
- * parameters so that the server can detect tampering.</p>
- *
- * <p>The server is side {@code A} of the exchange, the client side {@code B}.</p>
- *
- * @see SessionKeys
- */
+/// The server side of the login key exchange used since 26.4-snapshot-9, replacing the RSA
+/// encrypted shared secret.
+///
+/// Both ends hold an X25519 key pair. The server announces its public key and a per-connection
+/// salt in the `hello` (key) packet, the client answers with its own public key and the
+/// integrity digest of the session. The shared secret of the X25519 agreement goes through HKDF
+/// (SHA-256) to derive one AES key per direction and two HMAC keys: one whose digest replaces the
+/// old SHA-1 `serverId` sent to Mojang's session server, one that signs the session
+/// parameters so that the server can detect tampering.
+///
+/// The server is side `A` of the exchange, the client side `B`.
+///
+/// @see SessionKeys
 public final class SessionKeyExchange {
 
-    /**
-     * The name the server gives itself in the exchange, sent as the {@code serverId} of the key
-     * packet.
-     */
+    /// The name the server gives itself in the exchange, sent as the `serverId` of the key
+    /// packet.
     public static final String SERVER_NAME = "server";
 
-    /**
-     * The longest {@code serverId} the client accepts.
-     */
+    /// The longest `serverId` the client accepts.
     public static final int MAX_SERVER_NAME_LENGTH = 20;
 
-    /**
-     * The longest encoded public key read from the client.
-     */
+    /// The longest encoded public key read from the client.
     public static final int MAX_ENCODED_KEY_LENGTH = 256 + 128;
 
     private static final String KEY_ALGORITHM = "XDH";
@@ -57,9 +49,7 @@ public final class SessionKeyExchange {
     private static final int STREAM_KEY_BYTES = 16;
     private static final int SIGNATURE_KEY_BYTES = 32;
 
-    /**
-     * The fixed part of the HKDF salt, after the per-connection salt.
-     */
+    /// The fixed part of the HKDF salt, after the per-connection salt.
     private static final byte[] SALT = ByteBuffer.allocate(Long.BYTES * 3)
             .putLong(3195254534265565831L)
             .putLong(8302438179253405948L)
@@ -81,12 +71,10 @@ public final class SessionKeyExchange {
         this.keyPair = keyPair;
     }
 
-    /**
-     * Generates an X25519 key pair.
-     *
-     * @param random the source of randomness
-     * @return the new key pair
-     */
+    /// Generates an X25519 key pair.
+    ///
+    /// @param random the source of randomness
+    /// @return the new key pair
     public static KeyPair createKeyPair(final SecureRandom random) {
         try {
             final KeyPairGenerator generator = KeyPairGenerator.getInstance(KEY_ALGORITHM);
@@ -97,13 +85,11 @@ public final class SessionKeyExchange {
         }
     }
 
-    /**
-     * Reads a public key sent by a client.
-     *
-     * @param encoded the X.509 encoding of the key
-     * @return the key
-     * @throws GeneralSecurityException if the bytes are not an X.509 encoded X25519 public key
-     */
+    /// Reads a public key sent by a client.
+    ///
+    /// @param encoded the X.509 encoding of the key
+    /// @return the key
+    /// @throws GeneralSecurityException if the bytes are not an X.509 encoded X25519 public key
     public static PublicKey decodePublicKey(final byte[] encoded) throws GeneralSecurityException {
         final PublicKey key = KeyFactory.getInstance(KEY_ALGORITHM).generatePublic(new X509EncodedKeySpec(encoded));
         if (!(key instanceof final XECPublicKey xec)
@@ -114,30 +100,22 @@ public final class SessionKeyExchange {
         return key;
     }
 
-    /**
-     * @return the salt announced to the client, mixed into the derivation of the session keys
-     */
+    /// @return the salt announced to the client, mixed into the derivation of the session keys
     public long salt() {
         return salt;
     }
 
-    /**
-     * @return whether the client is asked to authenticate with Mojang's session server
-     */
+    /// @return whether the client is asked to authenticate with Mojang's session server
     public boolean authenticationRequested() {
         return authenticationRequested;
     }
 
-    /**
-     * @return the name the server gives itself, sent as the {@code serverId} of the key packet
-     */
+    /// @return the name the server gives itself, sent as the `serverId` of the key packet
     public String serverName() {
         return serverName;
     }
 
-    /**
-     * @return the X.509 encoding of the server's public key, as sent in the key packet
-     */
+    /// @return the X.509 encoding of the server's public key, as sent in the key packet
     public byte[] encodedPublicKey() {
         final byte[] encoded = keyPair.getPublic().getEncoded();
         if (encoded == null) {
@@ -146,14 +124,12 @@ public final class SessionKeyExchange {
         return encoded;
     }
 
-    /**
-     * Agrees on the keys of the session with a client.
-     *
-     * @param clientKey  the client's X25519 public key
-     * @param clientName the name the client logged in with
-     * @return the keys of the session
-     * @throws GeneralSecurityException if the agreement or the derivation fails
-     */
+    /// Agrees on the keys of the session with a client.
+    ///
+    /// @param clientKey  the client's X25519 public key
+    /// @param clientName the name the client logged in with
+    /// @return the keys of the session
+    /// @throws GeneralSecurityException if the agreement or the derivation fails
     public SessionKeys createSessionKeys(final PublicKey clientKey, final String clientName)
             throws GeneralSecurityException {
         final SessionKeys.Peer server = new SessionKeys.Peer(keyPair.getPublic(), serverName);
@@ -190,10 +166,8 @@ public final class SessionKeyExchange {
         return value.getBytes(StandardCharsets.UTF_8);
     }
 
-    /**
-     * Hands out the server side of each exchange. The key pair is shared between connections and
-     * renewed once it is older than the rotation period, the salt is new for every connection.
-     */
+    /// Hands out the server side of each exchange. The key pair is shared between connections and
+    /// renewed once it is older than the rotation period, the salt is new for every connection.
     public static final class ServerSideFactory {
 
         private final SecureRandom random = new SecureRandom();
@@ -201,10 +175,8 @@ public final class SessionKeyExchange {
         private KeyPair keyPair;
         private long keyPairCreatedAt;
 
-        /**
-         * @param rotationPeriod the minimum age of a key pair before it is replaced;
-         *                       {@link Duration#ZERO} for a new key pair on every connection
-         */
+        /// @param rotationPeriod the minimum age of a key pair before it is replaced;
+        ///                       [Duration#ZERO] for a new key pair on every connection
         public ServerSideFactory(final Duration rotationPeriod) {
             if (rotationPeriod.isNegative()) {
                 throw new IllegalArgumentException("The key rotation period cannot be negative: " + rotationPeriod);
@@ -218,15 +190,13 @@ public final class SessionKeyExchange {
             this.keyPairCreatedAt = System.currentTimeMillis();
         }
 
-        /**
-         * Starts the exchange of one connection.
-         *
-         * @param serverName              the name the server gives itself, at most
-         *                                {@value #MAX_SERVER_NAME_LENGTH} characters
-         * @param protocolVersion         the protocol version of the connection
-         * @param authenticationRequested whether the client must authenticate with Mojang
-         * @return the server side of the exchange
-         */
+        /// Starts the exchange of one connection.
+        ///
+        /// @param serverName              the name the server gives itself, at most
+        ///                                {@value #MAX_SERVER_NAME_LENGTH} characters
+        /// @param protocolVersion         the protocol version of the connection
+        /// @param authenticationRequested whether the client must authenticate with Mojang
+        /// @return the server side of the exchange
         public synchronized SessionKeyExchange create(final String serverName, final int protocolVersion,
                                                       final boolean authenticationRequested) {
             if (serverName.length() > MAX_SERVER_NAME_LENGTH) {

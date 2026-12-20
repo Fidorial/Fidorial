@@ -8,249 +8,151 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:potion} registry.
- */
+/// Typed keys for entries in the `minecraft:potion` registry.
 @MinecraftData
 public final class PotionKeys {
-    /**
-     * Key for {@code minecraft:awkward}.
-     */
+    /// Key for `minecraft:awkward`.
     public static final TypedKey<Potion> AWKWARD = create("awkward");
 
-    /**
-     * Key for {@code minecraft:fire_resistance}.
-     */
+    /// Key for `minecraft:fire_resistance`.
     public static final TypedKey<Potion> FIRE_RESISTANCE = create("fire_resistance");
 
-    /**
-     * Key for {@code minecraft:freezing}.
-     */
+    /// Key for `minecraft:freezing`.
     public static final TypedKey<Potion> FREEZING = create("freezing");
 
-    /**
-     * Key for {@code minecraft:harming}.
-     */
+    /// Key for `minecraft:harming`.
     public static final TypedKey<Potion> HARMING = create("harming");
 
-    /**
-     * Key for {@code minecraft:healing}.
-     */
+    /// Key for `minecraft:healing`.
     public static final TypedKey<Potion> HEALING = create("healing");
 
-    /**
-     * Key for {@code minecraft:infested}.
-     */
+    /// Key for `minecraft:infested`.
     public static final TypedKey<Potion> INFESTED = create("infested");
 
-    /**
-     * Key for {@code minecraft:invisibility}.
-     */
+    /// Key for `minecraft:invisibility`.
     public static final TypedKey<Potion> INVISIBILITY = create("invisibility");
 
-    /**
-     * Key for {@code minecraft:leaping}.
-     */
+    /// Key for `minecraft:leaping`.
     public static final TypedKey<Potion> LEAPING = create("leaping");
 
-    /**
-     * Key for {@code minecraft:long_fire_resistance}.
-     */
+    /// Key for `minecraft:long_fire_resistance`.
     public static final TypedKey<Potion> LONG_FIRE_RESISTANCE = create("long_fire_resistance");
 
-    /**
-     * Key for {@code minecraft:long_freezing}.
-     */
+    /// Key for `minecraft:long_freezing`.
     public static final TypedKey<Potion> LONG_FREEZING = create("long_freezing");
 
-    /**
-     * Key for {@code minecraft:long_invisibility}.
-     */
+    /// Key for `minecraft:long_invisibility`.
     public static final TypedKey<Potion> LONG_INVISIBILITY = create("long_invisibility");
 
-    /**
-     * Key for {@code minecraft:long_leaping}.
-     */
+    /// Key for `minecraft:long_leaping`.
     public static final TypedKey<Potion> LONG_LEAPING = create("long_leaping");
 
-    /**
-     * Key for {@code minecraft:long_night_vision}.
-     */
+    /// Key for `minecraft:long_night_vision`.
     public static final TypedKey<Potion> LONG_NIGHT_VISION = create("long_night_vision");
 
-    /**
-     * Key for {@code minecraft:long_poison}.
-     */
+    /// Key for `minecraft:long_poison`.
     public static final TypedKey<Potion> LONG_POISON = create("long_poison");
 
-    /**
-     * Key for {@code minecraft:long_regeneration}.
-     */
+    /// Key for `minecraft:long_regeneration`.
     public static final TypedKey<Potion> LONG_REGENERATION = create("long_regeneration");
 
-    /**
-     * Key for {@code minecraft:long_slow_falling}.
-     */
+    /// Key for `minecraft:long_slow_falling`.
     public static final TypedKey<Potion> LONG_SLOW_FALLING = create("long_slow_falling");
 
-    /**
-     * Key for {@code minecraft:long_slowness}.
-     */
+    /// Key for `minecraft:long_slowness`.
     public static final TypedKey<Potion> LONG_SLOWNESS = create("long_slowness");
 
-    /**
-     * Key for {@code minecraft:long_strength}.
-     */
+    /// Key for `minecraft:long_strength`.
     public static final TypedKey<Potion> LONG_STRENGTH = create("long_strength");
 
-    /**
-     * Key for {@code minecraft:long_swiftness}.
-     */
+    /// Key for `minecraft:long_swiftness`.
     public static final TypedKey<Potion> LONG_SWIFTNESS = create("long_swiftness");
 
-    /**
-     * Key for {@code minecraft:long_turtle_master}.
-     */
+    /// Key for `minecraft:long_turtle_master`.
     public static final TypedKey<Potion> LONG_TURTLE_MASTER = create("long_turtle_master");
 
-    /**
-     * Key for {@code minecraft:long_water_breathing}.
-     */
+    /// Key for `minecraft:long_water_breathing`.
     public static final TypedKey<Potion> LONG_WATER_BREATHING = create("long_water_breathing");
 
-    /**
-     * Key for {@code minecraft:long_weakness}.
-     */
+    /// Key for `minecraft:long_weakness`.
     public static final TypedKey<Potion> LONG_WEAKNESS = create("long_weakness");
 
-    /**
-     * Key for {@code minecraft:luck}.
-     */
+    /// Key for `minecraft:luck`.
     public static final TypedKey<Potion> LUCK = create("luck");
 
-    /**
-     * Key for {@code minecraft:mundane}.
-     */
+    /// Key for `minecraft:mundane`.
     public static final TypedKey<Potion> MUNDANE = create("mundane");
 
-    /**
-     * Key for {@code minecraft:night_vision}.
-     */
+    /// Key for `minecraft:night_vision`.
     public static final TypedKey<Potion> NIGHT_VISION = create("night_vision");
 
-    /**
-     * Key for {@code minecraft:oozing}.
-     */
+    /// Key for `minecraft:oozing`.
     public static final TypedKey<Potion> OOZING = create("oozing");
 
-    /**
-     * Key for {@code minecraft:poison}.
-     */
+    /// Key for `minecraft:poison`.
     public static final TypedKey<Potion> POISON = create("poison");
 
-    /**
-     * Key for {@code minecraft:regeneration}.
-     */
+    /// Key for `minecraft:regeneration`.
     public static final TypedKey<Potion> REGENERATION = create("regeneration");
 
-    /**
-     * Key for {@code minecraft:slow_falling}.
-     */
+    /// Key for `minecraft:slow_falling`.
     public static final TypedKey<Potion> SLOW_FALLING = create("slow_falling");
 
-    /**
-     * Key for {@code minecraft:slowness}.
-     */
+    /// Key for `minecraft:slowness`.
     public static final TypedKey<Potion> SLOWNESS = create("slowness");
 
-    /**
-     * Key for {@code minecraft:strength}.
-     */
+    /// Key for `minecraft:strength`.
     public static final TypedKey<Potion> STRENGTH = create("strength");
 
-    /**
-     * Key for {@code minecraft:strong_harming}.
-     */
+    /// Key for `minecraft:strong_harming`.
     public static final TypedKey<Potion> STRONG_HARMING = create("strong_harming");
 
-    /**
-     * Key for {@code minecraft:strong_healing}.
-     */
+    /// Key for `minecraft:strong_healing`.
     public static final TypedKey<Potion> STRONG_HEALING = create("strong_healing");
 
-    /**
-     * Key for {@code minecraft:strong_leaping}.
-     */
+    /// Key for `minecraft:strong_leaping`.
     public static final TypedKey<Potion> STRONG_LEAPING = create("strong_leaping");
 
-    /**
-     * Key for {@code minecraft:strong_poison}.
-     */
+    /// Key for `minecraft:strong_poison`.
     public static final TypedKey<Potion> STRONG_POISON = create("strong_poison");
 
-    /**
-     * Key for {@code minecraft:strong_regeneration}.
-     */
+    /// Key for `minecraft:strong_regeneration`.
     public static final TypedKey<Potion> STRONG_REGENERATION = create("strong_regeneration");
 
-    /**
-     * Key for {@code minecraft:strong_slowness}.
-     */
+    /// Key for `minecraft:strong_slowness`.
     public static final TypedKey<Potion> STRONG_SLOWNESS = create("strong_slowness");
 
-    /**
-     * Key for {@code minecraft:strong_strength}.
-     */
+    /// Key for `minecraft:strong_strength`.
     public static final TypedKey<Potion> STRONG_STRENGTH = create("strong_strength");
 
-    /**
-     * Key for {@code minecraft:strong_swiftness}.
-     */
+    /// Key for `minecraft:strong_swiftness`.
     public static final TypedKey<Potion> STRONG_SWIFTNESS = create("strong_swiftness");
 
-    /**
-     * Key for {@code minecraft:strong_turtle_master}.
-     */
+    /// Key for `minecraft:strong_turtle_master`.
     public static final TypedKey<Potion> STRONG_TURTLE_MASTER = create("strong_turtle_master");
 
-    /**
-     * Key for {@code minecraft:swiftness}.
-     */
+    /// Key for `minecraft:swiftness`.
     public static final TypedKey<Potion> SWIFTNESS = create("swiftness");
 
-    /**
-     * Key for {@code minecraft:thick}.
-     */
+    /// Key for `minecraft:thick`.
     public static final TypedKey<Potion> THICK = create("thick");
 
-    /**
-     * Key for {@code minecraft:turtle_master}.
-     */
+    /// Key for `minecraft:turtle_master`.
     public static final TypedKey<Potion> TURTLE_MASTER = create("turtle_master");
 
-    /**
-     * Key for {@code minecraft:water}.
-     */
+    /// Key for `minecraft:water`.
     public static final TypedKey<Potion> WATER = create("water");
 
-    /**
-     * Key for {@code minecraft:water_breathing}.
-     */
+    /// Key for `minecraft:water_breathing`.
     public static final TypedKey<Potion> WATER_BREATHING = create("water_breathing");
 
-    /**
-     * Key for {@code minecraft:weakness}.
-     */
+    /// Key for `minecraft:weakness`.
     public static final TypedKey<Potion> WEAKNESS = create("weakness");
 
-    /**
-     * Key for {@code minecraft:weaving}.
-     */
+    /// Key for `minecraft:weaving`.
     public static final TypedKey<Potion> WEAVING = create("weaving");
 
-    /**
-     * Key for {@code minecraft:wind_charged}.
-     */
+    /// Key for `minecraft:wind_charged`.
     public static final TypedKey<Potion> WIND_CHARGED = create("wind_charged");
 
     private static final List<TypedKey<Potion>> VALUES = List.of(
@@ -312,11 +214,9 @@ public final class PotionKeys {
         return TypedKey.withRegistry(RegistryKey.POTION, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<Potion>> values() {
         return VALUES.stream();
     }

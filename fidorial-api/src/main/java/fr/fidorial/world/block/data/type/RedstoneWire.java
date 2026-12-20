@@ -8,12 +8,10 @@ import fr.fidorial.world.block.data.AnaloguePowerable;
 
 import java.util.Locale;
 
-/**
- * The block state of redstone dust: how it connects on each of its four sides, and the power it
- * carries.
- *
- * @since 0.1.0
- */
+/// The block state of redstone dust: how it connects on each of its four sides, and the power it
+/// carries.
+///
+/// @since 0.1.0
 @BlockTrait(values = {
         @BlockTrait.Values(property = Names.NORTH, allowed = {"up", "side", "none"}, exactly = true),
         @BlockTrait.Values(property = Names.EAST, allowed = {"up", "side", "none"}, exactly = true),
@@ -27,25 +25,21 @@ public interface RedstoneWire extends AnaloguePowerable {
         return (RedstoneWire) AnaloguePowerable.super.withPower(power);
     }
 
-    /**
-     * {@return how the dust connects on one side}
-     *
-     * @param side a horizontal side
-     * @throws IllegalArgumentException if {@code side} is {@link BlockFace#UP} or {@link BlockFace#DOWN}
-     * @since 0.1.0
-     */
+    /// {@return how the dust connects on one side}
+    ///
+    /// @param side a horizontal side
+    /// @throws IllegalArgumentException if `side` is [BlockFace#UP] or [BlockFace#DOWN]
+    /// @since 0.1.0
     default Connection getConnection(final BlockFace side) {
         return get(type().choice(sideName(side), Connection.class));
     }
 
-    /**
-     * {@return the same dust connecting another way on one side}
-     *
-     * @param side       a horizontal side
-     * @param connection how to connect
-     * @throws IllegalArgumentException if {@code side} is {@link BlockFace#UP} or {@link BlockFace#DOWN}
-     * @since 0.1.0
-     */
+    /// {@return the same dust connecting another way on one side}
+    ///
+    /// @param side       a horizontal side
+    /// @param connection how to connect
+    /// @throws IllegalArgumentException if `side` is [BlockFace#UP] or [BlockFace#DOWN]
+    /// @since 0.1.0
     default RedstoneWire withConnection(final BlockFace side, final Connection connection) {
         return (RedstoneWire) with(type().choice(sideName(side), Connection.class), connection);
     }
@@ -55,23 +49,15 @@ public interface RedstoneWire extends AnaloguePowerable {
         return side.name().toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * How redstone dust connects on one side.
-     *
-     * @since 0.1.0
-     */
+    /// How redstone dust connects on one side.
+    ///
+    /// @since 0.1.0
     enum Connection {
-        /**
-         * Stored as {@code up}: climbs the side of the block next to it, towards dust on top of it.
-         */
+        /// Stored as `up`: climbs the side of the block next to it, towards dust on top of it.
         UP("up"),
-        /**
-         * Stored as {@code side}: runs along the ground towards that side.
-         */
+        /// Stored as `side`: runs along the ground towards that side.
         SIDE("side"),
-        /**
-         * Stored as {@code none}: not connected on that side.
-         */
+        /// Stored as `none`: not connected on that side.
         NONE("none");
 
         private final String value;
@@ -80,13 +66,11 @@ public interface RedstoneWire extends AnaloguePowerable {
             this.value = value;
         }
 
-        /**
-         * {@return the value of this enum stored as the given string}
-         *
-         * @param value the value as stored in the block state
-         * @throws IllegalArgumentException if the value is unknown
-         * @since 0.1.0
-         */
+        /// {@return the value of this enum stored as the given string}
+        ///
+        /// @param value the value as stored in the block state
+        /// @throws IllegalArgumentException if the value is unknown
+        /// @since 0.1.0
         public static Connection fromValue(final String value) {
             for (final Connection connection : values()) {
                 if (connection.value.equals(value)) {
@@ -96,20 +80,16 @@ public interface RedstoneWire extends AnaloguePowerable {
             throw new IllegalArgumentException("Unknown redstone dust connection: " + value);
         }
 
-        /**
-         * {@return {@code true} for {@link #UP} and {@link #SIDE}}
-         *
-         * @since 0.1.0
-         */
+        /// {@return `true` for [#UP] and [#SIDE]}
+        ///
+        /// @since 0.1.0
         public boolean isConnected() {
             return this != NONE;
         }
 
-        /**
-         * {@return the value as stored in the block state}
-         *
-         * @since 0.1.0
-         */
+        /// {@return the value as stored in the block state}
+        ///
+        /// @since 0.1.0
         public String value() {
             return value;
         }

@@ -18,37 +18,33 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 
-/**
- * Writes how much light every block state emits and how much light it stops, for the light engine.
- *
- * <p>Built from PrismarineJS's {@code minecraft-data} {@code lightProperties.json}, which gives both for
- * every state: a lit furnace, a candle per candle count, a waterlogged stair, a double slab. Data versions
- * without that file only give them for the default state of each block, in {@code blocks.json}
- * ({@code emitLight} and {@code filterLight}): every state of a block then shares them.</p>
- *
- * <p>The output maps each block, under {@code "blocks"}, to its {@code "emission"} and its
- * {@code "opacity"}, from {@code 0} to {@code 15}: one value when every state shares it, otherwise one
- * value per state, in network order.</p>
- *
- * @since 0.1.0
- */
+/// Writes how much light every block state emits and how much light it stops, for the light engine.
+///
+/// Built from PrismarineJS's `minecraft-data` `lightProperties.json`, which gives both for
+/// every state: a lit furnace, a candle per candle count, a waterlogged stair, a double slab. Data versions
+/// without that file only give them for the default state of each block, in `blocks.json`
+/// (`emitLight` and `filterLight`): every state of a block then shares them.
+///
+/// The output maps each block, under `"blocks"`, to its `"emission"` and its
+/// `"opacity"`, from `0` to `15`: one value when every state shares it, otherwise one
+/// value per state, in network order.
+///
+/// @since 0.1.0
 public final class BlockLightDatasetGenerator {
 
     private static final String NAMESPACE = "minecraft:";
     private static final int MAX_LEVEL = 15;
 
-    /**
-     * @param prismarineLight  Prismarine's {@code lightProperties.json}, or {@code null} when the data
-     *                         version has none
-     * @param prismarineBlocks Prismarine's {@code blocks.json}
-     * @param outputFile       the dataset to write, replaced when it exists
-     * @return how many blocks were written
-     * @throws IOException if an input cannot be read, disagrees with the blocks, or the dataset cannot
-     *                     be written
-     */
+    /// @param prismarineLight  Prismarine's `lightProperties.json`, or `null` when the data
+    ///                         version has none
+    /// @param prismarineBlocks Prismarine's `blocks.json`
+    /// @param outputFile       the dataset to write, replaced when it exists
+    /// @return how many blocks were written
+    /// @throws IOException if an input cannot be read, disagrees with the blocks, or the dataset cannot
+    ///                     be written
     public int generate(final @Nullable Path prismarineLight, final Path prismarineBlocks, final Path outputFile) throws IOException {
-        Objects.requireNonNull(prismarineBlocks, "prismarineBlocks");
-        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(prismarineBlocks, "The Prismarine blocks passed to BlockLightDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(outputFile, "The output file passed to BlockLightDatasetGenerator.generate() must not be null");
 
         final Map<String, JsonObject> perState = new HashMap<>();
         if (prismarineLight != null) {
@@ -102,12 +98,10 @@ public final class BlockLightDatasetGenerator {
         return lightByBlock.size();
     }
 
-    /**
-     * {@return the levels of a block as written in the dataset: one number when every state shares it,
-     * otherwise one number per state}
-     *
-     * @param stateCount how many states the levels must cover when they are given per state
-     */
+    /// {@return the levels of a block as written in the dataset: one number when every state shares it,
+    /// otherwise one number per state}
+    ///
+    /// @param stateCount how many states the levels must cover when they are given per state
     private static String levels(final String block, final String field, final @Nullable JsonElement value,
                                  final int stateCount, final Path source) throws IOException {
         if (value == null || value.isJsonNull()) {

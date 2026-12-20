@@ -9,17 +9,15 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Per-item stack size, durability, repair materials and equipment slot.
- *
- * <p>Joined from Mojang's item registry and items reports and PrismarineJS's
- * {@code minecraft-data} items report; do not edit.</p>
- *
- * <p>These are the item's <em>defaults</em>. A stack that patches
- * {@code max_stack_size} or {@code max_damage} overrides them — read
- * {@code ItemStack#maxStackSize()} rather than this class when you have
- * a stack in hand.</p>
- */
+/// Per-item stack size, durability, repair materials and equipment slot.
+///
+/// Joined from Mojang's item registry and items reports and PrismarineJS's
+/// `minecraft-data` items report; do not edit.
+///
+/// These are the item's _defaults_. A stack that patches
+/// `max_stack_size` or `max_damage` overrides them — read
+/// `ItemStack#maxStackSize()` rather than this class when you have
+/// a stack in hand.
 @MinecraftData
 public final class ItemProperties {
     private static final Object2IntOpenHashMap<TypedKey<Item>> STACK_SIZE = new Object2IntOpenHashMap<>(1686);
@@ -39,44 +37,34 @@ public final class ItemProperties {
         throw new UnsupportedOperationException("ItemProperties cannot be instantiated.");
     }
 
-    /**
-     * @param item the item
-     * @return how many of this item fit in one slot; {@code 64} when the item has no recorded data
-     */
+    /// @param item the item
+    /// @return how many of this item fit in one slot; `64` when the item has no recorded data
     public static int maxStackSize(final TypedKey<Item> item) {
         return STACK_SIZE.getInt(item);
     }
 
-    /**
-     * @param item the item
-     * @return total durability, or {@code 0} when the item cannot break; {@code 0} when the item has no recorded data
-     */
+    /// @param item the item
+    /// @return total durability, or `0` when the item cannot break; `0` when the item has no recorded data
     public static int maxDamage(final TypedKey<Item> item) {
         return MAX_DAMAGE.getInt(item);
     }
 
-    /**
-     * @param item the item
-     * @return {@code true} when the item has durability to lose
-     */
+    /// @param item the item
+    /// @return `true` when the item has durability to lose
     public static boolean isDamageable(final TypedKey<Item> item) {
         return MAX_DAMAGE.getInt(item) > 0;
     }
 
-    /**
-     * @param item the item
-     * @return the materials that repair this item on an anvil, empty when it cannot be repaired that way
-     */
+    /// @param item the item
+    /// @return the materials that repair this item on an anvil, empty when it cannot be repaired that way
     public static List<TypedKey<Item>> repairMaterials(final TypedKey<Item> item) {
         return REPAIR_MATERIALS.getOrDefault(item, List.of());
     }
 
-    /**
-     * @param item the item
-     * @return the slot the item is worn in, as Mojang names it ({@code head}, {@code chest},
-     * {@code legs}, {@code feet}, {@code offhand}, {@code body}, {@code saddle}),
-     * {@code null} when it cannot be worn
-     */
+    /// @param item the item
+    /// @return the slot the item is worn in, as Mojang names it (`head`, `chest`,
+    /// `legs`, `feet`, `offhand`, `body`, `saddle`),
+    /// `null` when it cannot be worn
     public static @Nullable String equipmentSlot(final TypedKey<Item> item) {
         return EQUIPMENT_SLOT.get(item);
     }
@@ -1892,10 +1880,8 @@ public final class ItemProperties {
         EQUIPMENT_SLOT.put(ItemKeys.ZOMBIE_HEAD, "head");
     }
 
-    /**
-     * Fills the lookup tables. Called once during server start-up;
-     * calling it again is harmless but pointless.
-     */
+    /// Fills the lookup tables. Called once during server start-up;
+    /// calling it again is harmless but pointless.
     public static void bootstrap() {
         registerItems0();
         registerItems1();

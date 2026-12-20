@@ -1,5 +1,6 @@
 package fr.fidorial.version;
 
+import com.google.common.base.Preconditions;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -34,9 +35,7 @@ record MinecraftVersionImpl(int major, int minor, int patch, Stage stage, int it
 
     static MinecraftVersion parse(final String id) {
         final Matcher matcher = PATTERN.matcher(id);
-        if (!matcher.matches()) {
-            throw new IllegalArgumentException("Not a Minecraft version id: " + id);
-        }
+        Preconditions.checkArgument(matcher.matches(), "Not a Minecraft version id: %s", id);
         return new MinecraftVersionImpl(
                 number(matcher.group("major")),
                 number(matcher.group("minor")),

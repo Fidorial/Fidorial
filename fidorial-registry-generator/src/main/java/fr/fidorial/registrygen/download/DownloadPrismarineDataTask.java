@@ -23,35 +23,27 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 
-/**
- * Downloads PrismarineJS's {@code minecraft-data} {@code data/pc/<version>} directory in full
- * used to enrich generated sources with data Mojang's own reports don't expose.
- *
- * @since 0.1.0
- */
+/// Downloads PrismarineJS's `minecraft-data` `data/pc/<version>` directory in full
+/// used to enrich generated sources with data Mojang's own reports don't expose.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class DownloadPrismarineDataTask extends DefaultTask {
 
     private static final String CONTENTS_URL_TEMPLATE =
             "https://api.github.com/repos/%s/contents/data/pc/%s?ref=%s";
 
-    /**
-     * Repository hosting {@code minecraft-data}, as {@code owner/name}.
-     * Defaults to {@code PrismarineJS/minecraft-data}.
-     */
+    /// Repository hosting `minecraft-data`, as `owner/name`.
+    /// Defaults to `PrismarineJS/minecraft-data`.
     @Input
     public abstract Property<String> getRepository();
 
-    /**
-     * Prismarine {@code minecraft-data} version directory, e.g. {@code "26.1"}. See the
-     * {@code data/pc} directory of the repository for available versions.
-     */
+    /// Prismarine `minecraft-data` version directory, e.g. `"26.1"`. See the
+    /// `data/pc` directory of the repository for available versions.
     @Input
     public abstract Property<String> getPrismarineMinecraftData();
 
-    /**
-     * Git ref (branch or tag) of the {@code minecraft-data} repository to download from.
-     */
+    /// Git ref (branch or tag) of the `minecraft-data` repository to download from.
     @Input
     public abstract Property<String> getRef();
 

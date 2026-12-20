@@ -8,24 +8,16 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:fluid} registry.
- */
+/// Typed keys for entries in the `minecraft:fluid` registry.
 @MinecraftData
 public final class FluidKeys {
-    /**
-     * Key for {@code minecraft:empty}.
-     */
+    /// Key for `minecraft:empty`.
     public static final TypedKey<Fluid> EMPTY = create("empty");
 
-    /**
-     * Key for {@code minecraft:lava}.
-     */
+    /// Key for `minecraft:lava`.
     public static final TypedKey<Fluid> LAVA = create("lava");
 
-    /**
-     * Key for {@code minecraft:water}.
-     */
+    /// Key for `minecraft:water`.
     public static final TypedKey<Fluid> WATER = create("water");
 
     private static final List<TypedKey<Fluid>> VALUES = List.of(
@@ -42,11 +34,9 @@ public final class FluidKeys {
         return TypedKey.withRegistry(RegistryKey.FLUID, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<Fluid>> values() {
         return VALUES.stream();
     }

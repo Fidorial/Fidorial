@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.registry.data;
 
+import com.google.common.base.Preconditions;
 import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.data.Attribute;
@@ -41,16 +42,13 @@ import fr.fidorial.registry.data.VillagerType;
 import fr.fidorial.registry.data.WorldClock;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Values of the registries without a bound API type, each carrying only its key.
- *
- * <p>Generated from {@code SupportedRegistries}; do not edit.</p>
- */
+/// Values of the registries without a bound API type, each carrying only its key.
+///
+/// Generated from `SupportedRegistries`; do not edit.
 @MinecraftData
 public final class RegistryValues {
     private static final Map<Key, Function<Key, ?>> FACTORIES = factories();
@@ -59,12 +57,10 @@ public final class RegistryValues {
         throw new UnsupportedOperationException("RegistryValues cannot be instantiated.");
     }
 
-    /**
-     * {@return the constructor of the values of {@code registry}, or {@code null} when it has a bound API type}
-     *
-     * @param registry the registry
-     * @param <T>      the value type
-     */
+    /// {@return the constructor of the values of `registry`, or `null` when it has a bound API type}
+    ///
+    /// @param registry the registry
+    /// @param <T>      the value type
     @SuppressWarnings("unchecked")
     public static <T> @Nullable Function<Key, T> factory(final RegistryKey<T> registry) {
         return (Function<Key, T>) FACTORIES.get(registry.key());
@@ -112,336 +108,262 @@ public final class RegistryValues {
         return Map.copyOf(factories);
     }
 
-    /**
-     * A {@code minecraft:attribute} entry.
-     */
+    /// A `minecraft:attribute` entry.
     public record AttributeValue(Key key) implements Attribute {
         public AttributeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:attribute value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:banner_pattern} entry.
-     */
+    /// A `minecraft:banner_pattern` entry.
     public record BannerPatternValue(Key key) implements BannerPattern {
         public BannerPatternValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:banner_pattern value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:block_entity_type} entry.
-     */
+    /// A `minecraft:block_entity_type` entry.
     public record BlockEntityTypeValue(Key key) implements BlockEntityType {
         public BlockEntityTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:block_entity_type value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:block_sound_set} entry.
-     */
+    /// A `minecraft:block_sound_set` entry.
     public record BlockSoundSetValue(Key key) implements BlockSoundSet {
         public BlockSoundSetValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:block_sound_set value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:block_transformer} entry.
-     */
+    /// A `minecraft:block_transformer` entry.
     public record BlockTransformerValue(Key key) implements BlockTransformer {
         public BlockTransformerValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:block_transformer value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:worldgen/block_state_provider} entry.
-     */
+    /// A `minecraft:worldgen/block_state_provider` entry.
     public record BlockStateProviderValue(Key key) implements BlockStateProvider {
         public BlockStateProviderValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:worldgen/block_state_provider value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:consume_effect_type} entry.
-     */
+    /// A `minecraft:consume_effect_type` entry.
     public record ConsumeEffectTypeValue(Key key) implements ConsumeEffectType {
         public ConsumeEffectTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:consume_effect_type value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:custom_stat} entry.
-     */
+    /// A `minecraft:custom_stat` entry.
     public record CustomStatValue(Key key) implements CustomStat {
         public CustomStatValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:custom_stat value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:damage_type} entry.
-     */
+    /// A `minecraft:damage_type` entry.
     public record DamageTypeValue(Key key) implements DamageType {
         public DamageTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:damage_type value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:decorated_pot_pattern} entry.
-     */
+    /// A `minecraft:decorated_pot_pattern` entry.
     public record DecoratedPotPatternValue(Key key) implements DecoratedPotPattern {
         public DecoratedPotPatternValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:decorated_pot_pattern value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:debug_subscription} entry.
-     */
+    /// A `minecraft:debug_subscription` entry.
     public record DebugSubscriptionValue(Key key) implements DebugSubscription {
         public DebugSubscriptionValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:debug_subscription value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:dispense_behavior} entry.
-     */
+    /// A `minecraft:dispense_behavior` entry.
     public record DispenseBehaviorValue(Key key) implements DispenseBehavior {
         public DispenseBehaviorValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:dispense_behavior value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:dispense_behavior_type} entry.
-     */
+    /// A `minecraft:dispense_behavior_type` entry.
     public record DispenseBehaviorTypeValue(Key key) implements DispenseBehaviorType {
         public DispenseBehaviorTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:dispense_behavior_type value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:fluid} entry.
-     */
+    /// A `minecraft:fluid` entry.
     public record FluidValue(Key key) implements Fluid {
         public FluidValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:fluid value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:game_event} entry.
-     */
+    /// A `minecraft:game_event` entry.
     public record GameEventValue(Key key) implements GameEvent {
         public GameEventValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:game_event value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:game_rule} entry.
-     */
+    /// A `minecraft:game_rule` entry.
     public record GameRuleValue(Key key) implements GameRule {
         public GameRuleValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:game_rule value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:instrument} entry.
-     */
+    /// A `minecraft:instrument` entry.
     public record InstrumentValue(Key key) implements Instrument {
         public InstrumentValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:instrument value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:item} entry.
-     */
+    /// A `minecraft:item` entry.
     public record ItemValue(Key key) implements Item {
         public ItemValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:item value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:jukebox_song} entry.
-     */
+    /// A `minecraft:jukebox_song` entry.
     public record JukeboxSongValue(Key key) implements JukeboxSong {
         public JukeboxSongValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:jukebox_song value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:map_decoration_type} entry.
-     */
+    /// A `minecraft:map_decoration_type` entry.
     public record MapDecorationTypeValue(Key key) implements MapDecorationType {
         public MapDecorationTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:map_decoration_type value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:menu} entry.
-     */
+    /// A `minecraft:menu` entry.
     public record MenuTypeValue(Key key) implements MenuType {
         public MenuTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:menu value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:mob_effect} entry.
-     */
+    /// A `minecraft:mob_effect` entry.
     public record MobEffectValue(Key key) implements MobEffect {
         public MobEffectValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:mob_effect value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:particle_type} entry.
-     */
+    /// A `minecraft:particle_type` entry.
     public record ParticleTypeValue(Key key) implements ParticleType {
         public ParticleTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:particle_type value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:potion} entry.
-     */
+    /// A `minecraft:potion` entry.
     public record PotionValue(Key key) implements Potion {
         public PotionValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:potion value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:recipe_book_category} entry.
-     */
+    /// A `minecraft:recipe_book_category` entry.
     public record RecipeBookCategoryValue(Key key) implements RecipeBookCategory {
         public RecipeBookCategoryValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:recipe_book_category value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:recipe_display} entry.
-     */
+    /// A `minecraft:recipe_display` entry.
     public record RecipeDisplayValue(Key key) implements RecipeDisplay {
         public RecipeDisplayValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:recipe_display value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:slot_display} entry.
-     */
+    /// A `minecraft:slot_display` entry.
     public record SlotDisplayValue(Key key) implements SlotDisplay {
         public SlotDisplayValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:slot_display value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:stat_type} entry.
-     */
+    /// A `minecraft:stat_type` entry.
     public record StatTypeValue(Key key) implements StatType {
         public StatTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:stat_type value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:sulfur_cube_archetype} entry.
-     */
+    /// A `minecraft:sulfur_cube_archetype` entry.
     public record SulfurCubeArchetypeValue(Key key) implements SulfurCubeArchetype {
         public SulfurCubeArchetypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:sulfur_cube_archetype value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:test_environment} entry.
-     */
+    /// A `minecraft:test_environment` entry.
     public record TestEnvironmentValue(Key key) implements TestEnvironment {
         public TestEnvironmentValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:test_environment value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:test_instance} entry.
-     */
+    /// A `minecraft:test_instance` entry.
     public record TestInstanceValue(Key key) implements TestInstance {
         public TestInstanceValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:test_instance value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:timeline} entry.
-     */
+    /// A `minecraft:timeline` entry.
     public record TimelineValue(Key key) implements Timeline {
         public TimelineValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:timeline value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:trim_material} entry.
-     */
+    /// A `minecraft:trim_material` entry.
     public record TrimMaterialValue(Key key) implements TrimMaterial {
         public TrimMaterialValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:trim_material value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:trim_pattern} entry.
-     */
+    /// A `minecraft:trim_pattern` entry.
     public record TrimPatternValue(Key key) implements TrimPattern {
         public TrimPatternValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:trim_pattern value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:villager_profession} entry.
-     */
+    /// A `minecraft:villager_profession` entry.
     public record VillagerProfessionValue(Key key) implements VillagerProfession {
         public VillagerProfessionValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:villager_profession value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:villager_type} entry.
-     */
+    /// A `minecraft:villager_type` entry.
     public record VillagerTypeValue(Key key) implements VillagerType {
         public VillagerTypeValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:villager_type value must not be null");
         }
     }
 
-    /**
-     * A {@code minecraft:world_clock} entry.
-     */
+    /// A `minecraft:world_clock` entry.
     public record WorldClockValue(Key key) implements WorldClock {
         public WorldClockValue {
-            Objects.requireNonNull(key, "key");
+            Preconditions.checkArgument(key != null, "The key of a minecraft:world_clock value must not be null");
         }
     }
 }

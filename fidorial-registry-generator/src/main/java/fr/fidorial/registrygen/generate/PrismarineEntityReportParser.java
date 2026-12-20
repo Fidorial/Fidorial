@@ -14,25 +14,21 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Parses PrismarineJS's {@code minecraft-data} {@code entities.json} report.
- *
- * @since 0.1.0
- */
+/// Parses PrismarineJS's `minecraft-data` `entities.json` report.
+///
+/// @since 0.1.0
 public final class PrismarineEntityReportParser {
 
     private static final float DEFAULT_WIDTH = 0.6f;
     private static final float DEFAULT_HEIGHT = 1.8f;
     private static final String DEFAULT_TYPE = "other";
 
-    /**
-     * Parses a Prismarine {@code entities.json} file into a name-keyed lookup.
-     *
-     * @param entitiesJson path to Prismarine's {@code entities.json}
-     * @return entity definitions keyed by plain entity name, in report order
-     *
-     * @throws IOException if the file cannot be read or isn't the expected array shape
-     */
+    /// Parses a Prismarine `entities.json` file into a name-keyed lookup.
+    ///
+    /// @param entitiesJson path to Prismarine's `entities.json`
+    /// @return entity definitions keyed by plain entity name, in report order
+    ///
+    /// @throws IOException if the file cannot be read or isn't the expected array shape
     public Map<String, PrismarineEntityDefinition> parse(final Path entitiesJson) throws IOException {
 
         final JsonArray root;

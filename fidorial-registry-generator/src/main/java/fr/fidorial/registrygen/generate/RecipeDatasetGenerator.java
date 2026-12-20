@@ -17,34 +17,30 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
-/**
- * Bundles the vanilla recipe files dumped by Mojang's data generator into one dataset the server
- * reads at startup.
- *
- * <p>The output is a single JSON object, recipe identifier &rarr; the recipe exactly as Mojang
- * wrote it, one recipe per line and sorted by identifier so that a version bump shows up as a
- * readable diff. Every recipe type is kept, crafting or not: the server picks the ones it knows
- * how to run.</p>
- *
- * @since 0.1.0
- */
+/// Bundles the vanilla recipe files dumped by Mojang's data generator into one dataset the server
+/// reads at startup.
+///
+/// The output is a single JSON object, recipe identifier → the recipe exactly as Mojang
+/// wrote it, one recipe per line and sorted by identifier so that a version bump shows up as a
+/// readable diff. Every recipe type is kept, crafting or not: the server picks the ones it knows
+/// how to run.
+///
+/// @since 0.1.0
 public final class RecipeDatasetGenerator {
 
     private static final String RECIPE_DIRECTORY = "recipe";
     private static final String JSON_EXTENSION = ".json";
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
-    /**
-     * Reads every {@code <namespace>/recipe/**.json} of the vanilla data and writes the dataset.
-     *
-     * @param vanillaDataDirectory the {@code data} directory produced by the {@code --server} flag
-     * @param outputFile           the dataset to write, replaced when it exists
-     * @return how many recipes were written
-     * @throws IOException if a recipe cannot be read or the dataset cannot be written
-     */
+    /// Reads every `<namespace>/recipe/**.json` of the vanilla data and writes the dataset.
+    ///
+    /// @param vanillaDataDirectory the `data` directory produced by the `--server` flag
+    /// @param outputFile           the dataset to write, replaced when it exists
+    /// @return how many recipes were written
+    /// @throws IOException if a recipe cannot be read or the dataset cannot be written
     public int generate(final Path vanillaDataDirectory, final Path outputFile) throws IOException {
-        Objects.requireNonNull(vanillaDataDirectory, "vanillaDataDirectory");
-        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(vanillaDataDirectory, "The vanilla data directory passed to RecipeDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(outputFile, "The output file passed to RecipeDatasetGenerator.generate() must not be null");
 
         final Map<String, JsonObject> recipes = read(vanillaDataDirectory);
 
@@ -67,11 +63,9 @@ public final class RecipeDatasetGenerator {
         return recipes.size();
     }
 
-    /**
-     * @param vanillaDataDirectory the {@code data} directory produced by the {@code --server} flag
-     * @return every recipe, keyed by namespaced identifier and sorted
-     * @throws IOException if a recipe cannot be read
-     */
+    /// @param vanillaDataDirectory the `data` directory produced by the `--server` flag
+    /// @return every recipe, keyed by namespaced identifier and sorted
+    /// @throws IOException if a recipe cannot be read
     public Map<String, JsonObject> read(final Path vanillaDataDirectory) throws IOException {
         final Map<String, JsonObject> recipes = new TreeMap<>();
         if (!Files.isDirectory(vanillaDataDirectory)) {

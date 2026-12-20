@@ -5,14 +5,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A parsed entry from Mojang's {@code reports/blocks.json}.
- *
- * @param identifier namespaced block identifier, e.g. {@code minecraft:zombie_head}
- * @param properties block properties, in report order
- * @param states     every state permutation for the block
- * @since 0.1.0
- */
+/// A parsed entry from Mojang's `reports/blocks.json`.
+///
+/// @param identifier namespaced block identifier, e.g. `minecraft:zombie_head`
+/// @param properties block properties, in report order
+/// @param states     every state permutation for the block
+/// @since 0.1.0
 public record BlockReportDefinition(String identifier,
                                     List<BlockPropertyDefinition> properties,
                                     List<BlockStateEntry> states) {
@@ -90,11 +88,9 @@ public record BlockReportDefinition(String identifier,
         return result;
     }
 
-    /**
-     * Returns the ordinal of the state, marked as default.
-     *
-     * @return the default ordinal, or {@code 0} if none was marked
-     */
+    /// Returns the ordinal of the state, marked as default.
+    ///
+    /// @return the default ordinal, or `0` if none was marked
     public int defaultOrdinal() {
 
         for (final BlockStateEntry state : states) {

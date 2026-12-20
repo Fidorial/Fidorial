@@ -1,34 +1,20 @@
 package fr.fidorial.world;
 
-/**
- * One of the six sides of a block, in protocol order.
- *
- * @since 0.1.0
- */
+/// One of the six sides of a block, in protocol order.
+///
+/// @since 0.1.0
 public enum BlockFace {
-    /**
-     * Towards negative Y.
-     */
+    /// Towards negative Y.
     DOWN(0, -1, 0),
-    /**
-     * Towards positive Y.
-     */
+    /// Towards positive Y.
     UP(0, 1, 0),
-    /**
-     * Towards negative Z.
-     */
+    /// Towards negative Z.
     NORTH(0, 0, -1),
-    /**
-     * Towards positive Z.
-     */
+    /// Towards positive Z.
     SOUTH(0, 0, 1),
-    /**
-     * Towards negative X.
-     */
+    /// Towards negative X.
     WEST(-1, 0, 0),
-    /**
-     * Towards positive X.
-     */
+    /// Towards positive X.
     EAST(1, 0, 0);
 
     private static final BlockFace[] BY_ID = values();
@@ -43,21 +29,17 @@ public enum BlockFace {
         this.dz = dz;
     }
 
-    /**
-     * {@return the face with the given protocol identifier, or {@link #UP} when it is out of range}
-     *
-     * @param id the protocol identifier, {@code 0} to {@code 5}
-     * @since 0.1.0
-     */
+    /// {@return the face with the given protocol identifier, or [#UP] when it is out of range}
+    ///
+    /// @param id the protocol identifier, `0` to `5`
+    /// @since 0.1.0
     public static BlockFace byId(final int id) {
         return (id >= 0 && id < BY_ID.length) ? BY_ID[id] : UP;
     }
 
-    /**
-     * {@return the face pointing the other way}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the face pointing the other way}
+    ///
+    /// @since 0.1.0
     public BlockFace opposite() {
         return switch (this) {
             case DOWN -> UP;
@@ -69,29 +51,23 @@ public enum BlockFace {
         };
     }
 
-    /**
-     * {@return the step this face makes on the X axis, {@code -1}, {@code 0} or {@code 1}}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the step this face makes on the X axis, `-1`, `0` or `1`}
+    ///
+    /// @since 0.1.0
     public int dx() {
         return dx;
     }
 
-    /**
-     * {@return the step this face makes on the Y axis, {@code -1}, {@code 0} or {@code 1}}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the step this face makes on the Y axis, `-1`, `0` or `1`}
+    ///
+    /// @since 0.1.0
     public int dy() {
         return dy;
     }
 
-    /**
-     * {@return the step this face makes on the Z axis, {@code -1}, {@code 0} or {@code 1}}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the step this face makes on the Z axis, `-1`, `0` or `1`}
+    ///
+    /// @since 0.1.0
     public int dz() {
         return dz;
     }

@@ -4,29 +4,23 @@ import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.math.Location;
 
-/**
- * Builds a mock player for use by {@link ScenarioTestHelper}.
- *
- * @since 0.1.0
- */
+/// Builds a mock player for use by [ScenarioTestHelper].
+///
+/// @since 0.1.0
 public interface ScenarioTestPlayerFactory {
 
-    /**
-     * Spawns a mock player.
-     *
-     * @param name     the player name
-     * @param location where to spawn
-     * @param gameMode the game mode of the player
-     * @return the mock player
-     * @since 0.1.0
-     */
+    /// Spawns a mock player.
+    ///
+    /// @param name     the player name
+    /// @param location where to spawn
+    /// @param gameMode the game mode of the player
+    /// @return the mock player
+    /// @since 0.1.0
     Player spawn(String name, Location location, GameMode gameMode);
 
-    /**
-     * Removes a mock player spawned by this factory.
-     *
-     * @param player the player to remove
-     * @since 0.1.0
-     */
+    /// Removes a mock player spawned by this factory.
+    ///
+    /// @param player the player to remove
+    /// @since 0.1.0
     void despawn(Player player);
 }

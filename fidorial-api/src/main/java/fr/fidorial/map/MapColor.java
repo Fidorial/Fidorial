@@ -4,16 +4,14 @@ import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.util.RGBLike;
 import org.jetbrains.annotations.Range;
 
-/**
- * The base colors of a map, as the client knows them.
- *
- * <p>Every block has one of these colors (see {@link MapManager#colorOf}); a map pixel is a base
- * color drawn in one of four {@linkplain MapShade shades}, see {@link MapPalette}. The constants are
- * declared in network order: {@link #ordinal()} is the id the client expects. {@link #NONE} is
- * transparent.</p>
- *
- * @since 0.1.0
- */
+/// The base colors of a map, as the client knows them.
+///
+/// Every block has one of these colors (see [MapManager#colorOf]); a map pixel is a base
+/// color drawn in one of four [shades][MapShade], see [MapPalette]. The constants are
+/// declared in network order: [#ordinal()] is the id the client expects. [#NONE] is
+/// transparent.
+///
+/// @since 0.1.0
 @MinecraftData
 public enum MapColor implements RGBLike {
 
@@ -86,22 +84,18 @@ public enum MapColor implements RGBLike {
         this.rgb = rgb;
     }
 
-    /**
-     * {@return the id the client knows this color by}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the id the client knows this color by}
+    ///
+    /// @since 0.1.0
     public int id() {
         return ordinal();
     }
 
-    /**
-     * {@return the color at full brightness, as {@code 0xRRGGBB}}
-     * <p>
-     * Meaningless for {@link #NONE}, as are its components, since it is drawn transparent.
-     *
-     * @since 0.1.0
-     */
+    /// {@return the color at full brightness, as `0xRRGGBB`}
+    ///
+    /// Meaningless for [#NONE], as are its components, since it is drawn transparent.
+    ///
+    /// @since 0.1.0
     @Range(from = 0L, to = 0xFFFFFFL)
     public int rgb() {
         return rgb;

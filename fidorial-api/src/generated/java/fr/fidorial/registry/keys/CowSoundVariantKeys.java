@@ -8,19 +8,13 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:cow_sound_variant} registry.
- */
+/// Typed keys for entries in the `minecraft:cow_sound_variant` registry.
 @MinecraftData
 public final class CowSoundVariantKeys {
-    /**
-     * Key for {@code minecraft:classic}.
-     */
+    /// Key for `minecraft:classic`.
     public static final TypedKey<CowSoundVariantDefinition> CLASSIC = create("classic");
 
-    /**
-     * Key for {@code minecraft:moody}.
-     */
+    /// Key for `minecraft:moody`.
     public static final TypedKey<CowSoundVariantDefinition> MOODY = create("moody");
 
     private static final List<TypedKey<CowSoundVariantDefinition>> VALUES = List.of(
@@ -36,11 +30,9 @@ public final class CowSoundVariantKeys {
         return TypedKey.withRegistry(RegistryKey.COW_SOUND_VARIANT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<CowSoundVariantDefinition>> values() {
         return VALUES.stream();
     }

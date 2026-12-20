@@ -2,20 +2,16 @@ package fr.fidorial.registrygen.model;
 
 import java.util.Map;
 
-/**
- * Maps an entity type onto its spawn category.
- *
- * @since 0.1.0
- */
+/// Maps an entity type onto its spawn category.
+///
+/// @since 0.1.0
 public final class EntityCategories {
 
-    /** Category name used when nothing better can be derived. */
+    /// Category name used when nothing better can be derived.
     public static final String DEFAULT = "MISC";
 
-    /**
-     * Prismarine's {@code type} field, mapped to the category names of
-     * {@code fr.fidorial.entity.EntityType.Category}.
-     */
+    /// Prismarine's `type` field, mapped to the category names of
+    /// `fr.fidorial.entity.EntityType.Category`.
     private static final Map<String, String> BY_PRISMARINE_TYPE = Map.of(
             "animal", "CREATURE",
             "passive", "CREATURE",
@@ -28,10 +24,8 @@ public final class EntityCategories {
             "mob", "MISC",
             "other", "MISC");
 
-    /**
-     * Entity types whose vanilla {@code MobCategory} disagrees with Prismarine's
-     * {@code type}, keyed by unnamespaced identifier.
-     */
+    /// Entity types whose vanilla `MobCategory` disagrees with Prismarine's
+    /// `type`, keyed by unnamespaced identifier.
     private static final Map<String, String> OVERRIDES = Map.ofEntries(
             Map.entry("allay", "CREATURE"),
             Map.entry("axolotl", "WATER_CREATURE"),
@@ -54,14 +48,12 @@ public final class EntityCategories {
         throw new UnsupportedOperationException();
     }
 
-    /**
-     * Resolves the category name for an entity type.
-     *
-     * @param name           unnamespaced entity identifier, e.g. {@code "zombie"}
-     * @param prismarineType Prismarine's {@code type} field, or {@code null} when the
-     *                       entity is absent from Prismarine's report
-     * @return the category constant name, never {@code null}
-     */
+    /// Resolves the category name for an entity type.
+    ///
+    /// @param name           unnamespaced entity identifier, e.g. `"zombie"`
+    /// @param prismarineType Prismarine's `type` field, or `null` when the
+    ///                       entity is absent from Prismarine's report
+    /// @return the category constant name, never `null`
     public static String categoryOf(final String name, final String prismarineType) {
 
         final String override = OVERRIDES.get(name);
@@ -77,14 +69,12 @@ public final class EntityCategories {
         return BY_PRISMARINE_TYPE.getOrDefault(prismarineType, DEFAULT);
     }
 
-    /**
-     * Whether the category was derived rather than stated, i.e. worth a line in the
-     * build log so that a newly added mob does not quietly spawn in the wrong bucket.
-     *
-     * @param name           unnamespaced entity identifier
-     * @param prismarineType Prismarine's {@code type} field, or {@code null}
-     * @return {@code true} when the result rests on a guess
-     */
+    /// Whether the category was derived rather than stated, i.e. worth a line in the
+    /// build log so that a newly added mob does not quietly spawn in the wrong bucket.
+    ///
+    /// @param name           unnamespaced entity identifier
+    /// @param prismarineType Prismarine's `type` field, or `null`
+    /// @return `true` when the result rests on a guess
     public static boolean isDerived(final String name, final String prismarineType) {
 
         if (OVERRIDES.containsKey(name)) {

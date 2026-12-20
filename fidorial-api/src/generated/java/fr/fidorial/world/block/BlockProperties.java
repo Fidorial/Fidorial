@@ -31,11 +31,9 @@ import fr.fidorial.world.block.property.TrialSpawnerPhase;
 import fr.fidorial.world.block.property.VaultPhase;
 import fr.fidorial.world.block.property.WallHeight;
 
-/**
- * The properties of the vanilla blocks.
- *
- * @since 0.1.0
- */
+/// The properties of the vanilla blocks.
+///
+/// @since 0.1.0
 @MinecraftData
 public final class BlockProperties {
     public static final BlockProperty.Range AGE_0_1 = new BlockProperty.Range(Names.AGE, 0, 1);
@@ -285,11 +283,9 @@ public final class BlockProperties {
     private BlockProperties() {
     }
 
-    /**
-     * The names of the vanilla block properties, each shared by every property of that name.
-     *
-     * @since 0.1.0
-     */
+    /// The names of the vanilla block properties, each shared by every property of that name.
+    ///
+    /// @since 0.1.0
     public static final class Names {
         public static final String AGE = "age";
 

@@ -23,13 +23,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Generates {@code ItemProperties} — per-item stack size, durability, repair materials and
- * equipment slot — by joining Mojang's item registry against PrismarineJS's items report and
- * Mojang's items report.
- *
- * @since 0.1.0
- */
+/// Generates `ItemProperties` — per-item stack size, durability, repair materials and
+/// equipment slot — by joining Mojang's item registry against PrismarineJS's items report and
+/// Mojang's items report.
+///
+/// @since 0.1.0
 public final class ItemPropertiesGenerator {
 
     private static final String CLASS_NAME = "ItemProperties";
@@ -37,11 +35,9 @@ public final class ItemPropertiesGenerator {
     private static final int DEFAULT_STACK_SIZE = 64;
     private static final int DEFAULT_MAX_DAMAGE = 0;
 
-    /**
-     * Registrations per generated method. The JVM caps a method body at 64 KB, and a
-     * single {@code register(...)} line is roughly 80 bytes of bytecode, so 200 leaves
-     * a wide margin even if the line grows.
-     */
+    /// Registrations per generated method. The JVM caps a method body at 64 KB, and a
+    /// single `register(...)` line is roughly 80 bytes of bytecode, so 200 leaves
+    /// a wide margin even if the line grows.
     private static final int ITEMS_PER_METHOD = 200;
 
     private static final ClassName LIST = ClassName.get(List.class);
@@ -53,19 +49,17 @@ public final class ItemPropertiesGenerator {
     private static final ParameterizedTypeName ITEM_KEY = ParameterizedTypeName.get(
             ClassName.get("fr.fidorial.registry", "TypedKey"), ClassName.get("fr.fidorial.registry.data", "Item"));
 
-    /**
-     * Generates the {@code ItemProperties} class.
-     *
-     * @param items               Mojang's item registry entries, which decide what exists
-     * @param prismarineItems     Prismarine metadata keyed by plain item name
-     * @param equipmentSlots      the slot each equippable item is worn in, keyed by plain item
-     *                            name; empty when Mojang's items report is not available
-     * @param registryDataPackage package the class is written into
-     * @param itemKeysPackage     package holding the generated {@code ItemKeys} class
-     * @param outputDirectory     generated Java source root
-     *
-     * @throws IOException if the generated file cannot be written
-     */
+    /// Generates the `ItemProperties` class.
+    ///
+    /// @param items               Mojang's item registry entries, which decide what exists
+    /// @param prismarineItems     Prismarine metadata keyed by plain item name
+    /// @param equipmentSlots      the slot each equippable item is worn in, keyed by plain item
+    ///                            name; empty when Mojang's items report is not available
+    /// @param registryDataPackage package the class is written into
+    /// @param itemKeysPackage     package holding the generated `ItemKeys` class
+    /// @param outputDirectory     generated Java source root
+    ///
+    /// @throws IOException if the generated file cannot be written
     public void generate(final List<RegistryEntryDefinition> items,
                          final Map<String, PrismarineItemDefinition> prismarineItems,
                          final Map<String, String> equipmentSlots,
@@ -73,12 +67,12 @@ public final class ItemPropertiesGenerator {
                          final String itemKeysPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(items, "items");
-        Objects.requireNonNull(prismarineItems, "prismarineItems");
-        Objects.requireNonNull(equipmentSlots, "equipmentSlots");
-        Objects.requireNonNull(registryDataPackage, "registryDataPackage");
-        Objects.requireNonNull(itemKeysPackage, "itemKeysPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(items, "The items passed to ItemPropertiesGenerator.generate() must not be null");
+        Objects.requireNonNull(prismarineItems, "The Prismarine items passed to ItemPropertiesGenerator.generate() must not be null");
+        Objects.requireNonNull(equipmentSlots, "The equipment slots passed to ItemPropertiesGenerator.generate() must not be null");
+        Objects.requireNonNull(registryDataPackage, "The registry data package passed to ItemPropertiesGenerator.generate() must not be null");
+        Objects.requireNonNull(itemKeysPackage, "The item keys package passed to ItemPropertiesGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to ItemPropertiesGenerator.generate() must not be null");
 
         final ClassName itemKeys = ClassName.get(
                 SupportedRegistries.ITEM.keysPackage(itemKeysPackage),
@@ -97,12 +91,12 @@ public final class ItemPropertiesGenerator {
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Per-item stack size, durability, repair materials and equipment slot.\n\n")
-                .addJavadoc("<p>Joined from Mojang's item registry and items reports and PrismarineJS's\n")
-                .addJavadoc("{@code minecraft-data} items report; do not edit.</p>\n\n")
-                .addJavadoc("<p>These are the item's <em>defaults</em>. A stack that patches\n")
-                .addJavadoc("{@code max_stack_size} or {@code max_damage} overrides them — read\n")
-                .addJavadoc("{@code ItemStack#maxStackSize()} rather than this class when you have\n")
-                .addJavadoc("a stack in hand.</p>\n")
+                .addJavadoc("Joined from Mojang's item registry and items reports and PrismarineJS's\n")
+                .addJavadoc("`minecraft-data` items report; do not edit.\n\n")
+                .addJavadoc("These are the item's _defaults_. A stack that patches\n")
+                .addJavadoc("`max_stack_size` or `max_damage` overrides them — read\n")
+                .addJavadoc("`ItemStack#maxStackSize()` rather than this class when you have\n")
+                .addJavadoc("a stack in hand.\n")
                 .addField(FieldSpec.builder(intMapType, "STACK_SIZE", Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
                         .initializer("new $T<>($L)", OBJECT_2_INT_OPEN_HASH_MAP, items.size())
                         .build())
@@ -123,7 +117,7 @@ public final class ItemPropertiesGenerator {
                 .addMethod(intAccessor("maxStackSize", "STACK_SIZE", DEFAULT_STACK_SIZE,
                         "how many of this item fit in one slot"))
                 .addMethod(intAccessor("maxDamage", "MAX_DAMAGE", DEFAULT_MAX_DAMAGE,
-                        "total durability, or {@code 0} when the item cannot break"))
+                        "total durability, or `0` when the item cannot break"))
                 .addMethod(damageablePredicate())
                 .addMethod(repairMaterialsAccessor(keyListType))
                 .addMethod(equipmentSlotAccessor())
@@ -131,11 +125,10 @@ public final class ItemPropertiesGenerator {
 
         addRegistrationMethods(type, items, prismarineItems, equipmentSlots, itemKeys);
 
-        JavaFile.builder(registryDataPackage, type.build())
+        GenerationUtils.write(JavaFile.builder(registryDataPackage, type.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 
     private static MethodSpec privateConstructor() {
@@ -156,8 +149,8 @@ public final class ItemPropertiesGenerator {
                 .returns(TypeName.INT)
                 .addParameter(ParameterSpec.builder(ITEM_KEY, "item", Modifier.FINAL).build())
                 .addJavadoc("@param item the item\n")
-                .addJavadoc("@return " + description + "; {@code " + defaultValue
-                        + "} when the item has no recorded data\n")
+                .addJavadoc("@return " + description + "; `" + defaultValue
+                        + "` when the item has no recorded data\n")
                 .addStatement("return $N.getInt($N)", fieldName, "item")
                 .build();
     }
@@ -168,7 +161,7 @@ public final class ItemPropertiesGenerator {
                 .returns(TypeName.BOOLEAN)
                 .addParameter(ParameterSpec.builder(ITEM_KEY, "item", Modifier.FINAL).build())
                 .addJavadoc("@param item the item\n")
-                .addJavadoc("@return {@code true} when the item has durability to lose\n")
+                .addJavadoc("@return `true` when the item has durability to lose\n")
                 .addStatement("return MAX_DAMAGE.getInt($N) > 0", "item")
                 .build();
     }
@@ -191,9 +184,9 @@ public final class ItemPropertiesGenerator {
                 .returns(ClassName.get(String.class).annotated(AnnotationSpec.builder(NULLABLE).build()))
                 .addParameter(ParameterSpec.builder(ITEM_KEY, "item", Modifier.FINAL).build())
                 .addJavadoc("@param item the item\n")
-                .addJavadoc("@return the slot the item is worn in, as Mojang names it ({@code head}, {@code chest},\n")
-                .addJavadoc("{@code legs}, {@code feet}, {@code offhand}, {@code body}, {@code saddle}),\n")
-                .addJavadoc("{@code null} when it cannot be worn\n")
+                .addJavadoc("@return the slot the item is worn in, as Mojang names it (`head`, `chest`,\n")
+                .addJavadoc("`legs`, `feet`, `offhand`, `body`, `saddle`),\n")
+                .addJavadoc("`null` when it cannot be worn\n")
                 .addStatement("return EQUIPMENT_SLOT.get($N)", "item")
                 .build();
     }

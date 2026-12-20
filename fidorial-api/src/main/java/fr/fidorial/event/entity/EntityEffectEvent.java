@@ -1,19 +1,18 @@
 package fr.fidorial.event.entity;
 
+import com.google.common.base.Preconditions;
 import fr.fidorial.entity.LivingEntity;
 import fr.fidorial.entity.effect.MobEffectInstance;
 import fr.fidorial.event.Cancellable;
 import fr.fidorial.event.Event;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Fired before a status effect of an entity is added, changed or removed.
- *
- * <p>Cancelling it keeps the previous effects untouched, except for {@link Action#EXPIRED}: an effect
- * that ran out is always removed.</p>
- *
- * @since 0.1.0
- */
+/// Fired before a status effect of an entity is added, changed or removed.
+///
+/// Cancelling it keeps the previous effects untouched, except for [Action#EXPIRED]: an effect
+/// that ran out is always removed.
+///
+/// @since 0.1.0
 public class EntityEffectEvent implements Event, Cancellable {
 
     private final LivingEntity entity;
@@ -22,15 +21,13 @@ public class EntityEffectEvent implements Event, Cancellable {
     private @Nullable MobEffectInstance effect;
     private boolean cancelled;
 
-    /**
-     * Creates an event.
-     *
-     * @param entity   the affected entity
-     * @param action   what happens to the effect
-     * @param previous the effect running before, or {@code null} when it is {@link Action#ADDED}
-     * @param effect   the effect running after, or {@code null} when it is removed
-     * @since 0.1.0
-     */
+    /// Creates an event.
+    ///
+    /// @param entity   the affected entity
+    /// @param action   what happens to the effect
+    /// @param previous the effect running before, or `null` when it is [Action#ADDED]
+    /// @param effect   the effect running after, or `null` when it is removed
+    /// @since 0.1.0
     public EntityEffectEvent(final LivingEntity entity, final Action action,
                              final @Nullable MobEffectInstance previous, final @Nullable MobEffectInstance effect) {
         this.entity = entity;
@@ -39,54 +36,42 @@ public class EntityEffectEvent implements Event, Cancellable {
         this.effect = effect;
     }
 
-    /**
-     * {@return the affected entity}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the affected entity}
+    ///
+    /// @since 0.1.0
     public LivingEntity entity() {
         return entity;
     }
 
-    /**
-     * {@return what happens to the effect}
-     *
-     * @since 0.1.0
-     */
+    /// {@return what happens to the effect}
+    ///
+    /// @since 0.1.0
     public Action action() {
         return action;
     }
 
-    /**
-     * {@return the effect running before, {@code null} when the effect is added}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the effect running before, `null` when the effect is added}
+    ///
+    /// @since 0.1.0
     public @Nullable MobEffectInstance previous() {
         return previous;
     }
 
-    /**
-     * {@return the effect running after, {@code null} when the effect is removed}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the effect running after, `null` when the effect is removed}
+    ///
+    /// @since 0.1.0
     public @Nullable MobEffectInstance effect() {
         return effect;
     }
 
-    /**
-     * Replaces the effect about to be applied, for instance to shorten it.
-     *
-     * @param effect the effect to apply instead, of the same type
-     * @throws IllegalStateException    if the effect is being removed
-     * @throws IllegalArgumentException if the effect is of another type
-     * @since 0.1.0
-     */
+    /// Replaces the effect about to be applied, for instance to shorten it.
+    ///
+    /// @param effect the effect to apply instead, of the same type
+    /// @throws IllegalStateException    if the effect is being removed
+    /// @throws IllegalArgumentException if the effect is of another type
+    /// @since 0.1.0
     public void setEffect(final MobEffectInstance effect) {
-        if (this.effect == null) {
-            throw new IllegalStateException("The effect is being removed (" + action + ")");
-        }
+        Preconditions.checkState(this.effect != null, "The effect is being removed (%s)", action);
         if (!this.effect.type().equals(effect.type())) {
             throw new IllegalArgumentException("Cannot replace " + this.effect.type() + " by " + effect.type());
         }
@@ -103,27 +88,17 @@ public class EntityEffectEvent implements Event, Cancellable {
         this.cancelled = cancelled;
     }
 
-    /**
-     * What happens to the effect.
-     *
-     * @since 0.1.0
-     */
+    /// What happens to the effect.
+    ///
+    /// @since 0.1.0
     public enum Action {
-        /**
-         * The entity did not have the effect yet.
-         */
+        /// The entity did not have the effect yet.
         ADDED,
-        /**
-         * The entity already had the effect, which gets a new level or duration.
-         */
+        /// The entity already had the effect, which gets a new level or duration.
         CHANGED,
-        /**
-         * The effect is removed by a plugin, a command or the game.
-         */
+        /// The effect is removed by a plugin, a command or the game.
         REMOVED,
-        /**
-         * The effect ran out; this removal cannot be cancelled.
-         */
+        /// The effect ran out; this removal cannot be cancelled.
         EXPIRED
     }
 }

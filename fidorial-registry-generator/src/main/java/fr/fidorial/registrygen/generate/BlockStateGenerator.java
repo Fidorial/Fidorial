@@ -27,11 +27,9 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-/**
- * Generates block state files from Mojang's {@code reports/blocks.json}.
- *
- * @since 0.1.0
- */
+/// Generates block state files from Mojang's `reports/blocks.json`.
+///
+/// @since 0.1.0
 public final class BlockStateGenerator {
 
     private static final String PROTOCOL_IDS_CLASS_NAME = "BlockStateIds";
@@ -48,20 +46,18 @@ public final class BlockStateGenerator {
     private static final ClassName STREAM = ClassName.get(Stream.class);
     private static final ClassName CONSUMER = ClassName.get(Consumer.class);
 
-    /**
-     * Generates {@code BlockStateIds}, and — when Prismarine lighting data is supplied —
-     * {@code BlockStateLightProperties}.
-     *
-     * @param blocks               parsed Mojang block definitions
-     * @param lighting             Prismarine light emission/opacity, keyed by plain block name;
-     *                             pass {@link Map#of()} to skip {@code BlockStateLightProperties} generation
-     * @param blockPackage         package holding the {@code BlockType}, {@code BlockProperty}, and
-     *                             {@code BlockRegistry} classes
-     * @param registryDataPackage  package for {@code BlockStateIds}/{@code BlockStateLightProperties}
-     * @param blockTypeKeysPackage package holding the typed {@code BlockType} keys class (e.g. {@code BlockTypeKeys})
-     * @param outputDirectory      generated Java source root
-     * @throws IOException if a generated file cannot be written
-     */
+    /// Generates `BlockStateIds`, and — when Prismarine lighting data is supplied —
+    /// `BlockStateLightProperties`.
+    ///
+    /// @param blocks               parsed Mojang block definitions
+    /// @param lighting             Prismarine light emission/opacity, keyed by plain block name;
+    ///                             pass [Map#of()] to skip `BlockStateLightProperties` generation
+    /// @param blockPackage         package holding the `BlockType`, `BlockProperty`, and
+    ///                             `BlockRegistry` classes
+    /// @param registryDataPackage  package for `BlockStateIds`/`BlockStateLightProperties`
+    /// @param blockTypeKeysPackage package holding the typed `BlockType` keys class (e.g. `BlockTypeKeys`)
+    /// @param outputDirectory      generated Java source root
+    /// @throws IOException if a generated file cannot be written
     public void generate(final List<BlockReportDefinition> blocks,
                          final Map<String, PrismarineBlockLightPropertiesDefinition> lighting,
                          final String blockPackage,
@@ -69,12 +65,12 @@ public final class BlockStateGenerator {
                          final String blockTypeKeysPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(blocks, "blocks");
-        Objects.requireNonNull(lighting, "lighting");
-        Objects.requireNonNull(blockPackage, "blockPackage");
-        Objects.requireNonNull(registryDataPackage, "registryDataPackage");
-        Objects.requireNonNull(blockTypeKeysPackage, "blockTypeKeysPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(blocks, "The blocks passed to BlockStateGenerator.generate() must not be null");
+        Objects.requireNonNull(lighting, "The lighting passed to BlockStateGenerator.generate() must not be null");
+        Objects.requireNonNull(blockPackage, "The block package passed to BlockStateGenerator.generate() must not be null");
+        Objects.requireNonNull(registryDataPackage, "The registry data package passed to BlockStateGenerator.generate() must not be null");
+        Objects.requireNonNull(blockTypeKeysPackage, "The block type keys package passed to BlockStateGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to BlockStateGenerator.generate() must not be null");
 
         final Packages pkgs = new Packages(blockPackage, registryDataPackage, blockTypeKeysPackage);
 
@@ -85,10 +81,8 @@ public final class BlockStateGenerator {
         }
     }
 
-    /**
-     * Bundles every {@link ClassName}/{@link ParameterizedTypeName} the private generation
-     * helpers need, resolved once per {@link #generate} call from the configured packages.
-     */
+    /// Bundles every [ClassName]/[ParameterizedTypeName] the private generation
+    /// helpers need, resolved once per [#generate] call from the configured packages.
     private record Packages(ParameterizedTypeName key, ClassName blockType, ClassName blockProperties, ClassName blockRegistry,
                             ClassName blockTypeKeys, String dataPackage, ParameterizedTypeName lightMapType) {
 
@@ -106,10 +100,8 @@ public final class BlockStateGenerator {
         }
     }
 
-    /**
-     * Generates {@code BlockStateIds}, registering every block type and its
-     * full network state table with a {@code BlockRegistry}.
-     */
+    /// Generates `BlockStateIds`, registering every block type and its
+    /// full network state table with a `BlockRegistry`.
     private void generateProtocolIds(final List<BlockReportDefinition> blocks, final BlockPropertyCatalog catalog, final Packages pkgs,
                                      final Path outputDirectory) throws IOException {
 
@@ -117,7 +109,7 @@ public final class BlockStateGenerator {
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Registers every block type and its full network state table.\n\n")
-                .addJavadoc("<p>Generated from Mojang's registry report; do not edit.</p>\n")
+                .addJavadoc("Generated from Mojang's registry report; do not edit.\n")
                 .addMethod(createPrivateConstructor(PROTOCOL_IDS_CLASS_NAME));
 
         final int stateCount = blocks.stream()
@@ -137,7 +129,7 @@ public final class BlockStateGenerator {
 
         addProtocolIdRegistrationMethods(protocolIds, blocks, catalog, pkgs);
 
-        JavaFile.builder(pkgs.dataPackage(), protocolIds.build()).indent("    ").skipJavaLangImports(true).build().writeTo(outputDirectory);
+        GenerationUtils.write(JavaFile.builder(pkgs.dataPackage(), protocolIds.build()).indent("    ").skipJavaLangImports(true).build(), outputDirectory);
     }
 
     private static void addProtocolIdRegistrationMethods(final TypeSpec.Builder protocolIds,
@@ -241,10 +233,8 @@ public final class BlockStateGenerator {
         return true;
     }
 
-    /**
-     * Generates {@code BlockStateLightProperties}, registering per-block light emission/opacity
-     * sourced from PrismarineJS's {@code minecraft-data} (Mojang's own report doesn't expose this).
-     */
+    /// Generates `BlockStateLightProperties`, registering per-block light emission/opacity
+    /// sourced from PrismarineJS's `minecraft-data` (Mojang's own report doesn't expose this).
     private void generateLightProperties(final List<BlockReportDefinition> blocks,
                                          final Map<String, PrismarineBlockLightPropertiesDefinition> lighting,
                                          final Packages pkgs,
@@ -253,8 +243,8 @@ public final class BlockStateGenerator {
         final TypeSpec.Builder lightProperties = TypeSpec.classBuilder(LIGHT_PROPERTIES_CLASS_NAME)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
-                .addJavadoc("Per-block light emission/opacity, sourced from PrismarineJS's {@code minecraft-data}.\n\n")
-                .addJavadoc("<p>Generated from Prismarine's blocks report; do not edit.</p>\n")
+                .addJavadoc("Per-block light emission/opacity, sourced from PrismarineJS's `minecraft-data`.\n\n")
+                .addJavadoc("Generated from Prismarine's blocks report; do not edit.\n")
                 .addField(createLightMapField("EMISSION", pkgs, blocks.size()))
                 .addField(createLightMapField("OPACITY", pkgs, blocks.size()))
                 .addStaticBlock(createLightDefaultsInitializer())
@@ -265,7 +255,7 @@ public final class BlockStateGenerator {
 
         addLightRegistrationMethods(lightProperties, blocks, lighting, pkgs);
 
-        JavaFile.builder(pkgs.dataPackage(), lightProperties.build()).indent("    ").skipJavaLangImports(true).build().writeTo(outputDirectory);
+        GenerationUtils.write(JavaFile.builder(pkgs.dataPackage(), lightProperties.build()).indent("    ").skipJavaLangImports(true).build(), outputDirectory);
     }
 
     private static FieldSpec createLightMapField(final String name, final Packages pkgs, final int size) {
@@ -289,7 +279,7 @@ public final class BlockStateGenerator {
                 .returns(TypeName.INT)
                 .addParameter(keyParameter)
                 .addJavadoc("@param key the block\n")
-                .addJavadoc("@return {@code " + defaultValue + "} if the block has no recorded data\n")
+                .addJavadoc("@return `" + defaultValue + "` if the block has no recorded data\n")
                 .addStatement("return $N.getInt($N)", mapFieldName, "key")
                 .build();
     }

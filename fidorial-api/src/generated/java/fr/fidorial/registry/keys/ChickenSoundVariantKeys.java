@@ -8,19 +8,13 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:chicken_sound_variant} registry.
- */
+/// Typed keys for entries in the `minecraft:chicken_sound_variant` registry.
 @MinecraftData
 public final class ChickenSoundVariantKeys {
-    /**
-     * Key for {@code minecraft:classic}.
-     */
+    /// Key for `minecraft:classic`.
     public static final TypedKey<ChickenSoundVariantDefinition> CLASSIC = create("classic");
 
-    /**
-     * Key for {@code minecraft:picky}.
-     */
+    /// Key for `minecraft:picky`.
     public static final TypedKey<ChickenSoundVariantDefinition> PICKY = create("picky");
 
     private static final List<TypedKey<ChickenSoundVariantDefinition>> VALUES = List.of(
@@ -36,11 +30,9 @@ public final class ChickenSoundVariantKeys {
         return TypedKey.withRegistry(RegistryKey.CHICKEN_SOUND_VARIANT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<ChickenSoundVariantDefinition>> values() {
         return VALUES.stream();
     }

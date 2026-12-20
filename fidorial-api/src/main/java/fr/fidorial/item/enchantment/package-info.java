@@ -1,11 +1,9 @@
-/**
- * Enchantments, vanilla or added by plugins, synchronised with clients like the other data-driven
- * registries.
- *
- * @see Enchantments
- * @see ItemEnchantments
- * @since 0.1.0
- */
+/// Enchantments, vanilla or added by plugins, synchronised with clients like the other data-driven
+/// registries.
+///
+/// @see Enchantments
+/// @see ItemEnchantments
+/// @since 0.1.0
 package fr.fidorial.item.enchantment;
 
 import fr.fidorial.item.component.ItemEnchantments;

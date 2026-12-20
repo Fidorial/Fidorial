@@ -14,11 +14,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
-/**
- * The permission engine of one holder: its grants, resolvers, defaults and cache.
- *
- * @since 0.1.0
- */
+/// The permission engine of one holder: its grants, resolvers, defaults and cache.
+///
+/// @since 0.1.0
 public final class PermissionState {
 
     private final PermissionHolder owner;
@@ -29,24 +27,20 @@ public final class PermissionState {
     private final Map<PermissionNode, TriState> cache = new ConcurrentHashMap<>();
     private final AtomicLong seenRevision = new AtomicLong(Long.MIN_VALUE);
 
-    /**
-     * Creates an engine with no external resolvers.
-     *
-     * @param owner    the holder this engine answers for
-     * @param registry the permission registry
-     */
+    /// Creates an engine with no external resolvers.
+    ///
+    /// @param owner    the holder this engine answers for
+    /// @param registry the permission registry
     public PermissionState(final PermissionHolder owner, final PermissionRegistry registry) {
         this(owner, registry, List::of);
     }
 
-    /**
-     * Creates an engine.
-     *
-     * @param owner     the holder this engine answers for
-     * @param registry  the permission registry
-     * @param resolvers supplier of the currently registered resolvers; called on every uncached
-     *                  lookup so plugins registering late are picked up without a restart
-     */
+    /// Creates an engine.
+    ///
+    /// @param owner     the holder this engine answers for
+    /// @param registry  the permission registry
+    /// @param resolvers supplier of the currently registered resolvers; called on every uncached
+    ///                  lookup so plugins registering late are picked up without a restart
     public PermissionState(
             final PermissionHolder owner,
             final PermissionRegistry registry,
@@ -60,12 +54,10 @@ public final class PermissionState {
         this.resolvers = resolvers;
     }
 
-    /**
-     * Resolves a node.
-     *
-     * @param node the node
-     * @return the resolved state
-     */
+    /// Resolves a node.
+    ///
+    /// @param node the node
+    /// @return the resolved state
     public TriState resolve(final PermissionNode node) {
         Preconditions.checkArgument(node != null, "The node passed to PermissionState.resolve() must not be null");
         final long revision = registry.revision();
@@ -120,12 +112,10 @@ public final class PermissionState {
         return result;
     }
 
-    /**
-     * Opens a new grant on this engine.
-     *
-     * @param plugin the plugin requesting it
-     * @return the grant
-     */
+    /// Opens a new grant on this engine.
+    ///
+    /// @param plugin the plugin requesting it
+    /// @return the grant
     public PermissionGrant newGrant(final Plugin plugin) {
         Preconditions.checkArgument(plugin != null, "The plugin passed to PermissionState.newGrant() must not be null");
         final ActiveGrant grant = new ActiveGrant(plugin);
@@ -134,9 +124,7 @@ public final class PermissionState {
         return grant;
     }
 
-    /**
-     * @return every override applied by the active grants, later grants overriding earlier ones
-     */
+    /// @return every override applied by the active grants, later grants overriding earlier ones
     public Map<PermissionNode, TriState> activeOverrides() {
         final Map<PermissionNode, TriState> merged = new LinkedHashMap<>();
         for (final ActiveGrant grant : grants) {
@@ -145,9 +133,7 @@ public final class PermissionState {
         return Map.copyOf(merged);
     }
 
-    /**
-     * Revokes every grant opened by a plugin, typically when it is disabled.
-     */
+    /// Revokes every grant opened by a plugin, typically when it is disabled.
     public void revokeGrantsOf(final Plugin plugin) {
         for (final ActiveGrant grant : grants) {
             if (grant.owner.equals(plugin)) {
@@ -156,18 +142,14 @@ public final class PermissionState {
         }
     }
 
-    /**
-     * Revokes every grant on this engine.
-     */
+    /// Revokes every grant on this engine.
     public void revokeAll() {
         for (final ActiveGrant grant : grants) {
             grant.revoke();
         }
     }
 
-    /**
-     * Drops the memoised results.
-     */
+    /// Drops the memoised results.
     public void invalidate() {
         cache.clear();
     }
@@ -199,9 +181,7 @@ public final class PermissionState {
         public PermissionGrant set(final PermissionNode node, final TriState state) {
             Preconditions.checkArgument(node != null, "The node passed to PermissionState.ActiveGrant.set() must not be null");
             Preconditions.checkArgument(state != null, "The state passed to PermissionState.ActiveGrant.set() must not be null");
-            if (revoked) {
-                throw new IllegalStateException("This grant has been revoked");
-            }
+            Preconditions.checkState(!revoked, "This grant has been revoked");
             if (state != TriState.NOT_SET) {
                 overrides.put(node, state);
             } else {

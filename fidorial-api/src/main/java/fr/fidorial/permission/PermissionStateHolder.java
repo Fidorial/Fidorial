@@ -5,16 +5,12 @@ import net.kyori.adventure.util.TriState;
 
 import java.util.Map;
 
-/**
- * A {@link PermissionHolder} backed by a {@link PermissionState}.
- *
- * @since 0.1.0
- */
+/// A [PermissionHolder] backed by a [PermissionState].
+///
+/// @since 0.1.0
 public interface PermissionStateHolder extends PermissionHolder {
 
-    /**
-     * @return the engine backing this holder
-     */
+    /// @return the engine backing this holder
     PermissionState permissions();
 
     @Override

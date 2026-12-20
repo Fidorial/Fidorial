@@ -6,14 +6,10 @@ import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.data.BlockSoundSet;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Keys of the vanilla tags of the {@code minecraft:block_sound_set} registry.
- */
+/// Keys of the vanilla tags of the `minecraft:block_sound_set` registry.
 @MinecraftData
 public final class BlockSoundSetTagKeys {
-    /**
-     * Tag {@code #minecraft:sounds_wooden}.
-     */
+    /// Tag `#minecraft:sounds_wooden`.
     public static final TagKey<BlockSoundSet> SOUNDS_WOODEN = create("sounds_wooden");
 
     private BlockSoundSetTagKeys() {

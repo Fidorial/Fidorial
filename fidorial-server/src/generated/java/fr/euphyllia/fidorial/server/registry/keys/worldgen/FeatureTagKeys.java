@@ -6,14 +6,10 @@ import fr.fidorial.annotation.MinecraftData;
 import fr.fidorial.registry.TagKey;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Keys of the vanilla tags of the {@code minecraft:worldgen/feature} registry.
- */
+/// Keys of the vanilla tags of the `minecraft:worldgen/feature` registry.
 @MinecraftData
 public final class FeatureTagKeys {
-    /**
-     * Tag {@code #minecraft:can_spawn_from_bone_meal}.
-     */
+    /// Tag `#minecraft:can_spawn_from_bone_meal`.
     public static final TagKey<Feature> CAN_SPAWN_FROM_BONE_MEAL = create("can_spawn_from_bone_meal");
 
     private FeatureTagKeys() {

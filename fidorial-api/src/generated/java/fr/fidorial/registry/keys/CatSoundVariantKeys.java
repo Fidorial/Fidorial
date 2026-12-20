@@ -8,19 +8,13 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:cat_sound_variant} registry.
- */
+/// Typed keys for entries in the `minecraft:cat_sound_variant` registry.
 @MinecraftData
 public final class CatSoundVariantKeys {
-    /**
-     * Key for {@code minecraft:classic}.
-     */
+    /// Key for `minecraft:classic`.
     public static final TypedKey<CatSoundVariantDefinition> CLASSIC = create("classic");
 
-    /**
-     * Key for {@code minecraft:royal}.
-     */
+    /// Key for `minecraft:royal`.
     public static final TypedKey<CatSoundVariantDefinition> ROYAL = create("royal");
 
     private static final List<TypedKey<CatSoundVariantDefinition>> VALUES = List.of(
@@ -36,11 +30,9 @@ public final class CatSoundVariantKeys {
         return TypedKey.withRegistry(RegistryKey.CAT_SOUND_VARIANT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<CatSoundVariantDefinition>> values() {
         return VALUES.stream();
     }

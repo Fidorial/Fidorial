@@ -21,47 +21,41 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Writes the runtime registry dataset consumed by the server's
- * {@code RegistryDataLoader}: for every registry sent during the configuration
- * phase, its protocol-ordered entries and its tags.
- *
- * <p>Registries declared {@link RegistrySync#NONE} are skipped: they exist only to
- * give the server typed keys and are never sent. Registries declared
- * {@link RegistrySync#FROZEN} are skipped too: they are emitted as Java source by
- * {@code FrozenRegistriesGenerator}, which is the sole source of truth for them.</p>
- *
- * @since 0.1.0
- */
+/// Writes the runtime registry dataset consumed by the server's
+/// `RegistryDataLoader`: for every registry sent during the configuration
+/// phase, its protocol-ordered entries and its tags.
+///
+/// Registries declared [RegistrySync#NONE] are skipped: they exist only to
+/// give the server typed keys and are never sent. Registries declared
+/// [RegistrySync#FROZEN] are skipped too: they are emitted as Java source by
+/// `FrozenRegistriesGenerator`, which is the sole source of truth for them.
+///
+/// @since 0.1.0
 public final class RegistryDatasetGenerator {
 
-    /**
-     * File holding the configuration-phase registries.
-     */
+    /// File holding the configuration-phase registries.
     public static final String DYNAMIC_FILE_NAME = "registries_dynamic.json";
 
     private static final String MINECRAFT_NAMESPACE = "minecraft";
 
-    /**
-     * Writes the dataset file.
-     *
-     * @param registries parsed registry definitions, keyed by namespaced identifier
-     * @param tags       resolved tags, keyed by namespaced registry identifier
-     * @param types      the generated registry types, carrying their {@link RegistrySync}
-     * @param directory  directory to write the file to, created if missing
-     * @throws IOException if the file cannot be written
-     */
+    /// Writes the dataset file.
+    ///
+    /// @param registries parsed registry definitions, keyed by namespaced identifier
+    /// @param tags       resolved tags, keyed by namespaced registry identifier
+    /// @param types      the generated registry types, carrying their [RegistrySync]
+    /// @param directory  directory to write the file to, created if missing
+    /// @throws IOException if the file cannot be written
     public void generate(final Map<String, RegistryDefinition> registries,
                          final Map<String, List<RegistryTagDefinition>> tags,
                          final List<RegistryTypeDefinition> types,
                          final Path vanillaDataDirectory,
                          final Path directory) throws IOException {
 
-        Objects.requireNonNull(registries, "registries");
-        Objects.requireNonNull(tags, "tags");
-        Objects.requireNonNull(types, "types");
-        Objects.requireNonNull(vanillaDataDirectory, "vanillaDataDirectory");
-        Objects.requireNonNull(directory, "directory");
+        Objects.requireNonNull(registries, "The registries passed to RegistryDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(tags, "The tags passed to RegistryDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(types, "The types passed to RegistryDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(vanillaDataDirectory, "The vanilla data directory passed to RegistryDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(directory, "The directory passed to RegistryDatasetGenerator.generate() must not be null");
 
         Files.createDirectories(directory);
 
@@ -111,10 +105,8 @@ public final class RegistryDatasetGenerator {
         }
     }
 
-    /**
-     * Writes entries in strict ascending {@code protocol_id} order, so that the
-     * array index is the entry's network ID.
-     */
+    /// Writes entries in strict ascending `protocol_id` order, so that the
+    /// array index is the entry's network ID.
     private static final Gson GSON = new Gson();
 
     private static void writeEntries(final JsonWriter json,
@@ -175,10 +167,8 @@ public final class RegistryDatasetGenerator {
         json.endObject();
     }
 
-    /**
-     * Expands a bare identifier into its explicit {@code minecraft} form, matching
-     * the identifiers the dataset has always used.
-     */
+    /// Expands a bare identifier into its explicit `minecraft` form, matching
+    /// the identifiers the dataset has always used.
     private static String namespaced(final String identifier) {
         return (identifier.indexOf(':') < 0) ? MINECRAFT_NAMESPACE + ':' + identifier : identifier;
     }

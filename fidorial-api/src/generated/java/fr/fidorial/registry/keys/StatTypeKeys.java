@@ -8,54 +8,34 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:stat_type} registry.
- */
+/// Typed keys for entries in the `minecraft:stat_type` registry.
 @MinecraftData
 public final class StatTypeKeys {
-    /**
-     * Key for {@code minecraft:broken}.
-     */
+    /// Key for `minecraft:broken`.
     public static final TypedKey<StatType> BROKEN = create("broken");
 
-    /**
-     * Key for {@code minecraft:crafted}.
-     */
+    /// Key for `minecraft:crafted`.
     public static final TypedKey<StatType> CRAFTED = create("crafted");
 
-    /**
-     * Key for {@code minecraft:custom}.
-     */
+    /// Key for `minecraft:custom`.
     public static final TypedKey<StatType> CUSTOM = create("custom");
 
-    /**
-     * Key for {@code minecraft:dropped}.
-     */
+    /// Key for `minecraft:dropped`.
     public static final TypedKey<StatType> DROPPED = create("dropped");
 
-    /**
-     * Key for {@code minecraft:killed}.
-     */
+    /// Key for `minecraft:killed`.
     public static final TypedKey<StatType> KILLED = create("killed");
 
-    /**
-     * Key for {@code minecraft:killed_by}.
-     */
+    /// Key for `minecraft:killed_by`.
     public static final TypedKey<StatType> KILLED_BY = create("killed_by");
 
-    /**
-     * Key for {@code minecraft:mined}.
-     */
+    /// Key for `minecraft:mined`.
     public static final TypedKey<StatType> MINED = create("mined");
 
-    /**
-     * Key for {@code minecraft:picked_up}.
-     */
+    /// Key for `minecraft:picked_up`.
     public static final TypedKey<StatType> PICKED_UP = create("picked_up");
 
-    /**
-     * Key for {@code minecraft:used}.
-     */
+    /// Key for `minecraft:used`.
     public static final TypedKey<StatType> USED = create("used");
 
     private static final List<TypedKey<StatType>> VALUES = List.of(
@@ -78,11 +58,9 @@ public final class StatTypeKeys {
         return TypedKey.withRegistry(RegistryKey.STAT_TYPE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<StatType>> values() {
         return VALUES.stream();
     }

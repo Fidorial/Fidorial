@@ -29,12 +29,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Coordinates source generation from Mojang's
- * {@code reports/registries.json} file.
- *
- * @since 0.1.0
- */
+/// Coordinates source generation from Mojang's
+/// `reports/registries.json` file.
+///
+/// @since 0.1.0
 public final class RegistryGenerator {
 
     private final RegistryReportParser parser;
@@ -61,10 +59,8 @@ public final class RegistryGenerator {
     private final PrismarineBlockEntityReportParser prismarineBlockEntityReportParser;
     private final BlockEntityTypeBlocksGenerator blockEntityTypeBlocksGenerator;
 
-    /**
-     * Creates a registry generator using the standard parser and
-     * JavaPoet generators.
-     */
+    /// Creates a registry generator using the standard parser and
+    /// JavaPoet generators.
     public RegistryGenerator() {
 
         this(new RegistryReportParser(),
@@ -81,25 +77,23 @@ public final class RegistryGenerator {
                 new DimensionTypesGenerator());
     }
 
-    /**
-     * Creates a registry generator with explicitly supplied components.
-     *
-     * <p>This constructor is useful for testing or replacing individual
-     * generation stages.</p>
-     *
-     * @param parser                      registry report parser
-     * @param tagReportParser             vanilla tag file parser
-     * @param datapackRegistryDiscoverer      scanner that discovers datapack-driven registries missing from the report
-     * @param dataGenerator               marker-interface generator
-     * @param keysGenerator               typed registry-entry key generator
-     * @param datasetGenerator            runtime registry dataset generator
-     * @param registryKeyGenerator        central registry-key generator
-     * @param protocolIdGenerator         raw protocol ID constant generator
-     * @param blockReportParser           blocks report parser
-     * @param prismarineBlockReportParser prismarine block report parser
-     * @param blockStateGenerator         block type registration generator
-     * @param dimensionTypesGenerator     the dimension types generator
-     */
+    /// Creates a registry generator with explicitly supplied components.
+    ///
+    /// This constructor is useful for testing or replacing individual
+    /// generation stages.
+    ///
+    /// @param parser                      registry report parser
+    /// @param tagReportParser             vanilla tag file parser
+    /// @param datapackRegistryDiscoverer      scanner that discovers datapack-driven registries missing from the report
+    /// @param dataGenerator               marker-interface generator
+    /// @param keysGenerator               typed registry-entry key generator
+    /// @param datasetGenerator            runtime registry dataset generator
+    /// @param registryKeyGenerator        central registry-key generator
+    /// @param protocolIdGenerator         raw protocol ID constant generator
+    /// @param blockReportParser           blocks report parser
+    /// @param prismarineBlockReportParser prismarine block report parser
+    /// @param blockStateGenerator         block type registration generator
+    /// @param dimensionTypesGenerator     the dimension types generator
     public RegistryGenerator(final RegistryReportParser parser,
                              final RegistryTagReportParser tagReportParser,
                              final DatapackRegistryDiscoverer datapackRegistryDiscoverer,
@@ -113,18 +107,18 @@ public final class RegistryGenerator {
                              final BlockStateGenerator blockStateGenerator,
                              final DimensionTypesGenerator dimensionTypesGenerator) {
 
-        this.parser = Objects.requireNonNull(parser, "parser");
-        this.tagReportParser = Objects.requireNonNull(tagReportParser, "tagReportParser");
-        this.datapackRegistryDiscoverer = Objects.requireNonNull(datapackRegistryDiscoverer, "dynamicRegistryScanner");
-        this.dataGenerator = Objects.requireNonNull(dataGenerator, "dataGenerator");
-        this.keysGenerator = Objects.requireNonNull(keysGenerator, "keysGenerator");
-        this.datasetGenerator = Objects.requireNonNull(datasetGenerator, "datasetGenerator");
-        this.registryKeyGenerator = Objects.requireNonNull(registryKeyGenerator, "registryKeyGenerator");
-        this.protocolIdGenerator = Objects.requireNonNull(protocolIdGenerator, "protocolIdGenerator");
-        this.blockReportParser = Objects.requireNonNull(blockReportParser, "blockReportParser");
-        this.prismarineBlockReportParser = Objects.requireNonNull(prismarineBlockReportParser, "prismarineBlockReportParser");
-        this.blockStateGenerator = Objects.requireNonNull(blockStateGenerator, "blockStateGenerator");
-        this.dimensionTypesGenerator = Objects.requireNonNull(dimensionTypesGenerator, "dimensionTypesGenerator");
+        this.parser = Objects.requireNonNull(parser, "The parser of a registry generator must not be null");
+        this.tagReportParser = Objects.requireNonNull(tagReportParser, "The tag report parser of a registry generator must not be null");
+        this.datapackRegistryDiscoverer = Objects.requireNonNull(datapackRegistryDiscoverer, "The datapack registry discoverer of a registry generator must not be null");
+        this.dataGenerator = Objects.requireNonNull(dataGenerator, "The data generator of a registry generator must not be null");
+        this.keysGenerator = Objects.requireNonNull(keysGenerator, "The keys generator of a registry generator must not be null");
+        this.datasetGenerator = Objects.requireNonNull(datasetGenerator, "The dataset generator of a registry generator must not be null");
+        this.registryKeyGenerator = Objects.requireNonNull(registryKeyGenerator, "The registry key generator of a registry generator must not be null");
+        this.protocolIdGenerator = Objects.requireNonNull(protocolIdGenerator, "The protocol ID generator of a registry generator must not be null");
+        this.blockReportParser = Objects.requireNonNull(blockReportParser, "The block report parser of a registry generator must not be null");
+        this.prismarineBlockReportParser = Objects.requireNonNull(prismarineBlockReportParser, "The Prismarine block report parser of a registry generator must not be null");
+        this.blockStateGenerator = Objects.requireNonNull(blockStateGenerator, "The block state generator of a registry generator must not be null");
+        this.dimensionTypesGenerator = Objects.requireNonNull(dimensionTypesGenerator, "The dimension types generator of a registry generator must not be null");
         this.prismarineItemReportParser = new PrismarineItemReportParser();
         this.itemPropertiesGenerator = new ItemPropertiesGenerator();
         this.prismarineEntityReportParser = new PrismarineEntityReportParser();
@@ -138,29 +132,27 @@ public final class RegistryGenerator {
         this.blockEntityTypeBlocksGenerator = new BlockEntityTypeBlocksGenerator();
     }
 
-    /**
-     * Parses a Mojang registry report and generates all configured
-     * Fidorial registry source files.
-     *
-     * @param registriesJson       path to Mojang's {@code registries.json}
-     * @param vanillaDataDirectory root of the vanilla data dump produced by the
-     *                             {@code --server} data generator flag (the directory
-     *                             directly containing {@code minecraft/}), used to
-     *                             resolve each registry's tags. May be {@code null} or
-     *                             non-existent, in which case the dataset is written
-     *                             with empty tags.
-     * @param outputDirectory      generated Java source root
-     * @param datasetDirectory     directory receiving {@code registries_dynamic.json}, or {@code null} to skip it
-     * @param registryTypes        the registries to generate
-     * @param protocolIdRegistries identifiers of the registries emitted as raw protocol ID constants
-     * @param registryKeyClass     fully qualified name of the class holding the registry keys: the
-     *                             API's {@code RegistryKey} itself, or a holder of its constants
-     * @param apiRegistryPackage   package of the API's {@code RegistryKey}, {@code TypedKey} and {@code TagKey}
-     * @param dataPackage          the subpackage for generated registry marker interfaces
-     * @param keysPackage          the subpackage for generated registry keys
-     * @param generateRegistryKey  whether to generate the registry key class
-     * @throws IOException if parsing or source generation fails
-     */
+    /// Parses a Mojang registry report and generates all configured
+    /// Fidorial registry source files.
+    ///
+    /// @param registriesJson       path to Mojang's `registries.json`
+    /// @param vanillaDataDirectory root of the vanilla data dump produced by the
+    ///                             `--server` data generator flag (the directory
+    ///                             directly containing `minecraft/`), used to
+    ///                             resolve each registry's tags. May be `null` or
+    ///                             non-existent, in which case the dataset is written
+    ///                             with empty tags.
+    /// @param outputDirectory      generated Java source root
+    /// @param datasetDirectory     directory receiving `registries_dynamic.json`, or `null` to skip it
+    /// @param registryTypes        the registries to generate
+    /// @param protocolIdRegistries identifiers of the registries emitted as raw protocol ID constants
+    /// @param registryKeyClass     fully qualified name of the class holding the registry keys: the
+    ///                             API's `RegistryKey` itself, or a holder of its constants
+    /// @param apiRegistryPackage   package of the API's `RegistryKey`, `TypedKey` and `TagKey`
+    /// @param dataPackage          the subpackage for generated registry marker interfaces
+    /// @param keysPackage          the subpackage for generated registry keys
+    /// @param generateRegistryKey  whether to generate the registry key class
+    /// @throws IOException if parsing or source generation fails
     public void generate(final Path registriesJson,
                          final Path vanillaDataDirectory,
                          final Path outputDirectory,
@@ -173,14 +165,14 @@ public final class RegistryGenerator {
                          final String keysPackage,
                          final boolean generateRegistryKey) throws IOException {
 
-        Objects.requireNonNull(registriesJson, "registriesJson");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
-        Objects.requireNonNull(registryTypes, "registryTypes");
-        Objects.requireNonNull(protocolIdRegistries, "protocolIdRegistries");
-        Objects.requireNonNull(registryKeyClass, "registryKeyClass");
-        Objects.requireNonNull(apiRegistryPackage, "apiRegistryPackage");
-        Objects.requireNonNull(dataPackage, "dataPackage");
-        Objects.requireNonNull(keysPackage, "keysPackage");
+        Objects.requireNonNull(registriesJson, "The registries JSON passed to RegistryGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryGenerator.generate() must not be null");
+        Objects.requireNonNull(registryTypes, "The registry types passed to RegistryGenerator.generate() must not be null");
+        Objects.requireNonNull(protocolIdRegistries, "The protocol ID registries passed to RegistryGenerator.generate() must not be null");
+        Objects.requireNonNull(registryKeyClass, "The registry key class passed to RegistryGenerator.generate() must not be null");
+        Objects.requireNonNull(apiRegistryPackage, "The API registry package passed to RegistryGenerator.generate() must not be null");
+        Objects.requireNonNull(dataPackage, "The data package passed to RegistryGenerator.generate() must not be null");
+        Objects.requireNonNull(keysPackage, "The keys package passed to RegistryGenerator.generate() must not be null");
 
         validateInput(registriesJson);
 
@@ -270,27 +262,25 @@ public final class RegistryGenerator {
         }
     }
 
-    /**
-     * Generates {@code RegistryValues}, the server-side values of every supported registry
-     * without a bound API type, and present in this version's data.
-     *
-     * @param registriesJson       path to Mojang's {@code registries.json}
-     * @param vanillaDataDirectory root of the vanilla data dump, may be {@code null}
-     * @param outputDirectory      generated Java source root
-     * @param valuesPackage        package {@code RegistryValues} is written into
-     * @param apiRegistryPackage   package of the API's {@code RegistryKey}
-     * @throws IOException if parsing or source generation fails
-     */
+    /// Generates `RegistryValues`, the server-side values of every supported registry
+    /// without a bound API type, and present in this version's data.
+    ///
+    /// @param registriesJson       path to Mojang's `registries.json`
+    /// @param vanillaDataDirectory root of the vanilla data dump, may be `null`
+    /// @param outputDirectory      generated Java source root
+    /// @param valuesPackage        package `RegistryValues` is written into
+    /// @param apiRegistryPackage   package of the API's `RegistryKey`
+    /// @throws IOException if parsing or source generation fails
     public void generateRegistryValues(final Path registriesJson,
                                        final Path vanillaDataDirectory,
                                        final Path outputDirectory,
                                        final String valuesPackage,
                                        final String apiRegistryPackage) throws IOException {
 
-        Objects.requireNonNull(registriesJson, "registriesJson");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
-        Objects.requireNonNull(valuesPackage, "valuesPackage");
-        Objects.requireNonNull(apiRegistryPackage, "apiRegistryPackage");
+        Objects.requireNonNull(registriesJson, "The registries JSON passed to RegistryGenerator.generateRegistryValues() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryGenerator.generateRegistryValues() must not be null");
+        Objects.requireNonNull(valuesPackage, "The values package passed to RegistryGenerator.generateRegistryValues() must not be null");
+        Objects.requireNonNull(apiRegistryPackage, "The API registry package passed to RegistryGenerator.generateRegistryValues() must not be null");
 
         validateInput(registriesJson);
 
@@ -306,9 +296,7 @@ public final class RegistryGenerator {
         registryValuesGenerator.generate(types, valuesPackage, apiRegistryPackage, outputDirectory);
     }
 
-    /**
-     * {@return the definition of a registry, from the report or, for a datapack registry, the vanilla data}
-     */
+    /// {@return the definition of a registry, from the report or, for a datapack registry, the vanilla data}
     private Optional<RegistryDefinition> resolve(final RegistriesHolder registries,
                                                  final Path vanillaDataDirectory,
                                                  final RegistryTypeDefinition registryType) throws IOException {
@@ -316,14 +304,12 @@ public final class RegistryGenerator {
         return reported.isPresent() ? reported : datapackRegistryDiscoverer.scan(vanillaDataDirectory, registryType);
     }
 
-    /**
-     * Parses a Mojang packets report and generates packet identifier
-     * catalog classes.
-     *
-     * @param packetsJson     path to {@code packets.json}
-     * @param outputDirectory generated Java source root
-     * @throws IOException if parsing or source generation fails
-     */
+    /// Parses a Mojang packets report and generates packet identifier
+    /// catalog classes.
+    ///
+    /// @param packetsJson     path to `packets.json`
+    /// @param outputDirectory generated Java source root
+    /// @throws IOException if parsing or source generation fails
     public void generatePackets(final Path packetsJson, final Path outputDirectory) throws IOException {
 
         final List<RegistryDefinition> packetCatalogs = new PacketReportParser().parse(packetsJson);
@@ -340,21 +326,19 @@ public final class RegistryGenerator {
         }
     }
 
-    /**
-     * Parses a Mojang blocks report (and, optionally, a Prismarine {@code minecraft-data} blocks
-     * report for light emission/opacity) and generates {@code BlockStateIds}/{@code BlockStateProperties}
-     * (and, when Prismarine data is supplied, {@code BlockStateLightProperties}).
-     *
-     * @param blocksJson           path to Mojang's {@code blocks.json}
-     * @param prismarineBlocksJson path to Prismarine's {@code blocks.json}, or {@code null} to skip lighting
-     * @param outputDirectory      generated Java source root
-     * @param blockPackage         package holding the {@code BlockType}, {@code BlockProperty}, and
-     *                             {@code BlockRegistry} classes
-     * @param registryDataPackage  package for {@code BlockStateIds}/{@code BlockStateProperties}/
-     *                             {@code BlockStateLightProperties}
-     * @param blockTypeKeysPackage package holding the typed {@code BlockType} keys class (e.g. {@code BlockTypeKeys})
-     * @throws IOException if parsing or source generation fails
-     */
+    /// Parses a Mojang blocks report (and, optionally, a Prismarine `minecraft-data` blocks
+    /// report for light emission/opacity) and generates `BlockStateIds`/`BlockStateProperties`
+    /// (and, when Prismarine data is supplied, `BlockStateLightProperties`).
+    ///
+    /// @param blocksJson           path to Mojang's `blocks.json`
+    /// @param prismarineBlocksJson path to Prismarine's `blocks.json`, or `null` to skip lighting
+    /// @param outputDirectory      generated Java source root
+    /// @param blockPackage         package holding the `BlockType`, `BlockProperty`, and
+    ///                             `BlockRegistry` classes
+    /// @param registryDataPackage  package for `BlockStateIds`/`BlockStateProperties`/
+    ///                             `BlockStateLightProperties`
+    /// @param blockTypeKeysPackage package holding the typed `BlockType` keys class (e.g. `BlockTypeKeys`)
+    /// @throws IOException if parsing or source generation fails
     public void generateBlockStates(final Path blocksJson,
                                     final Path prismarineBlocksJson,
                                     final Path outputDirectory,
@@ -371,34 +355,30 @@ public final class RegistryGenerator {
         blockStateGenerator.generate(blocks, lighting, blockPackage, registryDataPackage, blockTypeKeysPackage, outputDirectory);
     }
 
-    /**
-     * Generates {@code BlockProperties} from Mojang's {@code blocks.json} report.
-     *
-     * @param blocksJson      path to Mojang's {@code blocks.json}
-     * @param outputDirectory generated Java source root
-     * @param blockPackage    package of {@code BlockProperty}, where the class is written
-     * @throws IOException if parsing or source generation fails
-     */
+    /// Generates `BlockProperties` from Mojang's `blocks.json` report.
+    ///
+    /// @param blocksJson      path to Mojang's `blocks.json`
+    /// @param outputDirectory generated Java source root
+    /// @param blockPackage    package of `BlockProperty`, where the class is written
+    /// @throws IOException if parsing or source generation fails
     public void generateBlockProperties(final Path blocksJson, final Path outputDirectory, final String blockPackage) throws IOException {
         final List<BlockReportDefinition> blocks = blockReportParser.parse(blocksJson);
         new BlockPropertiesGenerator().generate(BlockPropertyCatalog.of(blocks), blockPackage, outputDirectory);
     }
 
-    /**
-     * Generates {@code ItemProperties} from Mojang's item registry and Prismarine's
-     * items report.
-     *
-     * @param registriesJson      path to Mojang's {@code registries.json}
-     * @param prismarineItemsJson path to Prismarine's {@code items.json}
-     * @param itemComponents      Mojang's item components report, for the equipment slots: the
-     *                            per-item directory or the legacy {@code items.json};
-     *                            {@code null} or missing to generate none
-     * @param outputDirectory     generated Java source root
-     * @param registryDataPackage package the generated class is written into
-     * @param itemKeysPackage     package holding the generated {@code ItemKeys} class
-     *
-     * @throws IOException if parsing or source generation fails
-     */
+    /// Generates `ItemProperties` from Mojang's item registry and Prismarine's
+    /// items report.
+    ///
+    /// @param registriesJson      path to Mojang's `registries.json`
+    /// @param prismarineItemsJson path to Prismarine's `items.json`
+    /// @param itemComponents      Mojang's item components report, for the equipment slots: the
+    ///                            per-item directory or the legacy `items.json`;
+    ///                            `null` or missing to generate none
+    /// @param outputDirectory     generated Java source root
+    /// @param registryDataPackage package the generated class is written into
+    /// @param itemKeysPackage     package holding the generated `ItemKeys` class
+    ///
+    /// @throws IOException if parsing or source generation fails
     public void generateItemProperties(final Path registriesJson,
                                        final Path prismarineItemsJson,
                                        final Path itemComponents,
@@ -406,9 +386,9 @@ public final class RegistryGenerator {
                                        final String registryDataPackage,
                                        final String itemKeysPackage) throws IOException {
 
-        Objects.requireNonNull(registriesJson, "registriesJson");
-        Objects.requireNonNull(prismarineItemsJson, "prismarineItemsJson");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registriesJson, "The registries JSON passed to RegistryGenerator.generateItemProperties() must not be null");
+        Objects.requireNonNull(prismarineItemsJson, "The Prismarine items JSON passed to RegistryGenerator.generateItemProperties() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryGenerator.generateItemProperties() must not be null");
 
         validateInput(registriesJson);
 
@@ -438,19 +418,17 @@ public final class RegistryGenerator {
                 outputDirectory);
     }
 
-    /**
-     * Generates the {@code BlockEntityTypeBlocks} class from Mojang's block and block entity
-     * type registries and Prismarine's block entities report.
-     *
-     * @param registriesJson             path to Mojang's {@code registries.json}
-     * @param prismarineBlockEntities    path to Prismarine's {@code blockEntities.json}
-     * @param outputDirectory            generated Java source root
-     * @param registryDataPackage        package the class is written into
-     * @param blockTypeKeysPackage       package holding {@code BlockTypeKeys}
-     * @param blockEntityTypeKeysPackage package holding {@code BlockEntityTypeKeys}
-     *
-     * @throws IOException if a report cannot be read or the class cannot be written
-     */
+    /// Generates the `BlockEntityTypeBlocks` class from Mojang's block and block entity
+    /// type registries and Prismarine's block entities report.
+    ///
+    /// @param registriesJson             path to Mojang's `registries.json`
+    /// @param prismarineBlockEntities    path to Prismarine's `blockEntities.json`
+    /// @param outputDirectory            generated Java source root
+    /// @param registryDataPackage        package the class is written into
+    /// @param blockTypeKeysPackage       package holding `BlockTypeKeys`
+    /// @param blockEntityTypeKeysPackage package holding `BlockEntityTypeKeys`
+    ///
+    /// @throws IOException if a report cannot be read or the class cannot be written
     public void generateBlockEntityTypeBlocks(final Path registriesJson,
                                               final Path prismarineBlockEntities,
                                               final Path outputDirectory,
@@ -458,9 +436,9 @@ public final class RegistryGenerator {
                                               final String blockTypeKeysPackage,
                                               final String blockEntityTypeKeysPackage) throws IOException {
 
-        Objects.requireNonNull(registriesJson, "registriesJson");
-        Objects.requireNonNull(prismarineBlockEntities, "prismarineBlockEntities");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registriesJson, "The registries JSON passed to RegistryGenerator.generateBlockEntityTypeBlocks() must not be null");
+        Objects.requireNonNull(prismarineBlockEntities, "The Prismarine block entities passed to RegistryGenerator.generateBlockEntityTypeBlocks() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryGenerator.generateBlockEntityTypeBlocks() must not be null");
 
         validateInput(registriesJson);
 
@@ -488,27 +466,25 @@ public final class RegistryGenerator {
                 outputDirectory);
     }
 
-    /**
-     * Generates the {@code EntityTypes} class from Mojang's entity registry and
-     * Prismarine's entities report.
-     *
-     * @param registriesJson         path to Mojang's {@code registries.json}
-     * @param prismarineEntitiesJson path to Prismarine's {@code entities.json}
-     * @param outputDirectory        generated Java source root
-     * @param entityPackage          package the class is written into
-     *
-     * @throws IOException if parsing or source generation fails, or if the entity
-     *                     registry is absent from the report
-     */
+    /// Generates the `EntityTypes` class from Mojang's entity registry and
+    /// Prismarine's entities report.
+    ///
+    /// @param registriesJson         path to Mojang's `registries.json`
+    /// @param prismarineEntitiesJson path to Prismarine's `entities.json`
+    /// @param outputDirectory        generated Java source root
+    /// @param entityPackage          package the class is written into
+    ///
+    /// @throws IOException if parsing or source generation fails, or if the entity
+    ///                     registry is absent from the report
     public void generateEntityTypes(final Path registriesJson,
                                     final Path prismarineEntitiesJson,
                                     final Path outputDirectory,
                                     final String entityPackage) throws IOException {
 
-        Objects.requireNonNull(registriesJson, "registriesJson");
-        Objects.requireNonNull(prismarineEntitiesJson, "prismarineEntitiesJson");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
-        Objects.requireNonNull(entityPackage, "entityPackage");
+        Objects.requireNonNull(registriesJson, "The registries JSON passed to RegistryGenerator.generateEntityTypes() must not be null");
+        Objects.requireNonNull(prismarineEntitiesJson, "The Prismarine entities JSON passed to RegistryGenerator.generateEntityTypes() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryGenerator.generateEntityTypes() must not be null");
+        Objects.requireNonNull(entityPackage, "The entity package passed to RegistryGenerator.generateEntityTypes() must not be null");
 
         validateInput(registriesJson);
 
@@ -529,26 +505,24 @@ public final class RegistryGenerator {
         entityTypesGenerator.generate(entities.get().entries(), prismarineEntities, entityPackage, outputDirectory);
     }
 
-    /**
-     * Generates {@code EntityProperties} from Mojang's entity registry and Prismarine's
-     * entities report.
-     *
-     * @param registriesJson         path to Mojang's {@code registries.json}
-     * @param prismarineEntitiesJson path to Prismarine's {@code entities.json}
-     * @param outputDirectory        generated Java source root
-     * @param registryDataPackage    package the generated class is written into
-     *
-     * @throws IOException if parsing or source generation fails
-     */
+    /// Generates `EntityProperties` from Mojang's entity registry and Prismarine's
+    /// entities report.
+    ///
+    /// @param registriesJson         path to Mojang's `registries.json`
+    /// @param prismarineEntitiesJson path to Prismarine's `entities.json`
+    /// @param outputDirectory        generated Java source root
+    /// @param registryDataPackage    package the generated class is written into
+    ///
+    /// @throws IOException if parsing or source generation fails
     public void generateEntityProperties(final Path registriesJson,
                                          final Path prismarineEntitiesJson,
                                          final Path outputDirectory,
                                          final String registryDataPackage) throws IOException {
 
-        Objects.requireNonNull(registriesJson, "registriesJson");
-        Objects.requireNonNull(prismarineEntitiesJson, "prismarineEntitiesJson");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
-        Objects.requireNonNull(registryDataPackage, "registryDataPackage");
+        Objects.requireNonNull(registriesJson, "The registries JSON passed to RegistryGenerator.generateEntityProperties() must not be null");
+        Objects.requireNonNull(prismarineEntitiesJson, "The Prismarine entities JSON passed to RegistryGenerator.generateEntityProperties() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryGenerator.generateEntityProperties() must not be null");
+        Objects.requireNonNull(registryDataPackage, "The registry data package passed to RegistryGenerator.generateEntityProperties() must not be null");
 
         validateInput(registriesJson);
 
@@ -573,34 +547,32 @@ public final class RegistryGenerator {
                 outputDirectory);
     }
 
-    /**
-     * Generates {@code FrozenRegistries} from Mojang's registry report and tag files.
-     *
-     * <p>Tags are resolved here rather than left to the runtime dataset: a frozen
-     * registry is never sent in {@code registry_data}, so {@code FrozenRegistries} is
-     * the only place the server can learn about it.</p>
-     *
-     * @param registriesJson       path to Mojang's {@code registries.json}
-     * @param vanillaDataDirectory root of the vanilla data dump produced by the
-     *                             {@code --server} data generator flag (the directory
-     *                             directly containing {@code minecraft/}). May be
-     *                             {@code null} or non-existent, in which case every
-     *                             frozen registry is emitted with no tags.
-     * @param outputDirectory      generated Java source root
-     * @param registryDataPackage  package the class is written into
-     * @param frozenRegistries     namespaced identifiers of the registries to emit
-     * @throws IOException if a registry is missing, or if generation fails
-     */
+    /// Generates `FrozenRegistries` from Mojang's registry report and tag files.
+    ///
+    /// Tags are resolved here rather than left to the runtime dataset: a frozen
+    /// registry is never sent in `registry_data`, so `FrozenRegistries` is
+    /// the only place the server can learn about it.
+    ///
+    /// @param registriesJson       path to Mojang's `registries.json`
+    /// @param vanillaDataDirectory root of the vanilla data dump produced by the
+    ///                             `--server` data generator flag (the directory
+    ///                             directly containing `minecraft/`). May be
+    ///                             `null` or non-existent, in which case every
+    ///                             frozen registry is emitted with no tags.
+    /// @param outputDirectory      generated Java source root
+    /// @param registryDataPackage  package the class is written into
+    /// @param frozenRegistries     namespaced identifiers of the registries to emit
+    /// @throws IOException if a registry is missing, or if generation fails
     public void generateFrozenRegistries(final Path registriesJson,
                                          final Path vanillaDataDirectory,
                                          final Path outputDirectory,
                                          final String registryDataPackage,
                                          final List<String> frozenRegistries) throws IOException {
 
-        Objects.requireNonNull(registriesJson, "registriesJson");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
-        Objects.requireNonNull(registryDataPackage, "registryDataPackage");
-        Objects.requireNonNull(frozenRegistries, "frozenRegistries");
+        Objects.requireNonNull(registriesJson, "The registries JSON passed to RegistryGenerator.generateFrozenRegistries() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryGenerator.generateFrozenRegistries() must not be null");
+        Objects.requireNonNull(registryDataPackage, "The registry data package passed to RegistryGenerator.generateFrozenRegistries() must not be null");
+        Objects.requireNonNull(frozenRegistries, "The frozen registries passed to RegistryGenerator.generateFrozenRegistries() must not be null");
 
         validateInput(registriesJson);
 
@@ -629,25 +601,19 @@ public final class RegistryGenerator {
         frozenRegistriesGenerator.generate(resolved, tags, registryDataPackage, outputDirectory);
     }
 
-    /**
-     * Strips the namespace off a registry identifier, e.g. {@code minecraft:worldgen/biome}
-     * &rarr; {@code worldgen/biome}, which is how the tag directories are laid out.
-     */
+    /// Strips the namespace off a registry identifier, e.g. `minecraft:worldgen/biome`
+    /// → `worldgen/biome`, which is how the tag directories are laid out.
     private static String registryPath(final String identifier) {
         final int separator = identifier.indexOf(':');
         return separator < 0 ? identifier : identifier.substring(separator + 1);
     }
 
-    /**
-     * Expands a bare identifier into its explicit {@code minecraft} form.
-     */
+    /// Expands a bare identifier into its explicit `minecraft` form.
     private static String namespaced(final String identifier) {
         return identifier.indexOf(':') < 0 ? "minecraft:" + identifier : identifier;
     }
 
-    /**
-     * Verifies that the registry report exists and can be read.
-     */
+    /// Verifies that the registry report exists and can be read.
     private static void validateInput(final Path registriesJson) throws IOException {
 
         if (!Files.exists(registriesJson)) {

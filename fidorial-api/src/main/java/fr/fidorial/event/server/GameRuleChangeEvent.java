@@ -14,11 +14,9 @@ import org.jspecify.annotations.Nullable;
 import java.util.Locale;
 import java.util.Optional;
 
-/**
- * Fired right before a game rule changes.
- *
- * @since 0.1.0
- */
+/// Fired right before a game rule changes.
+///
+/// @since 0.1.0
 public final class GameRuleChangeEvent implements Event, Cancellable {
 
     private final GameRuleDefinition rule;
@@ -32,18 +30,16 @@ public final class GameRuleChangeEvent implements Event, Cancellable {
     private boolean cancelled;
 
 
-    /**
-     * Creates an event.
-     *
-     * @param rule            the rule about to change
-     * @param world           the world whose override changes, or {@code null} for the base value
-     * @param previousValue   the value in effect before the change
-     * @param newValue        the value about to be in effect
-     * @param removesOverride whether the world is about to drop its override
-     * @param cause           what requested the change
-     * @param source          who requested the change, or {@code null} when a plugin did
-     * @since 0.1.0
-     */
+    /// Creates an event.
+    ///
+    /// @param rule            the rule about to change
+    /// @param world           the world whose override changes, or `null` for the base value
+    /// @param previousValue   the value in effect before the change
+    /// @param newValue        the value about to be in effect
+    /// @param removesOverride whether the world is about to drop its override
+    /// @param cause           what requested the change
+    /// @param source          who requested the change, or `null` when a plugin did
+    /// @since 0.1.0
     public GameRuleChangeEvent(
             final GameRuleDefinition rule,
             final @Nullable World world,
@@ -68,71 +64,59 @@ public final class GameRuleChangeEvent implements Event, Cancellable {
         this.source = source;
     }
 
-    /**
-     * Gets the rule about to change.
-     *
-     * @return the rule, compare its {@link GameRuleDefinition#key() key} with
-     * {@link GameRuleKeys}
-     * @since 0.1.0
-     */
+    /// Gets the rule about to change.
+    ///
+    /// @return the rule, compare its [`key`][GameRuleDefinition#key()] with
+    /// [GameRuleKeys]
+    /// @since 0.1.0
     @Contract(pure = true)
     public GameRuleDefinition rule() {
         return rule;
     }
 
-    /**
-     * Gets the world whose override is changing.
-     *
-     * @return the world, or empty when the base value changes, which every world without an
-     * override of this rule follows
-     * @since 0.1.0
-     */
+    /// Gets the world whose override is changing.
+    ///
+    /// @return the world, or empty when the base value changes, which every world without an
+    /// override of this rule follows
+    /// @since 0.1.0
     @Contract(pure = true)
     public Optional<World> world() {
         return Optional.ofNullable(world);
     }
 
-    /**
-     * Checks whether the world is about to drop its override and follow the base value again.
-     *
-     * @return {@code true} when the override of {@link #world()} is being removed; calling
-     * {@link #setNewValue(String)} keeps an override instead
-     * @since 0.1.0
-     */
+    /// Checks whether the world is about to drop its override and follow the base value again.
+    ///
+    /// @return `true` when the override of [#world()] is being removed; calling
+    /// [#setNewValue(String)] keeps an override instead
+    /// @since 0.1.0
     @Contract(pure = true)
     public boolean removesOverride() {
         return removesOverride && !valueReplaced;
     }
 
-    /**
-     * Gets the value of the rule before the change.
-     *
-     * @return the current value
-     * @since 0.1.0
-     */
+    /// Gets the value of the rule before the change.
+    ///
+    /// @return the current value
+    /// @since 0.1.0
     @Contract(pure = true)
     public String previousValue() {
         return previousValue;
     }
 
-    /**
-     * Gets the value about to be applied.
-     *
-     * @return the new value, possibly replaced by a previous listener
-     * @since 0.1.0
-     */
+    /// Gets the value about to be applied.
+    ///
+    /// @return the new value, possibly replaced by a previous listener
+    /// @since 0.1.0
     @Contract(pure = true)
     public String newValue() {
         return newValue;
     }
 
-    /**
-     * Applies another value instead.
-     *
-     * @param value {@code true}/{@code false} for boolean rules, a number within range otherwise
-     * @throws IllegalArgumentException if the value is not valid for this rule
-     * @since 0.1.0
-     */
+    /// Applies another value instead.
+    ///
+    /// @param value `true`/`false` for boolean rules, a number within range otherwise
+    /// @throws IllegalArgumentException if the value is not valid for this rule
+    /// @since 0.1.0
     public void setNewValue(final String value) {
         Preconditions.checkArgument(value != null, "The value to apply to the game rule must not be null");
         final Integer parsed = rule.parse(value);
@@ -142,25 +126,21 @@ public final class GameRuleChangeEvent implements Event, Cancellable {
         replaceValue(rule.format(parsed));
     }
 
-    /**
-     * Applies another value instead, for a boolean rule.
-     *
-     * @param value the value to apply
-     * @throws IllegalArgumentException if the rule is not a boolean rule
-     * @since 0.1.0
-     */
+    /// Applies another value instead, for a boolean rule.
+    ///
+    /// @param value the value to apply
+    /// @throws IllegalArgumentException if the rule is not a boolean rule
+    /// @since 0.1.0
     public void setNewValue(final boolean value) {
         requireType(GameRuleType.BOOLEAN);
         replaceValue(Boolean.toString(value));
     }
 
-    /**
-     * Applies another value instead, for an integer rule.
-     *
-     * @param value the value to apply
-     * @throws IllegalArgumentException if the rule is not an integer rule, or the value is out of range
-     * @since 0.1.0
-     */
+    /// Applies another value instead, for an integer rule.
+    ///
+    /// @param value the value to apply
+    /// @throws IllegalArgumentException if the rule is not an integer rule, or the value is out of range
+    /// @since 0.1.0
     public void setNewValue(final int value) {
         requireType(GameRuleType.INTEGER);
         if (!rule.accepts(value)) {
@@ -169,24 +149,20 @@ public final class GameRuleChangeEvent implements Event, Cancellable {
         replaceValue(Integer.toString(value));
     }
 
-    /**
-     * Gets what requested the change.
-     *
-     * @return the cause
-     * @since 0.1.0
-     */
+    /// Gets what requested the change.
+    ///
+    /// @return the cause
+    /// @since 0.1.0
     @Contract(pure = true)
     public Cause cause() {
         return cause;
     }
 
-    /**
-     * Gets who requested the change.
-     *
-     * @return the player or the console that ran {@code /gamerule} or used the game rule screen,
-     * or empty when a plugin changed the rule through the API
-     * @since 0.1.0
-     */
+    /// Gets who requested the change.
+    ///
+    /// @return the player or the console that ran `/gamerule` or used the game rule screen,
+    /// or empty when a plugin changed the rule through the API
+    /// @since 0.1.0
     @Contract(pure = true)
     public Optional<CommandSender> source() {
         return Optional.ofNullable(source);
@@ -197,12 +173,10 @@ public final class GameRuleChangeEvent implements Event, Cancellable {
         return cancelled;
     }
 
-    /**
-     * Refuses or re-allows the change. A refused change leaves the rule untouched, and
-     * {@code /gamerule} tells its sender the change was cancelled.
-     *
-     * @param cancelled whether the change should be refused
-     */
+    /// Refuses or re-allows the change. A refused change leaves the rule untouched, and
+    /// `/gamerule` tells its sender the change was cancelled.
+    ///
+    /// @param cancelled whether the change should be refused
     @Override
     public void setCancelled(final boolean cancelled) {
         this.cancelled = cancelled;
@@ -220,23 +194,15 @@ public final class GameRuleChangeEvent implements Event, Cancellable {
         }
     }
 
-    /**
-     * What requested a game rule change.
-     *
-     * @since 0.1.0
-     */
+    /// What requested a game rule change.
+    ///
+    /// @since 0.1.0
     public enum Cause {
-        /**
-         * A player or the console ran {@code /gamerule}.
-         */
+        /// A player or the console ran `/gamerule`.
         COMMAND,
-        /**
-         * An operator confirmed the client's game rule screen.
-         */
+        /// An operator confirmed the client's game rule screen.
         GAME_RULE_SCREEN,
-        /**
-         * A plugin called {@link fr.fidorial.gamerule.GameRules}.
-         */
+        /// A plugin called [fr.fidorial.gamerule.GameRules].
         API
     }
 }

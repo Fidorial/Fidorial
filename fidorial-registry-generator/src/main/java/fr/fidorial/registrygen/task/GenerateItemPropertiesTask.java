@@ -20,12 +20,10 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-/**
- * Generates {@code ItemProperties} — stack size, durability, repair materials, equipment
- * slot — by joining Mojang's item registry and items reports with PrismarineJS's items report.
- *
- * @since 0.1.0
- */
+/// Generates `ItemProperties` — stack size, durability, repair materials, equipment
+/// slot — by joining Mojang's item registry and items reports with PrismarineJS's items report.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateItemPropertiesTask extends DefaultTask {
 

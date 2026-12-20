@@ -19,12 +19,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
-/**
- * Writes the dataset the server mines blocks with: block hardness from PrismarineJS's blocks
- * report, tool rules from Mojang's item components report.
- *
- * @since 0.1.0
- */
+/// Writes the dataset the server mines blocks with: block hardness from PrismarineJS's blocks
+/// report, tool rules from Mojang's item components report.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateBlockMiningTask extends DefaultTask {
 

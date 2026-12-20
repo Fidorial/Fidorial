@@ -8,11 +8,9 @@ import fr.fidorial.world.block.data.Directional;
 import fr.fidorial.world.block.data.Openable;
 import fr.fidorial.world.block.data.Powerable;
 
-/**
- * The block state of a door: its facing, half, hinge side, and whether it is open or powered.
- *
- * @since 0.1.0
- */
+/// The block state of a door: its facing, half, hinge side, and whether it is open or powered.
+///
+/// @since 0.1.0
 @BlockTrait(properties = Names.HINGE)
 public interface Door extends Directional, Bisected, Openable, Powerable {
 
@@ -36,38 +34,28 @@ public interface Door extends Directional, Bisected, Openable, Powerable {
         return (Door) Powerable.super.withPowered(powered);
     }
 
-    /**
-     * {@return the side the door is hinged on}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the side the door is hinged on}
+    ///
+    /// @since 0.1.0
     default Hinge getHinge() {
         return get(type().choice(Names.HINGE, Hinge.class));
     }
 
-    /**
-     * {@return the same door hinged on another side}
-     *
-     * @param hinge the side to hinge the door on
-     * @since 0.1.0
-     */
+    /// {@return the same door hinged on another side}
+    ///
+    /// @param hinge the side to hinge the door on
+    /// @since 0.1.0
     default Door withHinge(final Hinge hinge) {
         return (Door) with(type().choice(Names.HINGE, Hinge.class), hinge);
     }
 
-    /**
-     * The side a door is hinged on.
-     *
-     * @since 0.1.0
-     */
+    /// The side a door is hinged on.
+    ///
+    /// @since 0.1.0
     enum Hinge {
-        /**
-         * Hinged on the left.
-         */
+        /// Hinged on the left.
         LEFT,
-        /**
-         * Hinged on the right.
-         */
+        /// Hinged on the right.
         RIGHT
     }
 }

@@ -5,746 +5,450 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.kyori.adventure.key.Key;
 
-/**
- * Network IDs for the {@code play/clientbound} state/direction.
- *
- * <p>Generated from Mojang's packets report; do not edit.</p>
- */
+/// Network IDs for the `play/clientbound` state/direction.
+///
+/// Generated from Mojang's packets report; do not edit.
 @MinecraftData
 public interface PlayClientboundPacketIds {
-    /**
-     * Returned by {@link #id(Key)} when the identifier is unknown.
-     */
+    /// Returned by [#id(Key)] when the identifier is unknown.
     int UNKNOWN = -1;
 
-    /**
-     * {@code minecraft:add_entity}
-     */
+    /// `minecraft:add_entity`
     int ADD_ENTITY_ID = 1;
 
-    /**
-     * {@code minecraft:add_entity_motion}
-     */
+    /// `minecraft:add_entity_motion`
     int ADD_ENTITY_MOTION_ID = 2;
 
-    /**
-     * {@code minecraft:add_transient_block}
-     */
+    /// `minecraft:add_transient_block`
     int ADD_TRANSIENT_BLOCK_ID = 38;
 
-    /**
-     * {@code minecraft:animate}
-     */
+    /// `minecraft:animate`
     int ANIMATE_ID = 3;
 
-    /**
-     * {@code minecraft:award_stats}
-     */
+    /// `minecraft:award_stats`
     int AWARD_STATS_ID = 4;
 
-    /**
-     * {@code minecraft:block_changed_ack}
-     */
+    /// `minecraft:block_changed_ack`
     int BLOCK_CHANGED_ACK_ID = 5;
 
-    /**
-     * {@code minecraft:block_destruction}
-     */
+    /// `minecraft:block_destruction`
     int BLOCK_DESTRUCTION_ID = 6;
 
-    /**
-     * {@code minecraft:block_entity_data}
-     */
+    /// `minecraft:block_entity_data`
     int BLOCK_ENTITY_DATA_ID = 7;
 
-    /**
-     * {@code minecraft:block_event}
-     */
+    /// `minecraft:block_event`
     int BLOCK_EVENT_ID = 8;
 
-    /**
-     * {@code minecraft:block_update}
-     */
+    /// `minecraft:block_update`
     int BLOCK_UPDATE_ID = 9;
 
-    /**
-     * {@code minecraft:boss_event}
-     */
+    /// `minecraft:boss_event`
     int BOSS_EVENT_ID = 10;
 
-    /**
-     * {@code minecraft:bundle_delimiter}
-     */
+    /// `minecraft:bundle_delimiter`
     int BUNDLE_DELIMITER_ID = 0;
 
-    /**
-     * {@code minecraft:change_difficulty}
-     */
+    /// `minecraft:change_difficulty`
     int CHANGE_DIFFICULTY_ID = 11;
 
-    /**
-     * {@code minecraft:chunk_batch_finished}
-     */
+    /// `minecraft:chunk_batch_finished`
     int CHUNK_BATCH_FINISHED_ID = 12;
 
-    /**
-     * {@code minecraft:chunk_batch_start}
-     */
+    /// `minecraft:chunk_batch_start`
     int CHUNK_BATCH_START_ID = 13;
 
-    /**
-     * {@code minecraft:chunks_biomes}
-     */
+    /// `minecraft:chunks_biomes`
     int CHUNKS_BIOMES_ID = 14;
 
-    /**
-     * {@code minecraft:clear_dialog}
-     */
+    /// `minecraft:clear_dialog`
     int CLEAR_DIALOG_ID = 143;
 
-    /**
-     * {@code minecraft:clear_titles}
-     */
+    /// `minecraft:clear_titles`
     int CLEAR_TITLES_ID = 15;
 
-    /**
-     * {@code minecraft:command_suggestions}
-     */
+    /// `minecraft:command_suggestions`
     int COMMAND_SUGGESTIONS_ID = 16;
 
-    /**
-     * {@code minecraft:commands}
-     */
+    /// `minecraft:commands`
     int COMMANDS_ID = 17;
 
-    /**
-     * {@code minecraft:container_close}
-     */
+    /// `minecraft:container_close`
     int CONTAINER_CLOSE_ID = 18;
 
-    /**
-     * {@code minecraft:container_set_content}
-     */
+    /// `minecraft:container_set_content`
     int CONTAINER_SET_CONTENT_ID = 19;
 
-    /**
-     * {@code minecraft:container_set_data}
-     */
+    /// `minecraft:container_set_data`
     int CONTAINER_SET_DATA_ID = 20;
 
-    /**
-     * {@code minecraft:container_set_slot}
-     */
+    /// `minecraft:container_set_slot`
     int CONTAINER_SET_SLOT_ID = 21;
 
-    /**
-     * {@code minecraft:cookie_request}
-     */
+    /// `minecraft:cookie_request`
     int COOKIE_REQUEST_ID = 22;
 
-    /**
-     * {@code minecraft:cooldown}
-     */
+    /// `minecraft:cooldown`
     int COOLDOWN_ID = 23;
 
-    /**
-     * {@code minecraft:custom_chat_completions}
-     */
+    /// `minecraft:custom_chat_completions`
     int CUSTOM_CHAT_COMPLETIONS_ID = 24;
 
-    /**
-     * {@code minecraft:custom_payload}
-     */
+    /// `minecraft:custom_payload`
     int CUSTOM_PAYLOAD_ID = 25;
 
-    /**
-     * {@code minecraft:custom_report_details}
-     */
+    /// `minecraft:custom_report_details`
     int CUSTOM_REPORT_DETAILS_ID = 140;
 
-    /**
-     * {@code minecraft:damage_event}
-     */
+    /// `minecraft:damage_event`
     int DAMAGE_EVENT_ID = 26;
 
-    /**
-     * {@code minecraft:debug/block_value}
-     */
+    /// `minecraft:debug/block_value`
     int DEBUG_BLOCK_VALUE_ID = 27;
 
-    /**
-     * {@code minecraft:debug/chunk_value}
-     */
+    /// `minecraft:debug/chunk_value`
     int DEBUG_CHUNK_VALUE_ID = 28;
 
-    /**
-     * {@code minecraft:debug/entity_value}
-     */
+    /// `minecraft:debug/entity_value`
     int DEBUG_ENTITY_VALUE_ID = 29;
 
-    /**
-     * {@code minecraft:debug/event}
-     */
+    /// `minecraft:debug/event`
     int DEBUG_EVENT_ID = 30;
 
-    /**
-     * {@code minecraft:debug_sample}
-     */
+    /// `minecraft:debug_sample`
     int DEBUG_SAMPLE_ID = 31;
 
-    /**
-     * {@code minecraft:delete_chat}
-     */
+    /// `minecraft:delete_chat`
     int DELETE_CHAT_ID = 32;
 
-    /**
-     * {@code minecraft:disconnect}
-     */
+    /// `minecraft:disconnect`
     int DISCONNECT_ID = 33;
 
-    /**
-     * {@code minecraft:disguised_chat}
-     */
+    /// `minecraft:disguised_chat`
     int DISGUISED_CHAT_ID = 34;
 
-    /**
-     * {@code minecraft:entity_event}
-     */
+    /// `minecraft:entity_event`
     int ENTITY_EVENT_ID = 35;
 
-    /**
-     * {@code minecraft:entity_position_sync}
-     */
+    /// `minecraft:entity_position_sync`
     int ENTITY_POSITION_SYNC_ID = 36;
 
-    /**
-     * {@code minecraft:explode}
-     */
+    /// `minecraft:explode`
     int EXPLODE_ID = 37;
 
-    /**
-     * {@code minecraft:forget_level_chunk}
-     */
+    /// `minecraft:forget_level_chunk`
     int FORGET_LEVEL_CHUNK_ID = 39;
 
-    /**
-     * {@code minecraft:game_event}
-     */
+    /// `minecraft:game_event`
     int GAME_EVENT_ID = 40;
 
-    /**
-     * {@code minecraft:game_rule_values}
-     */
+    /// `minecraft:game_rule_values`
     int GAME_RULE_VALUES_ID = 41;
 
-    /**
-     * {@code minecraft:game_test_highlight_pos}
-     */
+    /// `minecraft:game_test_highlight_pos`
     int GAME_TEST_HIGHLIGHT_POS_ID = 42;
 
-    /**
-     * {@code minecraft:hurt_animation}
-     */
+    /// `minecraft:hurt_animation`
     int HURT_ANIMATION_ID = 44;
 
-    /**
-     * {@code minecraft:initialize_border}
-     */
+    /// `minecraft:initialize_border`
     int INITIALIZE_BORDER_ID = 45;
 
-    /**
-     * {@code minecraft:keep_alive}
-     */
+    /// `minecraft:keep_alive`
     int KEEP_ALIVE_ID = 46;
 
-    /**
-     * {@code minecraft:level_chunk_with_light}
-     */
+    /// `minecraft:level_chunk_with_light`
     int LEVEL_CHUNK_WITH_LIGHT_ID = 47;
 
-    /**
-     * {@code minecraft:level_event}
-     */
+    /// `minecraft:level_event`
     int LEVEL_EVENT_ID = 48;
 
-    /**
-     * {@code minecraft:level_particles}
-     */
+    /// `minecraft:level_particles`
     int LEVEL_PARTICLES_ID = 49;
 
-    /**
-     * {@code minecraft:light_update}
-     */
+    /// `minecraft:light_update`
     int LIGHT_UPDATE_ID = 50;
 
-    /**
-     * {@code minecraft:login}
-     */
+    /// `minecraft:login`
     int LOGIN_ID = 51;
 
-    /**
-     * {@code minecraft:low_disk_space_warning}
-     */
+    /// `minecraft:low_disk_space_warning`
     int LOW_DISK_SPACE_WARNING_ID = 52;
 
-    /**
-     * {@code minecraft:map_item_data}
-     */
+    /// `minecraft:map_item_data`
     int MAP_ITEM_DATA_ID = 53;
 
-    /**
-     * {@code minecraft:merchant_offers}
-     */
+    /// `minecraft:merchant_offers`
     int MERCHANT_OFFERS_ID = 54;
 
-    /**
-     * {@code minecraft:mount_screen_open}
-     */
+    /// `minecraft:mount_screen_open`
     int MOUNT_SCREEN_OPEN_ID = 43;
 
-    /**
-     * {@code minecraft:move_entity_pos}
-     */
+    /// `minecraft:move_entity_pos`
     int MOVE_ENTITY_POS_ID = 55;
 
-    /**
-     * {@code minecraft:move_entity_pos_rot}
-     */
+    /// `minecraft:move_entity_pos_rot`
     int MOVE_ENTITY_POS_ROT_ID = 56;
 
-    /**
-     * {@code minecraft:move_entity_rot}
-     */
+    /// `minecraft:move_entity_rot`
     int MOVE_ENTITY_ROT_ID = 58;
 
-    /**
-     * {@code minecraft:move_minecart_along_track}
-     */
+    /// `minecraft:move_minecart_along_track`
     int MOVE_MINECART_ALONG_TRACK_ID = 57;
 
-    /**
-     * {@code minecraft:move_vehicle}
-     */
+    /// `minecraft:move_vehicle`
     int MOVE_VEHICLE_ID = 59;
 
-    /**
-     * {@code minecraft:open_book}
-     */
+    /// `minecraft:open_book`
     int OPEN_BOOK_ID = 60;
 
-    /**
-     * {@code minecraft:open_screen}
-     */
+    /// `minecraft:open_screen`
     int OPEN_SCREEN_ID = 61;
 
-    /**
-     * {@code minecraft:open_sign_editor}
-     */
+    /// `minecraft:open_sign_editor`
     int OPEN_SIGN_EDITOR_ID = 62;
 
-    /**
-     * {@code minecraft:ping}
-     */
+    /// `minecraft:ping`
     int PING_ID = 63;
 
-    /**
-     * {@code minecraft:place_ghost_recipe}
-     */
+    /// `minecraft:place_ghost_recipe`
     int PLACE_GHOST_RECIPE_ID = 65;
 
-    /**
-     * {@code minecraft:player_abilities}
-     */
+    /// `minecraft:player_abilities`
     int PLAYER_ABILITIES_ID = 66;
 
-    /**
-     * {@code minecraft:player_chat}
-     */
+    /// `minecraft:player_chat`
     int PLAYER_CHAT_ID = 67;
 
-    /**
-     * {@code minecraft:player_combat_end}
-     */
+    /// `minecraft:player_combat_end`
     int PLAYER_COMBAT_END_ID = 68;
 
-    /**
-     * {@code minecraft:player_combat_enter}
-     */
+    /// `minecraft:player_combat_enter`
     int PLAYER_COMBAT_ENTER_ID = 69;
 
-    /**
-     * {@code minecraft:player_combat_kill}
-     */
+    /// `minecraft:player_combat_kill`
     int PLAYER_COMBAT_KILL_ID = 70;
 
-    /**
-     * {@code minecraft:player_info_remove}
-     */
+    /// `minecraft:player_info_remove`
     int PLAYER_INFO_REMOVE_ID = 71;
 
-    /**
-     * {@code minecraft:player_info_update}
-     */
+    /// `minecraft:player_info_update`
     int PLAYER_INFO_UPDATE_ID = 72;
 
-    /**
-     * {@code minecraft:player_look_at}
-     */
+    /// `minecraft:player_look_at`
     int PLAYER_LOOK_AT_ID = 73;
 
-    /**
-     * {@code minecraft:player_position}
-     */
+    /// `minecraft:player_position`
     int PLAYER_POSITION_ID = 74;
 
-    /**
-     * {@code minecraft:player_rotation}
-     */
+    /// `minecraft:player_rotation`
     int PLAYER_ROTATION_ID = 75;
 
-    /**
-     * {@code minecraft:pong_response}
-     */
+    /// `minecraft:pong_response`
     int PONG_RESPONSE_ID = 64;
 
-    /**
-     * {@code minecraft:post_effects}
-     */
+    /// `minecraft:post_effects`
     int POST_EFFECTS_ID = 84;
 
-    /**
-     * {@code minecraft:projectile_power}
-     */
+    /// `minecraft:projectile_power`
     int PROJECTILE_POWER_ID = 139;
 
-    /**
-     * {@code minecraft:recipe_book_add}
-     */
+    /// `minecraft:recipe_book_add`
     int RECIPE_BOOK_ADD_ID = 76;
 
-    /**
-     * {@code minecraft:recipe_book_remove}
-     */
+    /// `minecraft:recipe_book_remove`
     int RECIPE_BOOK_REMOVE_ID = 77;
 
-    /**
-     * {@code minecraft:recipe_book_settings}
-     */
+    /// `minecraft:recipe_book_settings`
     int RECIPE_BOOK_SETTINGS_ID = 78;
 
-    /**
-     * {@code minecraft:remove_entities}
-     */
+    /// `minecraft:remove_entities`
     int REMOVE_ENTITIES_ID = 79;
 
-    /**
-     * {@code minecraft:remove_mob_effect}
-     */
+    /// `minecraft:remove_mob_effect`
     int REMOVE_MOB_EFFECT_ID = 80;
 
-    /**
-     * {@code minecraft:reset_score}
-     */
+    /// `minecraft:reset_score`
     int RESET_SCORE_ID = 81;
 
-    /**
-     * {@code minecraft:resource_pack_pop}
-     */
+    /// `minecraft:resource_pack_pop`
     int RESOURCE_PACK_POP_ID = 82;
 
-    /**
-     * {@code minecraft:resource_pack_push}
-     */
+    /// `minecraft:resource_pack_push`
     int RESOURCE_PACK_PUSH_ID = 83;
 
-    /**
-     * {@code minecraft:respawn}
-     */
+    /// `minecraft:respawn`
     int RESPAWN_ID = 85;
 
-    /**
-     * {@code minecraft:rotate_head}
-     */
+    /// `minecraft:rotate_head`
     int ROTATE_HEAD_ID = 86;
 
-    /**
-     * {@code minecraft:section_blocks_update}
-     */
+    /// `minecraft:section_blocks_update`
     int SECTION_BLOCKS_UPDATE_ID = 87;
 
-    /**
-     * {@code minecraft:select_advancements_tab}
-     */
+    /// `minecraft:select_advancements_tab`
     int SELECT_ADVANCEMENTS_TAB_ID = 88;
 
-    /**
-     * {@code minecraft:server_data}
-     */
+    /// `minecraft:server_data`
     int SERVER_DATA_ID = 89;
 
-    /**
-     * {@code minecraft:server_links}
-     */
+    /// `minecraft:server_links`
     int SERVER_LINKS_ID = 141;
 
-    /**
-     * {@code minecraft:set_action_bar_text}
-     */
+    /// `minecraft:set_action_bar_text`
     int SET_ACTION_BAR_TEXT_ID = 90;
 
-    /**
-     * {@code minecraft:set_border_center}
-     */
+    /// `minecraft:set_border_center`
     int SET_BORDER_CENTER_ID = 91;
 
-    /**
-     * {@code minecraft:set_border_lerp_size}
-     */
+    /// `minecraft:set_border_lerp_size`
     int SET_BORDER_LERP_SIZE_ID = 92;
 
-    /**
-     * {@code minecraft:set_border_size}
-     */
+    /// `minecraft:set_border_size`
     int SET_BORDER_SIZE_ID = 93;
 
-    /**
-     * {@code minecraft:set_border_warning_delay}
-     */
+    /// `minecraft:set_border_warning_delay`
     int SET_BORDER_WARNING_DELAY_ID = 94;
 
-    /**
-     * {@code minecraft:set_border_warning_distance}
-     */
+    /// `minecraft:set_border_warning_distance`
     int SET_BORDER_WARNING_DISTANCE_ID = 95;
 
-    /**
-     * {@code minecraft:set_camera}
-     */
+    /// `minecraft:set_camera`
     int SET_CAMERA_ID = 96;
 
-    /**
-     * {@code minecraft:set_chunk_cache_center}
-     */
+    /// `minecraft:set_chunk_cache_center`
     int SET_CHUNK_CACHE_CENTER_ID = 97;
 
-    /**
-     * {@code minecraft:set_chunk_cache_radius}
-     */
+    /// `minecraft:set_chunk_cache_radius`
     int SET_CHUNK_CACHE_RADIUS_ID = 98;
 
-    /**
-     * {@code minecraft:set_cursor_item}
-     */
+    /// `minecraft:set_cursor_item`
     int SET_CURSOR_ITEM_ID = 99;
 
-    /**
-     * {@code minecraft:set_default_spawn_position}
-     */
+    /// `minecraft:set_default_spawn_position`
     int SET_DEFAULT_SPAWN_POSITION_ID = 100;
 
-    /**
-     * {@code minecraft:set_display_objective}
-     */
+    /// `minecraft:set_display_objective`
     int SET_DISPLAY_OBJECTIVE_ID = 101;
 
-    /**
-     * {@code minecraft:set_entity_data}
-     */
+    /// `minecraft:set_entity_data`
     int SET_ENTITY_DATA_ID = 102;
 
-    /**
-     * {@code minecraft:set_entity_link}
-     */
+    /// `minecraft:set_entity_link`
     int SET_ENTITY_LINK_ID = 103;
 
-    /**
-     * {@code minecraft:set_entity_motion}
-     */
+    /// `minecraft:set_entity_motion`
     int SET_ENTITY_MOTION_ID = 104;
 
-    /**
-     * {@code minecraft:set_equipment}
-     */
+    /// `minecraft:set_equipment`
     int SET_EQUIPMENT_ID = 105;
 
-    /**
-     * {@code minecraft:set_experience}
-     */
+    /// `minecraft:set_experience`
     int SET_EXPERIENCE_ID = 106;
 
-    /**
-     * {@code minecraft:set_health}
-     */
+    /// `minecraft:set_health`
     int SET_HEALTH_ID = 107;
 
-    /**
-     * {@code minecraft:set_held_slot}
-     */
+    /// `minecraft:set_held_slot`
     int SET_HELD_SLOT_ID = 108;
 
-    /**
-     * {@code minecraft:set_objective}
-     */
+    /// `minecraft:set_objective`
     int SET_OBJECTIVE_ID = 109;
 
-    /**
-     * {@code minecraft:set_passengers}
-     */
+    /// `minecraft:set_passengers`
     int SET_PASSENGERS_ID = 110;
 
-    /**
-     * {@code minecraft:set_player_inventory}
-     */
+    /// `minecraft:set_player_inventory`
     int SET_PLAYER_INVENTORY_ID = 111;
 
-    /**
-     * {@code minecraft:set_player_team}
-     */
+    /// `minecraft:set_player_team`
     int SET_PLAYER_TEAM_ID = 112;
 
-    /**
-     * {@code minecraft:set_score}
-     */
+    /// `minecraft:set_score`
     int SET_SCORE_ID = 113;
 
-    /**
-     * {@code minecraft:set_simulation_distance}
-     */
+    /// `minecraft:set_simulation_distance`
     int SET_SIMULATION_DISTANCE_ID = 114;
 
-    /**
-     * {@code minecraft:set_subtitle_text}
-     */
+    /// `minecraft:set_subtitle_text`
     int SET_SUBTITLE_TEXT_ID = 115;
 
-    /**
-     * {@code minecraft:set_time}
-     */
+    /// `minecraft:set_time`
     int SET_TIME_ID = 116;
 
-    /**
-     * {@code minecraft:set_title_text}
-     */
+    /// `minecraft:set_title_text`
     int SET_TITLE_TEXT_ID = 117;
 
-    /**
-     * {@code minecraft:set_titles_animation}
-     */
+    /// `minecraft:set_titles_animation`
     int SET_TITLES_ANIMATION_ID = 118;
 
-    /**
-     * {@code minecraft:show_dialog}
-     */
+    /// `minecraft:show_dialog`
     int SHOW_DIALOG_ID = 144;
 
-    /**
-     * {@code minecraft:sound}
-     */
+    /// `minecraft:sound`
     int SOUND_ID = 120;
 
-    /**
-     * {@code minecraft:sound_entity}
-     */
+    /// `minecraft:sound_entity`
     int SOUND_ENTITY_ID = 119;
 
-    /**
-     * {@code minecraft:start_configuration}
-     */
+    /// `minecraft:start_configuration`
     int START_CONFIGURATION_ID = 121;
 
-    /**
-     * {@code minecraft:stop_sound}
-     */
+    /// `minecraft:stop_sound`
     int STOP_SOUND_ID = 122;
 
-    /**
-     * {@code minecraft:store_cookie}
-     */
+    /// `minecraft:store_cookie`
     int STORE_COOKIE_ID = 123;
 
-    /**
-     * {@code minecraft:swing_animation}
-     */
+    /// `minecraft:swing_animation`
     int SWING_ANIMATION_ID = 124;
 
-    /**
-     * {@code minecraft:system_chat}
-     */
+    /// `minecraft:system_chat`
     int SYSTEM_CHAT_ID = 125;
 
-    /**
-     * {@code minecraft:tab_list}
-     */
+    /// `minecraft:tab_list`
     int TAB_LIST_ID = 126;
 
-    /**
-     * {@code minecraft:tag_query}
-     */
+    /// `minecraft:tag_query`
     int TAG_QUERY_ID = 127;
 
-    /**
-     * {@code minecraft:take_item_entity}
-     */
+    /// `minecraft:take_item_entity`
     int TAKE_ITEM_ENTITY_ID = 128;
 
-    /**
-     * {@code minecraft:teleport_entity}
-     */
+    /// `minecraft:teleport_entity`
     int TELEPORT_ENTITY_ID = 129;
 
-    /**
-     * {@code minecraft:test_instance_block_status}
-     */
+    /// `minecraft:test_instance_block_status`
     int TEST_INSTANCE_BLOCK_STATUS_ID = 130;
 
-    /**
-     * {@code minecraft:ticking_state}
-     */
+    /// `minecraft:ticking_state`
     int TICKING_STATE_ID = 131;
 
-    /**
-     * {@code minecraft:ticking_step}
-     */
+    /// `minecraft:ticking_step`
     int TICKING_STEP_ID = 132;
 
-    /**
-     * {@code minecraft:transfer}
-     */
+    /// `minecraft:transfer`
     int TRANSFER_ID = 133;
 
-    /**
-     * {@code minecraft:update_advancements}
-     */
+    /// `minecraft:update_advancements`
     int UPDATE_ADVANCEMENTS_ID = 134;
 
-    /**
-     * {@code minecraft:update_attributes}
-     */
+    /// `minecraft:update_attributes`
     int UPDATE_ATTRIBUTES_ID = 135;
 
-    /**
-     * {@code minecraft:update_mob_effect}
-     */
+    /// `minecraft:update_mob_effect`
     int UPDATE_MOB_EFFECT_ID = 136;
 
-    /**
-     * {@code minecraft:update_recipes}
-     */
+    /// `minecraft:update_recipes`
     int UPDATE_RECIPES_ID = 137;
 
-    /**
-     * {@code minecraft:update_tags}
-     */
+    /// `minecraft:update_tags`
     int UPDATE_TAGS_ID = 138;
 
-    /**
-     * {@code minecraft:waypoint}
-     */
+    /// `minecraft:waypoint`
     int WAYPOINT_ID = 142;
 
-    /**
-     * Identifier to protocol ID lookup table.
-     */
+    /// Identifier to protocol ID lookup table.
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
         new Key[] {
             Key.key("add_entity"),
@@ -1042,12 +746,10 @@ public interface PlayClientboundPacketIds {
         }
     );
 
-    /**
-     * Resolves the protocol ID for a namespaced identifier.
-     *
-     * @param identifier namespaced identifier, e.g. {@code Key.key("minecraft", "chest")}
-     * @return the protocol ID, or {@link #UNKNOWN} when the identifier is unknown
-     */
+    /// Resolves the protocol ID for a namespaced identifier.
+    ///
+    /// @param identifier namespaced identifier, e.g. `Key.key("minecraft", "chest")`
+    /// @return the protocol ID, or [#UNKNOWN] when the identifier is unknown
     static int id(final Key identifier) {
         return BY_IDENTIFIER.getOrDefault(identifier, UNKNOWN);
     }

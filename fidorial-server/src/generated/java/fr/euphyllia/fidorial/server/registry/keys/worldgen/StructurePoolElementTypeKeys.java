@@ -8,34 +8,22 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:worldgen/structure_pool_element} registry.
- */
+/// Typed keys for entries in the `minecraft:worldgen/structure_pool_element` registry.
 @MinecraftData
 public final class StructurePoolElementTypeKeys {
-    /**
-     * Key for {@code minecraft:empty_pool_element}.
-     */
+    /// Key for `minecraft:empty_pool_element`.
     public static final TypedKey<StructurePoolElementType> EMPTY_POOL_ELEMENT = create("empty_pool_element");
 
-    /**
-     * Key for {@code minecraft:feature_pool_element}.
-     */
+    /// Key for `minecraft:feature_pool_element`.
     public static final TypedKey<StructurePoolElementType> FEATURE_POOL_ELEMENT = create("feature_pool_element");
 
-    /**
-     * Key for {@code minecraft:legacy_single_pool_element}.
-     */
+    /// Key for `minecraft:legacy_single_pool_element`.
     public static final TypedKey<StructurePoolElementType> LEGACY_SINGLE_POOL_ELEMENT = create("legacy_single_pool_element");
 
-    /**
-     * Key for {@code minecraft:list_pool_element}.
-     */
+    /// Key for `minecraft:list_pool_element`.
     public static final TypedKey<StructurePoolElementType> LIST_POOL_ELEMENT = create("list_pool_element");
 
-    /**
-     * Key for {@code minecraft:single_pool_element}.
-     */
+    /// Key for `minecraft:single_pool_element`.
     public static final TypedKey<StructurePoolElementType> SINGLE_POOL_ELEMENT = create("single_pool_element");
 
     private static final List<TypedKey<StructurePoolElementType>> VALUES = List.of(
@@ -54,11 +42,9 @@ public final class StructurePoolElementTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.STRUCTURE_POOL_ELEMENT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<StructurePoolElementType>> values() {
         return VALUES.stream();
     }

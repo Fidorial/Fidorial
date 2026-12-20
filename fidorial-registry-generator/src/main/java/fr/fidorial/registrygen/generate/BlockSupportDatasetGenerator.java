@@ -19,84 +19,69 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 
-/**
- * Writes, for each block state, whether it conducts redstone power and which of its faces hold
- * other blocks: the dataset redstone runs on.
- *
- * <p>Built from PrismarineJS's {@code minecraft-data} (collision shapes, and whether the block lets
- * light through) and from Mojang's block tags, out of the data generator. The general rules are
- * the documented ones: a full, opaque block conducts; a face holds a lever when the shape covers it,
- * a standing torch when it covers its center, a repeater when it covers its rim. The blocks vanilla
- * treats otherwise, documented on the Minecraft Wiki, are listed in {@link Rules}.</p>
- *
- * <p>The output maps each block to one integer, or to one integer per state when they differ. Faces
- * are numbered {@code down, up, north, south, west, east}:</p>
- * <ul>
- *   <li>bit {@code 0}: conducts redstone power;</li>
- *   <li>bits {@code 1..6}: the face holds something needing the whole face (a lever, a wall torch);</li>
- *   <li>bits {@code 7..12}: the face holds something needing its center (a standing torch);</li>
- *   <li>bits {@code 13..18}: the face holds something needing its rim (a repeater, a comparator);</li>
- *   <li>bit {@code 19}: the collision shape is a full block.</li>
- * </ul>
- *
- * @since 0.1.0
- */
+/// Writes, for each block state, whether it conducts redstone power and which of its faces hold
+/// other blocks: the dataset redstone runs on.
+///
+/// Built from PrismarineJS's `minecraft-data` (collision shapes, and whether the block lets
+/// light through) and from Mojang's block tags, out of the data generator. The general rules are
+/// the documented ones: a full, opaque block conducts; a face holds a lever when the shape covers it,
+/// a standing torch when it covers its center, a repeater when it covers its rim. The blocks vanilla
+/// treats otherwise, documented on the Minecraft Wiki, are listed in [Rules].
+///
+/// The output maps each block to one integer, or to one integer per state when they differ. Faces
+/// are numbered `down, up, north, south, west, east`:
+///
+/// - bit `0`: conducts redstone power;
+/// - bits `1..6`: the face holds something needing the whole face (a lever, a wall torch);
+/// - bits `7..12`: the face holds something needing its center (a standing torch);
+/// - bits `13..18`: the face holds something needing its rim (a repeater, a comparator);
+/// - bit `19`: the collision shape is a full block.
+///
+/// @since 0.1.0
 public final class BlockSupportDatasetGenerator {
 
     private static final String NAMESPACE = "minecraft:";
     private static final double EPSILON = 1.0E-7;
     private static final double[][] FULL_CUBE = {{0, 0, 0, 1, 1, 1}};
 
-    /**
-     * The blocks vanilla treats differently from what their shape and opacity suggest.
-     */
+    /// The blocks vanilla treats differently from what their shape and opacity suggest.
     static final class Rules {
 
-        /**
-         * Conduct although they let light through or are not full blocks.
-         */
+        /// Conduct although they let light through or are not full blocks.
         static final Set<String> CONDUCTORS = Set.of(
                 "#shulker_boxes", "barrier", "spawner", "trial_spawner", "vault", "test_instance_block",
                 "slime_block", "mangrove_roots", "mud", "soul_sand");
 
-        /**
-         * Never conduct although they are full opaque blocks: light sources, and blocks emitting or
-         * moving with power themselves.
-         */
+        /// Never conduct although they are full opaque blocks: light sources, and blocks emitting or
+        /// moving with power themselves.
         static final Set<String> NON_CONDUCTORS = Set.of(
                 "glowstone", "sea_lantern", "redstone_block", "observer", "piston", "sticky_piston", "tnt",
                 "copper_bulb", "exposed_copper_bulb", "weathered_copper_bulb", "oxidized_copper_bulb",
                 "waxed_copper_bulb", "waxed_exposed_copper_bulb", "waxed_weathered_copper_bulb",
                 "waxed_oxidized_copper_bulb");
 
-        /**
-         * Hold nothing on any face, even though one can stand on them.
-         */
+        /// Hold nothing on any face, even though one can stand on them.
         static final Set<String> HOLD_NOTHING = Set.of("#leaves");
 
-        /**
-         * Hold anything like a full block, although entities sink in them a little.
-         */
+        /// Hold anything like a full block, although entities sink in them a little.
         static final Set<String> HOLD_AS_FULL_BLOCK = Set.of("soul_sand", "mud", "honey_block");
 
         private Rules() {
         }
     }
 
-    /**
-     * @param prismarineShapes Prismarine's {@code blockCollisionShapes.json}
-     * @param prismarineBlocks Prismarine's {@code blocks.json}
-     * @param blockTags        Mojang's block tags directory, {@code data/minecraft/tags/block}
-     * @param outputFile       the dataset to write, replaced when it exists
-     * @return how many blocks were written
-     * @throws IOException if an input cannot be read or the dataset cannot be written
-     */
+    /// @param prismarineShapes Prismarine's `blockCollisionShapes.json`
+    /// @param prismarineBlocks Prismarine's `blocks.json`
+    /// @param blockTags        Mojang's block tags directory, `data/minecraft/tags/block`
+    /// @param outputFile       the dataset to write, replaced when it exists
+    /// @return how many blocks were written
+    /// @throws IOException if an input cannot be read or the dataset cannot be written
     public int generate(final Path prismarineShapes, final Path prismarineBlocks, final Path blockTags, final Path outputFile)
             throws IOException {
-        Objects.requireNonNull(prismarineShapes, "prismarineShapes");
-        Objects.requireNonNull(prismarineBlocks, "prismarineBlocks");
-        Objects.requireNonNull(blockTags, "blockTags");
-        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(prismarineShapes, "The Prismarine shapes passed to BlockSupportDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(prismarineBlocks, "The Prismarine blocks passed to BlockSupportDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(blockTags, "The block tags passed to BlockSupportDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(outputFile, "The output file passed to BlockSupportDatasetGenerator.generate() must not be null");
 
         final JsonObject shapesReport = parse(prismarineShapes).getAsJsonObject();
         final JsonObject blockShapes = shapesReport.getAsJsonObject("blocks");
@@ -202,10 +187,8 @@ public final class BlockSupportDatasetGenerator {
         return boxes;
     }
 
-    /**
-     * {@return the rectangles where the shape touches one face of the block, in that face's two
-     * coordinates (horizontal then vertical for the sides)}
-     */
+    /// {@return the rectangles where the shape touches one face of the block, in that face's two
+    /// coordinates (horizontal then vertical for the sides)}
     private static List<double[]> faceShape(final double[][] boxes, final int face) {
         final List<double[]> rectangles = new ArrayList<>();
         for (final double[] box : boxes) {
@@ -230,9 +213,7 @@ public final class BlockSupportDatasetGenerator {
         return rectangles;
     }
 
-    /**
-     * {@return {@code true} when the rectangles together cover the given region}
-     */
+    /// {@return `true` when the rectangles together cover the given region}
     private static boolean covers(final List<double[]> rectangles, final double minA, final double minB,
                                   final double maxA, final double maxB) {
         final List<Double> as = edges(rectangles, minA, maxA, 0);
@@ -272,10 +253,8 @@ public final class BlockSupportDatasetGenerator {
         return sorted;
     }
 
-    /**
-     * {@return the property values of a state of a Prismarine block, the last property varying
-     * fastest as in the state identifiers}
-     */
+    /// {@return the property values of a state of a Prismarine block, the last property varying
+    /// fastest as in the state identifiers}
     private static Map<String, String> stateValues(final JsonObject block, final int ordinal) {
         final JsonArray properties = block.getAsJsonArray("states");
         final Map<String, String> values = new LinkedHashMap<>();

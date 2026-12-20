@@ -40,12 +40,10 @@ import javax.inject.Inject;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Gradle plugin that downloads the Minecraft server, generates Mojang reports,
- * and generates typed registry source files.
- *
- * @since 0.1.0
- */
+/// Gradle plugin that downloads the Minecraft server, generates Mojang reports,
+/// and generates typed registry source files.
+///
+/// @since 0.1.0
 public final class FidorialRegistryGeneratorPlugin implements Plugin<Project> {
 
     public static final String DOWNLOAD_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";

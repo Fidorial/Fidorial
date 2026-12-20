@@ -17,12 +17,10 @@ import javax.inject.Inject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-/**
- * Generates {@code EntityProperties} — hitbox width and height — by joining Mojang's
- * entity registry with PrismarineJS's entities report.
- *
- * @since 0.1.0
- */
+/// Generates `EntityProperties` — hitbox width and height — by joining Mojang's
+/// entity registry with PrismarineJS's entities report.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateEntityPropertiesTask extends DefaultTask {
 

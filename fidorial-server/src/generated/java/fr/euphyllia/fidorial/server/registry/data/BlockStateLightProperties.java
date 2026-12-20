@@ -6,11 +6,9 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.block.BlockType;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
-/**
- * Per-block light emission/opacity, sourced from PrismarineJS's {@code minecraft-data}.
- *
- * <p>Generated from Prismarine's blocks report; do not edit.</p>
- */
+/// Per-block light emission/opacity, sourced from PrismarineJS's `minecraft-data`.
+///
+/// Generated from Prismarine's blocks report; do not edit.
 @MinecraftData
 public final class BlockStateLightProperties {
     private static final Object2IntOpenHashMap<TypedKey<BlockType>> EMISSION = new Object2IntOpenHashMap<>(1311);
@@ -25,18 +23,14 @@ public final class BlockStateLightProperties {
         throw new UnsupportedOperationException("BlockStateLightProperties cannot be instantiated.");
     }
 
-    /**
-     * @param key the block
-     * @return {@code 0} if the block has no recorded data
-     */
+    /// @param key the block
+    /// @return `0` if the block has no recorded data
     public static int emission(final TypedKey<BlockType> key) {
         return EMISSION.getInt(key);
     }
 
-    /**
-     * @param key the block
-     * @return {@code 15} if the block has no recorded data
-     */
+    /// @param key the block
+    /// @return `15` if the block has no recorded data
     public static int opacity(final TypedKey<BlockType> key) {
         return OPACITY.getInt(key);
     }
