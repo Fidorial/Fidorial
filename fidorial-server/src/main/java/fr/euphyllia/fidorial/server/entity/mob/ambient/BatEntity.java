@@ -350,7 +350,7 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
 
     @Override
     protected Optional<Reference<SoundEventDefinition>> ambientSound() {
-        return Optional.of(resting && ThreadLocalRandom.current().nextInt(RESTING_SILENCE_CHANCE) != 0 ? null : SoundEventKeys.ENTITY_BAT_AMBIENT);
+        return Optional.ofNullable(resting && ThreadLocalRandom.current().nextInt(RESTING_SILENCE_CHANCE) != 0 ? null : SoundEventKeys.ENTITY_BAT_AMBIENT);
     }
 
     @Override
