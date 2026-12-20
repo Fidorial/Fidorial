@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Iterables;
 import fr.euphyllia.fidorial.server.bootstrap.GameBootstrap;
 import fr.euphyllia.fidorial.server.command.CommandModule;
@@ -10,6 +11,8 @@ import fr.euphyllia.fidorial.server.entity.EntityModule;
 import fr.euphyllia.fidorial.server.entity.player.PlayerList;
 import fr.euphyllia.fidorial.server.entity.player.PlayerModule;
 import fr.euphyllia.fidorial.server.events.SimpleEventBus;
+import fr.euphyllia.fidorial.server.events.server.ServerStartedEventImpl;
+import fr.euphyllia.fidorial.server.events.server.ServerStoppingEventImpl;
 import fr.euphyllia.fidorial.server.inventory.ServerCustomInventory;
 import fr.euphyllia.fidorial.server.lifecycle.ModuleManager;
 import fr.euphyllia.fidorial.server.lifecycle.Quietly;
@@ -29,8 +32,6 @@ import fr.euphyllia.fidorial.server.world.WorldModule;
 import fr.fidorial.Server;
 import fr.fidorial.command.ConsoleCommandSender;
 import fr.fidorial.event.EventBus;
-import fr.fidorial.event.server.ServerStartedEvent;
-import fr.fidorial.event.server.ServerStoppingEvent;
 import fr.fidorial.inventory.CustomInventory;
 import fr.fidorial.scheduler.RegionizedScheduler;
 import fr.fidorial.service.ServiceRegistry;
@@ -83,15 +84,11 @@ public final class FidorialServer implements Server {
         this(false);
     }
 
-    /**
-     * Builds every module
-     *
-     * @param headless {@code true} to run without network nor console (tests)
-     */
+    /// Builds every module
+    ///
+    /// @param headless `true` to run without network nor console (tests)
     public FidorialServer(final boolean headless) throws IOException {
-        if (INSTANCE.get() != null) {
-            throw new IllegalStateException("FidorialServer is already initialized");
-        }
+        Preconditions.checkState(INSTANCE.get() == null, "FidorialServer is already initialized");
 
         final BuildSpecification build = VersionConstants.BUILD;
         LOGGER.info("Starting Fidorial {} for Minecraft {} ({})", build.apiVersion(), build.minecraftVersion().name(),
@@ -140,17 +137,14 @@ public final class FidorialServer implements Server {
         }
     }
 
-    /**
-     * {@return the server}
-     *
-     * @throws IllegalStateException if no server is fully constructed yet
-     */
+    /// {@return the server}
+    ///
+    /// @throws IllegalStateException if no server is fully constructed yet
     public static FidorialServer getInstance() {
         final FidorialServer server = INSTANCE.get();
-        if (server == null) {
-            throw new IllegalStateException("FidorialServer is not initialized yet. Do not call getInstance() from a "
-                    + "constructor or a static initializer: resolve the server when it is actually used.");
-        }
+        Preconditions.checkState(server != null,
+                "FidorialServer is not initialized yet. Do not call getInstance() from a "
+                        + "constructor or a static initializer: resolve the server when it is actually used.");
         return server;
     }
 
@@ -175,7 +169,7 @@ public final class FidorialServer implements Server {
                 LOGGER.warn("The server was stopped while it was starting");
                 return;
             }
-            events.post(new ServerStartedEvent(this));
+            events.post(new ServerStartedEventImpl(this));
             modules.started();
         } catch (final InvalidConfigurationException e) {
             shutdown();
@@ -197,7 +191,7 @@ public final class FidorialServer implements Server {
         try {
             LOGGER.info("Stopping the Fidorial server...");
             if (previous != ServerState.CREATED) {
-                Quietly.run("stopping event", () -> events.post(new ServerStoppingEvent(this)));
+                Quietly.run("stopping event", () -> events.post(new ServerStoppingEventImpl(this)));
                 Quietly.run("kicking players", () -> players.online()
                         .forEach(player -> player.kick(Component.translatable("commands.stop.stopping"))));
                 Quietly.run("registries", () -> registries.setStarted(false));
@@ -210,10 +204,8 @@ public final class FidorialServer implements Server {
         }
     }
 
-    /**
-     * Waits until {@link #shutdown()} has finished, when another thread runs it. Returns at once if it has already
-     * finished. The JVM's shutdown hook uses it so that logging stops only once the worlds are saved.
-     */
+    /// Waits until [#shutdown()] has finished, when another thread runs it. Returns at once if it has already
+    /// finished. The JVM's shutdown hook uses it so that logging stops only once the worlds are saved.
     public void awaitShutdown() {
         boolean interrupted = false;
         while (true) {

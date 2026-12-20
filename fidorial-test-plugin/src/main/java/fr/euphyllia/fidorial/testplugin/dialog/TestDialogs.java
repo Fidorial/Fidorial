@@ -31,76 +31,56 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * Sample dialogs, one per vanilla type, exercised by {@code /testdialog}.
- *
- * <p>Two things are worth noticing while reading this class.</p>
- *
- * <p>First, everything textual is an Adventure {@link Component}, so colors, hover events and
- * translations behave exactly as they do in chat.</p>
- *
- * <p>Second, the dialogs are registered from
- * {@link TestPlugin#onLoad} rather than lazily. The dialog
- * registry travels to a client during the configuration phase, so anything registered after a
- * player has joined stays invisible to that player until they reconnect. Registering at load is the
- * only way {@link #ROOT} can list the others by key.</p>
- */
+/// Sample dialogs, one per vanilla type, exercised by `/testdialog`.
+///
+/// Two things are worth noticing while reading this class.
+///
+/// First, everything textual is an Adventure [Component], so colors, hover events and
+/// translations behave exactly as they do in chat.
+///
+/// Second, the dialogs are registered from
+/// [TestPlugin#onLoad] rather than lazily. The dialog
+/// registry travels to a client during the configuration phase, so anything registered after a
+/// player has joined stays invisible to that player until they reconnect. Registering at load is the
+/// only way [#ROOT] can list the others by key.
 public final class TestDialogs {
 
-    /**
-     * Namespace every sample lives in.
-     */
+    /// Namespace every sample lives in.
     public static final String NAMESPACE = "fidorial_test";
 
-    /**
-     * Identifier of the event a submitted dialog posts back to the server.
-     *
-     * @see TestPlugin
-     */
+    /// Identifier of the event a submitted dialog posts back to the server.
+    ///
+    /// @see TestPlugin
     public static final Key SUBMIT_ID = Key.key(NAMESPACE, "submit");
 
-    /**
-     * The simplest possible dialog: a title, a message, one button.
-     */
+    /// The simplest possible dialog: a title, a message, one button.
     public static final Key NOTICE = Key.key(NAMESPACE, "notice");
 
-    /**
-     * A yes/no dialog whose buttons run server code through an Adventure click callback.
-     */
+    /// A yes/no dialog whose buttons run server code through an Adventure click callback.
     public static final Key CONFIRMATION = Key.key(NAMESPACE, "confirmation");
 
-    /**
-     * Every input control at once, submitted through a dynamic custom action.
-     */
+    /// Every input control at once, submitted through a dynamic custom action.
     public static final Key FORM = Key.key(NAMESPACE, "form");
 
-    /**
-     * A grid of buttons, each firing a different kind of action.
-     */
+    /// A grid of buttons, each firing a different kind of action.
     public static final Key MULTI_ACTION = Key.key(NAMESPACE, "multi_action");
 
-    /**
-     * The server links, if the server advertises any.
-     */
+    /// The server links, if the server advertises any.
     public static final Key SERVER_LINKS = Key.key(NAMESPACE, "server_links");
 
-    /**
-     * A menu leading to all of the above, added to the pause screen.
-     */
+    /// A menu leading to all of the above, added to the pause screen.
     public static final Key ROOT = Key.key(NAMESPACE, "root");
 
     private TestDialogs() {
         throw new UnsupportedOperationException("TestDialogs cannot be instantiated.");
     }
 
-    /**
-     * Registers every sample and hangs the root menu off the pause screen and the quick actions
-     * hotkey.
-     *
-     * @param dialogs the server dialog registry
-     * @param owner   the plugin registering them
-     * @param logger  where the outcome is reported
-     */
+    /// Registers every sample and hangs the root menu off the pause screen and the quick actions
+    /// hotkey.
+    ///
+    /// @param dialogs the server dialog registry
+    /// @param owner   the plugin registering them
+    /// @param logger  where the outcome is reported
     public static void registerAll(final WritableRegistry<DialogDefinition> dialogs, final Plugin owner,
                                    final ComponentLogger logger) {
         dialogs.overwrite(typed(NOTICE), notice(), owner);
@@ -117,11 +97,9 @@ public final class TestDialogs {
                 6, ROOT.asString());
     }
 
-    /**
-     * Drops every sample again, so a reload does not leave stale entries behind.
-     *
-     * @param dialogs the server dialog registry
-     */
+    /// Drops every sample again, so a reload does not leave stale entries behind.
+    ///
+    /// @param dialogs the server dialog registry
     public static void unregisterAll(final WritableRegistry<DialogDefinition> dialogs, final Plugin owner) {
         for (final Key key : List.of(ROOT, SERVER_LINKS, MULTI_ACTION, FORM, CONFIRMATION, NOTICE)) {
             dialogs.removeFromTag(DialogTagKeys.PAUSE_SCREEN_ADDITIONS, typed(key), owner);
@@ -134,12 +112,10 @@ public final class TestDialogs {
         return TypedKey.withRegistry(RegistryKey.DIALOG, key);
     }
 
-    /**
-     * {@return a plain information screen}
-     *
-     * <p>Nothing is set beyond the defaults: the button reads {@code gui.ok} and merely dismisses
-     * the screen.</p>
-     */
+    /// {@return a plain information screen}
+    ///
+    /// Nothing is set beyond the defaults: the button reads `gui.ok` and merely dismisses
+    /// the screen.
     public static NoticeDialog notice() {
         return NoticeDialog.of(DialogBase.builder(Component.text("Welcome", NamedTextColor.GOLD))
                 .externalTitle(Component.text("Notice"))
@@ -153,14 +129,12 @@ public final class TestDialogs {
                 .build());
     }
 
-    /**
-     * {@return a yes/no screen wired to server-side callbacks}
-     *
-     * <p>Both buttons use {@link DialogAction#callback}, which is Adventure's own click callback
-     * mechanism. No identifier to invent, no event to subscribe to: the lambda simply runs. The
-     * trade-off is that a callback expires, and that it receives the audience only, never the input
-     * values.</p>
-     */
+    /// {@return a yes/no screen wired to server-side callbacks}
+    ///
+    /// Both buttons use [DialogAction#callback], which is Adventure's own click callback
+    /// mechanism. No identifier to invent, no event to subscribe to: the lambda simply runs. The
+    /// trade-off is that a callback expires, and that it receives the audience only, never the input
+    /// values.
     public static ConfirmationDialog confirmation() {
         return new ConfirmationDialog(
                 DialogBase.builder(Component.text("Confirm ?", NamedTextColor.YELLOW))
@@ -180,15 +154,13 @@ public final class TestDialogs {
                         .build());
     }
 
-    /**
-     * {@return a form exercising all four input control types}
-     *
-     * <p>The submit button uses a dynamic custom action, so the value of every control travels back
-     * under its own key and lands in a
-     * {@link fr.fidorial.event.player.PlayerDialogActionEvent}. The {@code additions} compound
-     * carries a fixed field alongside them, which is how several buttons of the same dialog can
-     * share one identifier and still be told apart.</p>
-     */
+    /// {@return a form exercising all four input control types}
+    ///
+    /// The submit button uses a dynamic custom action, so the value of every control travels back
+    /// under its own key and lands in a
+    /// [fr.fidorial.event.dialog.DialogActionEvent]. The `additions` compound
+    /// carries a fixed field alongside them, which is how several buttons of the same dialog can
+    /// share one identifier and still be told apart.
     public static MultiActionDialog form() {
         final DialogBase base = DialogBase.builder(Component.text("Form", NamedTextColor.AQUA))
                 .externalTitle(Component.text("Form"))
@@ -229,13 +201,11 @@ public final class TestDialogs {
                 DialogActionButton.of(Component.text("Cancel")));
     }
 
-    /**
-     * {@return a grid showing one button per action kind}
-     *
-     * <p>Also the only sample using an item body element, and the only one that stays open after a
-     * click: {@link DialogAfterAction#NONE} keeps the screen up, which is why the builder clears
-     * the pause flag on its own.</p>
-     */
+    /// {@return a grid showing one button per action kind}
+    ///
+    /// Also the only sample using an item body element, and the only one that stays open after a
+    /// click: [DialogAfterAction#NONE] keeps the screen up, which is why the builder clears
+    /// the pause flag on its own.
     public static MultiActionDialog multiAction() {
         final DialogBase base = DialogBase.builder(Component.text("Actions", NamedTextColor.LIGHT_PURPLE))
                 .externalTitle(Component.text("Actions"))
@@ -272,12 +242,10 @@ public final class TestDialogs {
                 DialogActionButton.of(Component.text("CLose")));
     }
 
-    /**
-     * {@return the server links screen}
-     *
-     * <p>Its contents come from the links the server advertises, not from this definition, so it
-     * renders empty when there are none.</p>
-     */
+    /// {@return the server links screen}
+    ///
+    /// Its contents come from the links the server advertises, not from this definition, so it
+    /// renders empty when there are none.
     public static ServerLinksDialog serverLinks() {
         return ServerLinksDialog.of(DialogBase.builder(Component.text("Server links"))
                         .externalTitle(Component.text("Links"))
@@ -285,14 +253,12 @@ public final class TestDialogs {
                 .exitAction(DialogActionButton.of(Component.text("Back")));
     }
 
-    /**
-     * {@return a menu listing the other samples}
-     *
-     * <p>The entries are references rather than inline copies, which is exactly what registering
-     * buys. Each button is labelled with the target's
-     * {@link DialogBase#externalTitle() external title}, hence the care taken to set one on every
-     * sample.</p>
-     */
+    /// {@return a menu listing the other samples}
+    ///
+    /// The entries are references rather than inline copies, which is exactly what registering
+    /// buys. Each button is labelled with the target's
+    /// [external title][DialogBase#externalTitle()], hence the care taken to set one on every
+    /// sample.
     public static DialogListDialog root() {
         return DialogListDialog.of(
                         DialogBase.builder(Component.text("Dialogue tests", NamedTextColor.GOLD))
@@ -308,12 +274,10 @@ public final class TestDialogs {
                 .exitAction(DialogActionButton.of(Component.text("Back")));
     }
 
-    /**
-     * Looks a sample up by its short name, as typed on the command line.
-     *
-     * @param name the short name, for instance {@code notice}
-     * @return the matching definition, or {@code null} when the name is unknown
-     */
+    /// Looks a sample up by its short name, as typed on the command line.
+    ///
+    /// @param name the short name, for instance `notice`
+    /// @return the matching definition, or `null` when the name is unknown
     public static @Nullable DialogDefinition byName(final String name) {
         return switch (name) {
             case "notice" -> notice();
@@ -326,9 +290,7 @@ public final class TestDialogs {
         };
     }
 
-    /**
-     * {@return the short names {@link #byName(String)} accepts}
-     */
+    /// {@return the short names [#byName(String)] accepts}
     public static List<String> names() {
         return List.of("notice", "confirmation", "form", "multi_action", "server_links", "root");
     }

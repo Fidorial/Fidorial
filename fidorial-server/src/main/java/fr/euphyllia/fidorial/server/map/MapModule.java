@@ -6,6 +6,7 @@ import fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.events.map.MapCreateEventImpl;
 import fr.euphyllia.fidorial.server.item.data.ItemStackData;
 import fr.euphyllia.fidorial.server.lifecycle.Quietly;
 import fr.euphyllia.fidorial.server.lifecycle.ServerModule;
@@ -22,7 +23,7 @@ import fr.euphyllia.fidorial.server.world.chunk.ChunkSection;
 import fr.euphyllia.fidorial.server.world.storage.WorldDataFiles;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.player.Player;
-import fr.fidorial.event.player.PlayerCreateMapEvent;
+import fr.fidorial.event.map.MapCreateEvent;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.item.data.DataComponentTypes;
@@ -80,13 +81,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
-/**
- * The maps of the server: ids, files, carriers, terrain and what is sent to clients.
- *
- * <p>Players report the maps they carry from their region threads ({@link #tickPlayer}), which
- * also draws the terrain around them. A ticker thread paints layers and sends changes to viewers
- * twenty times per second.</p>
- */
+/// The maps of the server: ids, files, carriers, terrain and what is sent to clients.
+///
+/// Players report the maps they carry from their region threads ([#tickPlayer]), which
+/// also draws the terrain around them. A ticker thread paints layers and sends changes to viewers
+/// twenty times per second.
 public final class MapModule implements ServerModule, MapManager, MapHost {
 
     static final ComponentLogger LOGGER = ComponentLogger.logger(MapModule.class);
@@ -99,13 +98,9 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
     private static final int METADATA_TYPE_DIRECTION = 12;
     private static final Path MAPS = Path.of("minecraft", "maps");
     private static final String LAST_ID = "last_id.dat";
-    /**
-     * Saved maps nobody looked at for this long are unloaded.
-     */
+    /// Saved maps nobody looked at for this long are unloaded.
     private static final long IDLE_NANOS = TimeUnit.MINUTES.toNanos(5);
-    /**
-     * Missing ids are not looked for again before this long.
-     */
+    /// Missing ids are not looked for again before this long.
     private static final long MISSING_RETRY_NANOS = TimeUnit.SECONDS.toNanos(30);
     private static final int BANNER_CHECK_INTERVAL = 20;
     private static final Sound CREATE_SOUND = Sound.sound(Key.key("ui.cartography_table.take_result"),
@@ -362,9 +357,7 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         return MapMath.directionOf(yaw);
     }
 
-    /**
-     * A layer made of a painter, see {@link #layer}.
-     */
+    /// A layer made of a painter, see [#layer].
     private record PainterLayer(MapLayer.Scope scope, int repaintInterval, Consumer<MapLayer.Context> painter)
             implements MapLayer {
 
@@ -509,9 +502,7 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         return online;
     }
 
-    /**
-     * {@return the viewer of a player, the same object as long as the player stays connected}
-     */
+    /// {@return the viewer of a player, the same object as long as the player stays connected}
     private MapViewer viewerOf(final ServerPlayer player) {
         final MapViewer viewer = playerViewers.compute(player.uuid(), (uuid, previous) ->
                 previous != null && previous.player() == player ? previous : new PlayerViewer(player));
@@ -580,13 +571,11 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         return List.copyOf(list);
     }
 
-    /**
-     * Takes a frame down.
-     *
-     * @param frame the frame
-     * @param tell  whether to remove it from the client, which already forgot it when the player left
-     *              or changed world
-     */
+    /// Takes a frame down.
+    ///
+    /// @param frame the frame
+    /// @param tell  whether to remove it from the client, which already forgot it when the player left
+    ///              or changed world
     void takeDown(final ServerMapFrame frame, final boolean tell) {
         if (!frame.markRemoved()) {
             return;
@@ -599,9 +588,7 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         }
     }
 
-    /**
-     * Forgets the frames whose viewer left, reconnected or went to another world.
-     */
+    /// Forgets the frames whose viewer left, reconnected or went to another world.
     private void forgetLostFrames() {
         for (final ServerMapFrame frame : frames.values()) {
             final ServerPlayer player = frame.serverViewer();
@@ -613,9 +600,7 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         }
     }
 
-    /**
-     * Sends what changed on a map now.
-     */
+    /// Sends what changed on a map now.
     @Override
     public void flush(final ServerMapView view) {
         tick(view, tick.get(), onlineViewers());
@@ -636,11 +621,9 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
     // players
     // ------------------------------------------------------------------------------------------
 
-    /**
-     * Records the maps a player carries and draws the terrain around them, on their region thread.
-     *
-     * @param player the player
-     */
+    /// Records the maps a player carries and draws the terrain around them, on their region thread.
+    ///
+    /// @param player the player
     public void tickPlayer(final ServerPlayer player) {
         final long now = tick.get();
         final PlayerInventory inventory = player.inventory();
@@ -692,13 +675,11 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         return state.isTagged(BlockTypeTagKeys.BANNERS);
     }
 
-    /**
-     * Creates a map from the empty map in a hand, as vanilla does, on the region thread of the player.
-     *
-     * @param player  the player
-     * @param offHand whether the empty map is in the off hand
-     * @return whether the hand held an empty map
-     */
+    /// Creates a map from the empty map in a hand, as vanilla does, on the region thread of the player.
+    ///
+    /// @param player  the player
+    /// @param offHand whether the empty map is in the off hand
+    /// @return whether the hand held an empty map
     public boolean useEmptyMap(final ServerPlayer player, final boolean offHand) {
         final PlayerInventory inventory = player.inventory();
         final int slot = offHand ? PlayerInventory.OFF_HAND : player.selectedSlot();
@@ -707,7 +688,7 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
             return false;
         }
         final Location location = player.location();
-        final PlayerCreateMapEvent event = server.events().post(new PlayerCreateMapEvent(player, player.world(),
+        final MapCreateEvent event = server.events().post(new MapCreateEventImpl(player, player.world(),
                 MapMath.alignedCenter((int) Math.floor(location.x()), MapScale.ONE_TO_ONE),
                 MapMath.alignedCenter((int) Math.floor(location.z()), MapScale.ONE_TO_ONE), MapScale.ONE_TO_ONE));
         if (event.isCancelled()) {
@@ -739,13 +720,11 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         return -1;
     }
 
-    /**
-     * Marks or unmarks a banner with the map held in the main hand, on the region thread of the block.
-     *
-     * @param player the player
-     * @param pos    the block used
-     * @return whether the block is a banner and the hand held a map, so nothing else should happen
-     */
+    /// Marks or unmarks a banner with the map held in the main hand, on the region thread of the block.
+    ///
+    /// @param player the player
+    /// @param pos    the block used
+    /// @return whether the block is a banner and the hand held a map, so nothing else should happen
     public boolean useMapOn(final ServerPlayer player, final BlockPosition pos) {
         final ItemStack held = player.inventory().get(player.selectedSlot());
         if (held.isEmpty() || !held.id().equals(ItemKeys.FILLED_MAP)
@@ -790,9 +769,7 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
     // full renders
     // ------------------------------------------------------------------------------------------
 
-    /**
-     * Draws the whole terrain of a map, loading chunks one row at a time.
-     */
+    /// Draws the whole terrain of a map, loading chunks one row at a time.
     @Override
     public CompletableFuture<@Nullable Void> renderTerrain(final ServerMapView view) {
         final Optional<Key> worldKey = view.world();
@@ -846,9 +823,7 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         });
     }
 
-    /**
-     * Reads blocks from the chunks of a world that are in memory.
-     */
+    /// Reads blocks from the chunks of a world that are in memory.
     private static final class WorldSource implements MapTerrain.Source {
 
         private static final BlockState AIR = BlockState.defaultOf(BlockTypeKeys.AIR);
@@ -899,11 +874,9 @@ public final class MapModule implements ServerModule, MapManager, MapHost {
         }
     }
 
-    /**
-     * A connected player, seen by maps.
-     *
-     * @param player the player
-     */
+    /// A connected player, seen by maps.
+    ///
+    /// @param player the player
     private record PlayerViewer(ServerPlayer player) implements MapViewer {
 
         @Override

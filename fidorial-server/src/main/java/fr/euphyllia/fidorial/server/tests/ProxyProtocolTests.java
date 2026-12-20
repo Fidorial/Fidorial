@@ -14,7 +14,7 @@ import fr.euphyllia.fidorial.server.network.protocol.proxy.ProxyProtocolHandler;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.event.Subscription;
 import fr.fidorial.event.connection.ConnectionHandshakeEvent;
-import fr.fidorial.event.player.PlayerPreLoginEvent;
+import fr.fidorial.event.connection.ConnectionPreLoginEvent;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import io.netty.buffer.ByteBuf;
@@ -35,10 +35,8 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * The PROXY protocol header a load balancer such as HAProxy sends ahead of each connection, and the
- * address of the client it announces.
- */
+/// The PROXY protocol header a load balancer such as HAProxy sends ahead of each connection, and the
+/// address of the client it announces.
 @SuppressWarnings("unused")
 public final class ProxyProtocolTests {
 
@@ -55,10 +53,8 @@ public final class ProxyProtocolTests {
     private record ProxiedConnection(EmbeddedChannel channel, ClientConnection connection) {
     }
 
-    /**
-     * A connection as the network creates it when the PROXY protocol is on, without the framing: the
-     * header, then whole packets, go in.
-     */
+    /// A connection as the network creates it when the PROXY protocol is on, without the framing: the
+    /// header, then whole packets, go in.
     private static ProxiedConnection connect() {
         final ClientConnection connection = new ClientConnection(server());
         final EmbeddedChannel channel = new EmbeddedChannel(connection);
@@ -113,7 +109,7 @@ public final class ProxyProtocolTests {
                 handshakeAddress.set(event.address());
             }
         });
-        final Subscription preLogins = server().events().subscribe(PlayerPreLoginEvent.class, event -> {
+        final Subscription preLogins = server().events().subscribe(ConnectionPreLoginEvent.class, event -> {
             if (event.username().equals("ProxiedClient")) {
                 preLoginAddress.set(event.connection().address());
                 event.refuse(Component.text("Seen"));
@@ -154,7 +150,7 @@ public final class ProxyProtocolTests {
                 event.setAddress(new InetSocketAddress("198.51.100.7", 1234));
             }
         });
-        final Subscription preLogins = server().events().subscribe(PlayerPreLoginEvent.class, event -> {
+        final Subscription preLogins = server().events().subscribe(ConnectionPreLoginEvent.class, event -> {
             if (event.username().equals("BridgedProxied")) {
                 preLoginAddress.set(event.connection().address());
                 event.refuse(Component.text("Seen"));

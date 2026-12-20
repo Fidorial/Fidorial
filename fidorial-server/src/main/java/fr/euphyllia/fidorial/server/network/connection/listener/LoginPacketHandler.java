@@ -7,9 +7,9 @@ import fr.euphyllia.fidorial.auth.SessionKeys;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.VersionConstants;
 import fr.euphyllia.fidorial.server.configuration.ServerConfiguration.ProxyForwarding;
+import fr.euphyllia.fidorial.server.events.connection.ConnectionLoginAttemptEventImpl;
+import fr.euphyllia.fidorial.server.events.connection.ConnectionPreLoginEventImpl;
 import fr.euphyllia.fidorial.server.events.connection.EventDelays;
-import fr.euphyllia.fidorial.server.events.player.PlayerLoginAttemptEventImpl;
-import fr.euphyllia.fidorial.server.events.player.PlayerPreLoginEventImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.connection.ConnectionState;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.login.ClientboundApplyOptionsPacket;
@@ -28,7 +28,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.login.Se
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.login.ServerboundOptionsAppliedPacket;
 import fr.euphyllia.fidorial.server.network.protocol.proxy.VelocityForwarding;
 import fr.fidorial.entity.player.profile.PlayerProfile;
-import fr.fidorial.event.player.PlayerLoginAttemptEvent;
+import fr.fidorial.event.connection.ConnectionLoginAttemptEvent;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -100,7 +100,7 @@ public final class LoginPacketHandler implements LoginPacketListener {
         this.pendingUsername = packet.username();
         connection.setUsername(pendingUsername);
 
-        final PlayerPreLoginEventImpl event = new PlayerPreLoginEventImpl(connection, packet.username());
+        final ConnectionPreLoginEventImpl event = new ConnectionPreLoginEventImpl(connection, packet.username());
         try {
             server.events().post(event);
         } catch (final Throwable t) {
@@ -116,13 +116,11 @@ public final class LoginPacketHandler implements LoginPacketListener {
         }
     }
 
-    /**
-     * Authenticates the client once the listeners of the pre-login are done with it: with the profile a
-     * plugin vouched for, through the proxy, with Mojang, or not at all in offline mode.
-     *
-     * @param failure why the work a listener waited for failed, or {@code null}
-     */
-    private void beginLogin(final PlayerPreLoginEventImpl event, final @Nullable Throwable failure) {
+    /// Authenticates the client once the listeners of the pre-login are done with it: with the profile a
+    /// plugin vouched for, through the proxy, with Mojang, or not at all in offline mode.
+    ///
+    /// @param failure why the work a listener waited for failed, or `null`
+    private void beginLogin(final ConnectionPreLoginEventImpl event, final @Nullable Throwable failure) {
         final String username = event.username();
         if (failure != null || event.isCancelled()) {
             if (failure != null) {
@@ -211,9 +209,7 @@ public final class LoginPacketHandler implements LoginPacketListener {
         }
     }
 
-    /**
-     * Reads the address Velocity forwarded, keeping the port of the socket the proxy opened.
-     */
+    /// Reads the address Velocity forwarded, keeping the port of the socket the proxy opened.
     private InetSocketAddress forwardedAddress(final String address) {
         final int port = connection.address().getPort();
         try {
@@ -223,12 +219,10 @@ public final class LoginPacketHandler implements LoginPacketListener {
         }
     }
 
-    /**
-     * Starts the key exchange (an X25519 agreement since 26.4-snapshot-9).
-     *
-     * @param shouldAuthenticate whether the client must join through Mojang's session server; false
-     *                           for an encrypted offline mode connection
-     */
+    /// Starts the key exchange (an X25519 agreement since 26.4-snapshot-9).
+    ///
+    /// @param shouldAuthenticate whether the client must join through Mojang's session server; false
+    ///                           for an encrypted offline mode connection
     private void sendEncryptionRequest(final boolean shouldAuthenticate) {
         this.encryptionRequested = true;
         final SessionKeyExchange exchange = server.network().keyExchanges().create(
@@ -326,10 +320,8 @@ public final class LoginPacketHandler implements LoginPacketListener {
         sendLoginSuccess(profile);
     }
 
-    /**
-     * Sends the threshold only: compression is switched on when login_acknowledged arrives,
-     * as announced by the COMPRESSION flag of login_finished.
-     */
+    /// Sends the threshold only: compression is switched on when login_acknowledged arrives,
+    /// as announced by the COMPRESSION flag of login_finished.
     private void announceCompression() {
         final int threshold = server.config().network().compressionThreshold();
         if (threshold < 0) {
@@ -351,12 +343,12 @@ public final class LoginPacketHandler implements LoginPacketListener {
         final boolean authenticated = server.config().network().onlineMode() || behindVelocity() || vouchedProfile != null;
         final String address = connection.remoteAddress();
 
-        final PlayerLoginAttemptEvent attempt = new PlayerLoginAttemptEventImpl(
+        final ConnectionLoginAttemptEvent attempt = new ConnectionLoginAttemptEventImpl(
                 connection, playerProfile, address, authenticated, connection.transferred(), this::requestLoginCookie);
 
         loginRefusal(playerProfile, connection.remoteInetAddress()).ifPresent(attempt::refuse);
 
-        final PlayerLoginAttemptEvent event;
+        final ConnectionLoginAttemptEvent event;
         try {
             event = server.events().post(attempt);
         } catch (final Throwable t) {
@@ -367,7 +359,7 @@ public final class LoginPacketHandler implements LoginPacketListener {
         connection.execute(() -> afterCookieChecks(() -> decideLogin(event, profile, playerProfile)));
     }
 
-    private void decideLogin(final PlayerLoginAttemptEvent event, final GameProfile profile, final PlayerProfile playerProfile) {
+    private void decideLogin(final ConnectionLoginAttemptEvent event, final GameProfile profile, final PlayerProfile playerProfile) {
         if (!connection.isActive()) {
             return;
         }
@@ -384,11 +376,9 @@ public final class LoginPacketHandler implements LoginPacketListener {
         completeLogin(profile, playerProfile);
     }
 
-    /**
-     * Asks the client for a cookie on behalf of a listener of the login attempt event. The decision on the
-     * login waits for the answer; a cookie that cannot be checked (the action throws, or the client cannot
-     * be asked) refuses the connection.
-     */
+    /// Asks the client for a cookie on behalf of a listener of the login attempt event. The decision on the
+    /// login waits for the answer; a cookie that cannot be checked (the action throws, or the client cannot
+    /// be asked) refuses the connection.
     private void requestLoginCookie(final Key key, final Consumer<Optional<byte[]>> action) {
         pendingCookieChecks++;
         connection.requestCookie(key).whenComplete((cookie, failure) -> {

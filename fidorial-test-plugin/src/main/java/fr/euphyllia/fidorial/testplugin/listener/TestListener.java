@@ -5,14 +5,12 @@ import fr.fidorial.event.EventHandler;
 import fr.fidorial.event.EventPriority;
 import fr.fidorial.event.Listener;
 import fr.fidorial.event.block.BlockBreakEvent;
-import fr.fidorial.event.player.PlayerChatEvent;
+import fr.fidorial.event.chat.ChatEvent;
 import fr.fidorial.event.player.PlayerQuitEvent;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
-/**
- * Several handlers in one class, registered at once with
- * {@link EventBus#register(Listener)}.
- */
+/// Several handlers in one class, registered at once with
+/// [EventBus#register(Listener)].
 public final class TestListener implements Listener {
 
     private final ComponentLogger logger;
@@ -32,8 +30,8 @@ public final class TestListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onChat(final PlayerChatEvent event) {
-        logger.info("[TestPlugin][listener] PlayerChatEvent from {}, cancelled = {}",
+    public void onChat(final ChatEvent event) {
+        logger.info("[TestPlugin][listener] ChatEvent from {}, cancelled = {}",
                 event.player().name(), event.isCancelled());
     }
 }

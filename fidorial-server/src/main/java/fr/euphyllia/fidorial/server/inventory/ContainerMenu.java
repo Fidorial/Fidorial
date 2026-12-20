@@ -1,16 +1,16 @@
 package fr.euphyllia.fidorial.server.inventory;
 
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
-import fr.euphyllia.fidorial.server.events.player.PlayerClickInventoryEventImpl;
-import fr.euphyllia.fidorial.server.events.player.PlayerDragInventoryEventImpl;
+import fr.euphyllia.fidorial.server.events.inventory.InventoryClickEventImpl;
+import fr.euphyllia.fidorial.server.events.inventory.InventoryDragEventImpl;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundContainerSetContentPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundContainerSetDataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundContainerSetSlotPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundContainerClickPacket;
 import fr.fidorial.entity.GameMode;
-import fr.fidorial.event.player.PlayerClickInventoryEvent;
-import fr.fidorial.event.player.PlayerDragInventoryEvent;
+import fr.fidorial.event.inventory.InventoryClickEvent;
+import fr.fidorial.event.inventory.InventoryDragEvent;
 import fr.fidorial.inventory.ClickType;
 import fr.fidorial.inventory.Container;
 import fr.fidorial.inventory.DragType;
@@ -41,9 +41,7 @@ public abstract class ContainerMenu {
     private static final int HOTBAR_COUNT = PlayerInventory.HOTBAR_SIZE;
     private static final int SWAP_OFFHAND_BUTTON = 40;
 
-    /**
-     * How far beyond their block interaction range a player keeps a block's window, as in vanilla.
-     */
+    /// How far beyond their block interaction range a player keeps a block's window, as in vanilla.
     protected static final double STILL_VALID_REACH_BUFFER = 4.0;
 
     private static final int DRAG_START = 0;
@@ -71,9 +69,7 @@ public abstract class ContainerMenu {
     private int dragType = -1;
     private boolean dragging;
 
-    /**
-     * A window that belongs to no block, such as the player inventory.
-     */
+    /// A window that belongs to no block, such as the player inventory.
     protected ContainerMenu(final ServerPlayer player, final int windowId) {
         this.player = player;
         this.windowId = windowId;
@@ -81,14 +77,12 @@ public abstract class ContainerMenu {
         this.blockType = null;
     }
 
-    /**
-     * A window opened on a block, in the player's world, like vanilla's
-     * {@code ContainerLevelAccess}.
-     *
-     * @param blockPosition where the block is, {@code null} for a window of the same kind a plugin
-     *                      opens on no block
-     * @param blockType     the block the window needs there to stay open
-     */
+    /// A window opened on a block, in the player's world, like vanilla's
+    /// `ContainerLevelAccess`.
+    ///
+    /// @param blockPosition where the block is, `null` for a window of the same kind a plugin
+    ///                      opens on no block
+    /// @param blockType     the block the window needs there to stay open
     protected ContainerMenu(final ServerPlayer player, final int windowId, final @Nullable BlockPosition blockPosition,
                             final TypedKey<BlockType> blockType) {
         this.player = player;
@@ -97,19 +91,15 @@ public abstract class ContainerMenu {
         this.blockType = blockType;
     }
 
-    /**
-     * The largest stack {@code stack} may form, wherever it sits.
-     */
+    /// The largest stack `stack` may form, wherever it sits.
     protected static int maxStackSize(final ItemStack stack) {
         return Math.max(1, ItemDefaults.maxStackSize(stack.id(), stack));
     }
 
-    /**
-     * {@return the generic window of {@code rows} rows of nine slots, from {@code GENERIC_9X1} to
-     * {@code GENERIC_9X6}}
-     *
-     * @param rows from {@code 1} to {@code 6}
-     */
+    /// {@return the generic window of `rows` rows of nine slots, from `GENERIC_9X1` to
+    /// `GENERIC_9X6`}
+    ///
+    /// @param rows from `1` to `6`
     protected static TypedKey<MenuType> genericRows(final int rows) {
         return switch (rows) {
             case 1 -> MenuTypeKeys.GENERIC_9X1;
@@ -138,61 +128,47 @@ public abstract class ContainerMenu {
         return carried;
     }
 
-    /**
-     * {@return the kind of window the client draws, from {@code MenuTypeKeys}}
-     */
+    /// {@return the kind of window the client draws, from `MenuTypeKeys`}
     public abstract TypedKey<MenuType> menuType();
 
     public abstract Component title();
 
-    /**
-     * {@return the title the client shows: the one a plugin opened the window with, or its own
-     * {@linkplain #title() title}}
-     */
+    /// {@return the title the client shows: the one a plugin opened the window with, or its own
+    /// [title][#title()]}
     public final Component windowTitle() {
         return customTitle == null ? title() : customTitle;
     }
 
-    /**
-     * {@return what the window shows above the player inventory, such as a crafting grid or the
-     * player's ender chest}
-     */
+    /// {@return what the window shows above the player inventory, such as a crafting grid or the
+    /// player's ender chest}
     public abstract Container container();
 
-    /**
-     * Opens the window for a plugin, wherever the player is: it then stays open as long as the
-     * block entities it shows are there, without the player having to stay near the block.
-     *
-     * @param title the title to show, {@code null} to keep its own
-     * @return this window
-     */
+    /// Opens the window for a plugin, wherever the player is: it then stays open as long as the
+    /// block entities it shows are there, without the player having to stay near the block.
+    ///
+    /// @param title the title to show, `null` to keep its own
+    /// @return this window
     final ContainerMenu fromAfar(final @Nullable Component title) {
         this.fromAfar = true;
         this.customTitle = title;
         return this;
     }
 
-    /**
-     * {@return whether a plugin opened the window from afar}
-     */
+    /// {@return whether a plugin opened the window from afar}
     protected final boolean openedFromAfar() {
         return fromAfar;
     }
 
-    /**
-     * {@return the block this window was opened on, in the player's world; {@code null} when it
-     * belongs to no block}
-     */
+    /// {@return the block this window was opened on, in the player's world; `null` when it
+    /// belongs to no block}
     public final @Nullable BlockPosition blockPosition() {
         return blockPosition;
     }
 
-    /**
-     * Whether the player may keep the window open, checked every tick and before each click, as
-     * vanilla's {@code stillValid}: the window closes as soon as it answers {@code false}. A window
-     * opened on a block is valid while the block is still there and the player within reach of it;
-     * opened {@linkplain #fromAfar from afar}, while its block entities are there.
-     */
+    /// Whether the player may keep the window open, checked every tick and before each click, as
+    /// vanilla's `stillValid`: the window closes as soon as it answers `false`. A window
+    /// opened on a block is valid while the block is still there and the player within reach of it;
+    /// opened [from afar][#fromAfar], while its block entities are there.
     public boolean stillValid() {
         if (fromAfar) {
             return BlockEntityInventory.present(container());
@@ -204,43 +180,31 @@ public abstract class ContainerMenu {
                 && player.isWithinBlockInteractionRange(blockPosition, STILL_VALID_REACH_BUFFER);
     }
 
-    /**
-     * Called once the window is shown to the client.
-     */
+    /// Called once the window is shown to the client.
     public void onOpened() {
     }
 
-    /**
-     * {@return how many properties ({@code container_set_data}) the window has, such as the
-     * disabled slots of a crafter}
-     */
+    /// {@return how many properties (`container_set_data`) the window has, such as the
+    /// disabled slots of a crafter}
     protected int dataCount() {
         return 0;
     }
 
-    /**
-     * {@return the current value of a property, from {@code 0} to {@link #dataCount()} excluded}
-     */
+    /// {@return the current value of a property, from `0` to [#dataCount()] excluded}
     protected int data(final int property) {
         return 0;
     }
 
-    /**
-     * Lists the slots of the window, in protocol order. Called once, the first time a slot is
-     * needed, so that subclasses may rely on their own fields.
-     */
+    /// Lists the slots of the window, in protocol order. Called once, the first time a slot is
+    /// needed, so that subclasses may rely on their own fields.
     protected abstract List<Slot> createSlots();
 
-    /**
-     * Called once the window is closed and the cursor emptied.
-     */
+    /// Called once the window is closed and the cursor emptied.
     protected void onClosed() {
     }
 
-    /**
-     * Vanilla's {@code removed}: the window is closed, the cursor goes back into the inventory, then
-     * {@link #onClosed()} lets the window give back or save what it holds.
-     */
+    /// Vanilla's `removed`: the window is closed, the cursor goes back into the inventory, then
+    /// [#onClosed()] lets the window give back or save what it holds.
     public final void removed() {
         returnCarried();
         if (!carried.isEmpty()) {
@@ -251,26 +215,20 @@ public abstract class ContainerMenu {
         onClosed();
     }
 
-    /**
-     * Called after every click, once the slots have settled.
-     */
+    /// Called after every click, once the slots have settled.
     protected void slotsChanged() {
     }
 
-    /**
-     * Gives subclasses the first look at a click, for slots that do not behave like storage, such
-     * as a crafting result.
-     *
-     * @return {@code true} when the click was handled
-     */
+    /// Gives subclasses the first look at a click, for slots that do not behave like storage, such
+    /// as a crafting result.
+    ///
+    /// @return `true` when the click was handled
     protected boolean handleClick(final int slot, final int button, final int mode) {
         return false;
     }
 
-    /**
-     * Where a shift-click on {@code slot} sends its stack. The default moves the stack between the
-     * container and the player inventory.
-     */
+    /// Where a shift-click on `slot` sends its stack. The default moves the stack between the
+    /// container and the player inventory.
     protected void quickMove(final int slot) {
         final Slot source = slot(slot);
         final ItemStack stack = source.get();
@@ -300,10 +258,8 @@ public abstract class ContainerMenu {
         return slots().size();
     }
 
-    /**
-     * Appends the 27 main slots then the 9 hotbar slots of the player inventory, the way every
-     * window but the inventory itself ends.
-     */
+    /// Appends the 27 main slots then the 9 hotbar slots of the player inventory, the way every
+    /// window but the inventory itself ends.
     protected final void addPlayerInventory(final List<Slot> slots) {
         final PlayerInventory inventory = player.inventory();
         inventoryFrom = slots.size();
@@ -316,25 +272,19 @@ public abstract class ContainerMenu {
         inventoryTo = slots.size();
     }
 
-    /**
-     * The first window slot of the player inventory added by {@link #addPlayerInventory(List)}.
-     */
+    /// The first window slot of the player inventory added by [#addPlayerInventory(List)].
     protected final int inventoryFrom() {
         slots();
         return inventoryFrom;
     }
 
-    /**
-     * One past the last window slot of the player inventory, the hotbar being last.
-     */
+    /// One past the last window slot of the player inventory, the hotbar being last.
     protected final int inventoryTo() {
         slots();
         return inventoryTo;
     }
 
-    /**
-     * The first window slot of the hotbar.
-     */
+    /// The first window slot of the hotbar.
     protected final int hotbarFrom() {
         return inventoryTo() - HOTBAR_COUNT;
     }
@@ -373,15 +323,13 @@ public abstract class ContainerMenu {
         });
     }
 
-    /**
-     * Asks the listeners whether a click may go on: a {@link PlayerClickInventoryEvent} for a click
-     * on a slot, or outside the window with a button, a {@link PlayerDragInventoryEvent} for the end
-     * of a drag. Before the locks of the block entities are taken, listeners being the code of
-     * plugins.
-     *
-     * @return {@code false} when a listener cancelled the click, or closed the window the player has
-     * open or opened another
-     */
+    /// Asks the listeners whether a click may go on: a [InventoryClickEvent] for a click
+    /// on a slot, or outside the window with a button, a [InventoryDragEvent] for the end
+    /// of a drag. Before the locks of the block entities are taken, listeners being the code of
+    /// plugins.
+    ///
+    /// @return `false` when a listener cancelled the click, or closed the window the player has
+    /// open or opened another
     private boolean allowedByListeners(final ServerboundContainerClickPacket packet) {
         if (packet.mode() == ServerboundContainerClickPacket.MODE_QUICK_CRAFT) {
             return dragAllowedByListeners(packet.button());
@@ -395,24 +343,20 @@ public abstract class ContainerMenu {
         return clickAllowedByListeners(raw, click, click == ClickType.NUMBER_KEY ? packet.button() : -1);
     }
 
-    /**
-     * @param raw the window slot clicked, or {@link ServerboundContainerClickPacket#SLOT_OUTSIDE}
-     */
+    /// @param raw the window slot clicked, or [ServerboundContainerClickPacket#SLOT_OUTSIDE]
     private boolean clickAllowedByListeners(final int raw, final ClickType click, final int hotbarButton) {
         final Slot slot = raw == ServerboundContainerClickPacket.SLOT_OUTSIDE ? null : slot(raw);
         final Container clicked = slot == null ? null : slot.inventory();
         final ContainerMenu open = player.containerMenu();
-        final PlayerClickInventoryEvent event = player.connection().server().events().post(
-                new PlayerClickInventoryEventImpl(player, container(), raw, clicked,
+        final InventoryClickEvent event = player.connection().server().events().post(
+                new InventoryClickEventImpl(player, container(), raw, clicked,
                         clicked == null ? -1 : slot.inventorySlot(), click, hotbarButton,
                         slot == null ? ItemStack.EMPTY : slot.get(), carried));
         return !event.isCancelled() && player.containerMenu() == open;
     }
 
-    /**
-     * The end of a drag that goes on to move something: over one slot, a click there; over more,
-     * a {@link PlayerDragInventoryEvent} describing what each slot is about to hold.
-     */
+    /// The end of a drag that goes on to move something: over one slot, a click there; over more,
+    /// a [InventoryDragEvent] describing what each slot is about to hold.
     private boolean dragAllowedByListeners(final int button) {
         if ((button & 3) != DRAG_END || !dragging || (button >> 2 & 3) != dragType
                 || carried.isEmpty() || dragSlots.isEmpty()) {
@@ -441,22 +385,18 @@ public abstract class ContainerMenu {
             default -> DragType.CLONE;
         };
         final ContainerMenu open = player.containerMenu();
-        final PlayerDragInventoryEvent event = player.connection().server().events().post(
-                new PlayerDragInventoryEventImpl(player, container, type, plan.slots(), inventorySlots, carried,
+        final InventoryDragEvent event = player.connection().server().events().post(
+                new InventoryDragEventImpl(player, container, type, plan.slots(), inventorySlots, carried,
                         plan.cursor()));
         return !event.isCancelled() && player.containerMenu() == open;
     }
 
-    /**
-     * {@return whether the mode is a click of the left or the right button, with shift or not}
-     */
+    /// {@return whether the mode is a click of the left or the right button, with shift or not}
     private static boolean isButtonClick(final int mode) {
         return mode == ServerboundContainerClickPacket.MODE_PICKUP || mode == ServerboundContainerClickPacket.MODE_QUICK_MOVE;
     }
 
-    /**
-     * {@return how the client clicked, {@code null} for a drag or a click it does not know}
-     */
+    /// {@return how the client clicked, `null` for a drag or a click it does not know}
     private static @Nullable ClickType clickType(final int mode, final int button) {
         return switch (mode) {
             case ServerboundContainerClickPacket.MODE_PICKUP -> button == 0 ? ClickType.LEFT : ClickType.RIGHT;
@@ -558,12 +498,10 @@ public abstract class ContainerMenu {
         }
     }
 
-    /**
-     * The inventory slot a swap click targets: a hotbar slot for the number keys, the off hand
-     * for the swap key.
-     *
-     * @return the inventory slot, {@code -1} for an unknown button
-     */
+    /// The inventory slot a swap click targets: a hotbar slot for the number keys, the off hand
+    /// for the swap key.
+    ///
+    /// @return the inventory slot, `-1` for an unknown button
     protected static int swapTarget(final int button) {
         if (button >= 0 && button < HOTBAR_COUNT) {
             return HOTBAR_FIRST + button;
@@ -604,10 +542,8 @@ public abstract class ContainerMenu {
         carried = inSlot.withCount(maxStackSize(inSlot));
     }
 
-    /**
-     * The drop key over a slot: one item, or the whole stack with {@code button} 1, thrown out where
-     * the player looks. Only with an empty cursor, as in vanilla.
-     */
+    /// The drop key over a slot: one item, or the whole stack with `button` 1, thrown out where
+    /// the player looks. Only with an empty cursor, as in vanilla.
     private void throwOut(final int index, final int button) {
         if (!carried.isEmpty() || !isValidSlot(index)) {
             return;
@@ -622,10 +558,8 @@ public abstract class ContainerMenu {
         dropForPlayer(inSlot.withCount(count));
     }
 
-    /**
-     * A drag across slots, as vanilla reads it: the button packs a header (start, add a slot, end)
-     * and a type (split evenly, one each, or a full stack each for a creative player).
-     */
+    /// A drag across slots, as vanilla reads it: the button packs a header (start, add a slot, end)
+    /// and a type (split evenly, one each, or a full stack each for a creative player).
     private void quickCraft(final int index, final int button) {
         final int header = button & 3;
         final int type = button >> 2 & 3;
@@ -679,13 +613,11 @@ public abstract class ContainerMenu {
         carried = plan.cursor();
     }
 
-    /**
-     * What a drag over more than one slot leaves in each of them, by window slot, and on the
-     * cursor, the slots untouched.
-     *
-     * <p>Each slot is checked again: another player may have filled it since the drag went over
-     * it, and it is then left as it is.</p>
-     */
+    /// What a drag over more than one slot leaves in each of them, by window slot, and on the
+    /// cursor, the slots untouched.
+    ///
+    /// Each slot is checked again: another player may have filled it since the drag went over
+    /// it, and it is then left as it is.
     private DragPlan planDrag() {
         final int perSlot = switch (dragType) {
             case DRAG_SPLIT -> carried.count() / dragSlots.size();
@@ -717,11 +649,9 @@ public abstract class ContainerMenu {
         dragSlots.clear();
     }
 
-    /**
-     * A double click: like vanilla, gathers onto the cursor, unless the slot clicked holds
-     * something it could give, first the partial stacks then the full ones, from the first slot
-     * for the left button and from the last one for the right button.
-     */
+    /// A double click: like vanilla, gathers onto the cursor, unless the slot clicked holds
+    /// something it could give, first the partial stacks then the full ones, from the first slot
+    /// for the left button and from the last one for the right button.
     private void pickupAll(final int index, final int button) {
         if (carried.isEmpty() || !isValidSlot(index)) {
             return;
@@ -749,9 +679,7 @@ public abstract class ContainerMenu {
         }
     }
 
-    /**
-     * A click outside the window: the whole cursor with the left button, one item with the right one.
-     */
+    /// A click outside the window: the whole cursor with the left button, one item with the right one.
     private void dropCarried(final boolean wholeStack) {
         if (carried.isEmpty()) {
             return;
@@ -761,34 +689,28 @@ public abstract class ContainerMenu {
         carried = remainderOrEmpty(carried, carried.count() - count);
     }
 
-    /**
-     * Empties the cursor and gives back what it held, for a player who loses it at once, such as
-     * on death.
-     *
-     * @return what the cursor held, {@link ItemStack#EMPTY} when nothing
-     */
+    /// Empties the cursor and gives back what it held, for a player who loses it at once, such as
+    /// on death.
+    ///
+    /// @return what the cursor held, [ItemStack#EMPTY] when nothing
     public final ItemStack takeCarried() {
         final ItemStack taken = carried;
         carried = ItemStack.EMPTY;
         return taken;
     }
 
-    /**
-     * Throws {@code stack} out of the player's hands, where they look.
-     */
+    /// Throws `stack` out of the player's hands, where they look.
     protected final void dropForPlayer(final ItemStack stack) {
         if (!stack.isEmpty()) {
             player.connection().server().entities().dropFromPlayer(player, stack);
         }
     }
 
-    /**
-     * Moves as much of {@code stack} as fits into the slots {@code from} (inclusive) to {@code to}
-     * (exclusive): first onto similar stacks, then into empty slots, last to first when
-     * {@code reverse}.
-     *
-     * @return what did not fit, {@link ItemStack#EMPTY} when everything did
-     */
+    /// Moves as much of `stack` as fits into the slots `from` (inclusive) to `to`
+    /// (exclusive): first onto similar stacks, then into empty slots, last to first when
+    /// `reverse`.
+    ///
+    /// @return what did not fit, [ItemStack#EMPTY] when everything did
     protected final ItemStack moveItemStackTo(final ItemStack stack, final int from, final int to,
                                               final boolean reverse) {
         ItemStack remaining = stack;
@@ -820,10 +742,8 @@ public abstract class ContainerMenu {
         return remaining;
     }
 
-    /**
-     * Vanilla's {@code sendAllDataToRemote}: sends the whole window, its contents then every
-     * property, and remembers it as what the client knows.
-     */
+    /// Vanilla's `sendAllDataToRemote`: sends the whole window, its contents then every
+    /// property, and remembers it as what the client knows.
     public final void sendAllDataToRemote() {
         stateId++;
         final List<ItemStack> contents = new ArrayList<>(slotCount());
@@ -841,13 +761,11 @@ public abstract class ContainerMenu {
         }
     }
 
-    /**
-     * Vanilla's {@code broadcastChanges}, called every tick: one packet per slot and property that
-     * changed since the client last heard of them, whoever changed them. This is how players
-     * looking at the same crafter see each other's moves.
-     *
-     * <p>Sends nothing until the window has been {@linkplain #sendAllDataToRemote() sent} once.</p>
-     */
+    /// Vanilla's `broadcastChanges`, called every tick: one packet per slot and property that
+    /// changed since the client last heard of them, whoever changed them. This is how players
+    /// looking at the same crafter see each other's moves.
+    ///
+    /// Sends nothing until the window has been [sent][#sendAllDataToRemote()] once.
     public final void broadcastChanges() {
         if (remoteSlots.size() == slotCount()) {
             for (int index = 0; index < remoteSlots.size(); index++) {
@@ -873,11 +791,9 @@ public abstract class ContainerMenu {
         player.connection().send(packet);
     }
 
-    /**
-     * Vanilla's {@code transferState}: once {@code closed} is closed, this window takes over what
-     * the client was last told of the slots both show (the player inventory), so that nothing has
-     * to be sent again.
-     */
+    /// Vanilla's `transferState`: once `closed` is closed, this window takes over what
+    /// the client was last told of the slots both show (the player inventory), so that nothing has
+    /// to be sent again.
     public final void transferState(final ContainerMenu closed) {
         if (remoteSlots.size() != slotCount() || closed.remoteSlots.size() != closed.slotCount()) {
             return;
@@ -894,9 +810,7 @@ public abstract class ContainerMenu {
         }
     }
 
-    /**
-     * Puts the cursor back into the player inventory.
-     */
+    /// Puts the cursor back into the player inventory.
     public final void returnCarried() {
         if (carried.isEmpty()) {
             return;
@@ -904,26 +818,20 @@ public abstract class ContainerMenu {
         carried = moveItemStackTo(carried, inventoryFrom(), inventoryTo(), false);
     }
 
-    /**
-     * Puts {@code stack} into the player inventory, the way vanilla gives back the contents of a
-     * crafting grid.
-     *
-     * @return what did not fit
-     */
+    /// Puts `stack` into the player inventory, the way vanilla gives back the contents of a
+    /// crafting grid.
+    ///
+    /// @return what did not fit
     protected final ItemStack giveToPlayer(final ItemStack stack) {
         return moveItemStackTo(stack, inventoryFrom(), inventoryTo(), false);
     }
 
-    /**
-     * @param slots  what each slot is about to hold, by window slot, in the order of the drag
-     * @param cursor what is about to stay on the cursor
-     */
+    /// @param slots  what each slot is about to hold, by window slot, in the order of the drag
+    /// @param cursor what is about to stay on the cursor
     private record DragPlan(Map<Integer, ItemStack> slots, ItemStack cursor) {
     }
 
-    /**
-     * One slot of a window, backed by one slot of a container.
-     */
+    /// One slot of a window, backed by one slot of a container.
     protected static class Slot {
 
         private final Container container;
@@ -938,17 +846,13 @@ public abstract class ContainerMenu {
             return container.get(index);
         }
 
-        /**
-         * {@return the container whose slot this one shows, {@code null} for a slot that holds
-         * nothing of its own, such as the result of a crafting grid}
-         */
+        /// {@return the container whose slot this one shows, `null` for a slot that holds
+        /// nothing of its own, such as the result of a crafting grid}
         public @Nullable Container inventory() {
             return container;
         }
 
-        /**
-         * {@return the slot this one shows in its {@linkplain #inventory() container}}
-         */
+        /// {@return the slot this one shows in its [container][#inventory()]}
         public final int inventorySlot() {
             return index;
         }
@@ -957,30 +861,22 @@ public abstract class ContainerMenu {
             container.set(index, stack);
         }
 
-        /**
-         * Whether a player may put {@code stack} here.
-         */
+        /// Whether a player may put `stack` here.
         public boolean mayPlace(final ItemStack stack) {
             return true;
         }
 
-        /**
-         * Whether a player may take what is here.
-         */
+        /// Whether a player may take what is here.
         public boolean mayPickup() {
             return true;
         }
 
-        /**
-         * Whether a double click elsewhere may gather what is here.
-         */
+        /// Whether a double click elsewhere may gather what is here.
         public boolean canTakeForPickupAll() {
             return mayPickup();
         }
 
-        /**
-         * The largest stack of {@code stack} this slot holds.
-         */
+        /// The largest stack of `stack` this slot holds.
         public int maxStackSize(final ItemStack stack) {
             return ContainerMenu.maxStackSize(stack);
         }

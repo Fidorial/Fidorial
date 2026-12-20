@@ -13,7 +13,7 @@ import fr.euphyllia.fidorial.server.world.block.ServerBlockPlaceContext;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.event.Subscription;
-import fr.fidorial.event.player.PlayerOpenInventoryEvent;
+import fr.fidorial.event.inventory.InventoryOpenEvent;
 import fr.fidorial.inventory.ChestInventory;
 import fr.fidorial.inventory.Container;
 import fr.fidorial.inventory.DoubleChestInventory;
@@ -56,19 +56,15 @@ import static fr.euphyllia.fidorial.server.tests.RedstoneTests.power;
 import static fr.euphyllia.fidorial.server.tests.RedstoneTests.server;
 import static fr.euphyllia.fidorial.server.tests.RedstoneTests.set;
 
-/**
- * Chests against vanilla: two chests side by side joining into a large chest, the way placing and
- * sneaking choose which, the window and what it keeps, the lid a solid block keeps shut, comparators,
- * loot tables, names, and the copper chests joining whatever their oxidation.
- *
- * <p>Every chest stands in the region of the origin, so that the thread running the test owns it.</p>
- */
+/// Chests against vanilla: two chests side by side joining into a large chest, the way placing and
+/// sneaking choose which, the window and what it keeps, the lid a solid block keeps shut, comparators,
+/// loot tables, names, and the copper chests joining whatever their oxidation.
+///
+/// Every chest stands in the region of the origin, so that the thread running the test owns it.
 @SuppressWarnings("unused")
 public final class ChestTests {
 
-    /**
-     * The yaw of a player looking north: the chests they place face south, toward them.
-     */
+    /// The yaw of a player looking north: the chests they place face south, toward them.
     private static final float LOOKING_NORTH = 180f;
 
     private static final int AIR_Y = 65;
@@ -76,10 +72,8 @@ public final class ChestTests {
     private ChestTests() {
     }
 
-    /**
-     * Places a chest the way a player looking north does, clicking {@code clickedFace} of the block
-     * it is placed against.
-     */
+    /// Places a chest the way a player looking north does, clicking `clickedFace` of the block
+    /// it is placed against.
     private static Chest placeChest(final World world, final BlockPosition position, final TypedKey<BlockType> block,
                                     final BlockFace clickedFace, final boolean sneaking) {
         final BlockStateRegistry states = server().registries().blockStates();
@@ -118,9 +112,7 @@ public final class ChestTests {
                 GameMode.SURVIVAL);
     }
 
-    /**
-     * Uses the block the way a right click does: through its behaviour.
-     */
+    /// Uses the block the way a right click does: through its behaviour.
     private static boolean use(final ServerPlayer player, final BlockPosition position) {
         final FidorialServer server = FidorialServer.getInstance();
         final BlockData data = server.registries().blocks().fromNetworkId(player.world().blockStateId(position));
@@ -258,7 +250,7 @@ public final class ChestTests {
         final BlockPosition second = Position.block(3, AIR_Y, 16);
         final ServerPlayer one = player(helper, "LargeChestOne", first);
         final ServerPlayer two = player(helper, "LargeChestTwo", second);
-        final List<PlayerOpenInventoryEvent> seen = new ArrayList<>();
+        final List<InventoryOpenEvent> seen = new ArrayList<>();
         helper.sequence()
                 .execute(() -> {
                     load(world, first);
@@ -267,7 +259,7 @@ public final class ChestTests {
                 })
                 .waitUntil(() -> helper.assertTrue(type(world, first) == Chest.Type.RIGHT, "The chests should join"))
                 .execute(() -> {
-                    final Subscription subscription = server().events().subscribe(PlayerOpenInventoryEvent.class, event -> {
+                    final Subscription subscription = server().events().subscribe(InventoryOpenEvent.class, event -> {
                         if (event.player() == one) {
                             seen.add(event);
                         }

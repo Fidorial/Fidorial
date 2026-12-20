@@ -1,7 +1,8 @@
 package fr.euphyllia.fidorial.server.world.gamerule;
 
+import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
-import fr.fidorial.event.server.GameRuleChangeEvent;
+import fr.fidorial.event.gamerule.GameRuleChangeEvent;
 import fr.fidorial.gamerule.GameRuleDefinition;
 import fr.fidorial.gamerule.GameRuleType;
 import fr.fidorial.gamerule.WorldGameRules;
@@ -10,7 +11,6 @@ import fr.fidorial.registry.data.GameRule;
 import fr.fidorial.world.World;
 
 import java.util.Collection;
-import java.util.Objects;
 import java.util.Optional;
 
 final class FidorialWorldGameRules implements WorldGameRules {
@@ -19,8 +19,10 @@ final class FidorialWorldGameRules implements WorldGameRules {
     private final ServerWorld world;
 
     FidorialWorldGameRules(final FidorialGameRules rules, final ServerWorld world) {
-        this.rules = Objects.requireNonNull(rules, "The game rule service must not be null");
-        this.world = Objects.requireNonNull(world, "The world whose game rules are viewed must not be null");
+        Preconditions.checkArgument(rules != null, "The game rule service must not be null");
+        this.rules = rules;
+        Preconditions.checkArgument(world != null, "The world whose game rules are viewed must not be null");
+        this.world = world;
     }
 
     @Override

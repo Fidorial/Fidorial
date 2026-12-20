@@ -9,8 +9,9 @@ import fr.euphyllia.fidorial.server.debug.DebugSubscriptionState;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
-import fr.euphyllia.fidorial.server.events.player.PlayerCloseInventoryEventImpl;
-import fr.euphyllia.fidorial.server.events.player.PlayerOpenInventoryEventImpl;
+import fr.euphyllia.fidorial.server.events.inventory.InventoryCloseEventImpl;
+import fr.euphyllia.fidorial.server.events.inventory.InventoryOpenEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerPostEffectsModifyEventImpl;
 import fr.euphyllia.fidorial.server.inventory.ContainerMenu;
 import fr.euphyllia.fidorial.server.inventory.EnderChestRows;
 import fr.euphyllia.fidorial.server.inventory.InventoryMenu;
@@ -72,8 +73,8 @@ import fr.fidorial.entity.player.Player;
 import fr.fidorial.entity.player.PlayerAbilities;
 import fr.fidorial.entity.player.PlayerInput;
 import fr.fidorial.entity.player.profile.PlayerProfile;
-import fr.fidorial.event.player.PlayerCloseInventoryEvent;
-import fr.fidorial.event.player.PlayerOpenInventoryEvent;
+import fr.fidorial.event.inventory.InventoryCloseEvent;
+import fr.fidorial.event.inventory.InventoryOpenEvent;
 import fr.fidorial.event.player.PlayerPostEffectsModifyEvent;
 import fr.fidorial.event.player.PlayerRespawnEvent;
 import fr.fidorial.inventory.Container;
@@ -152,13 +153,9 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     public static final int MAX_AIR_SUPPLY = 300;
     public static final int MD_MAIN_HAND = 15; // Main hand (0: left, 1: right)
-    /**
-     * The hand states of a living entity: whether it uses an item, and with which hand.
-     */
+    /// The hand states of a living entity: whether it uses an item, and with which hand.
     public static final int MD_LIVING_FLAGS = 8;
-    /**
-     * The yellow hearts of a player.
-     */
+    /// The yellow hearts of a player.
     public static final int MD_ABSORPTION = 17;
     private static final EquipmentSlot[] SYNCED_EQUIPMENT = {
             EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND,
@@ -173,18 +170,12 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private static final double HEIGHT = 1.8;
     private static final double SNEAKING_HEIGHT = 1.5;
     private static final int VOID_MARGIN = 64;
-    /**
-     * A player takes one orb every other tick.
-     */
+    /// A player takes one orb every other tick.
     private static final int TAKE_EXPERIENCE_DELAY_TICKS = 2;
-    /**
-     * The level-up sound rings at most once every five seconds.
-     */
+    /// The level-up sound rings at most once every five seconds.
     private static final int LEVEL_UP_SOUND_INTERVAL_TICKS = 100;
     private static final int LEVEL_UP_SOUND_EVERY = 5;
-    /**
-     * A dead player leaves 7 points per level, 100 at most.
-     */
+    /// A dead player leaves 7 points per level, 100 at most.
     private static final int DEATH_EXPERIENCE_PER_LEVEL = 7;
     private static final int MAX_DEATH_EXPERIENCE = 100;
     private static final float VOID_DAMAGE = 4.0f;
@@ -219,9 +210,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private volatile boolean falling;
     private volatile boolean awaitingRespawn;
     private volatile boolean seenCredits;
-    /**
-     * Whether the credits roll for this player: they stay out of the game meanwhile.
-     */
+    /// Whether the credits roll for this player: they stay out of the game meanwhile.
     private volatile boolean watchingCredits;
     private final AtomicInteger experienceLevel = new AtomicInteger(0);
     private final AtomicReference<Float> experienceProgress = new AtomicReference<>(0.0f);
@@ -232,9 +221,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private long lastLevelUpTick = -LEVEL_UP_SOUND_INTERVAL_TICKS;
     private volatile double fallDistance;
     private volatile double knownSpeed;
-    /**
-     * The last move of this player, as its client told it, or the velocity a plugin last gave it.
-     */
+    /// The last move of this player, as its client told it, or the velocity a plugin last gave it.
     private volatile double knownMovementX;
     private volatile double knownMovementY;
     private volatile double knownMovementZ;
@@ -246,14 +233,10 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     private final AtomicReference<PlayerAbilities> abilities;
     private final InventoryMenu inventoryMenu;
     private volatile ContainerMenu containerMenu;
-    /**
-     * Whether the window closed as the player is leaving: no window opens for them any more.
-     */
+    /// Whether the window closed as the player is leaving: no window opens for them any more.
     private volatile boolean leaving;
     private volatile @Nullable RespawnPoint respawnPoint;
-    /**
-     * The border a plugin shows this player in place of the one of their world.
-     */
+    /// The border a plugin shows this player in place of the one of their world.
     private final AtomicReference<@Nullable ServerWorldBorder> personalBorder = new AtomicReference<>();
     private int nextWindowId = 1;
     private Locale locale;
@@ -365,10 +348,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         execute(this::showProfileChange);
     }
 
-    /**
-     * Shows the other players the new profile of this one: their client only reads the skin of a player
-     * when it is added to the player list, and draws it when the player is spawned.
-     */
+    /// Shows the other players the new profile of this one: their client only reads the skin of a player
+    /// when it is added to the player list, and draws it when the player is spawned.
     private void showProfileChange() {
         if (isRemoved()) {
             return;
@@ -406,51 +387,43 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return EnderChestRows.of(this, connection.server().config().enderChest().defaultRows());
     }
 
-    /**
-     * Window 0: the player inventory, with its 2x2 crafting grid. Always there, even while another
-     * window is open.
-     */
+    /// Window 0: the player inventory, with its 2x2 crafting grid. Always there, even while another
+    /// window is open.
     public InventoryMenu inventoryMenu() {
         return inventoryMenu;
     }
 
-    /**
-     * {@return the window the client has open: the {@linkplain #inventoryMenu() inventory} when it
-     * has no other, as vanilla's {@code containerMenu}}
-     */
+    /// {@return the window the client has open: the [inventory][#inventoryMenu()] when it
+    /// has no other, as vanilla's `containerMenu`}
     public ContainerMenu containerMenu() {
         return containerMenu;
     }
 
-    /**
-     * Allocates the next Window ID. IDs stay within 1..99: beyond that, several protocol packets
-     * still encode the window on a single byte.
-     */
+    /// Allocates the next Window ID. IDs stay within 1..99: beyond that, several protocol packets
+    /// still encode the window on a single byte.
     public int allocateWindowId() {
         final int id = nextWindowId;
         nextWindowId = id >= 99 ? 1 : id + 1;
         return id;
     }
 
-    /**
-     * Opens a window on the client and keeps it as the current window, unless a
-     * {@link PlayerOpenInventoryEvent} listener cancels it. Any previously open window is cleanly
-     * closed beforehand.
-     *
-     * @return {@code true} when the window opened, {@code false} when a listener cancelled it or,
-     * closing the previous window, opened another one instead, or when the player is leaving
-     */
+    /// Opens a window on the client and keeps it as the current window, unless a
+    /// [InventoryOpenEvent] listener cancels it. Any previously open window is cleanly
+    /// closed beforehand.
+    ///
+    /// @return `true` when the window opened, `false` when a listener cancelled it or,
+    /// closing the previous window, opened another one instead, or when the player is leaving
     public boolean openMenu(final ContainerMenu menu) {
         if (leaving) {
             return false;
         }
-        final PlayerOpenInventoryEvent event = connection.server().events().post(new PlayerOpenInventoryEventImpl(
+        final InventoryOpenEvent event = connection.server().events().post(new InventoryOpenEventImpl(
                 this, menu.menuType(), menu.windowTitle(), menu.blockPosition(), menu.container()));
         if (event.isCancelled()) {
             return false;
         }
         if (containerMenu != inventoryMenu) {
-            closeContainer(PlayerCloseInventoryEvent.Reason.OPEN_NEW);
+            closeContainer(InventoryCloseEvent.Reason.OPEN_NEW);
             if (containerMenu != inventoryMenu) {
                 // A listener of the close event opened a window of its own: it stays.
                 return false;
@@ -464,22 +437,18 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return true;
     }
 
-    /**
-     * Like vanilla, every tick: the client hears of what changed in its window, then a window that
-     * is no longer valid (its block gone, or out of reach) closes.
-     */
+    /// Like vanilla, every tick: the client hears of what changed in its window, then a window that
+    /// is no longer valid (its block gone, or out of reach) closes.
     private void tickMenu() {
         final ContainerMenu menu = containerMenu;
         menu.broadcastChanges();
         if (!menu.stillValid()) {
-            closeContainer(PlayerCloseInventoryEvent.Reason.CANNOT_USE);
+            closeContainer(InventoryCloseEvent.Reason.CANNOT_USE);
         }
     }
 
-    /**
-     * Vanilla's reach check: whether the block at {@code pos} is within this player's block
-     * interaction range, plus {@code buffer}, from their eyes.
-     */
+    /// Vanilla's reach check: whether the block at `pos` is within this player's block
+    /// interaction range, plus `buffer`, from their eyes.
     public boolean isWithinBlockInteractionRange(final BlockPosition pos, final double buffer) {
         final double range = attributeBase(AttributeKeys.BLOCK_INTERACTION_RANGE)
                 .orElse(PlayerAttributeDefaults.base(AttributeKeys.BLOCK_INTERACTION_RANGE)) + buffer;
@@ -491,47 +460,39 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return dx * dx + dy * dy + dz * dz < range * range;
     }
 
-    /**
-     * Closes the current window from the server side, for a plugin.
-     *
-     * @see #closeContainer(PlayerCloseInventoryEvent.Reason)
-     */
+    /// Closes the current window from the server side, for a plugin.
+    ///
+    /// @see #closeContainer(InventoryCloseEvent.Reason)
     public void closeContainer() {
-        closeContainer(PlayerCloseInventoryEvent.Reason.PLUGIN);
+        closeContainer(InventoryCloseEvent.Reason.PLUGIN);
     }
 
-    /**
-     * Closes the current window from the server side: tells the client, then
-     * {@linkplain #doCloseContainer(PlayerCloseInventoryEvent.Reason) closes it}.
-     *
-     * @param reason why the window closes, for the {@link PlayerCloseInventoryEvent}
-     */
-    public void closeContainer(final PlayerCloseInventoryEvent.Reason reason) {
+    /// Closes the current window from the server side: tells the client, then
+    /// [closes it][#doCloseContainer(InventoryCloseEvent.Reason)].
+    ///
+    /// @param reason why the window closes, for the [InventoryCloseEvent]
+    public void closeContainer(final InventoryCloseEvent.Reason reason) {
         connection.send(new ClientboundContainerClosePacket(containerMenu.windowId()));
         doCloseContainer(reason);
     }
 
-    /**
-     * Closes the current window as the client closing it does.
-     *
-     * @see #doCloseContainer(PlayerCloseInventoryEvent.Reason)
-     */
+    /// Closes the current window as the client closing it does.
+    ///
+    /// @see #doCloseContainer(InventoryCloseEvent.Reason)
     public void doCloseContainer() {
-        doCloseContainer(PlayerCloseInventoryEvent.Reason.PLAYER);
+        doCloseContainer(InventoryCloseEvent.Reason.PLAYER);
     }
 
-    /**
-     * Vanilla's {@code doCloseContainer}, also what the client closing its window does: the window
-     * is {@linkplain ContainerMenu#removed() removed}, then the inventory takes over what the client
-     * knows of the slots both show and becomes the current window again, before a
-     * {@link PlayerCloseInventoryEvent} tells why. Closing the inventory itself gives back its
-     * cursor and its 2x2 grid, and fires nothing. Once closed for a player leaving, no window opens
-     * for them any more.
-     *
-     * @param reason why the window closes
-     */
-    public void doCloseContainer(final PlayerCloseInventoryEvent.Reason reason) {
-        if (reason == PlayerCloseInventoryEvent.Reason.DISCONNECT) {
+    /// Vanilla's `doCloseContainer`, also what the client closing its window does: the window
+    /// is [removed][ContainerMenu#removed()], then the inventory takes over what the client
+    /// knows of the slots both show and becomes the current window again, before a
+    /// [InventoryCloseEvent] tells why. Closing the inventory itself gives back its
+    /// cursor and its 2x2 grid, and fires nothing. Once closed for a player leaving, no window opens
+    /// for them any more.
+    ///
+    /// @param reason why the window closes
+    public void doCloseContainer(final InventoryCloseEvent.Reason reason) {
+        if (reason == InventoryCloseEvent.Reason.DISCONNECT) {
             leaving = true;
         }
         final ContainerMenu menu = containerMenu;
@@ -542,7 +503,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         inventoryMenu.transferState(menu);
         containerMenu = inventoryMenu;
         emitContainerEvent(GameEventKeys.CONTAINER_CLOSE, menu);
-        connection.server().events().post(new PlayerCloseInventoryEventImpl(
+        connection.server().events().post(new InventoryCloseEventImpl(
                 this, menu.menuType(), menu.windowTitle(), menu.blockPosition(), menu.container(), reason));
     }
 
@@ -672,10 +633,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         this.sneaking = sneaking;
     }
 
-    /**
-     * {@return {@code true} if a portal may take this player}: alive, not waiting to respawn and not
-     * watching the credits; a spectator goes through portal blocks without touching them
-     */
+    /// {@return `true` if a portal may take this player}: alive, not waiting to respawn and not
+    /// watching the credits; a spectator goes through portal blocks without touching them
     @Override
     public boolean canUsePortal() {
         return super.canUsePortal() && !awaitingRespawn && !watchingCredits && gameMode != GameMode.SPECTATOR;
@@ -686,9 +645,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return HALF_WIDTH * 2.0;
     }
 
-    /**
-     * {@return the height of this player}, lower while they sneak
-     */
+    /// {@return the height of this player}, lower while they sneak
     @Override
     public double hitboxHeight() {
         return sneaking ? SNEAKING_HEIGHT : HEIGHT;
@@ -699,17 +656,13 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return fallDistance;
     }
 
-    /**
-     * {@return how far this player went with its last move, in blocks}, as its client told it; a
-     * move that only turns it counts for nothing
-     */
+    /// {@return how far this player went with its last move, in blocks}, as its client told it; a
+    /// move that only turns it counts for nothing
     public double knownSpeed() {
         return knownSpeed;
     }
 
-    /**
-     * Records the last move of this player, as its client told it.
-     */
+    /// Records the last move of this player, as its client told it.
     public void setKnownMovement(final double dx, final double dy, final double dz) {
         knownMovementX = dx;
         knownMovementY = dy;
@@ -732,12 +685,10 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return knownMovementZ;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Sent to the client of this player, which moves it along the velocity; until its next move,
-     * the velocity of the player is the one given.</p>
-     */
+    /// {@inheritDoc}
+    ///
+    /// Sent to the client of this player, which moves it along the velocity; until its next move,
+    /// the velocity of the player is the one given.
     @Override
     public void setVelocity(final double x, final double y, final double z) {
         checkVelocity(x, y, z);
@@ -805,12 +756,10 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return watchingCredits;
     }
 
-    /**
-     * Starts or ends the credits of this player: while they roll, the player stays out of the game,
-     * neither ticking nor hurt.
-     *
-     * @param watching {@code true} once the credits roll, {@code false} once they are closed
-     */
+    /// Starts or ends the credits of this player: while they roll, the player stays out of the game,
+    /// neither ticking nor hurt.
+    ///
+    /// @param watching `true` once the credits roll, `false` once they are closed
     public void setWatchingCredits(final boolean watching) {
         this.watchingCredits = watching;
     }
@@ -849,13 +798,11 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return attributeValue(AttributeKeys.KNOCKBACK_RESISTANCE);
     }
 
-    /**
-     * Puts a stack in a slot this player wears or holds; their client learns of it with the next
-     * changes of their inventory.
-     *
-     * @param slot  the slot; {@link EquipmentSlot#BODY} and {@link EquipmentSlot#SADDLE} are ignored
-     * @param stack the stack
-     */
+    /// Puts a stack in a slot this player wears or holds; their client learns of it with the next
+    /// changes of their inventory.
+    ///
+    /// @param slot  the slot; [EquipmentSlot#BODY] and [EquipmentSlot#SADDLE] are ignored
+    /// @param stack the stack
     public void setEquipment(final EquipmentSlot slot, final ItemStack stack) {
         final int index = slot == EquipmentSlot.MAIN_HAND ? selectedSlot : PlayerInventory.slotOf(slot);
         if (index < 0 || index >= inventory.size()) {
@@ -876,28 +823,22 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         }
     }
 
-    /**
-     * {@return the item this player is using: a raised shield, a drawn bow...}
-     */
+    /// {@return the item this player is using: a raised shield, a drawn bow...}
     public ItemUse itemUse() {
         return itemUse;
     }
 
-    /**
-     * {@return {@code true} while the items of a cooldown group cannot be used}
-     *
-     * @param group the cooldown group, the id of the item for most items
-     */
+    /// {@return `true` while the items of a cooldown group cannot be used}
+    ///
+    /// @param group the cooldown group, the id of the item for most items
     public boolean isCoolingDown(final Key group) {
         return useCooldowns.isCoolingDown(group, ticksLived);
     }
 
-    /**
-     * Keeps this player from using the items of a cooldown group for a while.
-     *
-     * @param group the cooldown group, the id of the item for most items
-     * @param ticks how long
-     */
+    /// Keeps this player from using the items of a cooldown group for a while.
+    ///
+    /// @param group the cooldown group, the id of the item for most items
+    /// @param ticks how long
     public void startCooldown(final Key group, final int ticks) {
         if (ticks <= 0) {
             return;
@@ -906,16 +847,12 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         connection.send(new ClientboundCooldownPacket(group, ticks));
     }
 
-    /**
-     * {@return the ticks this player has lived}
-     */
+    /// {@return the ticks this player has lived}
     public long ticksLived() {
         return ticksLived;
     }
 
-    /**
-     * Tells the viewers whether this player uses an item, and with which hand, if that changed.
-     */
+    /// Tells the viewers whether this player uses an item, and with which hand, if that changed.
     public void syncLivingFlags() {
         final byte flags = itemUse.flags();
         if (flags != sentLivingFlags) {
@@ -925,31 +862,23 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         }
     }
 
-    /**
-     * {@return the velocity the server last gave this player along the x axis, by a knockback this tick}
-     */
+    /// {@return the velocity the server last gave this player along the x axis, by a knockback this tick}
     public double impulseX() {
         return impulseX;
     }
 
-    /**
-     * {@return the velocity the server last gave this player along the y axis, by a knockback this tick}
-     */
+    /// {@return the velocity the server last gave this player along the y axis, by a knockback this tick}
     public double impulseY() {
         return impulseY;
     }
 
-    /**
-     * {@return the velocity the server last gave this player along the z axis, by a knockback this tick}
-     */
+    /// {@return the velocity the server last gave this player along the z axis, by a knockback this tick}
     public double impulseZ() {
         return impulseZ;
     }
 
-    /**
-     * Adds to the velocity of this player, as an explosion or a smash attack throws them; their
-     * client moves them itself.
-     */
+    /// Adds to the velocity of this player, as an explosion or a smash attack throws them; their
+    /// client moves them itself.
     public void addImpulse(final double x, final double y, final double z) {
         this.impulseX += x;
         this.impulseY += y;
@@ -957,16 +886,12 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         connection.send(new ClientboundAddEntityMotionPacket(entityId(), new PositionData.VelocityVec3D(x, y, z)));
     }
 
-    /**
-     * Sends the health of this player to their client.
-     */
+    /// Sends the health of this player to their client.
     public void sendHealth() {
         connection.send(new ClientboundSetHealthPacket(health(), 20, 5.0f));
     }
 
-    /**
-     * Gives this player a velocity, which their client takes over.
-     */
+    /// Gives this player a velocity, which their client takes over.
     public void push(final double x, final double y, final double z) {
         this.impulseX = x;
         this.impulseY = y;
@@ -998,9 +923,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return experienceForNextLevel(experienceLevel.get());
     }
 
-    /**
-     * {@return how many experience points take a player from a level to the next}, as in Vanilla
-     */
+    /// {@return how many experience points take a player from a level to the next}, as in Vanilla
     public static int experienceForNextLevel(final int level) {
         if (level >= 30) {
             return 112 + (level - 30) * 9;
@@ -1043,10 +966,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         experienceDirty = true;
     }
 
-    /**
-     * Below zero the player loses everything, and every fifth
-     * level reached rings, louder up to level 30.
-     */
+    /// Below zero the player loses everything, and every fifth
+    /// level reached rings, louder up to level 30.
     private void addLevels(final int levels) {
         final long sum = (long) experienceLevel.get() + levels;
         int level = (int) Math.clamp(sum, Integer.MIN_VALUE, (long) Integer.MAX_VALUE);
@@ -1073,9 +994,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     @Override
     public void setExperience(final int level, final float progress) {
         ThreadContexts.checkEntityChange(this, "setting the experience of a player");
-        if (level < 0) {
-            throw new IllegalArgumentException("An experience level cannot be negative, got " + level);
-        }
+        Preconditions.checkArgument(level >= 0, "An experience level cannot be negative, got %s", level);
         experienceLevel.set(level);
         // the bar stops one point short of the next level
         final float needed = experienceForNextLevel(level);
@@ -1083,9 +1002,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         experienceDirty = true;
     }
 
-    /**
-     * Gives back the experience a player had when they left.
-     */
+    /// Gives back the experience a player had when they left.
     public void restoreExperience(final int level, final float progress, final int total) {
         experienceLevel.set(Math.max(0, level));
         experienceProgress.set(Float.isNaN(progress) ? 0.0f : Math.clamp(progress, 0.0f, 1.0f));
@@ -1093,28 +1010,22 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         experienceDirty = true;
     }
 
-    /**
-     * {@return how much experience this player leaves when they die}: as in Vanilla,
-     * {@value #DEATH_EXPERIENCE_PER_LEVEL} points per level, {@value #MAX_DEATH_EXPERIENCE} at most
-     */
+    /// {@return how much experience this player leaves when they die}: as in Vanilla,
+    /// {@value #DEATH_EXPERIENCE_PER_LEVEL} points per level, {@value #MAX_DEATH_EXPERIENCE} at most
     public int deathExperience() {
         return gameMode == GameMode.SPECTATOR
                 ? 0
                 : (int) Math.min((long) experienceLevel.get() * DEATH_EXPERIENCE_PER_LEVEL, MAX_DEATH_EXPERIENCE);
     }
 
-    /**
-     * Takes away all the experience of this player, as when they die without keeping their inventory.
-     */
+    /// Takes away all the experience of this player, as when they die without keeping their inventory.
     public void clearExperience() {
         restoreExperience(0, 0.0f, 0);
     }
 
-    /**
-     * {@return {@code true} if this player may take an orb now}; as in Vanilla they then wait
-     * {@value #TAKE_EXPERIENCE_DELAY_TICKS} ticks before the next one. Called by the region thread
-     * that ticks this player.
-     */
+    /// {@return `true` if this player may take an orb now}; as in Vanilla they then wait
+    /// {@value #TAKE_EXPERIENCE_DELAY_TICKS} ticks before the next one. Called by the region thread
+    /// that ticks this player.
     public boolean startTakingExperience() {
         if (takeExperienceDelay > 0) {
             return false;
@@ -1132,23 +1043,19 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         connection.send(packet);
     }
 
-    /**
-     * Makes the next tick send the experience bar again, as after a respawn, which empties it on
-     * the client.
-     */
+    /// Makes the next tick send the experience bar again, as after a respawn, which empties it on
+    /// the client.
     public void resendExperience() {
         experienceDirty = true;
     }
 
-    /**
-     * Vanilla's {@code sendAllPlayerInfo} and {@code sendActivePlayerEffects}: a respawn packet, sent
-     * for a death or for a change of world, gives the client a new player, which keeps none of the
-     * inventory, the slot held, the experience or the effects of the old one; they are sent again. A
-     * window still open on this side is closed, the client having none any more.
-     */
+    /// Vanilla's `sendAllPlayerInfo` and `sendActivePlayerEffects`: a respawn packet, sent
+    /// for a death or for a change of world, gives the client a new player, which keeps none of the
+    /// inventory, the slot held, the experience or the effects of the old one; they are sent again. A
+    /// window still open on this side is closed, the client having none any more.
     public void resendAfterRespawn() {
         if (containerMenu != inventoryMenu) {
-            doCloseContainer(PlayerCloseInventoryEvent.Reason.CHANGE_WORLD);
+            doCloseContainer(InventoryCloseEvent.Reason.CHANGE_WORLD);
         }
         inventoryMenu.sendAllDataToRemote();
         connection.send(new ClientboundSetHeldSlotPacket(selectedSlot));
@@ -1562,9 +1469,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     }
 
     public void acceptSelectedSlot(final int selectedSlot) {
-        if (selectedSlot < 0 || selectedSlot > 8) {
-            throw new IllegalArgumentException("slot de hotbar invalide : " + selectedSlot);
-        }
+        Preconditions.checkArgument(selectedSlot >= 0 && selectedSlot <= 8, "The selected hotbar slot must be within 0-8, got %s", selectedSlot);
         this.selectedSlot = selectedSlot;
     }
 
@@ -1626,32 +1531,26 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return base == null ? PlayerAttributeDefaults.base(attribute) : base;
     }
 
-    /**
-     * {@return the value of an attribute: its base, vanilla's default unless a plugin set it, with the
-     * modifiers of what the player wears and holds, of their effects and of the equipped enchantments
-     * applied the vanilla way}
-     *
-     * @param attribute the attribute
-     */
+    /// {@return the value of an attribute: its base, vanilla's default unless a plugin set it, with the
+    /// modifiers of what the player wears and holds, of their effects and of the equipped enchantments
+    /// applied the vanilla way}
+    ///
+    /// @param attribute the attribute
     @Override
     public double attributeValue(final TypedKey<Attribute> attribute) {
         final Map<Key, AttributeModifier> enchantments = attributeModifiers.get(attribute);
         return CombatAttributes.value(attribute, baseValue(attribute), this, enchantments == null ? Map.of() : enchantments);
     }
 
-    /**
-     * {@return the attribute modifiers the equipped enchantments give, by attribute}
-     */
+    /// {@return the attribute modifiers the equipped enchantments give, by attribute}
     public Map<TypedKey<Attribute>, Map<Key, AttributeModifier>> attributeModifiers() {
         return Map.copyOf(attributeModifiers);
     }
 
-    /**
-     * Replaces the attribute modifiers the equipped enchantments give, and tells the client about the
-     * attributes that changed.
-     *
-     * @param modifiers the new modifiers, by attribute
-     */
+    /// Replaces the attribute modifiers the equipped enchantments give, and tells the client about the
+    /// attributes that changed.
+    ///
+    /// @param modifiers the new modifiers, by attribute
     public void setEnchantmentModifiers(final Map<TypedKey<Attribute>, Map<Key, AttributeModifier>> modifiers) {
         final Set<TypedKey<Attribute>> touched = new LinkedHashSet<>(attributeModifiers.keySet());
         touched.addAll(modifiers.keySet());
@@ -1681,9 +1580,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     private int attributeId(final TypedKey<Attribute> attribute) {
         final int id = attributeNetworkId(attribute);
-        if (id < 0) {
-            throw new IllegalArgumentException("Unknown attribute: " + attribute);
-        }
+        Preconditions.checkArgument(id >= 0, "Unknown attribute: %s", attribute);
         return id;
     }
 
@@ -1718,9 +1615,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         sendBurningTo(viewer);
     }
 
-    /**
-     * Shows the viewers what this player now wears and holds, if that changed.
-     */
+    /// Shows the viewers what this player now wears and holds, if that changed.
     private void syncEquipment() {
         Map<EquipmentSlot, ItemStack> changed = null;
         for (final EquipmentSlot slot : SYNCED_EQUIPMENT) {
@@ -1739,10 +1634,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         }
     }
 
-    /**
-     * Restarts the attack cooldown when another item comes into the main hand, and stops using an
-     * item that left its hand.
-     */
+    /// Restarts the attack cooldown when another item comes into the main hand, and stops using an
+    /// item that left its hand.
     private void tickHeldItem() {
         final ItemStack held = heldItem();
         if (!held.id().equals(lastMainHand.id())) {
@@ -1768,7 +1661,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
     @Override
     public void closeInventory() {
         ThreadContexts.checkEntityChange(this, "closing the window of a player");
-        closeContainer(PlayerCloseInventoryEvent.Reason.PLUGIN);
+        closeContainer(InventoryCloseEvent.Reason.PLUGIN);
     }
 
     @Override
@@ -1782,9 +1675,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return openInventoryWindow(inventory, title);
     }
 
-    /**
-     * @param title the title of the window, {@code null} for the usual one
-     */
+    /// @param title the title of the window, `null` for the usual one
     private boolean openInventoryWindow(final Container inventory, final @Nullable Component title) {
         Preconditions.checkArgument(inventory != null, "The inventory to open must not be null");
         ThreadContexts.checkEntityChange(this, "opening a window for a player");
@@ -1810,14 +1701,14 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
 
     @Override
     public CompletableFuture<Boolean> activatePostEffect(final Key effect) {
-        Objects.requireNonNull(effect, "effect");
+        Preconditions.checkArgument(effect != null, "The effect passed to ServerPlayer.activatePostEffect() must not be null");
         return modifyPostEffects(PlayerPostEffectsModifyEvent.Cause.API,
                 current -> Stream.concat(current.stream(), Stream.of(effect)).toList());
     }
 
     @Override
     public CompletableFuture<Boolean> deactivatePostEffect(final Key effect) {
-        Objects.requireNonNull(effect, "effect");
+        Preconditions.checkArgument(effect != null, "The effect passed to ServerPlayer.deactivatePostEffect() must not be null");
         return modifyPostEffects(PlayerPostEffectsModifyEvent.Cause.API,
                 current -> current.stream().filter(active -> !active.equals(effect)).toList());
     }
@@ -1841,7 +1732,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
                     result.complete(false);
                     return;
                 }
-                final PlayerPostEffectsModifyEvent event = connection.server().events().post(new PlayerPostEffectsModifyEvent(this, cause, current, next));
+                final PlayerPostEffectsModifyEvent event = connection.server().events().post(new PlayerPostEffectsModifyEventImpl(this, cause, current, next));
                 if (event.isCancelled()) {
                     result.complete(false);
                     return;
@@ -1915,11 +1806,9 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         }
     }
 
-    /**
-     * Past the safe zone of the border of their world, a player takes
-     * the damage of the border for each block they stand farther. The border a plugin shows them in
-     * its place hurts no one.
-     */
+    /// Past the safe zone of the border of their world, a player takes
+    /// the damage of the border for each block they stand farther. The border a plugin shows them in
+    /// its place hurts no one.
     private void tickWorldBorder() {
         if (!(world() instanceof final ServerWorld serverWorld)) {
             return;
@@ -1936,10 +1825,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         }
     }
 
-    /**
-     * The server does not otherwise send the shared flags of a player, so the bits it knows of are
-     * sent along with the on-fire flag.
-     */
+    /// The server does not otherwise send the shared flags of a player, so the bits it knows of are
+    /// sent along with the on-fire flag.
     @Override
     protected byte sharedFlags(final boolean onFire) {
         return (byte) (super.sharedFlags(onFire)
@@ -1953,10 +1840,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         connection.send(packet);
     }
 
-    /**
-     * The {@code minecraft:burning_time} attribute, which Fire Protection lowers, scales
-     * how long the player burns.
-     */
+    /// The `minecraft:burning_time` attribute, which Fire Protection lowers, scales
+    /// how long the player burns.
     @Override
     public void igniteForTicks(final int ticks) {
         super.igniteForTicks((int) Math.round(ticks * Math.max(0.0, attributeValue(AttributeKeys.BURNING_TIME))));
@@ -1982,10 +1867,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return Optional.ofNullable(personalBorder.get());
     }
 
-    /**
-     * {@return the border a plugin shows this player in place of the one of their world}, {@code null}
-     * when they see the border of their world
-     */
+    /// {@return the border a plugin shows this player in place of the one of their world}, `null`
+    /// when they see the border of their world
     public @Nullable ServerWorldBorder personalWorldBorder() {
         return personalBorder.get();
     }
@@ -2016,10 +1899,8 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         }
     }
 
-    /**
-     * Sends this player the whole of the border they see: on joining, after a change of world or a
-     * respawn, which give the client a border of its own, and when a plugin shows them another one.
-     */
+    /// Sends this player the whole of the border they see: on joining, after a change of world or a
+    /// respawn, which give the client a border of its own, and when a plugin shows them another one.
     public void sendWorldBorder() {
         final ServerWorldBorder personal = personalBorder.get();
         final ServerWorldBorder seen = personal != null ? personal : ((ServerWorld) world()).worldBorder();

@@ -1,5 +1,7 @@
 package fr.euphyllia.fidorial.server.world.gamerule;
 
+import com.google.common.base.Preconditions;
+import fr.euphyllia.fidorial.server.events.gamerule.GameRuleChangeEventImpl;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundGameEventPacket;
@@ -8,7 +10,7 @@ import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.euphyllia.fidorial.server.world.storage.LevelData;
 import fr.fidorial.command.CommandSender;
 import fr.fidorial.event.EventBus;
-import fr.fidorial.event.server.GameRuleChangeEvent;
+import fr.fidorial.event.gamerule.GameRuleChangeEvent;
 import fr.fidorial.gamerule.GameRuleDefinition;
 import fr.fidorial.gamerule.GameRuleType;
 import fr.fidorial.gamerule.GameRules;
@@ -23,7 +25,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
@@ -37,8 +38,10 @@ public final class FidorialGameRules implements GameRules {
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
 
     public FidorialGameRules(final LevelData level, final EventBus events) {
-        this.values = Objects.requireNonNull(level, "The level data holding the game rule values must not be null").gameRules;
-        this.events = Objects.requireNonNull(events, "The event bus used to fire GameRuleChangeEvent must not be null");
+        Preconditions.checkArgument(level != null, "The level data holding the game rule values must not be null");
+        this.values = level.gameRules;
+        Preconditions.checkArgument(events != null, "The event bus used to fire GameRuleChangeEvent must not be null");
+        this.events = events;
     }
 
     @FunctionalInterface
@@ -162,7 +165,7 @@ public final class FidorialGameRules implements GameRules {
             return Result.UNCHANGED;
         }
 
-        final GameRuleChangeEvent event = events.post(new GameRuleChangeEvent(
+        final GameRuleChangeEvent event = events.post(new GameRuleChangeEventImpl(
                 rule, world, rule.format(overrides.get(rule)), rule.format(value), false, cause, source));
         if (event.isCancelled()) {
             return Result.CANCELLED;
@@ -188,7 +191,7 @@ public final class FidorialGameRules implements GameRules {
             return Result.UNCHANGED;
         }
 
-        final GameRuleChangeEvent event = events.post(new GameRuleChangeEvent(
+        final GameRuleChangeEvent event = events.post(new GameRuleChangeEventImpl(
                 rule, world, rule.format(previousOverride), rule.format(values.get(rule)), true, cause, source));
         if (event.isCancelled()) {
             return Result.CANCELLED;
@@ -217,7 +220,7 @@ public final class FidorialGameRules implements GameRules {
             return Result.UNCHANGED;
         }
 
-        final GameRuleChangeEvent event = events.post(new GameRuleChangeEvent(
+        final GameRuleChangeEvent event = events.post(new GameRuleChangeEventImpl(
                 rule, null, rule.format(previous), rule.format(value), false, cause, source));
         if (event.isCancelled()) {
             return Result.CANCELLED;
@@ -244,8 +247,8 @@ public final class FidorialGameRules implements GameRules {
     }
 
     private static int parseEventValue(final GameRuleDefinition rule, final GameRuleChangeEvent event) {
-        return Objects.requireNonNull(rule.parse(event.newValue()),
-                () -> "GameRuleChangeEvent left an invalid value '" + event.newValue() + "' for game rule " + rule.key().key());
+        return Preconditions.checkNotNull(rule.parse(event.newValue()),
+                "GameRuleChangeEvent left an invalid value '%s' for game rule %s", event.newValue(), rule.key().key());
     }
 
     static int parse(final GameRuleDefinition rule, final String value) {

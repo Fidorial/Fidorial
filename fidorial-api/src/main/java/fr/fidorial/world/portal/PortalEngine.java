@@ -4,8 +4,8 @@ import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.event.portal.EntityPortalEnterEvent;
 import fr.fidorial.event.portal.EntityPortalReadyEvent;
-import fr.fidorial.event.portal.PlayerCreditsEvent;
 import fr.fidorial.event.portal.PortalCloseEvent;
+import fr.fidorial.event.portal.PortalCreditsEvent;
 import fr.fidorial.event.portal.PortalOpenEvent;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.GameRegistries;
@@ -142,7 +142,7 @@ public interface PortalEngine {
     /// @since 0.1.0
     boolean useItem(Player player, int slot, BlockPosition position, BlockFace face);
 
-    /// Rolls the credits for a player stepping into a portal: fires a [PlayerCreditsEvent],
+    /// Rolls the credits for a player stepping into a portal: fires a [PortalCreditsEvent],
     /// then the player [has seen the credits][Player#hasSeenCredits()], and stays where they
     /// are, out of reach, until their client closes them and [#closeCredits] sends them through
     /// the portal.

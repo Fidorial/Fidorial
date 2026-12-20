@@ -8,7 +8,7 @@ import fr.euphyllia.fidorial.server.inventory.InventoryMenu;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundContainerClickPacket;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.event.Subscription;
-import fr.fidorial.event.player.PlayerCraftItemEvent;
+import fr.fidorial.event.inventory.InventoryCraftEvent;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
@@ -210,7 +210,7 @@ public final class CraftingTests {
         final ServerPlayer player = survivalPlayer(helper, "CancelledCrafter");
         final InventoryMenu menu = player.inventoryMenu();
         try (final Subscription _ = FidorialServer.getInstance().events()
-                .subscribe(PlayerCraftItemEvent.class, event -> {
+                .subscribe(InventoryCraftEvent.class, event -> {
                     if (event.player() == player) {
                         event.setCancelled(true);
                     }

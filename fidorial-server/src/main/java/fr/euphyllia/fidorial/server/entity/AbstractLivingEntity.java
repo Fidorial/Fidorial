@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.combat.CombatEffects;
 import fr.euphyllia.fidorial.server.combat.DamageSourceFactoryImpl;
 import fr.euphyllia.fidorial.server.entity.effect.FidorialMobEffectRegistry;
 import fr.euphyllia.fidorial.server.entity.effect.MobEffectInstanceImpl;
+import fr.euphyllia.fidorial.server.events.entity.EntityEffectEventImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
@@ -134,37 +135,29 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
         this.fireTicks = Math.max(0, ticks);
     }
 
-    /**
-     * Sets the entity on fire for at least {@code ticks}, as vanilla's {@code igniteForTicks}: a longer
-     * fire already burning is kept.
-     *
-     * @param ticks the burning ticks
-     */
+    /// Sets the entity on fire for at least `ticks`, as vanilla's `igniteForTicks`: a longer
+    /// fire already burning is kept.
+    ///
+    /// @param ticks the burning ticks
     public void igniteForTicks(final int ticks) {
         if (ticks > fireTicks && !isFireImmune()) {
             setFireTicks(ticks);
         }
     }
 
-    /**
-     * {@return {@code true} if fire does not burn this entity; the fire-immune mobs override it}
-     */
+    /// {@return `true` if fire does not burn this entity; the fire-immune mobs override it}
     public boolean isFireImmune() {
         return false;
     }
 
-    /**
-     * {@return {@code true} if the entity calls {@link #tickBurning()} itself, {@code false} to let
-     * {@link #tickLiving(long)} call it}
-     */
+    /// {@return `true` if the entity calls [#tickBurning()] itself, `false` to let
+    /// [#tickLiving(long)] call it}
     protected boolean ticksOwnFire() {
         return false;
     }
 
-    /**
-     * Counts down the {@linkplain #fireTicks() fire}, {@linkplain #burn() burns} the entity once per
-     * second and shows the flames to the viewers.
-     */
+    /// Counts down the [fire][#fireTicks()], [burns][#burn()] the entity once per
+    /// second and shows the flames to the viewers.
     protected final void tickBurning() {
         if (fireTicks <= 0) {
             if (sentBurning) {
@@ -181,47 +174,37 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
         setFireTicks(fireTicks - 1);
     }
 
-    /**
-     * Deals the damage of one second of burning.
-     */
+    /// Deals the damage of one second of burning.
     protected void burn() {
         damage(DamageSourceFactoryImpl.INSTANCE.onFire(), BURN_DAMAGE);
     }
 
-    /**
-     * {@return the shared flags sent along the on-fire flag; the bits not set here are cleared on the
-     * client}
-     *
-     * @param onFire whether the entity is shown burning
-     */
+    /// {@return the shared flags sent along the on-fire flag; the bits not set here are cleared on the
+    /// client}
+    ///
+    /// @param onFire whether the entity is shown burning
     protected byte sharedFlags(final boolean onFire) {
         return onFire ? FLAG_ON_FIRE : (byte) 0;
     }
 
-    /**
-     * Sends the shared flags to the viewers.
-     *
-     * @param packet the metadata packet holding the shared flags
-     */
+    /// Sends the shared flags to the viewers.
+    ///
+    /// @param packet the metadata packet holding the shared flags
     protected void sendSharedFlags(final ClientboundSetEntityMetadataPacket packet) {
         sendToTrackers(packet);
     }
 
-    /**
-     * Shows the flames to a new viewer, if the entity is burning.
-     *
-     * @param viewer the connection of the viewer
-     */
+    /// Shows the flames to a new viewer, if the entity is burning.
+    ///
+    /// @param viewer the connection of the viewer
     protected final void sendBurningTo(final ClientConnection viewer) {
         if (sharedFlags(sentBurning) != 0) {
             viewer.send(sharedFlagsPacket(sentBurning));
         }
     }
 
-    /**
-     * Sends the shared flags to the viewers again, after one of those a subclass adds in
-     * {@link #sharedFlags(boolean)} changed.
-     */
+    /// Sends the shared flags to the viewers again, after one of those a subclass adds in
+    /// [#sharedFlags(boolean)] changed.
     protected final void refreshSharedFlags() {
         sendSharedFlags(sharedFlagsPacket(sentBurning));
     }
@@ -259,12 +242,10 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
     }
 
 
-    /**
-     * {@return the base value of an attribute of this entity, before any modifier}; {@code 0}
-     * unless a subclass knows better
-     *
-     * @param attribute the attribute
-     */
+    /// {@return the base value of an attribute of this entity, before any modifier}; `0`
+    /// unless a subclass knows better
+    ///
+    /// @param attribute the attribute
     protected double baseAttribute(final TypedKey<Attribute> attribute) {
         return 0.0;
     }
@@ -326,9 +307,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
         return !isDead() && !isRemoved();
     }
 
-    /**
-     * {@return {@code true} if a portal may take this entity}: a living entity must be alive
-     */
+    /// {@return `true` if a portal may take this entity}: a living entity must be alive
     @Override
     public boolean canUsePortal() {
         return isAlive();
@@ -373,7 +352,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
         if (merged.equals(previous)) {
             return false;
         }
-        final EntityEffectEvent event = server().events().post(new EntityEffectEvent(this,
+        final EntityEffectEvent event = server().events().post(new EntityEffectEventImpl(this,
                 previous == null ? EntityEffectEvent.Action.ADDED : EntityEffectEvent.Action.CHANGED,
                 previous, merged));
         if (event.isCancelled() || event.effect() == null) {
@@ -423,7 +402,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
         if (current == null) {
             return false;
         }
-        final EntityEffectEvent event = server().events().post(new EntityEffectEvent(this, action, current, null));
+        final EntityEffectEvent event = server().events().post(new EntityEffectEventImpl(this, action, current, null));
         if (event.isCancelled() && action != EntityEffectEvent.Action.EXPIRED) {
             return false;
         }

@@ -49,8 +49,8 @@ import fr.fidorial.entity.effect.MobEffectInstance;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.event.entity.EntityBlockAttackEvent;
 import fr.fidorial.event.entity.EntityDamageEvent;
+import fr.fidorial.event.inventory.InventoryCloseEvent;
 import fr.fidorial.event.player.PlayerAttackEntityEvent;
-import fr.fidorial.event.player.PlayerCloseInventoryEvent;
 import fr.fidorial.event.player.PlayerDeathEvent;
 import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.inventory.PlayerInventory;
@@ -85,49 +85,35 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The vanilla combat rules.
- *
- * <p>A melee hit deals the {@code minecraft:attack_damage} of its attacker, which the weapon in hand
- * and the effects change, scaled by how charged the swing is; the enchantments of the weapon add to
- * it. A fully charged swing while falling is a critical hit, one while sprinting knocks back harder,
- * one standing with a sword sweeps the entities around the target, and one with a mace after a fall
- * is a smash attack.</p>
- *
- * <p>A hit then goes through the defences of its victim: a raised shield facing it, the
- * invulnerability left by the last hit, armor, Resistance, protection enchantments and absorption.
- * A lethal hit is stopped by a totem of undying held in a hand.</p>
- */
+/// The vanilla combat rules.
+///
+/// A melee hit deals the `minecraft:attack_damage` of its attacker, which the weapon in hand
+/// and the effects change, scaled by how charged the swing is; the enchantments of the weapon add to
+/// it. A fully charged swing while falling is a critical hit, one while sprinting knocks back harder,
+/// one standing with a sword sweeps the entities around the target, and one with a mace after a fall
+/// is a smash attack.
+///
+/// A hit then goes through the defences of its victim: a raised shield facing it, the
+/// invulnerability left by the last hit, armor, Resistance, protection enchantments and absorption.
+/// A lethal hit is stopped by a totem of undying held in a hand.
 public final class CombatEngine implements CombatService {
 
-    /**
-     * How far beyond its reach the server accepts a hit, for the latency of the attacker.
-     */
+    /// How far beyond its reach the server accepts a hit, for the latency of the attacker.
     private static final double REACH_TOLERANCE = 1.0;
 
-    /**
-     * How much farther a player in creative mode reaches.
-     */
+    /// How much farther a player in creative mode reaches.
     private static final double CREATIVE_REACH_BONUS = 2.0;
 
-    /**
-     * How hard every hit from somewhere pushes its victim.
-     */
+    /// How hard every hit from somewhere pushes its victim.
     private static final double BASE_KNOCKBACK = 0.4;
 
-    /**
-     * How hard a raised shield pushes back the attacker of a melee hit it blocked.
-     */
+    /// How hard a raised shield pushes back the attacker of a melee hit it blocked.
     private static final double BLOCKED_KNOCKBACK = 0.5;
 
-    /**
-     * Each point of knockback of a melee hit pushes this much.
-     */
+    /// Each point of knockback of a melee hit pushes this much.
     private static final double KNOCKBACK_PER_POINT = 0.5;
 
-    /**
-     * How fast an attacker who knocked its victim back keeps going.
-     */
+    /// How fast an attacker who knocked its victim back keeps going.
     private static final double ATTACKER_SLOWDOWN = 0.6;
 
     private static final double MAX_UPWARD_KNOCKBACK = 0.4;
@@ -167,10 +153,8 @@ public final class CombatEngine implements CombatService {
         this.items = new RangedWeapons(server, this);
     }
 
-    /**
-     * {@return what makes the items that are used, rather than swung, work: shields, bows,
-     * crossbows and tridents}
-     */
+    /// {@return what makes the items that are used, rather than swung, work: shields, bows,
+    /// crossbows and tridents}
     public RangedWeapons items() {
         return items;
     }
@@ -274,12 +258,10 @@ public final class CombatEngine implements CombatService {
         return true;
     }
 
-    /**
-     * A thrust of a piercing weapon, such as a spear: every living entity the look of the player
-     * crosses, from the least to the most reach of the weapon, takes the hit.
-     *
-     * @return {@code true} if at least one entity was hurt
-     */
+    /// A thrust of a piercing weapon, such as a spear: every living entity the look of the player
+    /// crosses, from the least to the most reach of the weapon, takes the hit.
+    ///
+    /// @return `true` if at least one entity was hurt
     public boolean stab(final ServerPlayer player) {
         if (player.gameMode() == GameMode.SPECTATOR || player.isDead() || player.isRemoved()
                 || !(player.world() instanceof final ServerWorld world)) {
@@ -417,10 +399,8 @@ public final class CombatEngine implements CombatService {
                 && ((ServerWorld) world).gameRuleValues().getBoolean(GameRuleKeys.PVP);
     }
 
-    /**
-     * {@return {@code true} if an entity may hurt another}: players only hurt each other where PvP
-     * is allowed, and never one in creative or spectator mode
-     */
+    /// {@return `true` if an entity may hurt another}: players only hurt each other where PvP
+    /// is allowed, and never one in creative or spectator mode
     public boolean canHarm(final @Nullable Entity attacker, final AbstractLivingEntity victim) {
         if (!(victim instanceof final ServerPlayer other)) {
             return true;
@@ -481,10 +461,8 @@ public final class CombatEngine implements CombatService {
         return (float) (CombatRules.smashBonus(fall) + perBlock * fall);
     }
 
-    /**
-     * After a smash attack: the attacker stops falling and takes no fall damage, the entities
-     * around the target are thrown away from it, and the ground shakes.
-     */
+    /// After a smash attack: the attacker stops falling and takes no fall damage, the entities
+    /// around the target are thrown away from it, and the ground shakes.
     private void afterSmash(final ServerPlayer attacker, final AbstractLivingEntity target) {
         final double fall = attacker.fallDistance();
         final boolean heavy = fall > CombatRules.HEAVY_SMASH_FALL;
@@ -525,10 +503,8 @@ public final class CombatEngine implements CombatService {
         }
     }
 
-    /**
-     * A sweep: the living entities around the target take {@code 1 + sweeping_damage_ratio × damage},
-     * changed by the enchantments of the weapon, and are pushed along the look of the attacker.
-     */
+    /// A sweep: the living entities around the target take `1 + sweeping_damage_ratio × damage`,
+    /// changed by the enchantments of the weapon, and are pushed along the look of the attacker.
     private void sweep(final ServerPlayer attacker, final AbstractLivingEntity primary, final DamageSource source,
                        final float damage, final float strength) {
         final float sweepDamage = SWEEP_BASE_DAMAGE
@@ -559,10 +535,8 @@ public final class CombatEngine implements CombatService {
                 new ClientboundLevelParticlesPacket(ParticleTypeKeys.SWEEP_ATTACK, x, y, z, 0f, 0f, 0f, 0f, 1), null);
     }
 
-    /**
-     * {@return the living entities whose box touches the box of {@code center} grown by the given
-     * margins}, owned by the current thread
-     */
+    /// {@return the living entities whose box touches the box of `center` grown by the given
+    /// margins}, owned by the current thread
     private List<AbstractLivingEntity> livingAround(final AbstractLivingEntity center, final double marginX,
                                                     final double marginY, final double marginZ) {
         final List<AbstractLivingEntity> found = new ArrayList<>();
@@ -635,13 +609,11 @@ public final class CombatEngine implements CombatService {
         return hurt(victim, source, amount, BASE_KNOCKBACK);
     }
 
-    /**
-     * Hurts an entity, through every defence it has.
-     *
-     * @param knockback how hard the hit pushes the victim away from where it comes from
-     * @return {@code true} if the hit hurt the victim: {@code false} when it was refused, absorbed
-     *         by the invulnerability of the last hit or blocked by a shield
-     */
+    /// Hurts an entity, through every defence it has.
+    ///
+    /// @param knockback how hard the hit pushes the victim away from where it comes from
+    /// @return `true` if the hit hurt the victim: `false` when it was refused, absorbed
+    ///         by the invulnerability of the last hit or blocked by a shield
     public boolean hurt(final AbstractLivingEntity victim, final DamageSource source, final float amount,
                         final double knockback) {
         if (victim.isRemoved()) {
@@ -809,10 +781,8 @@ public final class CombatEngine implements CombatService {
         return ((ServerWorld) entity.world()).gameRuleValues();
     }
 
-    /**
-     * {@return the damage left once the defences of the victim took their share}: a helmet against
-     * falling blocks, armor, which wears, then Resistance, then protection enchantments
-     */
+    /// {@return the damage left once the defences of the victim took their share}: a helmet against
+    /// falling blocks, armor, which wears, then Resistance, then protection enchantments
     private float reduce(final AbstractLivingEntity victim, final DamageSource source, final float amount) {
         float damage = amount;
         if (source.is(DamageTypeTagKeys.DAMAGES_HELMET) && !victim.equipment(EquipmentSlot.HEAD).isEmpty()) {
@@ -843,9 +813,7 @@ public final class CombatEngine implements CombatService {
         return Math.max(0f, damage);
     }
 
-    /**
-     * Wears every armor piece of the victim of a hit: a quarter of the damage, one at least.
-     */
+    /// Wears every armor piece of the victim of a hit: a quarter of the damage, one at least.
     private static void wearArmor(final AbstractLivingEntity victim, final float damage) {
         if (damage <= 0f) {
             return;
@@ -887,9 +855,7 @@ public final class CombatEngine implements CombatService {
         return blockingItem(entity) != null;
     }
 
-    /**
-     * {@return the hand holding a shield raised long enough to block, {@code null} if there is none}
-     */
+    /// {@return the hand holding a shield raised long enough to block, `null` if there is none}
     private @Nullable EquipmentSlot blockingItem(final LivingEntity entity) {
         if (!(entity instanceof final ServerPlayer player)) {
             return null;
@@ -934,11 +900,9 @@ public final class CombatEngine implements CombatService {
         }
     }
 
-    /**
-     * Blocks a hit with a raised shield facing it.
-     *
-     * @return the damage the shield took away, {@code 0} when it did not block
-     */
+    /// Blocks a hit with a raised shield facing it.
+    ///
+    /// @return the damage the shield took away, `0` when it did not block
     private float block(final AbstractLivingEntity victim, final DamageSource source, final float damage) {
         final EquipmentSlot hand = blockingItem(victim);
         if (hand == null) {
@@ -1006,9 +970,7 @@ public final class CombatEngine implements CombatService {
         return false;
     }
 
-    /**
-     * {@return the horizontal angle, in degrees, between where an entity looks and a point}
-     */
+    /// {@return the horizontal angle, in degrees, between where an entity looks and a point}
     private static double angleFromLook(final AbstractLivingEntity entity, final Location point) {
         final Location at = entity.location();
         final double[] look = Hitboxes.look(yawOf(entity), 0f);
@@ -1024,12 +986,10 @@ public final class CombatEngine implements CombatService {
         return Math.toDegrees(Math.acos(cos));
     }
 
-    /**
-     * Saves an entity from a lethal hit with an item that protects from death held in a hand: the
-     * item is used up, the entity is left with one health point and the effects of the item.
-     *
-     * @return {@code true} if the entity was saved
-     */
+    /// Saves an entity from a lethal hit with an item that protects from death held in a hand: the
+    /// item is used up, the entity is left with one health point and the effects of the item.
+    ///
+    /// @return `true` if the entity was saved
     private boolean resurrect(final AbstractLivingEntity victim, final DamageSource source) {
         for (final EquipmentSlot hand : new EquipmentSlot[]{EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND}) {
             final ItemStack stack = victim.equipment(hand);
@@ -1087,10 +1047,8 @@ public final class CombatEngine implements CombatService {
         }
     }
 
-    /**
-     * Pushes the victim of a hit away from where the hit came from: along the flight of a
-     * projectile, away from the point of an explosion, away from an attacker.
-     */
+    /// Pushes the victim of a hit away from where the hit came from: along the flight of a
+    /// projectile, away from the point of an explosion, away from an attacker.
     private void knockbackFrom(final AbstractLivingEntity victim, final DamageSource source, final double strength) {
         if (source.directEntity() instanceof final ArrowProjectileEntity arrow) {
             final double vx = arrow.velocityX();
@@ -1107,21 +1065,17 @@ public final class CombatEngine implements CombatService {
         }
     }
 
-    /**
-     * Pushes an entity along the look of its attacker.
-     */
+    /// Pushes an entity along the look of its attacker.
     private void knockbackAlong(final AbstractLivingEntity victim, final double strength, final float yaw) {
         final double[] look = Hitboxes.look(yaw, 0f);
         applyKnockback(victim, strength, -look[0], -look[2]);
     }
 
-    /**
-     * Pushes an entity away from a direction: half of its velocity is kept, the push is added
-     * against {@code (towardX, towardZ)}, and one on the ground is lifted a little.
-     *
-     * @param towardX the x component of the direction the push comes from
-     * @param towardZ the z component of the direction the push comes from
-     */
+    /// Pushes an entity away from a direction: half of its velocity is kept, the push is added
+    /// against `(towardX, towardZ)`, and one on the ground is lifted a little.
+    ///
+    /// @param towardX the x component of the direction the push comes from
+    /// @param towardZ the z component of the direction the push comes from
     public void applyKnockback(final AbstractLivingEntity victim, final double strength,
                                final double towardX, final double towardZ) {
         final double scaled = strength * (1.0 - Math.clamp(victim.knockbackResistance(), 0.0, 1.0));
@@ -1160,10 +1114,8 @@ public final class CombatEngine implements CombatService {
         }
     }
 
-    /**
-     * Adds a velocity to an entity, as an explosion or a smash attack throws it: a player through
-     * their client, any other entity the server moves, unless it is gone or dead.
-     */
+    /// Adds a velocity to an entity, as an explosion or a smash attack throws it: a player through
+    /// their client, any other entity the server moves, unless it is gone or dead.
     public void addVelocity(final AbstractEntity entity, final double x, final double y, final double z) {
         if (entity instanceof final ServerPlayer player) {
             player.addImpulse(x, y, z);
@@ -1240,10 +1192,8 @@ public final class CombatEngine implements CombatService {
         }
     }
 
-    /**
-     * Makes the mobs that hold a grudge around a dead player forgive them: those within 32 blocks
-     * across and 10 up or down of the block they died in.
-     */
+    /// Makes the mobs that hold a grudge around a dead player forgive them: those within 32 blocks
+    /// across and 10 up or down of the block they died in.
     private void forgive(final ServerPlayer player) {
         if (!(player.world() instanceof final ServerWorld world)) {
             return;
@@ -1266,10 +1216,8 @@ public final class CombatEngine implements CombatService {
         });
     }
 
-    /**
-     * Leaves the experience of a dead player where they died, as vanilla does: 7 points per level,
-     * 100 at most; the rest is lost.
-     */
+    /// Leaves the experience of a dead player where they died, as vanilla does: 7 points per level,
+    /// 100 at most; the rest is lost.
     private void dropExperience(final ServerPlayer player) {
         final int dropped = player.deathExperience();
         player.clearExperience();
@@ -1279,13 +1227,11 @@ public final class CombatEngine implements CombatService {
         }
     }
 
-    /**
-     * Spills everything a dead player carried around them: the inventory, the cursor and the 2x2
-     * crafting grid, after closing whatever window was open so that it gives its contents back first.
-     */
+    /// Spills everything a dead player carried around them: the inventory, the cursor and the 2x2
+    /// crafting grid, after closing whatever window was open so that it gives its contents back first.
     private void dropInventory(final ServerPlayer player) {
         if (player.containerMenu() != player.inventoryMenu()) {
-            player.closeContainer(PlayerCloseInventoryEvent.Reason.DEATH);
+            player.closeContainer(InventoryCloseEvent.Reason.DEATH);
         }
         final InventoryMenu menu = player.inventoryMenu();
         final List<ItemStack> lost = new ArrayList<>();
@@ -1364,9 +1310,7 @@ public final class CombatEngine implements CombatService {
         }
     }
 
-    /**
-     * Plays a sound at an entity, to everyone near it.
-     */
+    /// Plays a sound at an entity, to everyone near it.
     public void playAt(final AbstractEntity entity, final Reference<SoundEventDefinition> sound, final float volume, final float pitch) {
         final Location at = entity.location();
         server.players().broadcastNear(entity.world(), at.x(), at.y(), at.z(),
@@ -1374,9 +1318,7 @@ public final class CombatEngine implements CombatService {
                 null);
     }
 
-    /**
-     * Sends the health of a player to their client.
-     */
+    /// Sends the health of a player to their client.
     public static void syncHealth(final AbstractLivingEntity victim) {
         if (victim instanceof final ServerPlayer player) {
             player.sendHealth();
