@@ -6,7 +6,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
+import fr.euphyllia.fidorial.server.entity.mob.AbstractMovingMob;
 import fr.euphyllia.fidorial.server.entity.mob.MobFactories;
+import fr.euphyllia.fidorial.server.entity.mob.monster.LocalDifficulty;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.command.argument.resolvers.PositionResolver;
@@ -70,6 +72,11 @@ public final class SummonCommand {
         }
         world.scheduler().execute(world.key(), location.chunk(), () -> {
             final AbstractMob mob = MobFactories.create(entity, server.entities().ids().allocate(), location);
+            if (mob instanceof final AbstractMovingMob moving && moving.despawnsInPeaceful()
+                    && server.worlds().manager().levelData().difficulty == LocalDifficulty.PEACEFUL) {
+                source.sendMessage(Component.translatable("command.summon.peaceful"));
+                return;
+            }
             if (!server.entities().spawn(mob, MobSpawnEvent.Reason.COMMAND)) {
                 source.sendMessage(Component.translatable("command.summon.refused", Component.text(entity.key().key().value())));
                 return;
