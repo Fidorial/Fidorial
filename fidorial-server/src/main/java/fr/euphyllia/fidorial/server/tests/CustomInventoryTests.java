@@ -11,10 +11,10 @@ import fr.euphyllia.fidorial.server.inventory.ServerEnderChestInventory;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundOpenScreenPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundContainerClickPacket;
 import fr.fidorial.event.Subscription;
-import fr.fidorial.event.player.PlayerClickInventoryEvent;
-import fr.fidorial.event.player.PlayerCloseInventoryEvent;
-import fr.fidorial.event.player.PlayerDragInventoryEvent;
-import fr.fidorial.event.player.PlayerOpenInventoryEvent;
+import fr.fidorial.event.inventory.InventoryClickEvent;
+import fr.fidorial.event.inventory.InventoryCloseEvent;
+import fr.fidorial.event.inventory.InventoryDragEvent;
+import fr.fidorial.event.inventory.InventoryOpenEvent;
 import fr.fidorial.inventory.Container;
 import fr.fidorial.inventory.CustomInventory;
 import fr.fidorial.inventory.EnderChestInventory;
@@ -83,14 +83,14 @@ public final class CustomInventoryTests {
         final ItemStack diamonds = ItemStack.of(ItemKeys.DIAMOND, 7);
         inventory.set(0, diamonds);
 
-        final List<PlayerOpenInventoryEvent> opened = new CopyOnWriteArrayList<>();
-        final List<PlayerCloseInventoryEvent> closed = new CopyOnWriteArrayList<>();
-        final Subscription onOpen = FidorialServer.getInstance().events().subscribe(PlayerOpenInventoryEvent.class, event -> {
+        final List<InventoryOpenEvent> opened = new CopyOnWriteArrayList<>();
+        final List<InventoryCloseEvent> closed = new CopyOnWriteArrayList<>();
+        final Subscription onOpen = FidorialServer.getInstance().events().subscribe(InventoryOpenEvent.class, event -> {
             if (event.player() == player) {
                 opened.add(event);
             }
         });
-        final Subscription onClose = FidorialServer.getInstance().events().subscribe(PlayerCloseInventoryEvent.class, event -> {
+        final Subscription onClose = FidorialServer.getInstance().events().subscribe(InventoryCloseEvent.class, event -> {
             if (event.player() == player) {
                 closed.add(event);
             }
@@ -122,7 +122,7 @@ public final class CustomInventoryTests {
                             || player.inventory().get(PlayerInventory.MAIN_START).equals(diamonds),
                     "The cursor should go back into the player inventory");
             helper.assertTrue(closed.size() == 1 && closed.getFirst().inventory() == inventory
-                            && closed.getFirst().reason() == PlayerCloseInventoryEvent.Reason.PLUGIN,
+                            && closed.getFirst().reason() == InventoryCloseEvent.Reason.PLUGIN,
                     "The close event should show the inventory");
         } finally {
             onOpen.unsubscribe();
@@ -197,8 +197,8 @@ public final class CustomInventoryTests {
         player.inventory().set(PlayerInventory.MAIN_START, ItemStack.of(ItemKeys.DIAMOND, 10));
         // The window of one row: its nine slots, then from 9 the main inventory.
         click(menu, 9, 0, ServerboundContainerClickPacket.MODE_PICKUP);
-        final List<PlayerDragInventoryEvent> seen = new CopyOnWriteArrayList<>();
-        final Subscription subscription = FidorialServer.getInstance().events().subscribe(PlayerDragInventoryEvent.class, event -> {
+        final List<InventoryDragEvent> seen = new CopyOnWriteArrayList<>();
+        final Subscription subscription = FidorialServer.getInstance().events().subscribe(InventoryDragEvent.class, event -> {
             if (event.player() == player) {
                 seen.add(event);
             }
@@ -231,7 +231,7 @@ public final class CustomInventoryTests {
         final ItemStack button = ItemStack.of(ItemKeys.COMPASS, 1);
         menu.set(13, button);
         final List<Integer> pressed = new CopyOnWriteArrayList<>();
-        final Subscription clicks = FidorialServer.getInstance().events().subscribe(PlayerClickInventoryEvent.class, event -> {
+        final Subscription clicks = FidorialServer.getInstance().events().subscribe(InventoryClickEvent.class, event -> {
             if (event.inventory() == menu) {
                 event.setCancelled(true);
                 if (event.clickedInventory().filter(menu::equals).isPresent()) {
@@ -239,7 +239,7 @@ public final class CustomInventoryTests {
                 }
             }
         });
-        final Subscription drags = FidorialServer.getInstance().events().subscribe(PlayerDragInventoryEvent.class, event -> {
+        final Subscription drags = FidorialServer.getInstance().events().subscribe(InventoryDragEvent.class, event -> {
             if (event.inventory() == menu && !event.inventorySlots().isEmpty()) {
                 event.setCancelled(true);
             }
@@ -284,8 +284,8 @@ public final class CustomInventoryTests {
         final EnderChestInventory enderChest = owner.enderChest();
         final ItemStack diamonds = ItemStack.of(ItemKeys.DIAMOND, 6);
         enderChest.set(0, diamonds);
-        final List<PlayerCloseInventoryEvent> closed = new CopyOnWriteArrayList<>();
-        final Subscription onClose = FidorialServer.getInstance().events().subscribe(PlayerCloseInventoryEvent.class, event -> {
+        final List<InventoryCloseEvent> closed = new CopyOnWriteArrayList<>();
+        final Subscription onClose = FidorialServer.getInstance().events().subscribe(InventoryCloseEvent.class, event -> {
             if (event.player() == viewer) {
                 closed.add(event);
             }
@@ -320,7 +320,7 @@ public final class CustomInventoryTests {
                 .waitUntil(() -> viewer.containerMenu() == viewer.inventoryMenu(), "The window should close as the owner leaves")
                 .execute(() -> {
                     onClose.unsubscribe();
-                    helper.assertTrue(closed.size() == 1 && closed.getFirst().reason() == PlayerCloseInventoryEvent.Reason.CANNOT_USE
+                    helper.assertTrue(closed.size() == 1 && closed.getFirst().reason() == InventoryCloseEvent.Reason.CANNOT_USE
                                     && closed.getFirst().inventory() == enderChest,
                             "The window should close because the ender chest can no longer be used");
                 })
@@ -334,8 +334,8 @@ public final class CustomInventoryTests {
         final BlockPosition position = Position.block(14, 65, 0);
         final ServerPlayer player = player(helper, "FarChestOpener");
         final AtomicInteger ticks = new AtomicInteger();
-        final List<PlayerCloseInventoryEvent> closed = new CopyOnWriteArrayList<>();
-        final Subscription onClose = FidorialServer.getInstance().events().subscribe(PlayerCloseInventoryEvent.class, event -> {
+        final List<InventoryCloseEvent> closed = new CopyOnWriteArrayList<>();
+        final Subscription onClose = FidorialServer.getInstance().events().subscribe(InventoryCloseEvent.class, event -> {
             if (event.player() == player) {
                 closed.add(event);
             }
@@ -362,7 +362,7 @@ public final class CustomInventoryTests {
                 .waitUntil(() -> player.containerMenu() == player.inventoryMenu(), "The window should close with the chest")
                 .execute(() -> {
                     onClose.unsubscribe();
-                    helper.assertTrue(closed.size() == 1 && closed.getFirst().reason() == PlayerCloseInventoryEvent.Reason.CANNOT_USE,
+                    helper.assertTrue(closed.size() == 1 && closed.getFirst().reason() == InventoryCloseEvent.Reason.CANNOT_USE,
                             "The window should close because the chest is gone");
                 })
                 .build();
@@ -393,9 +393,7 @@ public final class CustomInventoryTests {
                 .build();
     }
 
-    /**
-     * An inventory a plugin wrote itself, which no window of the server shows.
-     */
+    /// An inventory a plugin wrote itself, which no window of the server shows.
     private static final class ForeignInventory implements Container {
 
         @Override

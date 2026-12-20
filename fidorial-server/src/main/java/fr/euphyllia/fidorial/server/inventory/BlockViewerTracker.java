@@ -8,32 +8,26 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
-/**
- * Who has a block's window open, like vanilla's {@code ContainerOpenersCounter}: how many players,
- * for the lid of an ender chest, and the contents they all work on while it stays open, for a
- * crafter. Block entities are saved data rather than live objects here, so this is where the
- * contents live between two saves.
- *
- * <p>Blocks are told apart by world, so that the same position in two worlds never mixes up.</p>
- */
+/// Who has a block's window open, like vanilla's `ContainerOpenersCounter`: how many players,
+/// for the lid of an ender chest, and the contents they all work on while it stays open, for a
+/// crafter. Block entities are saved data rather than live objects here, so this is where the
+/// contents live between two saves.
+///
+/// Blocks are told apart by world, so that the same position in two worlds never mixes up.
 public final class BlockViewerTracker {
 
     private final Map<At, Viewed> viewed = new ConcurrentHashMap<>();
 
-    /**
-     * Records a player opening the block's window.
-     *
-     * @return how many players now have it open
-     */
+    /// Records a player opening the block's window.
+    ///
+    /// @return how many players now have it open
     public int open(final Key world, final BlockPosition position) {
         return viewed.computeIfAbsent(new At(world, position), _ -> new Viewed()).open();
     }
 
-    /**
-     * Records a player closing the block's window. The shared contents are dropped with the last viewer.
-     *
-     * @return how many players still have it open
-     */
+    /// Records a player closing the block's window. The shared contents are dropped with the last viewer.
+    ///
+    /// @return how many players still have it open
     public int close(final Key world, final BlockPosition position) {
         final int[] remaining = {0};
         viewed.computeIfPresent(new At(world, position), (_, entry) -> {
@@ -43,11 +37,9 @@ public final class BlockViewerTracker {
         return remaining[0];
     }
 
-    /**
-     * The contents every viewer of the block works on. With nobody looking, they are loaded again
-     * by {@code loader}, so that a window that was about to open but did not (a cancelled
-     * {@code PlayerOpenInventoryEvent}) never leaves stale contents behind.
-     */
+    /// The contents every viewer of the block works on. With nobody looking, they are loaded again
+    /// by `loader`, so that a window that was about to open but did not (a cancelled
+    /// `InventoryOpenEvent`) never leaves stale contents behind.
     @SuppressWarnings("unchecked")
     public <T> T shared(final Key world, final BlockPosition position, final Supplier<T> loader) {
         final Viewed entry = viewed.computeIfAbsent(new At(world, position), _ -> new Viewed());

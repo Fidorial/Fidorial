@@ -9,9 +9,9 @@ import fr.euphyllia.fidorial.server.inventory.InventoryMenu;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundContainerClickPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundContainerClosePacket;
 import fr.fidorial.event.Subscription;
-import fr.fidorial.event.player.PlayerClickInventoryEvent;
-import fr.fidorial.event.player.PlayerCloseInventoryEvent;
-import fr.fidorial.event.player.PlayerDragInventoryEvent;
+import fr.fidorial.event.inventory.InventoryClickEvent;
+import fr.fidorial.event.inventory.InventoryCloseEvent;
+import fr.fidorial.event.inventory.InventoryDragEvent;
 import fr.fidorial.inventory.ClickType;
 import fr.fidorial.inventory.DragType;
 import fr.fidorial.inventory.PlayerInventory;
@@ -42,20 +42,18 @@ public final class InventoryEventTests {
     private static final BlockPosition TABLE = Position.block(2, 65, 0);
     private static final BlockPosition ENDER_CHEST = Position.block(0, 65, 2);
 
-    private static Subscription closes(final ServerPlayer player, final List<PlayerCloseInventoryEvent> seen) {
-        return FidorialServer.getInstance().events().subscribe(PlayerCloseInventoryEvent.class, event -> {
+    private static Subscription closes(final ServerPlayer player, final List<InventoryCloseEvent> seen) {
+        return FidorialServer.getInstance().events().subscribe(InventoryCloseEvent.class, event -> {
             if (event.player() == player) {
                 seen.add(event);
             }
         });
     }
 
-    /**
-     * Drags the cursor across {@code slots}: the start, one packet per slot, then the end, as the
-     * client sends them.
-     *
-     * @param type {@code 0} to split evenly, {@code 1} for one item each, {@code 2} for a full stack each
-     */
+    /// Drags the cursor across `slots`: the start, one packet per slot, then the end, as the
+    /// client sends them.
+    ///
+    /// @param type `0` to split evenly, `1` for one item each, `2` for a full stack each
     private static void drag(final ContainerMenu menu, final int type, final int... slots) {
         click(menu, ServerboundContainerClickPacket.SLOT_OUTSIDE, type << 2, ServerboundContainerClickPacket.MODE_QUICK_CRAFT);
         for (final int slot : slots) {
@@ -64,9 +62,9 @@ public final class InventoryEventTests {
         click(menu, ServerboundContainerClickPacket.SLOT_OUTSIDE, type << 2 | 2, ServerboundContainerClickPacket.MODE_QUICK_CRAFT);
     }
 
-    private static Subscription clicks(final ServerPlayer player, final List<PlayerClickInventoryEvent> seen,
+    private static Subscription clicks(final ServerPlayer player, final List<InventoryClickEvent> seen,
                                        final boolean cancel) {
-        return FidorialServer.getInstance().events().subscribe(PlayerClickInventoryEvent.class, event -> {
+        return FidorialServer.getInstance().events().subscribe(InventoryClickEvent.class, event -> {
             if (event.player() == player) {
                 seen.add(event);
                 event.setCancelled(cancel);
@@ -74,7 +72,7 @@ public final class InventoryEventTests {
         });
     }
 
-    private static PlayerCloseInventoryEvent.Reason lastReason(final List<PlayerCloseInventoryEvent> seen) {
+    private static InventoryCloseEvent.Reason lastReason(final List<InventoryCloseEvent> seen) {
         return seen.isEmpty() ? null : seen.getLast().reason();
     }
 
@@ -82,7 +80,7 @@ public final class InventoryEventTests {
     public static void closeEventTellsWhyTheWindowClosed(final ScenarioTestHelper helper) {
         final World world = helper.world();
         final ServerPlayer player = player(helper, "WindowCloser");
-        final List<PlayerCloseInventoryEvent> seen = new CopyOnWriteArrayList<>();
+        final List<InventoryCloseEvent> seen = new CopyOnWriteArrayList<>();
         final Subscription subscription = closes(player, seen);
 
         helper.sequence()
@@ -103,8 +101,8 @@ public final class InventoryEventTests {
                     player.closeInventory();
                     helper.assertTrue(player.containerMenu() == player.inventoryMenu(), "A plugin should close the window");
                     helper.assertTrue(seen.size() == 1, "Expected one close event, got " + seen.size());
-                    final PlayerCloseInventoryEvent event = seen.getFirst();
-                    helper.assertTrue(event.reason() == PlayerCloseInventoryEvent.Reason.PLUGIN,
+                    final InventoryCloseEvent event = seen.getFirst();
+                    helper.assertTrue(event.reason() == InventoryCloseEvent.Reason.PLUGIN,
                             "Closed by a plugin, got " + event.reason());
                     helper.assertTrue(event.menuType().equals(MenuTypeKeys.GENERIC_9X3)
                                     && event.blockPosition().filter(ENDER_CHEST::equals).isPresent()
@@ -114,11 +112,11 @@ public final class InventoryEventTests {
                     helper.assertTrue(use(player, ENDER_CHEST), "The ender chest should open again");
                     helper.assertTrue(use(player, TABLE) && player.containerMenu() instanceof CraftingMenu,
                             "The crafting table should open over the ender chest");
-                    helper.assertTrue(lastReason(seen) == PlayerCloseInventoryEvent.Reason.OPEN_NEW,
+                    helper.assertTrue(lastReason(seen) == InventoryCloseEvent.Reason.OPEN_NEW,
                             "The ender chest should close for the crafting table, got " + lastReason(seen));
                     player.connection().mockReceive(new ServerboundContainerClosePacket(player.containerMenu().windowId()));
                 })
-                .waitUntil(() -> helper.assertTrue(lastReason(seen) == PlayerCloseInventoryEvent.Reason.PLAYER,
+                .waitUntil(() -> helper.assertTrue(lastReason(seen) == InventoryCloseEvent.Reason.PLAYER,
                         "The client closing the crafting table should say so, got " + lastReason(seen)))
                 .execute(() -> {
                     helper.assertTrue(seen.size() == 3, "Expected three close events, got " + seen.size());
@@ -128,7 +126,7 @@ public final class InventoryEventTests {
                     helper.assertTrue(use(player, TABLE), "The crafting table should open again");
                     world.setBlockStateId(TABLE, stateId(BlockTypeKeys.AIR));
                 })
-                .waitUntil(() -> helper.assertTrue(lastReason(seen) == PlayerCloseInventoryEvent.Reason.CANNOT_USE,
+                .waitUntil(() -> helper.assertTrue(lastReason(seen) == InventoryCloseEvent.Reason.CANNOT_USE,
                         "Breaking the crafting table should close its window, got " + lastReason(seen)))
                 .execute(() -> {
                     subscription.unsubscribe();
@@ -141,9 +139,9 @@ public final class InventoryEventTests {
     public static void noWindowOpensForAPlayerLeaving(final ScenarioTestHelper helper) {
         final World world = helper.world();
         final ServerPlayer player = player(helper, "LeavingPlayer");
-        final List<PlayerCloseInventoryEvent> seen = new CopyOnWriteArrayList<>();
+        final List<InventoryCloseEvent> seen = new CopyOnWriteArrayList<>();
         final Subscription subscription = FidorialServer.getInstance().events()
-                .subscribe(PlayerCloseInventoryEvent.class, event -> {
+                .subscribe(InventoryCloseEvent.class, event -> {
                     if (event.player() == player) {
                         seen.add(event);
                         use(player, ENDER_CHEST);
@@ -169,7 +167,7 @@ public final class InventoryEventTests {
                     } finally {
                         subscription.unsubscribe();
                     }
-                    helper.assertTrue(seen.size() == 1 && seen.getFirst().reason() == PlayerCloseInventoryEvent.Reason.DISCONNECT,
+                    helper.assertTrue(seen.size() == 1 && seen.getFirst().reason() == InventoryCloseEvent.Reason.DISCONNECT,
                             "Leaving should close the crafting table, got " + seen.size() + " close events");
                     helper.assertTrue(player.containerMenu() == player.inventoryMenu()
                                     && FidorialServer.getInstance().players().blockViewers().count(world.key(), ENDER_CHEST) == 0,
@@ -184,8 +182,8 @@ public final class InventoryEventTests {
         final World world = helper.world();
         final ServerPlayer player = player(helper, "WindowReopener");
         final Subscription subscription = FidorialServer.getInstance().events()
-                .subscribe(PlayerCloseInventoryEvent.class, event -> {
-                    if (event.player() == player && event.reason() == PlayerCloseInventoryEvent.Reason.OPEN_NEW) {
+                .subscribe(InventoryCloseEvent.class, event -> {
+                    if (event.player() == player && event.reason() == InventoryCloseEvent.Reason.OPEN_NEW) {
                         use(player, ENDER_CHEST);
                     }
                 });
@@ -233,7 +231,7 @@ public final class InventoryEventTests {
                             "Using the ender chest should open it");
                     final ContainerMenu menu = player.containerMenu();
                     final int firstInventorySlot = player.enderChestRows() * 9;
-                    final List<PlayerClickInventoryEvent> seen = new CopyOnWriteArrayList<>();
+                    final List<InventoryClickEvent> seen = new CopyOnWriteArrayList<>();
                     Subscription subscription = clicks(player, seen, true);
                     try {
                         click(menu, 0, 0, ServerboundContainerClickPacket.MODE_PICKUP);
@@ -241,7 +239,7 @@ public final class InventoryEventTests {
                                 "A cancelled click should move nothing, got " + player.enderChest().get(0)
                                         + " in the slot and " + menu.carried() + " on the cursor");
                         helper.assertTrue(seen.size() == 1, "Expected one click event, got " + seen.size());
-                        final PlayerClickInventoryEvent event = seen.getFirst();
+                        final InventoryClickEvent event = seen.getFirst();
                         helper.assertTrue(event.inventory() == player.enderChest() && event.rawSlot() == 0
                                         && event.clickedInventory().filter(player.enderChest()::equals).isPresent()
                                         && event.slot() == 0 && event.click() == ClickType.LEFT
@@ -253,7 +251,7 @@ public final class InventoryEventTests {
                         helper.assertTrue(seen.getLast().click() == ClickType.NUMBER_KEY && seen.getLast().hotbarButton() == 4,
                                 "A number key should name its hotbar slot");
                         click(menu, ServerboundContainerClickPacket.SLOT_OUTSIDE, 1, ServerboundContainerClickPacket.MODE_PICKUP);
-                        helper.assertTrue(seen.getLast().rawSlot() == PlayerClickInventoryEvent.OUTSIDE
+                        helper.assertTrue(seen.getLast().rawSlot() == InventoryClickEvent.OUTSIDE
                                         && seen.getLast().clickedInventory().isEmpty() && seen.getLast().slot() == -1
                                         && seen.getLast().click() == ClickType.RIGHT,
                                 "A click outside the window should belong to no inventory");
@@ -272,7 +270,7 @@ public final class InventoryEventTests {
                         click(menu, firstInventorySlot, 0, ServerboundContainerClickPacket.MODE_PICKUP);
                         helper.assertTrue(player.inventory().get(PlayerInventory.MAIN_START).equals(diamonds),
                                 "The diamonds should be put down in the inventory");
-                        final PlayerClickInventoryEvent event = seen.getLast();
+                        final InventoryClickEvent event = seen.getLast();
                         helper.assertTrue(event.rawSlot() == firstInventorySlot
                                         && event.clickedInventory().filter(player.inventory()::equals).isPresent()
                                         && event.slot() == PlayerInventory.MAIN_START && event.cursor().equals(diamonds)
@@ -292,12 +290,12 @@ public final class InventoryEventTests {
         final InventoryMenu menu = player.inventoryMenu();
         menu.grid().set(0, ItemStack.of(ItemKeys.OAK_LOG, 1));
         menu.refreshResult();
-        final List<PlayerClickInventoryEvent> seen = new CopyOnWriteArrayList<>();
+        final List<InventoryClickEvent> seen = new CopyOnWriteArrayList<>();
         final Subscription subscription = clicks(player, seen, true);
         try {
             click(menu, InventoryMenu.RESULT_SLOT, 0, ServerboundContainerClickPacket.MODE_QUICK_MOVE);
             helper.assertTrue(seen.size() == 1, "Expected one click event, got " + seen.size());
-            final PlayerClickInventoryEvent event = seen.getFirst();
+            final InventoryClickEvent event = seen.getFirst();
             helper.assertTrue(event.inventory() == menu.grid() && event.clickedInventory().isEmpty()
                             && event.slot() == -1 && event.click() == ClickType.SHIFT_LEFT
                             && event.currentItem().equals(ItemStack.of(ItemKeys.OAK_PLANKS, 4)),
@@ -324,7 +322,7 @@ public final class InventoryEventTests {
                     helper.assertTrue(use(player, ENDER_CHEST), "Using the ender chest should open it");
                     final ContainerMenu menu = player.containerMenu();
                     final Subscription subscription = FidorialServer.getInstance().events()
-                            .subscribe(PlayerClickInventoryEvent.class, event -> {
+                            .subscribe(InventoryClickEvent.class, event -> {
                                 if (event.player() == player) {
                                     player.closeInventory();
                                 }
@@ -353,8 +351,8 @@ public final class InventoryEventTests {
         click(menu, first, 0, ServerboundContainerClickPacket.MODE_PICKUP);
         helper.assertTrue(menu.carried().equals(ItemStack.of(ItemKeys.DIAMOND, 10)), "The diamonds should be on the cursor");
 
-        final List<PlayerDragInventoryEvent> seen = new CopyOnWriteArrayList<>();
-        Subscription subscription = FidorialServer.getInstance().events().subscribe(PlayerDragInventoryEvent.class, event -> {
+        final List<InventoryDragEvent> seen = new CopyOnWriteArrayList<>();
+        Subscription subscription = FidorialServer.getInstance().events().subscribe(InventoryDragEvent.class, event -> {
             if (event.player() == player) {
                 seen.add(event);
                 event.setCancelled(true);
@@ -363,7 +361,7 @@ public final class InventoryEventTests {
         try {
             drag(menu, 0, first + 1, first + 2, first + 3);
             helper.assertTrue(seen.size() == 1, "Expected one drag event, got " + seen.size());
-            final PlayerDragInventoryEvent event = seen.getFirst();
+            final InventoryDragEvent event = seen.getFirst();
             final ItemStack three = ItemStack.of(ItemKeys.DIAMOND, 3);
             helper.assertTrue(event.type() == DragType.EVEN && event.inventory() == menu.grid()
                             && event.newItems().equals(Map.of(first + 1, three, first + 2, three, first + 3, three))
@@ -382,7 +380,7 @@ public final class InventoryEventTests {
             subscription.unsubscribe();
         }
 
-        final List<PlayerClickInventoryEvent> clicked = new CopyOnWriteArrayList<>();
+        final List<InventoryClickEvent> clicked = new CopyOnWriteArrayList<>();
         subscription = clicks(player, clicked, false);
         try {
             drag(menu, 0, first + 1, first + 2, first + 3);
@@ -407,7 +405,7 @@ public final class InventoryEventTests {
         final int first = 9;
         final ItemStack diamonds = ItemStack.of(ItemKeys.DIAMOND, 10);
         player.inventory().set(PlayerInventory.MAIN_START, diamonds);
-        final List<PlayerClickInventoryEvent> seen = new CopyOnWriteArrayList<>();
+        final List<InventoryClickEvent> seen = new CopyOnWriteArrayList<>();
         final Subscription subscription = clicks(player, seen, false);
         try {
             click(menu, first, 2, ServerboundContainerClickPacket.MODE_PICKUP);
@@ -438,13 +436,13 @@ public final class InventoryEventTests {
         final InventoryMenu menu = player.inventoryMenu();
         player.inventory().set(PlayerInventory.MAIN_START, ItemStack.of(ItemKeys.DIAMOND, 10));
         click(menu, 9, 0, ServerboundContainerClickPacket.MODE_PICKUP);
-        final List<PlayerClickInventoryEvent> seen = new CopyOnWriteArrayList<>();
+        final List<InventoryClickEvent> seen = new CopyOnWriteArrayList<>();
         final Subscription subscription = clicks(player, seen, false);
         try {
             click(menu, ServerboundContainerClickPacket.SLOT_OUTSIDE, 1, ServerboundContainerClickPacket.MODE_QUICK_MOVE);
             helper.assertTrue(menu.carried().count() == 9, "Shift and the right button outside should throw one item");
             helper.assertTrue(seen.size() == 1 && seen.getFirst().click() == ClickType.SHIFT_RIGHT
-                            && seen.getFirst().rawSlot() == PlayerClickInventoryEvent.OUTSIDE,
+                            && seen.getFirst().rawSlot() == InventoryClickEvent.OUTSIDE,
                     "The event should describe a shift click outside the window");
             click(menu, ServerboundContainerClickPacket.SLOT_OUTSIDE, 0, ServerboundContainerClickPacket.MODE_QUICK_MOVE);
             helper.assertTrue(menu.carried().isEmpty(), "Shift and the left button outside should throw the whole cursor");

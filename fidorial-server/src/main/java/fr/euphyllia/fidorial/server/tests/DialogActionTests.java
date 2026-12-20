@@ -1,12 +1,13 @@
 package fr.euphyllia.fidorial.server.tests;
 
+import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.adventure.ClickCallbackManager;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.ServerboundCustomClickActionPacket;
 import fr.fidorial.event.Subscription;
-import fr.fidorial.event.player.PlayerDialogActionEvent;
+import fr.fidorial.event.dialog.DialogActionEvent;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import net.kyori.adventure.key.Key;
@@ -23,9 +24,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static fr.euphyllia.fidorial.server.tests.BlockMenuTests.player;
 
-/**
- * What a player does with the buttons of a dialog.
- */
+/// What a player does with the buttons of a dialog.
 @SuppressWarnings("unused")
 public final class DialogActionTests {
 
@@ -38,7 +37,7 @@ public final class DialogActionTests {
         final ServerPlayer player = player(helper, "Clicker");
         final AtomicReference<@Nullable Boolean> event = new AtomicReference<>();
         final AtomicReference<@Nullable Boolean> callback = new AtomicReference<>();
-        final Subscription subscription = server.events().subscribe(PlayerDialogActionEvent.class, fired -> {
+        final Subscription subscription = server.events().subscribe(DialogActionEvent.class, fired -> {
             if (fired.player() == player) {
                 event.set(player.isOwnedByCurrentThread());
             }
@@ -68,9 +67,7 @@ public final class DialogActionTests {
         }
         try {
             final CompoundBinaryTag payload = TagStringIO.tagStringIO().asCompound(custom.nbt().string());
-            if (!(payload.get("UUID") instanceof IntArrayBinaryTag)) {
-                throw new IllegalStateException("A click callback should name its UUID, got " + payload);
-            }
+            Preconditions.checkState(payload.get("UUID") instanceof IntArrayBinaryTag, "A click callback should name its UUID, got %s", payload);
             return payload;
         } catch (final IOException exception) {
             throw new UncheckedIOException(exception);

@@ -17,9 +17,23 @@ import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.block.BlockBreakEventImpl;
+import fr.euphyllia.fidorial.server.events.block.BlockPlaceEventImpl;
+import fr.euphyllia.fidorial.server.events.chat.ChatEventImpl;
+import fr.euphyllia.fidorial.server.events.chat.SignedChatEventImpl;
+import fr.euphyllia.fidorial.server.events.dialog.DialogActionEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerDropItemEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerInputEventImpl;
 import fr.euphyllia.fidorial.server.events.player.PlayerInteractBlockEventImpl;
 import fr.euphyllia.fidorial.server.events.player.PlayerInteractEntityEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerItemHeldEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerJoinEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerMoveEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerQuitEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerRespawnEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerSwapHandItemsEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerSwingEventImpl;
 import fr.euphyllia.fidorial.server.events.player.PlayerTeleportEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerUseItemEventImpl;
 import fr.euphyllia.fidorial.server.inventory.ContainerMenu;
 import fr.euphyllia.fidorial.server.inventory.CrafterMenu;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
@@ -109,24 +123,18 @@ import fr.fidorial.entity.player.PlayerInput;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.block.BlockBreakEvent;
 import fr.fidorial.event.block.BlockPlaceEvent;
-import fr.fidorial.event.player.PlayerChatEvent;
-import fr.fidorial.event.player.PlayerCloseInventoryEvent;
-import fr.fidorial.event.player.PlayerDialogActionEvent;
+import fr.fidorial.event.chat.ChatEvent;
+import fr.fidorial.event.chat.SignedChatEvent;
+import fr.fidorial.event.gamerule.GameRuleChangeEvent;
+import fr.fidorial.event.inventory.InventoryCloseEvent;
 import fr.fidorial.event.player.PlayerDropItemEvent;
-import fr.fidorial.event.player.PlayerInputEvent;
 import fr.fidorial.event.player.PlayerInteractBlockEvent;
 import fr.fidorial.event.player.PlayerInteractEntityEvent;
 import fr.fidorial.event.player.PlayerItemHeldEvent;
-import fr.fidorial.event.player.PlayerJoinEvent;
-import fr.fidorial.event.player.PlayerMoveEvent;
 import fr.fidorial.event.player.PlayerQuitEvent;
 import fr.fidorial.event.player.PlayerRespawnEvent;
-import fr.fidorial.event.player.PlayerSignedChatEvent;
-import fr.fidorial.event.player.PlayerSwapHandItemsEvent;
-import fr.fidorial.event.player.PlayerSwingEvent;
 import fr.fidorial.event.player.PlayerTeleportEvent;
 import fr.fidorial.event.player.PlayerUseItemEvent;
-import fr.fidorial.event.server.GameRuleChangeEvent;
 import fr.fidorial.gamerule.GameRuleDefinition;
 import fr.fidorial.inventory.EnderChestInventory;
 import fr.fidorial.inventory.EquipmentSlot;
@@ -186,35 +194,23 @@ public final class PlayPacketHandler implements PlayPacketListener {
 
     private static final String GAMERULE_PERMISSION = "fidorial.command.gamerule";
 
-    /**
-     * How many stacks a creative player may throw out of the creative inventory in a burst.
-     */
+    /// How many stacks a creative player may throw out of the creative inventory in a burst.
     private static final int CREATIVE_DROP_BURST = 10;
-    /**
-     * How long it takes to earn one more creative drop back: one per tick.
-     */
+    /// How long it takes to earn one more creative drop back: one per tick.
     private static final long CREATIVE_DROP_REFILL_NANOS = 50_000_000L;
-    /**
-     * How long a client may keep moving without confirming a teleport before it is sent again.
-     */
+    /// How long a client may keep moving without confirming a teleport before it is sent again.
     private static final long TELEPORT_RESEND_NANOS = 1_000_000_000L;
 
-    /**
-     * How far beyond their block interaction range a player may mine a block.
-     */
+    /// How far beyond their block interaction range a player may mine a block.
     private static final double MINING_REACH_BUFFER = 1.0;
-    /**
-     * How much of a block a player must have mined, by the server's count, when their client says
-     * it is done for the block to break at once: the rest is the slack between the
-     * moment the client started counting and the moment its packet came in.
-     */
+    /// How much of a block a player must have mined, by the server's count, when their client says
+    /// it is done for the block to break at once: the rest is the slack between the
+    /// moment the client started counting and the moment its packet came in.
     private static final double FINISH_PROGRESS = 0.7;
     private static final long TICK_NANOS = 50_000_000L;
     private static final double INTERACT_CREATIVE_REACH_BONUS = 2.0;
     private static final double INTERACT_REACH_TOLERANCE = 1.0;
-    /**
-     * Reads the files of the players who join: a virtual thread each, as they mostly wait for the disk.
-     */
+    /// Reads the files of the players who join: a virtual thread each, as they mostly wait for the disk.
     private static final Executor PLAYER_FILES =
             Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("fidorial-player-files-", 0).factory());
     private final ClientConnection connection;
@@ -229,15 +225,11 @@ public final class PlayPacketHandler implements PlayPacketListener {
     private long creativeDropsRefilledAt = System.nanoTime();
     private long teleportIgnoredSince;
 
-    /**
-     * The block the player is mining, from the moment the server read that they started. Only
-     * touched on the thread of the player, which reads their packets in order.
-     */
+    /// The block the player is mining, from the moment the server read that they started. Only
+    /// touched on the thread of the player, which reads their packets in order.
     private @Nullable Mining mining;
-    /**
-     * The block the client said it had mined a little too soon, waiting for the player to have.
-     * Only touched on the thread of the player.
-     */
+    /// The block the client said it had mined a little too soon, waiting for the player to have.
+    /// Only touched on the thread of the player.
     private @Nullable Mining delayed;
 
     public PlayPacketHandler(final ClientConnection connection) {
@@ -255,10 +247,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
 
         final PlayerProfile profile = connection.profile();
-        if (profile == null) {
-            throw new IllegalStateException(
-                    "Attempt to create a player without an authenticated profile (incomplete login)");
-        }
+        Preconditions.checkState(profile != null, "Attempt to create a player without an authenticated profile (incomplete login)");
         final CompletableFuture<StoredPlayer> loading =
                 CompletableFuture.supplyAsync(() -> loadStoredPlayer(profile), PLAYER_FILES);
         connection.holdUntil(loading, failure -> {
@@ -271,9 +260,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         });
     }
 
-    /**
-     * Adds the player created from its files to its world, on the thread of its region.
-     */
+    /// Adds the player created from its files to its world, on the thread of its region.
     private void join(final ServerPlayer player) {
         bindPlayer(player);
         final ServerWorld world = (ServerWorld) player.world();
@@ -300,7 +287,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             }
             // Before the join event, so that the proxy knows the channels of the plugins answering it.
             connection.sendChannelList(PluginMessenger.REGISTER, server.network().messaging().channels());
-            server.events().post(new PlayerJoinEvent(player));
+            server.events().post(new PlayerJoinEventImpl(player));
             LOGGER.info("{} logged with uuid {}", player.name(), player.uuid());
         });
     }
@@ -310,14 +297,12 @@ public final class PlayPacketHandler implements PlayPacketListener {
         leave(true);
     }
 
-    /**
-     * Takes the player out of the game. What the connection holds goes right away; the player goes
-     * on its own thread, which ticks it: its window closes, {@link PlayerQuitEvent} fires while it is
-     * still in its world and online, it leaves them, then what it carries is saved.
-     *
-     * @param disconnecting whether the connection closes, rather than going back to the configuration
-     * @return when the player left and its files were saved
-     */
+    /// Takes the player out of the game. What the connection holds goes right away; the player goes
+    /// on its own thread, which ticks it: its window closes, [PlayerQuitEvent] fires while it is
+    /// still in its world and online, it leaves them, then what it carries is saved.
+    ///
+    /// @param disconnecting whether the connection closes, rather than going back to the configuration
+    /// @return when the player left and its files were saved
     public CompletableFuture<@Nullable Void> leave(final boolean disconnecting) {
         if (chunkView != null) {
             chunkView.close();
@@ -340,8 +325,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final Runnable leave = () -> {
             try {
                 try {
-                    leaving.doCloseContainer(PlayerCloseInventoryEvent.Reason.DISCONNECT);
-                    server.events().post(new PlayerQuitEvent(leaving));
+                    leaving.doCloseContainer(InventoryCloseEvent.Reason.DISCONNECT);
+                    server.events().post(new PlayerQuitEventImpl(leaving));
                 } finally {
                     if (disconnecting) {
                         server.players().disconnect(connection);
@@ -378,16 +363,12 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
     }
 
-    /**
-     * What the files of a player hold, read before the player is created.
-     */
+    /// What the files of a player hold, read before the player is created.
     private record StoredPlayer(
             PlayerDataStorage.PlayerData data, PlayerInventory inventory, EnderChestInventory enderChest) {
     }
 
-    /**
-     * Reads the files of a player. Waits for the disk: never called on an event loop.
-     */
+    /// Reads the files of a player. Waits for the disk: never called on an event loop.
     private StoredPlayer loadStoredPlayer(final PlayerProfile profile) {
         return new StoredPlayer(loadPlayerData(profile), loadInventory(profile), loadEnderChest(profile));
     }
@@ -580,7 +561,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             if (previous == slot) {
                 return;
             }
-            final PlayerItemHeldEvent event = server.events().post(new PlayerItemHeldEvent(player, previous, slot));
+            final PlayerItemHeldEvent event = server.events().post(new PlayerItemHeldEventImpl(player, previous, slot));
             if (event.isCancelled()) {
                 connection.send(new ClientboundSetHeldSlotPacket(previous));
                 return;
@@ -611,10 +592,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
         acting.execute(() -> acting.inventoryMenu().setCreativeSlot(packet.slot(), packet.stack()));
     }
 
-    /**
-     * {@return whether the player may throw one more stack out of the creative inventory}, so that a
-     * modified client cannot flood the world with items
-     */
+    /// {@return whether the player may throw one more stack out of the creative inventory}, so that a
+    /// modified client cannot flood the world with items
     private boolean takeCreativeDrop() {
         final long now = System.nanoTime();
         final long earned = (now - creativeDropsRefilledAt) / CREATIVE_DROP_REFILL_NANOS;
@@ -678,15 +657,15 @@ public final class PlayPacketHandler implements PlayPacketListener {
             return;
         }
 
-        final PlayerChatEvent event = verified != null
-                ? server.events().post(new PlayerSignedChatEvent(player, verified))
-                : server.events().post(new PlayerChatEvent(player, Component.text(content)));
+        final ChatEvent event = verified != null
+                ? server.events().post(new SignedChatEventImpl(player, verified))
+                : server.events().post(new ChatEventImpl(player, Component.text(content)));
 
         if (event.isCancelled()) {
             return;
         }
 
-        if (event instanceof final PlayerSignedChatEvent signedEvent) {
+        if (event instanceof final SignedChatEvent signedEvent) {
             final SignedMessage decorated = SignedMessageHelper.withUnsignedContent(signedEvent.signedMessage(), signedEvent.message());
             broadcastSigned(decorated);
         } else {
@@ -786,7 +765,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
 
     private void useItem(final ServerPlayer acting, final boolean offHand) {
         final ItemStack held = acting.inventory().get(offHand ? PlayerInventory.OFF_HAND : acting.selectedSlot());
-        final PlayerUseItemEvent event = server.events().post(new PlayerUseItemEvent(acting,
+        final PlayerUseItemEvent event = server.events().post(new PlayerUseItemEventImpl(acting,
                 offHand ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND, held));
         if (event.isCancelled()) {
             acting.updateInventory();
@@ -798,11 +777,9 @@ public final class PlayPacketHandler implements PlayPacketListener {
         server.maps().useEmptyMap(acting, offHand);
     }
 
-    /**
-     * Clicks a block, on the thread of the player, after the slot change, the swap or the move the
-     * client sent before it. The region of the player holds what is loaded around them, the block
-     * they click and the one they place with it: all of it happens at once.
-     */
+    /// Clicks a block, on the thread of the player, after the slot change, the swap or the move the
+    /// client sent before it. The region of the player holds what is loaded around them, the block
+    /// they click and the one they place with it: all of it happens at once.
     @Override
     public void handleUseItemOn(final ServerboundUseItemOnPacket packet) {
         final ServerPlayer acting = playerOrThrow();
@@ -858,12 +835,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 target != null && owns(world, target) && world.worldBorder().contains(target) ? target : null);
     }
 
-    /**
-     * Asks the plugins whether a click on a block may go on, before the block is used, the item used
-     * on it or a block placed against it.
-     *
-     * @return {@code false} when a listener cancelled the click
-     */
+    /// Asks the plugins whether a click on a block may go on, before the block is used, the item used
+    /// on it or a block placed against it.
+    ///
+    /// @return `false` when a listener cancelled the click
     private boolean interactionAllowed(final ServerPlayer acting, final ServerWorld world, final BlockPosition clicked,
                                        final BlockFace face, final boolean mainHand, final int slot) {
         final BlockState state;
@@ -883,14 +858,12 @@ public final class PlayPacketHandler implements PlayPacketListener {
         return world.scheduler().isOwnedByCurrentThread(world.key(), position.chunk());
     }
 
-    /**
-     * Places the block the item in hand places, and takes out of the stack what placing it used up.
-     *
-     * @param slot        the slot of the hand placing the block
-     * @param clickedFace the face clicked
-     * @param target      where the block goes, {@code null} when it goes nowhere: the client is then
-     *                    given back what it took out of the stack
-     */
+    /// Places the block the item in hand places, and takes out of the stack what placing it used up.
+    ///
+    /// @param slot        the slot of the hand placing the block
+    /// @param clickedFace the face clicked
+    /// @param target      where the block goes, `null` when it goes nowhere: the client is then
+    ///                    given back what it took out of the stack
     private void placeHeld(final ServerboundUseItemOnPacket packet, final ServerPlayer acting, final ServerWorld world,
                            final int slot, final BlockFace clickedFace, final @Nullable BlockPosition target) {
         final ItemStack held = acting.inventory().get(slot);
@@ -909,7 +882,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         boolean placed = false;
         if (target != null && state != null) {
             final BlockPlaceEvent event = server.events()
-                    .post(new BlockPlaceEvent(acting, target, server.registries().blockStates().networkId(state)));
+                    .post(new BlockPlaceEventImpl(acting, target, server.registries().blockStates().networkId(state)));
             if (!event.isCancelled()) {
                 server.worlds().blockEdits().set(world, target, state, true);
                 // a chest or a barrel placed from a renamed item takes its name
@@ -928,13 +901,11 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
     }
 
-    /**
-     * Takes out of the stack a block was placed from what placing it used up: one item, or the
-     * fluid of a bucket, which leaves the bucket empty.
-     *
-     * @param slot the slot of the hand the block was placed with
-     * @param held what that hand held
-     */
+    /// Takes out of the stack a block was placed from what placing it used up: one item, or the
+    /// fluid of a bucket, which leaves the bucket empty.
+    ///
+    /// @param slot the slot of the hand the block was placed with
+    /// @param held what that hand held
     private static void useUpPlaced(final ServerPlayer player, final int slot, final ItemStack held) {
         if (held.id().equals(ItemKeys.WATER_BUCKET) || held.id().equals(ItemKeys.LAVA_BUCKET)) {
             player.inventory().set(slot, ItemStack.of(ItemKeys.BUCKET));
@@ -945,12 +916,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
         PlayerInventories.takeOne(player.inventory(), slot);
     }
 
-    /**
-     * {@return the block the item in hand would place, {@code null} for an empty hand, and for a hoe
-     * or a fertilizer, which place nothing}
-     *
-     * @param held what the hand holds
-     */
+    /// {@return the block the item in hand would place, `null` for an empty hand, and for a hoe
+    /// or a fertilizer, which place nothing}
+    ///
+    /// @param held what the hand holds
     private @Nullable TypedKey<BlockType> blockPlacedBy(final ItemStack held) {
         if (held.isEmpty()) {
             return null;
@@ -967,11 +936,9 @@ public final class PlayPacketHandler implements PlayPacketListener {
         return BlockItems.block(held.id());
     }
 
-    /**
-     * Works out the block an item places, {@code null} for none.
-     *
-     * @param plant the block the item plants when it is a seed, {@code null} for any other item
-     */
+    /// Works out the block an item places, `null` for none.
+    ///
+    /// @param plant the block the item plants when it is a seed, `null` for any other item
     private @Nullable BlockState blockToPlace(
             final ServerPlayer player, final ServerWorld world, final ItemStack held, final @Nullable TypedKey<BlockType> plant,
             final BlockPosition target, final BlockFace clickedFace, final float cursorY) {
@@ -997,15 +964,13 @@ public final class PlayPacketHandler implements PlayPacketListener {
         return farming.canSurvive(target, placed.data()) ? placed : null;
     }
 
-    /**
-     * Works out where a block placed against a clicked face goes, {@code BlockPlaceContext}: into the
-     * clicked block itself when it can be replaced (grass, a single snow layer...), otherwise in front of the clicked
-     * face, but only when what stands there can be replaced too. A button or a hopper in front of the face is never
-     * overwritten: the click places nothing.
-     *
-     * @param placing the block that would be placed
-     * @return the position to place at, {@code null} when there is none
-     */
+    /// Works out where a block placed against a clicked face goes, `BlockPlaceContext`: into the
+    /// clicked block itself when it can be replaced (grass, a single snow layer...), otherwise in front of the clicked
+    /// face, but only when what stands there can be replaced too. A button or a hopper in front of the face is never
+    /// overwritten: the click places nothing.
+    ///
+    /// @param placing the block that would be placed
+    /// @return the position to place at, `null` when there is none
     private static @Nullable BlockPosition placementTarget(
             final ServerWorld world, final BlockPosition clicked, final BlockFace clickedFace,
             final TypedKey<BlockType> placing) {
@@ -1016,12 +981,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
         return canBeReplaced(blockAt(world, inFront), placing) ? inFront : null;
     }
 
-    /**
-     * {@return {@code true} if a block being placed may take the place of an existing one}
-     *
-     * @param existing the block standing there, {@code null} when its chunk is not loaded
-     * @param placing  the block that would be placed
-     */
+    /// {@return `true` if a block being placed may take the place of an existing one}
+    ///
+    /// @param existing the block standing there, `null` when its chunk is not loaded
+    /// @param placing  the block that would be placed
     private static boolean canBeReplaced(final @Nullable BlockState existing, final TypedKey<BlockType> placing) {
         if (existing == null) {
             return false;
@@ -1040,9 +1003,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         return existing.isFluid() || !existing.name().equals(placing);
     }
 
-    /**
-     * Lets the block take the click, a chest opening or a lever switching.
-     */
+    /// Lets the block take the click, a chest opening or a lever switching.
     private boolean interactWithBlock(final ServerPlayer player, final ServerWorld world, final BlockPosition pos) {
         if (player.isSneaking() && (!player.inventory().get(player.selectedSlot()).isEmpty()
                 || !player.inventory().get(PlayerInventory.OFF_HAND).isEmpty())) {
@@ -1109,7 +1070,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             final DialogResponse response = packet.payload() instanceof final CompoundBinaryTag values
                     ? new DialogResponse(values)
                     : DialogResponse.EMPTY;
-            player.execute(() -> server.events().post(new PlayerDialogActionEvent(player, packet.id(), response)));
+            player.execute(() -> server.events().post(new DialogActionEventImpl(player, packet.id(), response)));
             return;
         }
 
@@ -1164,22 +1125,20 @@ public final class PlayPacketHandler implements PlayPacketListener {
         connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
     }
 
-    /**
-     * Mines a block, checking what the client says: a player only breaks a block within their
-     * reach; in creative mode as soon as they start, in survival mode once they have been at the
-     * very block long enough, with what they hold, to get through it.
-     *
-     * <p>Runs on the thread of the player, with their other packets: the start, the abort and the
-     * end of their mining are seen in the order the client sent them, after the moves and the slot
-     * changes sent before them. The region of the player holds the blocks within their reach, which
-     * break at once.</p>
-     *
-     * <p>A client and the server do not start counting at the same moment, so that a client may say
-     * it is done a little before the server would: the block breaks at once when the
-     * player has mined most of it, and otherwise once they have mined all of it, a little later.</p>
-     *
-     * @param readAt when the server read the packet, on {@link System#nanoTime()}
-     */
+    /// Mines a block, checking what the client says: a player only breaks a block within their
+    /// reach; in creative mode as soon as they start, in survival mode once they have been at the
+    /// very block long enough, with what they hold, to get through it.
+    ///
+    /// Runs on the thread of the player, with their other packets: the start, the abort and the
+    /// end of their mining are seen in the order the client sent them, after the moves and the slot
+    /// changes sent before them. The region of the player holds the blocks within their reach, which
+    /// break at once.
+    ///
+    /// A client and the server do not start counting at the same moment, so that a client may say
+    /// it is done a little before the server would: the block breaks at once when the
+    /// player has mined most of it, and otherwise once they have mined all of it, a little later.
+    ///
+    /// @param readAt when the server read the packet, on [System#nanoTime()]
     private void mine(final ServerPlayer acting, final ServerboundPlayerActionPacket packet, final long readAt) {
         final ServerWorld world = (ServerWorld) acting.world();
         final BlockPosition position = packet.position();
@@ -1200,10 +1159,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
     }
 
-    /**
-     * Starts mining a block, broken at once in creative mode, and in survival mode when the player
-     * gets through it in a single tick.
-     */
+    /// Starts mining a block, broken at once in creative mode, and in survival mode when the player
+    /// gets through it in a single tick.
     private void startMining(final ServerPlayer acting, final ServerWorld world, final Mining session) {
         mining = session;
         final BlockPosition position = session.position();
@@ -1230,10 +1187,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
     }
 
-    /**
-     * Ends mining a block in survival mode, as the client says it is done: breaks it now when the
-     * player has mined most of it since they started, and once they have mined all of it otherwise.
-     */
+    /// Ends mining a block in survival mode, as the client says it is done: breaks it now when the
+    /// player has mined most of it since they started, and once they have mined all of it otherwise.
     private void finishMining(final ServerPlayer acting, final ServerWorld world, final BlockPosition position,
                               final long finishedAt) {
         final Mining started = mining;
@@ -1271,10 +1226,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
         acting.executeDelayed(() -> finishMiningLater(acting, world, started), Math.max(1L, needed - ticks));
     }
 
-    /**
-     * Breaks a block a client said it had mined a little too soon, once the player would have, when
-     * they are still within reach and no other block took its place since.
-     */
+    /// Breaks a block a client said it had mined a little too soon, once the player would have, when
+    /// they are still within reach and no other block took its place since.
     private void finishMiningLater(final ServerPlayer acting, final ServerWorld world, final Mining session) {
         if (delayed != session) {
             return;
@@ -1297,9 +1250,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
     }
 
-    /**
-     * Breaks a block within the reach of a player, which their region holds.
-     */
+    /// Breaks a block within the reach of a player, which their region holds.
     private void breakBlock(final ServerPlayer acting, final ServerWorld world, final BlockPosition position) {
         if (!owns(world, position)) {
             // out of the region of the player, so far from what is loaded around them: out of their reach
@@ -1309,29 +1260,23 @@ public final class PlayPacketHandler implements PlayPacketListener {
         destroy(acting, world, position);
     }
 
-    /**
-     * {@return {@code true} if a player is close enough to a block to mine it}: in its world, within
-     * their block interaction range and the margin gives, inside the border of the world
-     */
+    /// {@return `true` if a player is close enough to a block to mine it}: in its world, within
+    /// their block interaction range and the margin gives, inside the border of the world
     private static boolean inMiningReach(final ServerPlayer acting, final ServerWorld world, final BlockPosition position) {
         // nothing outside the border of the world can be broken
         return acting.world() == world && acting.isWithinBlockInteractionRange(position, MINING_REACH_BUFFER)
                 && world.worldBorder().contains(position);
     }
 
-    /**
-     * {@return how many ticks a player has been mining at {@code now}, the tick they started
-     * included}: counted on the clock rather than in the ticks of a region, which slow down when it
-     * lags, while the client keeps mining at its own pace
-     */
+    /// {@return how many ticks a player has been mining at `now`, the tick they started
+    /// included}: counted on the clock rather than in the ticks of a region, which slow down when it
+    /// lags, while the client keeps mining at its own pace
     private static long ticksOfMining(final Mining session, final long now) {
         return Math.max(0L, now - session.startedAt()) / TICK_NANOS + 1L;
     }
 
-    /**
-     * Breaks a block for a player allowed to: fires the {@link BlockBreakEvent} with what the block
-     * is about to drop, drops what the listeners left, then removes the block.
-     */
+    /// Breaks a block for a player allowed to: fires the [BlockBreakEvent] with what the block
+    /// is about to drop, drops what the listeners left, then removes the block.
     private void destroy(final ServerPlayer acting, final ServerWorld world, final BlockPosition position) {
         final BlockState broken = blockAt(world, position);
         if (broken == null || broken.data().isAir()) {
@@ -1357,12 +1302,10 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
     }
 
-    /**
-     * A block a player mines in survival mode.
-     *
-     * @param position  where the block is, in the world of the player
-     * @param startedAt when the server read that they started, on {@link System#nanoTime()}
-     */
+    /// A block a player mines in survival mode.
+    ///
+    /// @param position  where the block is, in the world of the player
+    /// @param startedAt when the server read that they started, on [System#nanoTime()]
     private record Mining(BlockPosition position, long startedAt) {
     }
 
@@ -1371,7 +1314,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final int slot = acting.selectedSlot();
         final ItemStack main = inventory.get(slot);
         final ItemStack off = inventory.get(PlayerInventory.OFF_HAND);
-        if (!server.events().post(new PlayerSwapHandItemsEvent(acting, main, off)).isCancelled()) {
+        if (!server.events().post(new PlayerSwapHandItemsEventImpl(acting, main, off)).isCancelled()) {
             inventory.set(slot, off);
             inventory.set(PlayerInventory.OFF_HAND, main);
         }
@@ -1382,7 +1325,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final int slot = acting.selectedSlot();
         final ItemStack held = acting.inventory().get(slot);
         if (!held.isEmpty() && acting.gameMode() != GameMode.SPECTATOR && !acting.isDead()) {
-            final PlayerDropItemEvent event = server.events().post(new PlayerDropItemEvent(acting, held, wholeStack));
+            final PlayerDropItemEvent event = server.events().post(new PlayerDropItemEventImpl(acting, held, wholeStack));
             if (!event.isCancelled()) {
                 final int count = wholeStack ? held.count() : 1;
                 acting.inventory().set(slot, count >= held.count() ? ItemStack.EMPTY : held.withCount(held.count() - count));
@@ -1460,7 +1403,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             final boolean wasOnGround = moving.onGround();
             final Location current = destination.apply(previous);
             final float yaw = current.yaw();
-            if (server.events().post(new PlayerMoveEvent(moving, previous, current)).isCancelled()) {
+            if (server.events().post(new PlayerMoveEventImpl(moving, previous, current)).isCancelled()) {
                 sendTeleport(moving, previous);
                 return;
             }
@@ -1495,9 +1438,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         });
     }
 
-    /**
-     * Sends the pending teleport again once the client has kept moving for a while without confirming it.
-     */
+    /// Sends the pending teleport again once the client has kept moving for a while without confirming it.
     private void resendUnconfirmedTeleport(final ServerPlayer moving) {
         final long now = System.nanoTime();
         if (teleportIgnoredSince == 0L) {
@@ -1512,14 +1453,12 @@ public final class PlayPacketHandler implements PlayPacketListener {
         sendTeleport(moving, at);
     }
 
-    /**
-     * Teleports the player, on its thread.
-     *
-     * @param location the destination position and orientation
-     * @param cause    what teleports the player, {@code null} for the server moving it by itself, which
-     *                 fires no {@link PlayerTeleportEvent}
-     * @return a future completing with {@code true} if the teleport happened, {@code false} otherwise
-     */
+    /// Teleports the player, on its thread.
+    ///
+    /// @param location the destination position and orientation
+    /// @param cause    what teleports the player, `null` for the server moving it by itself, which
+    ///                 fires no [PlayerTeleportEvent]
+    /// @return a future completing with `true` if the teleport happened, `false` otherwise
     public CompletableFuture<Boolean> teleport(final Location location, final @Nullable TeleportCause cause) {
         final ServerPlayer teleporting = playerOrThrow();
         final CompletableFuture<Boolean> result = new CompletableFuture<>();
@@ -1708,7 +1647,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final ServerPlayer player = playerOrThrow();
         player.execute(() -> {
             player.resetAttackCooldown();
-            if (server.events().post(new PlayerSwingEvent(player)).isCancelled()) {
+            if (server.events().post(new PlayerSwingEventImpl(player)).isCancelled()) {
                 return;
             }
             final SwingAnimation attackAnimation = player.heldItem().getOrDefault(DataComponentTypes.ATTACK_ANIMATION, SwingAnimation.DEFAULT);
@@ -1726,7 +1665,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
             final PlayerInput previous = player.input();
             if (!previous.equals(input)) {
                 player.setInput(input);
-                server.events().post(new PlayerInputEvent(player, previous, input));
+                server.events().post(new PlayerInputEventImpl(player, previous, input));
             }
         });
     }
@@ -1905,7 +1844,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         }
 
         final PlayerRespawnEvent event = server.events()
-                .post(new PlayerRespawnEvent(player, requestedSpawn, cause, usedRespawnPoint));
+                .post(new PlayerRespawnEventImpl(player, requestedSpawn, cause, usedRespawnPoint));
         final Location spawn = event.location();
         final ServerWorld world = ((ServerWorld) spawn.world());
 
@@ -2040,9 +1979,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         this.player = player;
     }
 
-    /**
-     * Tells farming what a player landed on, so that soil gets trampled.
-     */
+    /// Tells farming what a player landed on, so that soil gets trampled.
     private void landOn(final ServerPlayer player, final Location landing, final double fallen) {
         if (!(landing.world() instanceof final ServerWorld world)) {
             return;

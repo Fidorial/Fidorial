@@ -10,6 +10,8 @@ import fr.euphyllia.fidorial.server.chat.LastSeenMessages;
 import fr.euphyllia.fidorial.server.chat.SignedChatSession;
 import fr.euphyllia.fidorial.server.chat.SignedMessageChain;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.events.connection.ConnectionCloseEventImpl;
+import fr.euphyllia.fidorial.server.events.player.PlayerJoinEventImpl;
 import fr.euphyllia.fidorial.server.inventory.ServerEnderChestInventory;
 import fr.euphyllia.fidorial.server.network.PacketCodecs;
 import fr.euphyllia.fidorial.server.network.connection.listener.ConfigurationPacketHandler;
@@ -50,9 +52,7 @@ import fr.fidorial.dialog.DialogReference;
 import fr.fidorial.entity.RespawnPoint;
 import fr.fidorial.entity.TeleportCause;
 import fr.fidorial.entity.player.profile.PlayerProfile;
-import fr.fidorial.event.connection.ConnectionCloseEvent;
-import fr.fidorial.event.player.PlayerCloseInventoryEvent;
-import fr.fidorial.event.player.PlayerJoinEvent;
+import fr.fidorial.event.inventory.InventoryCloseEvent;
 import fr.fidorial.event.player.PlayerRespawnEvent;
 import fr.fidorial.event.player.PlayerTeleportEvent;
 import fr.fidorial.math.Location;
@@ -188,15 +188,11 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private volatile long pendingKeepAliveId;
     private volatile int latencyMillis;
 
-    /**
-     * Packets sent from outside the event loop, written in one go and flushed once, instead of one
-     * event loop task and one flush (a system call) per packet.
-     */
+    /// Packets sent from outside the event loop, written in one go and flushed once, instead of one
+    /// event loop task and one flush (a system call) per packet.
     private final Queue<QueuedPacket> outbound = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean outboundScheduled = new AtomicBoolean();
-    /**
-     * The packets sent to a mock connection while it keeps them; used by scenario tests.
-     */
+    /// The packets sent to a mock connection while it keeps them; used by scenario tests.
     private volatile @Nullable Queue<ClientboundPacket<?>> mockRecorded;
 
     public ClientConnection(final FidorialServer server) {
@@ -262,16 +258,14 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         packet.handle(listener);
     }
 
-    /**
-     * Stops reading what the client sends until {@code stage} completes, then runs {@code resume} on the
-     * event loop and reads, in order, what arrived meanwhile.
-     *
-     * <p>{@code resume} may hold the connection again: the packets not read yet then wait for that
-     * stage too.</p>
-     *
-     * @param stage  the work to wait for
-     * @param resume what to do once it completed, given its failure or {@code null}
-     */
+    /// Stops reading what the client sends until `stage` completes, then runs `resume` on the
+    /// event loop and reads, in order, what arrived meanwhile.
+    ///
+    /// `resume` may hold the connection again: the packets not read yet then wait for that
+    /// stage too.
+    ///
+    /// @param stage  the work to wait for
+    /// @param resume what to do once it completed, given its failure or `null`
     public void holdUntil(final CompletionStage<?> stage, final Consumer<@Nullable Throwable> resume) {
         Preconditions.checkState(context().channel().eventLoop().inEventLoop(), "A connection is held from its event loop");
         if (this.heldPackets == null) {
@@ -374,9 +368,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
     }
 
-    /**
-     * Writes the packets queued from other threads, then flushes them once. Runs on the event loop.
-     */
+    /// Writes the packets queued from other threads, then flushes them once. Runs on the event loop.
     void drainOutbound() {
         // cleared first: a packet queued from now on schedules another drain
         outboundScheduled.set(false);
@@ -389,12 +381,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
     }
 
-    /**
-     * Writes, without flushing them, the packets queued from other threads: at most
-     * {@value #MAX_PACKETS_PER_DRAIN} of them. Runs on the event loop.
-     *
-     * @return whether any packet was written
-     */
+    /// Writes, without flushing them, the packets queued from other threads: at most
+    /// {@value #MAX_PACKETS_PER_DRAIN} of them. Runs on the event loop.
+    ///
+    /// @return whether any packet was written
     private boolean writeQueued() {
         boolean written = false;
         int count = 0;
@@ -489,11 +479,9 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         context().close();
     }
 
-    /**
-     * Checks whether this connection is still usable.
-     *
-     * @return {@code true} if the underlying channel is open and connected
-     */
+    /// Checks whether this connection is still usable.
+    ///
+    /// @return `true` if the underlying channel is open and connected
     public boolean isActive() {
         return ctx != null && ctx.channel().isActive();
     }
@@ -516,20 +504,16 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         context().channel().eventLoop().execute(task);
     }
 
-    /**
-     * @return the event loop that reads and writes this connection
-     */
+    /// @return the event loop that reads and writes this connection
     EventLoop eventLoop() {
         return context().channel().eventLoop();
     }
 
-    /**
-     * Switches encryption on, with the keys agreed on during the login.
-     *
-     * @param keys the keys of the session
-     * @param ivs  the initialization vectors drawn from the session's integrity digest
-     * @throws GeneralSecurityException if a cipher cannot be created
-     */
+    /// Switches encryption on, with the keys agreed on during the login.
+    ///
+    /// @param keys the keys of the session
+    /// @param ivs  the initialization vectors drawn from the session's integrity digest
+    /// @throws GeneralSecurityException if a cipher cannot be created
     public void installEncryption(final SessionKeys keys, final SessionKeys.InitializationVectors ivs)
             throws GeneralSecurityException {
         // The server is side A of the exchange: it reads what B (the client) sends and writes towards B.
@@ -689,7 +673,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             }
             if (loginIntent) {
                 try {
-                    server.events().post(new ConnectionCloseEvent(this));
+                    server.events().post(new ConnectionCloseEventImpl(this));
                 } catch (final Throwable t) {
                     LOGGER.error("Error during the close event of {}", username == null ? "<unknown>" : username, t);
                 }
@@ -717,7 +701,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
         this.player = null;
         if (disconnecting.containerMenu() != disconnecting.inventoryMenu()) {
-            disconnecting.doCloseContainer(PlayerCloseInventoryEvent.Reason.DISCONNECT);
+            disconnecting.doCloseContainer(InventoryCloseEvent.Reason.DISCONNECT);
         }
         disconnecting.inventoryMenu().removed();
         if (disconnecting.enderChest() instanceof final ServerEnderChestInventory enderChest) {
@@ -769,12 +753,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         this.clientProtocol = clientProtocol;
     }
 
-    /**
-     * Checks whether the client arrived through a transfer from another server, that is with the
-     * transfer intention ({@code 3}) in its handshake.
-     *
-     * @return {@code true} if this connection is a transfer
-     */
+    /// Checks whether the client arrived through a transfer from another server, that is with the
+    /// transfer intention (`3`) in its handshake.
+    ///
+    /// @return `true` if this connection is a transfer
     public boolean transferred() {
         return transferred;
     }
@@ -791,59 +773,47 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         this.username = username;
     }
 
-    /**
-     * Gets the address this client is connecting from, for the logs.
-     *
-     * @return the host of {@link #address()}: an IP address, or {@code "unknown"} if the channel has none
-     */
+    /// Gets the address this client is connecting from, for the logs.
+    ///
+    /// @return the host of [#address()]: an IP address, or `"unknown"` if the channel has none
     public String remoteAddress() {
         return address().getHostString();
     }
 
-    /**
-     * Gets the IP address this client is connecting from, as bans see it.
-     *
-     * @return the IP address of {@link #address()}
-     * @throws IllegalStateException    if the connection has no IP address
-     * @throws IllegalArgumentException if a plugin forwarded a host name rather than an IP address
-     */
+    /// Gets the IP address this client is connecting from, as bans see it.
+    ///
+    /// @return the IP address of [#address()]
+    /// @throws IllegalStateException    if the connection has no IP address
+    /// @throws IllegalArgumentException if a plugin forwarded a host name rather than an IP address
     public InetAddress remoteInetAddress() {
         final InetSocketAddress address = address();
         if (address.getAddress() != null) {
             return address.getAddress();
         }
-        if (address == UNKNOWN_ADDRESS) {
-            throw new IllegalStateException("No IP address for this connection");
-        }
+        Preconditions.checkState(address != UNKNOWN_ADDRESS, "No IP address for this connection");
         return InetAddresses.forString(address.getHostString());
     }
 
-    /**
-     * Replaces the address of the socket, which is the proxy's, with the address of the client the PROXY
-     * protocol header announced. Called before anything the client sent is read.
-     *
-     * @param proxiedAddress the address of the client
-     */
+    /// Replaces the address of the socket, which is the proxy's, with the address of the client the PROXY
+    /// protocol header announced. Called before anything the client sent is read.
+    ///
+    /// @param proxiedAddress the address of the client
     public void setProxiedAddress(final InetSocketAddress proxiedAddress) {
         this.proxiedAddress = proxiedAddress;
     }
 
-    /**
-     * Replaces the address of the client with the one Velocity or a plugin forwarded, which takes
-     * precedence over the PROXY protocol header and the socket.
-     *
-     * @param forwardedAddress the real address of the client
-     */
+    /// Replaces the address of the client with the one Velocity or a plugin forwarded, which takes
+    /// precedence over the PROXY protocol header and the socket.
+    ///
+    /// @param forwardedAddress the real address of the client
     public void setForwardedAddress(final InetSocketAddress forwardedAddress) {
         this.forwardedAddress = forwardedAddress;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The first known of: the address Velocity or a plugin forwarded, the address the PROXY protocol
-     * header announced, the address of the socket.</p>
-     */
+    /// {@inheritDoc}
+    ///
+    /// The first known of: the address Velocity or a plugin forwarded, the address the PROXY protocol
+    /// header announced, the address of the socket.
     @Override
     public InetSocketAddress address() {
         final InetSocketAddress forwarded = this.forwardedAddress;
@@ -866,13 +836,11 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         return Optional.ofNullable(virtualHost);
     }
 
-    /**
-     * Records the host name and port the client connected to, once the listeners of the handshake had
-     * their say.
-     *
-     * @param hostname the host name
-     * @param port     the port
-     */
+    /// Records the host name and port the client connected to, once the listeners of the handshake had
+    /// their say.
+    ///
+    /// @param hostname the host name
+    /// @param port     the port
     public void setVirtualHost(final String hostname, final int port) {
         this.virtualHost = InetSocketAddress.createUnresolved(hostname, port);
     }
@@ -882,9 +850,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         return clientProtocol;
     }
 
-    /**
-     * Records that the client came to log in, so that its closing is announced to the plugins.
-     */
+    /// Records that the client came to log in, so that its closing is announced to the plugins.
     public void markLoginIntent() {
         this.loginIntent = true;
     }
@@ -914,12 +880,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         this.profile = profile;
     }
 
-    /**
-     * Records that this connection holds a reservation on {@code uuid}, taken when its login
-     * succeeded, so it is released exactly once when the connection closes.
-     *
-     * @param uuid the reserved UUID
-     */
+    /// Records that this connection holds a reservation on `uuid`, taken when its login
+    /// succeeded, so it is released exactly once when the connection closes.
+    ///
+    /// @param uuid the reserved UUID
     public void markUuidReserved(final UUID uuid) {
         this.reservedUuid = uuid;
     }
@@ -974,11 +938,9 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         return state == ConnectionState.PLAY || state == ConnectionState.MOCK_PLAY;
     }
 
-    /**
-     * Creates a mock connection; used by scenario tests
-     * @param server the server
-     * @return the mock connection
-     */
+    /// Creates a mock connection; used by scenario tests
+    /// @param server the server
+    /// @return the mock connection
     public static ClientConnection mock(final FidorialServer server) {
         final ClientConnection connection = new ClientConnection(server);
         final ConnectionState state = ConnectionState.MOCK_PLAY;
@@ -988,32 +950,26 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         return connection;
     }
 
-    /**
-     * Attaches a built player to the mock connection; used by scenario tests
-     * @param player the player to attach
-     */
+    /// Attaches a built player to the mock connection; used by scenario tests
+    /// @param player the player to attach
     public void bindMockPlayer(final ServerPlayer player) {
         if (listener instanceof final PlayPacketHandler play) {
             setUsername(player.profile().name());
             play.bindPlayer(player);
             play.openChunkView((ServerWorld) player.world(), player.chunk());
-            server.events().post(new PlayerJoinEvent(player));
+            server.events().post(new PlayerJoinEventImpl(player));
         }
     }
 
-    /**
-     * Starts keeping the packets sent to the mock connection, forgetting those kept before; used by
-     * scenario tests
-     */
+    /// Starts keeping the packets sent to the mock connection, forgetting those kept before; used by
+    /// scenario tests
     public void mockRecord() {
         Preconditions.checkState(state == ConnectionState.MOCK_PLAY, "Only a mock connection keeps the packets sent to it");
         mockRecorded = new ConcurrentLinkedQueue<>();
     }
 
-    /**
-     * The packets sent to the mock connection since it started keeping them; used by scenario tests
-     * @return the packets, in the order they were sent
-     */
+    /// The packets sent to the mock connection since it started keeping them; used by scenario tests
+    /// @return the packets, in the order they were sent
     public List<ClientboundPacket<?>> mockRecorded() {
         final Queue<ClientboundPacket<?>> recorded = mockRecorded;
         return recorded == null ? List.of() : List.copyOf(recorded);
@@ -1023,23 +979,19 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         listener.onDisconnect();
     }
 
-    /**
-     * Hands a packet to the listener as if the client had sent it; used by scenario tests
-     * @param packet the packet the client would send
-     */
+    /// Hands a packet to the listener as if the client had sent it; used by scenario tests
+    /// @param packet the packet the client would send
     public void mockReceive(final ServerboundPacket packet) {
         Preconditions.checkState(state == ConnectionState.MOCK_PLAY, "Only a mock connection receives packets this way");
         packet.handle(listener);
     }
 
-    /**
-     * Teleports the player of this connection.
-     *
-     * @param location the destination position and orientation
-     * @param cause    what teleports the player, {@code null} for the server moving it by itself, which
-     *                 fires no {@link PlayerTeleportEvent}
-     * @return a future completing with {@code true} if the teleport happened, {@code false} otherwise
-     */
+    /// Teleports the player of this connection.
+    ///
+    /// @param location the destination position and orientation
+    /// @param cause    what teleports the player, `null` for the server moving it by itself, which
+    ///                 fires no [PlayerTeleportEvent]
+    /// @return a future completing with `true` if the teleport happened, `false` otherwise
     public CompletableFuture<Boolean> teleport(final Location location, final @Nullable TeleportCause cause) {
         if (listener instanceof final PlayPacketHandler play) {
             return play.teleport(location, cause);
@@ -1134,17 +1086,15 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
     }
 
-    /**
-     * Tells the client to leave this server and connect to another one, as {@code /transfer} does.
-     *
-     * <p>The client disconnects on its own once it receives the packet, then logs in to the target with
-     * the transfer intention, which the target must accept.</p>
-     *
-     * @param host the hostname or IP address of the target server
-     * @param port the port of the target server
-     * @return {@code true} if the packet was sent, {@code false} if the connection is in neither the
-     * configuration nor the play phase
-     */
+    /// Tells the client to leave this server and connect to another one, as `/transfer` does.
+    ///
+    /// The client disconnects on its own once it receives the packet, then logs in to the target with
+    /// the transfer intention, which the target must accept.
+    ///
+    /// @param host the hostname or IP address of the target server
+    /// @param port the port of the target server
+    /// @return `true` if the packet was sent, `false` if the connection is in neither the
+    /// configuration nor the play phase
     public boolean transfer(final String host, final int port) {
         if (!isInPlayState() && this.state != ConnectionState.CONFIGURATION) {
             return false;
@@ -1155,15 +1105,13 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         return true;
     }
 
-    /**
-     * Stores a cookie on the client. The client keeps it for its current session only, through
-     * transfers to other servers, and forgets it when it disconnects.
-     *
-     * @param key     the identifier of the cookie
-     * @param payload the content of the cookie, at most {@link fr.fidorial.entity.player.Player#MAX_COOKIE_SIZE} bytes
-     * @return {@code true} if the packet was sent, {@code false} if the connection is in neither the
-     * configuration nor the play phase
-     */
+    /// Stores a cookie on the client. The client keeps it for its current session only, through
+    /// transfers to other servers, and forgets it when it disconnects.
+    ///
+    /// @param key     the identifier of the cookie
+    /// @param payload the content of the cookie, at most [fr.fidorial.entity.player.Player#MAX_COOKIE_SIZE] bytes
+    /// @return `true` if the packet was sent, `false` if the connection is in neither the
+    /// configuration nor the play phase
     public boolean storeCookie(final Key key, final byte[] payload) {
         if (!isInPlayState() && this.state != ConnectionState.CONFIGURATION) {
             return false;
@@ -1173,15 +1121,13 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         return true;
     }
 
-    /**
-     * Asks the client for a cookie. Asking again for a cookie still awaited shares the answer of the
-     * first request, rather than asking the client twice.
-     *
-     * @param key the identifier of the cookie
-     * @return a future completed on the network thread with the content of the cookie, or with an empty
-     * optional if the client has none; it completes exceptionally if the client disconnects first, or if
-     * it cannot be asked (closed connection, or between two phases)
-     */
+    /// Asks the client for a cookie. Asking again for a cookie still awaited shares the answer of the
+    /// first request, rather than asking the client twice.
+    ///
+    /// @param key the identifier of the cookie
+    /// @return a future completed on the network thread with the content of the cookie, or with an empty
+    /// optional if the client has none; it completes exceptionally if the client disconnects first, or if
+    /// it cannot be asked (closed connection, or between two phases)
     public CompletableFuture<Optional<byte[]>> requestCookie(final Key key) {
         if (state == ConnectionState.MOCK_PLAY) {
             return CompletableFuture.completedFuture(Optional.empty());
@@ -1234,12 +1180,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         return cookie.map(byte[]::clone);
     }
 
-    /**
-     * Hands the answer of the client to whoever asked for the cookie. A cookie the server did not ask for
-     * ends the connection.
-     *
-     * @param packet the answer of the client
-     */
+    /// Hands the answer of the client to whoever asked for the cookie. A cookie the server did not ask for
+    /// ends the connection.
+    ///
+    /// @param packet the answer of the client
     public void handleCookieResponse(final ServerboundCookieResponsePacket packet) {
         final CompletableFuture<Optional<byte[]>> request = pendingCookies.remove(packet.key());
         if (request == null) {
@@ -1251,13 +1195,11 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         request.complete(Optional.ofNullable(packet.payload()));
     }
 
-    /**
-     * Handles a plugin message: the channels the other side announces or withdraws and the brand of the
-     * client are kept here, every other message goes to the listeners of its channel once the player is in
-     * the game.
-     *
-     * @param packet the message
-     */
+    /// Handles a plugin message: the channels the other side announces or withdraws and the brand of the
+    /// client are kept here, every other message goes to the listeners of its channel once the player is in
+    /// the game.
+    ///
+    /// @param packet the message
     public void handlePluginMessage(final ServerboundCustomPayloadPacket packet) {
         final Key channel = packet.channel();
         if (channel.equals(PluginMessenger.REGISTER)) {
@@ -1288,14 +1230,12 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         }
     }
 
-    /**
-     * Sends a plugin message, to the client or to the proxy reading the connection.
-     *
-     * @param channel the channel of the message
-     * @param data    the content of the message, which must not change afterwards
-     * @return {@code true} if the packet was sent, {@code false} if the connection is in neither the
-     * configuration nor the play phase
-     */
+    /// Sends a plugin message, to the client or to the proxy reading the connection.
+    ///
+    /// @param channel the channel of the message
+    /// @param data    the content of the message, which must not change afterwards
+    /// @return `true` if the packet was sent, `false` if the connection is in neither the
+    /// configuration nor the play phase
     public boolean sendPluginMessage(final Key channel, final byte[] data) {
         if (!isInPlayState() && this.state != ConnectionState.CONFIGURATION) {
             return false;
@@ -1305,12 +1245,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         return true;
     }
 
-    /**
-     * Announces channels the server listens to, or withdraws them.
-     *
-     * @param type     {@link PluginMessenger#REGISTER} or {@link PluginMessenger#UNREGISTER}
-     * @param channels the channels; nothing is sent when there are none
-     */
+    /// Announces channels the server listens to, or withdraws them.
+    ///
+    /// @param type     [PluginMessenger#REGISTER] or [PluginMessenger#UNREGISTER]
+    /// @param channels the channels; nothing is sent when there are none
     public void sendChannelList(final Key type, final Collection<Key> channels) {
         if (channels.isEmpty()) {
             return;
@@ -1319,28 +1257,22 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         sendPluginMessage(type, list.getBytes(StandardCharsets.UTF_8));
     }
 
-    /**
-     * Gets the plugin message channels the client, and the proxy in front of the server, announced.
-     *
-     * @return the channels, as they are now
-     */
+    /// Gets the plugin message channels the client, and the proxy in front of the server, announced.
+    ///
+    /// @return the channels, as they are now
     public Set<Key> pluginChannels() {
         return Set.copyOf(pluginChannels);
     }
 
-    /**
-     * Gets the brand the client announced.
-     *
-     * @return the brand, or empty if the client did not announce one
-     */
+    /// Gets the brand the client announced.
+    ///
+    /// @return the brand, or empty if the client did not announce one
     public Optional<String> clientBrand() {
         return Optional.ofNullable(clientBrand);
     }
 
-    /**
-     * Reads the channels of an announcement: their names, separated by a null character. Names that are
-     * not valid channels are skipped.
-     */
+    /// Reads the channels of an announcement: their names, separated by a null character. Names that are
+    /// not valid channels are skipped.
     private List<Key> readChannelList(final byte[] data) {
         final List<Key> channels = new ArrayList<>();
         for (final String name : new String(data, StandardCharsets.UTF_8).split("\0")) {
@@ -1400,20 +1332,16 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         queued.forEach(this::sendMessage);
     }
 
-    /**
-     * Sets the {@link ConnectionState} for which packets shouldn't be read.
-     * This gets reset on each {@link setState} call.
-     *
-     * @param state the state to reject packets
-     */
+    /// Sets the [ConnectionState] for which packets shouldn't be read.
+    /// This gets reset on each [setState] call.
+    ///
+    /// @param state the state to reject packets
     public void setRejectedState(final ConnectionState state) {
         this.rejectedState = state;
     }
 
-    /**
-     * Adds a packet to the list of packets that should be exempt from rejection.
-     * @param packet the packet to add
-     */
+    /// Adds a packet to the list of packets that should be exempt from rejection.
+    /// @param packet the packet to add
     public void addExemptPacket(final Class<? extends ServerboundPacket> packet) {
         if (this.exemptPackets == null) {
             this.exemptPackets = new ArrayList<>();

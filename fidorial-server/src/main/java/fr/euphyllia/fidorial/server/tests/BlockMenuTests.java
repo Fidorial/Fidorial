@@ -12,7 +12,7 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.ItemEntity;
 import fr.fidorial.event.Subscription;
-import fr.fidorial.event.player.PlayerOpenInventoryEvent;
+import fr.fidorial.event.inventory.InventoryOpenEvent;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
@@ -43,9 +43,7 @@ public final class BlockMenuTests {
         return FidorialServer.getInstance().registries().blockStates().networkId(BlockState.defaultOf(block));
     }
 
-    /**
-     * Uses the block the way a right click does: through its behaviour.
-     */
+    /// Uses the block the way a right click does: through its behaviour.
     static boolean use(final ServerPlayer player, final BlockPosition position) {
         final FidorialServer server = FidorialServer.getInstance();
         final BlockData data = server.registries().blocks().fromNetworkId(player.world().blockStateId(position));
@@ -134,9 +132,9 @@ public final class BlockMenuTests {
                 .execute(() -> world.setBlockStateId(position, stateId(BlockTypeKeys.ENDER_CHEST)))
                 .waitUntil(() -> helper.assertBlockAt(position, BlockTypeKeys.ENDER_CHEST))
                 .execute(() -> {
-                    final List<PlayerOpenInventoryEvent> seen = new ArrayList<>();
+                    final List<InventoryOpenEvent> seen = new ArrayList<>();
                     final Subscription subscription = FidorialServer.getInstance().events()
-                            .subscribe(PlayerOpenInventoryEvent.class, event -> {
+                            .subscribe(InventoryOpenEvent.class, event -> {
                                 if (event.player() == player) {
                                     seen.add(event);
                                     event.setCancelled(seen.size() == 1);
@@ -150,7 +148,7 @@ public final class BlockMenuTests {
                                         .count(world.key(), position) == 0,
                                 "A cancelled ender chest should count no viewer");
                         helper.assertTrue(seen.size() == 1, "Expected one event, got " + seen.size());
-                        final PlayerOpenInventoryEvent event = seen.getFirst();
+                        final InventoryOpenEvent event = seen.getFirst();
                         helper.assertTrue(event.menuType().equals(MenuTypeKeys.GENERIC_9X3)
                                         && event.blockPosition().filter(position::equals).isPresent()
                                         && event.inventory() == player.enderChest(),

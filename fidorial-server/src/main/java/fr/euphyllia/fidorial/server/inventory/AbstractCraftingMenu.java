@@ -1,12 +1,12 @@
 package fr.euphyllia.fidorial.server.inventory;
 
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
-import fr.euphyllia.fidorial.server.events.player.PlayerCraftItemEventImpl;
-import fr.euphyllia.fidorial.server.events.player.PlayerPrepareCraftEventImpl;
+import fr.euphyllia.fidorial.server.events.inventory.InventoryCraftEventImpl;
+import fr.euphyllia.fidorial.server.events.inventory.InventoryPrepareCraftEventImpl;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundContainerClickPacket;
 import fr.euphyllia.fidorial.server.recipe.CraftingRemainders;
-import fr.fidorial.event.player.PlayerCraftItemEvent;
-import fr.fidorial.event.player.PlayerPrepareCraftEvent;
+import fr.fidorial.event.inventory.InventoryCraftEvent;
+import fr.fidorial.event.inventory.InventoryPrepareCraftEvent;
 import fr.fidorial.inventory.Container;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemStack;
@@ -19,18 +19,14 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * A window with a crafting grid and a result slot: the player inventory and the crafting table.
- *
- * <p>The result is recomputed after every click. Taking it fires {@link PlayerCraftItemEvent},
- * then takes from each grid slot what the {@linkplain CraftingMatch match} says, which may be more
- * than one item per slot for plugin recipes.</p>
- */
+/// A window with a crafting grid and a result slot: the player inventory and the crafting table.
+///
+/// The result is recomputed after every click. Taking it fires [InventoryCraftEvent],
+/// then takes from each grid slot what the [match][CraftingMatch] says, which may be more
+/// than one item per slot for plugin recipes.
 public abstract class AbstractCraftingMenu extends ContainerMenu {
 
-    /**
-     * Upper bound of crafts per shift-click, against a recipe that would take nothing.
-     */
+    /// Upper bound of crafts per shift-click, against a recipe that would take nothing.
     private static final int MAX_SHIFT_CRAFTS = 9 * 64;
 
     protected final CraftingContainer grid;
@@ -50,15 +46,11 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         this.grid = new CraftingContainer(gridWidth, gridHeight);
     }
 
-    /**
-     * The window slot of the result.
-     */
+    /// The window slot of the result.
     protected abstract int resultSlot();
 
-    /**
-     * Whether what the player inventory cannot take back on close stays in the grid rather than
-     * being dropped at the player's feet. The inventory grid persists with the player, a crafting table grid does not.
-     */
+    /// Whether what the player inventory cannot take back on close stays in the grid rather than
+    /// being dropped at the player's feet. The inventory grid persists with the player, a crafting table grid does not.
     protected abstract boolean keepsGridOnClose();
 
     protected final ResultSlot newResultSlot() {
@@ -71,23 +63,17 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         }
     }
 
-    /**
-     * {@return what the result slot shows}
-     */
+    /// {@return what the result slot shows}
     public final ItemStack result() {
         return currentResult;
     }
 
-    /**
-     * {@return the grid}
-     */
+    /// {@return the grid}
     public final CraftingContainer grid() {
         return grid;
     }
 
-    /**
-     * {@return the grid, what the window shows above the player inventory}
-     */
+    /// {@return the grid, what the window shows above the player inventory}
     @Override
     public final Container container() {
         return grid;
@@ -98,9 +84,7 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         refreshResult();
     }
 
-    /**
-     * Looks the grid up in the recipe registry, unless it did not change since the last time.
-     */
+    /// Looks the grid up in the recipe registry, unless it did not change since the last time.
     public final void refreshResult() {
         final CraftingInput input = grid.asInput();
         if (input.equals(lastInput)) {
@@ -110,8 +94,8 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         final CraftingMatch match = player.connection().server().registries().recipes()
                 .matchCrafting(input)
                 .orElse(null);
-        final PlayerPrepareCraftEvent event =
-                player.connection().server().events().post(new PlayerPrepareCraftEventImpl(player, input, match));
+        final InventoryPrepareCraftEvent event =
+                player.connection().server().events().post(new InventoryPrepareCraftEventImpl(player, input, match));
         currentMatch = match;
         currentResult = match == null ? ItemStack.EMPTY : event.result();
     }
@@ -194,11 +178,9 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         }
     }
 
-    /**
-     * Crafts the current result once: fires the event, then takes the ingredients.
-     *
-     * @return what the craft gave, {@link ItemStack#EMPTY} when nothing was crafted
-     */
+    /// Crafts the current result once: fires the event, then takes the ingredients.
+    ///
+    /// @return what the craft gave, [ItemStack#EMPTY] when nothing was crafted
     private ItemStack craftOnce(final boolean shiftClick) {
         refreshResult();
         final CraftingMatch match = currentMatch;
@@ -206,8 +188,8 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         if (match == null || result.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        final PlayerCraftItemEvent event = player.connection().server().events()
-                .post(new PlayerCraftItemEventImpl(player, match, result, shiftClick));
+        final InventoryCraftEvent event = player.connection().server().events()
+                .post(new InventoryCraftEventImpl(player, match, result, shiftClick));
         if (event.isCancelled()) {
             return ItemStack.EMPTY;
         }
@@ -233,9 +215,7 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         }
     }
 
-    /**
-     * Leaves a remainder in its grid slot when it can, gives it to the player otherwise.
-     */
+    /// Leaves a remainder in its grid slot when it can, gives it to the player otherwise.
     private void placeRemainder(final int slot, final ItemStack remainder) {
         ItemStack left = remainder;
         final ItemStack inSlot = grid.get(slot);
@@ -258,10 +238,8 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         }
     }
 
-    /**
-     * Whether the whole of {@code stack} fits in the slots {@code from} (inclusive) to {@code to}
-     * (exclusive).
-     */
+    /// Whether the whole of `stack` fits in the slots `from` (inclusive) to `to`
+    /// (exclusive).
     private boolean canFit(final ItemStack stack, final int from, final int to) {
         int room = 0;
         for (int index = from; index < to && room < stack.count(); index++) {
@@ -279,9 +257,7 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         return room >= stack.count();
     }
 
-    /**
-     * Gives the grid back to the player, as vanilla does when the window closes.
-     */
+    /// Gives the grid back to the player, as vanilla does when the window closes.
     @Override
     protected void onClosed() {
         for (int slot = 0; slot < grid.size(); slot++) {
@@ -298,9 +274,7 @@ public abstract class AbstractCraftingMenu extends ContainerMenu {
         refreshResult();
     }
 
-    /**
-     * The result slot: shows what the grid makes, takes nothing.
-     */
+    /// The result slot: shows what the grid makes, takes nothing.
     protected final class ResultSlot extends Slot {
 
         private ResultSlot() {

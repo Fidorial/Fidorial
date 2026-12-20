@@ -11,7 +11,7 @@ import fr.euphyllia.fidorial.server.world.gamerule.VanillaGameRules;
 import fr.fidorial.command.CommandSender;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.command.ConsoleCommandSender;
-import fr.fidorial.event.server.GameRuleChangeEvent;
+import fr.fidorial.event.gamerule.GameRuleChangeEvent;
 import fr.fidorial.gamerule.GameRuleDefinition;
 import fr.fidorial.math.Location;
 import fr.fidorial.world.World;

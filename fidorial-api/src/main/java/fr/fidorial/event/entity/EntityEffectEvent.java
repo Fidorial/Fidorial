@@ -1,6 +1,5 @@
 package fr.fidorial.event.entity;
 
-import com.google.common.base.Preconditions;
 import fr.fidorial.entity.LivingEntity;
 import fr.fidorial.entity.effect.MobEffectInstance;
 import fr.fidorial.event.Cancellable;
@@ -13,56 +12,27 @@ import org.jspecify.annotations.Nullable;
 /// that ran out is always removed.
 ///
 /// @since 0.1.0
-public class EntityEffectEvent implements Event, Cancellable {
-
-    private final LivingEntity entity;
-    private final Action action;
-    private final @Nullable MobEffectInstance previous;
-    private @Nullable MobEffectInstance effect;
-    private boolean cancelled;
-
-    /// Creates an event.
-    ///
-    /// @param entity   the affected entity
-    /// @param action   what happens to the effect
-    /// @param previous the effect running before, or `null` when it is [Action#ADDED]
-    /// @param effect   the effect running after, or `null` when it is removed
-    /// @since 0.1.0
-    public EntityEffectEvent(final LivingEntity entity, final Action action,
-                             final @Nullable MobEffectInstance previous, final @Nullable MobEffectInstance effect) {
-        this.entity = entity;
-        this.action = action;
-        this.previous = previous;
-        this.effect = effect;
-    }
+public interface EntityEffectEvent extends Event, Cancellable {
 
     /// {@return the affected entity}
     ///
     /// @since 0.1.0
-    public LivingEntity entity() {
-        return entity;
-    }
+    LivingEntity entity();
 
     /// {@return what happens to the effect}
     ///
     /// @since 0.1.0
-    public Action action() {
-        return action;
-    }
+    Action action();
 
     /// {@return the effect running before, `null` when the effect is added}
     ///
     /// @since 0.1.0
-    public @Nullable MobEffectInstance previous() {
-        return previous;
-    }
+    @Nullable MobEffectInstance previous();
 
     /// {@return the effect running after, `null` when the effect is removed}
     ///
     /// @since 0.1.0
-    public @Nullable MobEffectInstance effect() {
-        return effect;
-    }
+    @Nullable MobEffectInstance effect();
 
     /// Replaces the effect about to be applied, for instance to shorten it.
     ///
@@ -70,23 +40,7 @@ public class EntityEffectEvent implements Event, Cancellable {
     /// @throws IllegalStateException    if the effect is being removed
     /// @throws IllegalArgumentException if the effect is of another type
     /// @since 0.1.0
-    public void setEffect(final MobEffectInstance effect) {
-        Preconditions.checkState(this.effect != null, "The effect is being removed (%s)", action);
-        if (!this.effect.type().equals(effect.type())) {
-            throw new IllegalArgumentException("Cannot replace " + this.effect.type() + " by " + effect.type());
-        }
-        this.effect = effect;
-    }
-
-    @Override
-    public boolean isCancelled() {
-        return cancelled;
-    }
-
-    @Override
-    public void setCancelled(final boolean cancelled) {
-        this.cancelled = cancelled;
-    }
+    void setEffect(MobEffectInstance effect);
 
     /// What happens to the effect.
     ///

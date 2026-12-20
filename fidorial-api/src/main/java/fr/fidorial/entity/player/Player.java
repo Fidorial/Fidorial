@@ -7,10 +7,10 @@ import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.LivingEntity;
 import fr.fidorial.entity.RespawnPoint;
 import fr.fidorial.entity.player.profile.PlayerProfile;
-import fr.fidorial.event.player.PlayerCloseInventoryEvent;
+import fr.fidorial.event.connection.ConnectionLoginAttemptEvent;
+import fr.fidorial.event.inventory.InventoryCloseEvent;
+import fr.fidorial.event.inventory.InventoryOpenEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
-import fr.fidorial.event.player.PlayerLoginAttemptEvent;
-import fr.fidorial.event.player.PlayerOpenInventoryEvent;
 import fr.fidorial.event.player.PlayerQuitEvent;
 import fr.fidorial.inventory.BarrelInventory;
 import fr.fidorial.inventory.ChestInventory;
@@ -182,7 +182,7 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
     ///
     /// The future completes on the network thread: do not block it, and hand any work on the world over
     /// to the right thread. To check a cookie before the player joins, use
-    /// [PlayerLoginAttemptEvent#retrieveCookie(Key, Consumer)]
+    /// [ConnectionLoginAttemptEvent#retrieveCookie(Key, Consumer)]
     /// instead.
     ///
     /// @param key the identifier of the cookie
@@ -504,7 +504,7 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
     void updateInventory();
 
     /// Closes the window this player has open on top of their inventory, firing a
-    /// [PlayerCloseInventoryEvent] for the reason [`PLUGIN`][PlayerCloseInventoryEvent.Reason#PLUGIN], or else their inventory screen; what the cursor holds goes back into their
+    /// [InventoryCloseEvent] for the reason [`PLUGIN`][InventoryCloseEvent.Reason#PLUGIN], or else their inventory screen; what the cursor holds goes back into their
     /// inventory.
     ///
     /// Must be called on the thread of the player.
@@ -513,7 +513,7 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
     void closeInventory();
 
     /// Opens `inventory` for this player under its usual title, over whatever window they had
-    /// open, unless a [PlayerOpenInventoryEvent] listener cancels it.
+    /// open, unless a [InventoryOpenEvent] listener cancels it.
     ///
     /// Must be called on the thread of the player.
     ///
@@ -525,7 +525,7 @@ public interface Player extends LivingEntity, CommandSender, Identified, BossBar
     boolean openInventory(Container inventory);
 
     /// Opens `inventory` for this player under `title`, over whatever window they had
-    /// open, unless a [PlayerOpenInventoryEvent] listener cancels it. The window depends on
+    /// open, unless a [InventoryOpenEvent] listener cancels it. The window depends on
     /// the inventory:
     ///
     /// - a [CustomInventory], from [Server#createInventory(int, Component)]: its

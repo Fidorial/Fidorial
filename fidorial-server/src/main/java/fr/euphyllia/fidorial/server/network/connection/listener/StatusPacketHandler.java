@@ -1,7 +1,7 @@
 package fr.euphyllia.fidorial.server.network.connection.listener;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
-import fr.euphyllia.fidorial.server.events.ServerStatusRequestEventImpl;
+import fr.euphyllia.fidorial.server.events.server.ServerStatusRequestEventImpl;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.status.ClientboundPongResponsePacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.status.ClientboundStatusResponsePacket;

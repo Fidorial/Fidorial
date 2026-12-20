@@ -8,8 +8,8 @@ import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.event.Subscription;
 import fr.fidorial.event.connection.ConnectionCloseEvent;
 import fr.fidorial.event.connection.ConnectionHandshakeEvent;
-import fr.fidorial.event.player.PlayerLoginAttemptEvent;
-import fr.fidorial.event.player.PlayerPreLoginEvent;
+import fr.fidorial.event.connection.ConnectionLoginAttemptEvent;
+import fr.fidorial.event.connection.ConnectionPreLoginEvent;
 import fr.fidorial.network.ConnectionAttribute;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
@@ -27,11 +27,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * The events plugins use to take part in the handshake and the login of a connection, as bridges for
- * other editions of the game (Geyser, Floodgate) do: data read from the host name, a real address
- * forwarded, an identity vouched for.
- */
+/// The events plugins use to take part in the handshake and the login of a connection, as bridges for
+/// other editions of the game (Geyser, Floodgate) do: data read from the host name, a real address
+/// forwarded, an identity vouched for.
 @SuppressWarnings("unused")
 public final class ConnectionEventTests {
 
@@ -43,10 +41,8 @@ public final class ConnectionEventTests {
     private ConnectionEventTests() {
     }
 
-    /**
-     * The failure of a plugin checking a connection, as a test simulates it. The server logs it as it
-     * would log a real one: it has no stack trace, so that the log reads as what it is.
-     */
+    /// The failure of a plugin checking a connection, as a test simulates it. The server logs it as it
+    /// would log a real one: it has no stack trace, so that the log reads as what it is.
     private static final class SimulatedPluginFailure extends RuntimeException {
 
         SimulatedPluginFailure() {
@@ -58,9 +54,7 @@ public final class ConnectionEventTests {
         return FidorialServer.getInstance();
     }
 
-    /**
-     * A connection as the network creates it, without the framing: whole packets go in and come out.
-     */
+    /// A connection as the network creates it, without the framing: whole packets go in and come out.
     private static EmbeddedChannel connect() {
         return new EmbeddedChannel(new ClientConnection(server()));
     }
@@ -83,18 +77,14 @@ public final class ConnectionEventTests {
         return buf.nettyBuf();
     }
 
-    /**
-     * Runs what the connection scheduled on its event loop, until nothing is left.
-     */
+    /// Runs what the connection scheduled on its event loop, until nothing is left.
     private static void settle(final EmbeddedChannel channel) {
         for (int i = 0; i < 10; i++) {
             channel.runPendingTasks();
         }
     }
 
-    /**
-     * Reads the identifiers of the packets the server sent, and releases them.
-     */
+    /// Reads the identifiers of the packets the server sent, and releases them.
     private static List<Integer> sentPacketIds(final EmbeddedChannel channel) {
         final List<Integer> ids = new ArrayList<>();
         ByteBuf out;
@@ -126,7 +116,7 @@ public final class ConnectionEventTests {
                 event.setAddress(new InetSocketAddress("203.0.113.9", 4242));
             }));
         });
-        final Subscription preLogins = server().events().subscribe(PlayerPreLoginEvent.class, event -> {
+        final Subscription preLogins = server().events().subscribe(ConnectionPreLoginEvent.class, event -> {
             if (!event.username().equals("HeldClient")) {
                 return;
             }
@@ -135,7 +125,7 @@ public final class ConnectionEventTests {
                 event.authenticate(new PlayerProfile(vouchedId, "Vouched"));
             }
         });
-        final Subscription attempts = server().events().subscribe(PlayerLoginAttemptEvent.class, event -> {
+        final Subscription attempts = server().events().subscribe(ConnectionLoginAttemptEvent.class, event -> {
             if (event.profile().uuid().equals(vouchedId)) {
                 attemptHost.set(event.connection().virtualHost().map(InetSocketAddress::getHostString).orElse(null));
                 attemptAuthenticated.set(event.authenticated());
@@ -178,7 +168,7 @@ public final class ConnectionEventTests {
                 event.delayUntil(CompletableFuture.failedFuture(new SimulatedPluginFailure()));
             }
         });
-        final Subscription preLogins = server().events().subscribe(PlayerPreLoginEvent.class, event -> {
+        final Subscription preLogins = server().events().subscribe(ConnectionPreLoginEvent.class, event -> {
             if (event.username().equals("FailingClient")) {
                 preLoginSeen.set(true);
             }
@@ -209,7 +199,7 @@ public final class ConnectionEventTests {
 
     @ScenarioTest
     public static void aRefusedPreLoginDisconnectsWithItsReason(final ScenarioTestHelper helper) {
-        final Subscription preLogins = server().events().subscribe(PlayerPreLoginEvent.class, event -> {
+        final Subscription preLogins = server().events().subscribe(ConnectionPreLoginEvent.class, event -> {
             if (event.username().equals("RefusedClient")) {
                 event.refuse(Component.text("Not today"));
             }

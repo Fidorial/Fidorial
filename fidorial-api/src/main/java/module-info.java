@@ -58,9 +58,14 @@ module fr.fidorial {
     exports fr.fidorial.entity.projectile;
     exports fr.fidorial.entity.variant;
     exports fr.fidorial.entity;
+    exports fr.fidorial.event.chat;
+    exports fr.fidorial.event.dialog;
     exports fr.fidorial.event.entity;
     exports fr.fidorial.event.farming;
     exports fr.fidorial.event.fluid;
+    exports fr.fidorial.event.gamerule;
+    exports fr.fidorial.event.inventory;
+    exports fr.fidorial.event.map;
     exports fr.fidorial.event.mob;
     exports fr.fidorial.event.player;
     exports fr.fidorial.event.portal;

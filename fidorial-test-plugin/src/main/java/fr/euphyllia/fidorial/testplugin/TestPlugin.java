@@ -34,13 +34,13 @@ import fr.fidorial.entity.variant.CowSoundVariantDefinition;
 import fr.fidorial.event.EventPriority;
 import fr.fidorial.event.block.BlockBreakEvent;
 import fr.fidorial.event.block.BlockPlaceEvent;
-import fr.fidorial.event.player.PlayerChatEvent;
-import fr.fidorial.event.player.PlayerDialogActionEvent;
+import fr.fidorial.event.chat.ChatEvent;
+import fr.fidorial.event.chat.SignedChatEvent;
+import fr.fidorial.event.connection.ConnectionLoginAttemptEvent;
+import fr.fidorial.event.dialog.DialogActionEvent;
+import fr.fidorial.event.gamerule.GameRuleChangeEvent;
 import fr.fidorial.event.player.PlayerJoinEvent;
-import fr.fidorial.event.player.PlayerLoginAttemptEvent;
 import fr.fidorial.event.player.PlayerQuitEvent;
-import fr.fidorial.event.player.PlayerSignedChatEvent;
-import fr.fidorial.event.server.GameRuleChangeEvent;
 import fr.fidorial.event.server.ServerStartedEvent;
 import fr.fidorial.event.server.ServerStatusRequestEvent;
 import fr.fidorial.event.server.ServerStoppingEvent;
@@ -75,11 +75,9 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public final class TestPlugin implements Plugin {
 
-    /**
-     * The system property giving where the resource pack drawing the portals of the plugin is
-     * hosted, once built by {@code ./gradlew :fidorial-test-plugin:resourcePack}: pushed to the
-     * players joining with the other pack when set.
-     */
+    /// The system property giving where the resource pack drawing the portals of the plugin is
+    /// hosted, once built by `./gradlew :fidorial-test-plugin:resourcePack`: pushed to the
+    /// players joining with the other pack when set.
     public static final String PORTAL_PACK_PROPERTY = "fidorial.test.resource-pack";
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
@@ -324,7 +322,7 @@ public final class TestPlugin implements Plugin {
             server.players().online().forEach(viewer -> viewer.sendMessage(Component.text("Bye!"), chatType));
         });
 
-        events.subscribe(PlayerChatEvent.class, EventPriority.HIGH, e -> {
+        events.subscribe(ChatEvent.class, EventPriority.HIGH, e -> {
             eventCount.incrementAndGet();
             final String raw = PLAIN.serialize(e.message());
 
@@ -377,7 +375,7 @@ public final class TestPlugin implements Plugin {
             }
         });
 
-        events.subscribe(PlayerSignedChatEvent.class, EventPriority.HIGH, e -> {
+        events.subscribe(SignedChatEvent.class, EventPriority.HIGH, e -> {
             final String raw = PLAIN.serialize(e.message());
             if (!raw.startsWith("!deletable")) {
                 return;
@@ -409,7 +407,7 @@ public final class TestPlugin implements Plugin {
         events.subscribe(BlockPlaceEvent.class, e -> {
             eventCount.incrementAndGet();
         });
-        events.subscribe(PlayerDialogActionEvent.class, e -> {
+        events.subscribe(DialogActionEvent.class, e -> {
             eventCount.incrementAndGet();
 
             // The client sends these on its own initiative, so filter on the id before trusting anything.
@@ -434,7 +432,7 @@ public final class TestPlugin implements Plugin {
         });
 
         final boolean cancelLogin = false;
-        events.subscribe(PlayerLoginAttemptEvent.class, e -> {
+        events.subscribe(ConnectionLoginAttemptEvent.class, e -> {
             eventCount.incrementAndGet();
             logger.info("[TestPlugin][event] login attempt de {} (auth={}, transferred={})",
                     e.profile().name(), e.authenticated(), e.transferred());
@@ -449,7 +447,7 @@ public final class TestPlugin implements Plugin {
             logger.warn("[TestPlugin] Transfer tickets are signed with the default secret: "
                     + "start every server with -Dfidorial.test.transfer-secret=<the same secret>");
         }
-        events.subscribe(PlayerLoginAttemptEvent.class, e -> {
+        events.subscribe(ConnectionLoginAttemptEvent.class, e -> {
             if (!e.transferred()) return;
             e.retrieveCookie(TransferTickets.COOKIE, cookie -> {
                 final TransferTickets.Verdict verdict = transferTickets.verify(cookie, e.profile().uuid());

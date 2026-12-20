@@ -6,8 +6,8 @@ import fr.fidorial.event.portal.EntityPortalEnterEvent;
 import fr.fidorial.event.portal.EntityPortalExitEvent;
 import fr.fidorial.event.portal.EntityPortalLeaveEvent;
 import fr.fidorial.event.portal.EntityPortalReadyEvent;
-import fr.fidorial.event.portal.PlayerCreditsEvent;
 import fr.fidorial.event.portal.PortalCloseEvent;
+import fr.fidorial.event.portal.PortalCreditsEvent;
 import fr.fidorial.event.portal.PortalExitCreateEvent;
 import fr.fidorial.event.portal.PortalFrameFillEvent;
 import fr.fidorial.event.portal.PortalOpenEvent;
@@ -27,30 +27,22 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
 
-/**
- * What the plugin adds to portals, written against the API alone: a portal type of its own, put
- * together with the builder of the registry, and the portal events of every type logged as they come.
- *
- * <p>The home portal is a frame of crying obsidian, up to three blocks wide and high, opened with an
- * amethyst shard; it sends whoever stands in it to the spawn of the overworld. The
- * {@linkplain AetherPortal Aether portal} leads to a world of floating islands the plugin creates
- * once the server started.</p>
- */
+/// What the plugin adds to portals, written against the API alone: a portal type of its own, put
+/// together with the builder of the registry, and the portal events of every type logged as they come.
+///
+/// The home portal is a frame of crying obsidian, up to three blocks wide and high, opened with an
+/// amethyst shard; it sends whoever stands in it to the spawn of the overworld. The
+/// [Aether portal][AetherPortal] leads to a world of floating islands the plugin creates
+/// once the server started.
 public final class TestPortals {
 
-    /**
-     * The key of the home portal.
-     */
+    /// The key of the home portal.
     public static final Key HOME = Key.key("testplugin", "home_portal");
 
-    /**
-     * The overworld, where the home portal leads.
-     */
+    /// The overworld, where the home portal leads.
     public static final Key OVERWORLD = Key.key("minecraft", "overworld");
 
-    /**
-     * The level event a player hears coming out of a portal.
-     */
+    /// The level event a player hears coming out of a portal.
     private static final int TRAVEL_EVENT = 1032;
 
     private TestPortals() {
@@ -98,8 +90,8 @@ public final class TestPortals {
         events.subscribe(PortalExitCreateEvent.class, event -> logger.debug(
                 "[TestPlugin][event] PortalExitCreateEvent: an exit of {} is built in {} for {}, {} blocks change",
                 event.type().key().asString(), event.world().key(), event.entity(), event.blocks().size()));
-        events.subscribe(PlayerCreditsEvent.class, event -> logger.debug(
-                "[TestPlugin][event] PlayerCreditsEvent: the credits roll for {}", event.player().name()));
+        events.subscribe(PortalCreditsEvent.class, event -> logger.debug(
+                "[TestPlugin][event] PortalCreditsEvent: the credits roll for {}", event.player().name()));
         events.subscribe(EntityPortalEnterEvent.class, event -> logger.debug(
                 "[TestPlugin][event] EntityPortalEnterEvent: {} steps into a portal of {} at {}",
                 event.entity(), event.type().key().asString(), event.position()));

@@ -2,7 +2,7 @@ package fr.fidorial.inventory;
 
 import fr.fidorial.Server;
 import fr.fidorial.entity.player.Player;
-import fr.fidorial.event.player.PlayerClickInventoryEvent;
+import fr.fidorial.event.inventory.InventoryClickEvent;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -15,7 +15,7 @@ import java.util.Collection;
 /// [Player#openInventory(Container)] shows it in a window titled with its
 /// [title][#title()], to as many players as wanted at once: each sees the moves of the
 /// others. Listeners tell its windows apart from the others by the
-/// [inventory][PlayerClickInventoryEvent#inventory()] of the events, the very instance
+/// [inventory][InventoryClickEvent#inventory()] of the events, the very instance
 /// that was opened. The server keeps nothing of it: a plugin saves what it holds where it likes.
 ///
 /// Its slots may be read and written from any thread, each call on its own; the server holds

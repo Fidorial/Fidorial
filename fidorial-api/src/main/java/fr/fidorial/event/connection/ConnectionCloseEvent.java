@@ -10,7 +10,11 @@ import fr.fidorial.network.Connection;
 /// Status requests do not fire this event. The attributes of the connection can still be read; it is
 /// posted on the network thread, or on the thread saving the player who was in the game.
 ///
-/// @param connection the connection that closed
 /// @since 0.1.0
-public record ConnectionCloseEvent(Connection connection) implements Event {
+public interface ConnectionCloseEvent extends Event {
+
+    /// {@return the connection that closed}
+    ///
+    /// @since 0.1.0
+    Connection connection();
 }

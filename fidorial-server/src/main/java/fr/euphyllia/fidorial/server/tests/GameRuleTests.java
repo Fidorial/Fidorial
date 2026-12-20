@@ -9,7 +9,7 @@ import fr.euphyllia.fidorial.server.world.storage.datafixers.util.nbt.NbtMapType
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.event.Subscription;
-import fr.fidorial.event.server.GameRuleChangeEvent;
+import fr.fidorial.event.gamerule.GameRuleChangeEvent;
 import fr.fidorial.gamerule.WorldGameRules;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.keys.GameRuleKeys;

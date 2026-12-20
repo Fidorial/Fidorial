@@ -8,67 +8,27 @@ import org.jetbrains.annotations.Contract;
 /// Fired when a dead player clicks respawn, before they are placed back in the world.
 ///
 /// @since 0.1.0
-public final class PlayerRespawnEvent implements PlayerEvent {
-
-    private final Player player;
-    private final Cause cause;
-    private final boolean usedRespawnPoint;
-    private Location location;
-
-
-    /// Creates an event.
-    ///
-    /// @param player           the player about to respawn
-    /// @param location         the position they are about to respawn at
-    /// @param cause            what triggered the respawn
-    /// @param usedRespawnPoint whether the position comes from the player's respawn point
-    /// @since 0.1.0
-    public PlayerRespawnEvent(
-            final Player player,
-            final Location location,
-            final Cause cause,
-            final boolean usedRespawnPoint) {
-        this.player = player;
-        this.location = location;
-        this.cause = cause;
-        this.usedRespawnPoint = usedRespawnPoint;
-    }
-
-    @Contract(pure = true)
-    @Override
-    public Player player() {
-        return player;
-    }
+public interface PlayerRespawnEvent extends PlayerEvent {
 
     /// @return the position the player is about to respawn at
     @Contract(pure = true)
-    public Location location() {
-        return location;
-    }
+    Location location();
 
     /// @return what triggered this respawn
     /// @since 0.1.0
-    public Cause cause() {
-        return cause;
-    }
+    Cause cause();
 
     /// @return `true` when the position comes from the player's
     /// [respawn point][Player#respawnPoint()], `false` when it is the world spawn
     /// @since 0.1.0
-    public boolean usedRespawnPoint() {
-        return usedRespawnPoint;
-    }
+    boolean usedRespawnPoint();
 
     /// @param location the position to respawn at instead, in the same world
-    public void setRespawnLocation(final Location location) {
-        this.location = location;
-    }
+    void setRespawnLocation(Location location);
 
     /// @param point the point to respawn at instead
     /// @since 0.1.0
-    public void setRespawnLocation(final RespawnPoint point) {
-        this.location = point.position().toLocation(point.world());
-    }
+    void setRespawnLocation(RespawnPoint point);
 
     /// What made the player respawn.
     ///

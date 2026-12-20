@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.tests;
 
+import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
@@ -14,7 +15,7 @@ import fr.fidorial.event.portal.EntityPortalEvent;
 import fr.fidorial.event.portal.EntityPortalExitEvent;
 import fr.fidorial.event.portal.EntityPortalReadyEvent;
 import fr.fidorial.event.portal.EntityPortalTeleportEvent;
-import fr.fidorial.event.portal.PlayerCreditsEvent;
+import fr.fidorial.event.portal.PortalCreditsEvent;
 import fr.fidorial.event.portal.PortalFrameFillEvent;
 import fr.fidorial.event.portal.PortalOpenEvent;
 import fr.fidorial.item.ItemStack;
@@ -50,32 +51,24 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * The built-in {@code fidorial:end} portal: rings of frames found, the items filling
- * them opening the portal, the events around them, and entities going to the End and back, the
- * credits rolling the first time.
- *
- * <p>Each test builds its rings in its own world. Those portals lead to the End, shared by every
- * test: what a test builds there stands away from the platform travellers come out on, and listeners
- * only look at their own test.</p>
- */
+/// The built-in `fidorial:end` portal: rings of frames found, the items filling
+/// them opening the portal, the events around them, and entities going to the End and back, the
+/// credits rolling the first time.
+///
+/// Each test builds its rings in its own world. Those portals lead to the End, shared by every
+/// test: what a test builds there stands away from the platform travellers come out on, and listeners
+/// only look at their own test.
 @SuppressWarnings("unused")
 public final class EndPortalTests {
 
-    /**
-     * The key of the type under test.
-     */
+    /// The key of the type under test.
     private static final Key END = Key.key("fidorial", "end");
 
-    /**
-     * How many frames a ring holds.
-     */
+    /// How many frames a ring holds.
     private static final int FRAMES = 12;
 
-    /**
-     * How long an entity may take to come out on the other side: the chunks of the End around its
-     * platform, or those of the spawn of the overworld, may have to be generated.
-     */
+    /// How long an entity may take to come out on the other side: the chunks of the End around its
+    /// platform, or those of the spawn of the overworld, may have to be generated.
     private static final int TRAVEL_TICKS = 600;
 
     private EndPortalTests() {
@@ -89,11 +82,9 @@ public final class EndPortalTests {
         return server().registries().portals().type(END).orElseThrow();
     }
 
-    /**
-     * Builds a ring of frames facing its middle, flat at {@code Y + 1}, around the portal from
-     * {@code (x, z)} to {@code (x + 2, z + 2)}: the first {@code eyes} frames of the list it returns
-     * hold an eye.
-     */
+    /// Builds a ring of frames facing its middle, flat at `Y + 1`, around the portal from
+    /// `(x, z)` to `(x + 2, z + 2)`: the first `eyes` frames of the list it returns
+    /// hold an eye.
     private static List<BlockPosition> ring(final World world, final int x, final int z, final int eyes) {
         load(world, Position.block(x, Y, z));
         final int y = Y + 1;
@@ -144,9 +135,7 @@ public final class EndPortalTests {
         return frame;
     }
 
-    /**
-     * Gives a player eyes to fill frames with, in the slot they hold.
-     */
+    /// Gives a player eyes to fill frames with, in the slot they hold.
     private static int eyes(final Player player, final int count) {
         final int slot = player.selectedSlot();
         player.inventory().set(slot, ItemStack.of(ItemKeys.ENDER_EYE, count));
@@ -155,9 +144,7 @@ public final class EndPortalTests {
 
     private static World end() {
         final World end = server().worlds().manager().world(Dimension.THE_END.id());
-        if (end == null) {
-            throw new IllegalStateException("The End is not loaded");
-        }
+        Preconditions.checkState(end != null, "The End is not loaded");
         return end;
     }
 
@@ -169,10 +156,8 @@ public final class EndPortalTests {
         return defaults(block).networkId();
     }
 
-    /**
-     * Keeps the cooldown an entity waits as it sets off through a portal: once it came out, the
-     * chunks it waited for may have worn it down already.
-     */
+    /// Keeps the cooldown an entity waits as it sets off through a portal: once it came out, the
+    /// chunks it waited for may have worn it down already.
     private static Subscription cooldownOnDeparture(final AtomicReference<? extends Entity> traveller, final AtomicInteger cooldown) {
         return server().events().subscribe(EntityPortalReadyEvent.class, event -> {
             if (event.entity() == traveller.get()) {
@@ -288,11 +273,9 @@ public final class EndPortalTests {
                 .build();
     }
 
-    /**
-     * A block inside a ring drops once when the portal takes its place, and never while it stands:
-     * a cancelled open event leaves it with nothing dropped. The drops are counted as soon as the
-     * portal opens, before they could fall through it.
-     */
+    /// A block inside a ring drops once when the portal takes its place, and never while it stands:
+    /// a cancelled open event leaves it with nothing dropped. The drops are counted as soon as the
+    /// portal opens, before they could fall through it.
     @ScenarioTest(timeoutTicks = 20)
     public static void blockInsideDropsOnceItIsReplaced(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -354,10 +337,8 @@ public final class EndPortalTests {
                 .build();
     }
 
-    /**
-     * A player in creative mode walks into an End portal and comes out in the End, on the platform,
-     * facing west.
-     */
+    /// A player in creative mode walks into an End portal and comes out in the End, on the platform,
+    /// facing west.
     @ScenarioTest(timeoutTicks = TRAVEL_TICKS)
     public static void playerTravelsToTheEnd(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -402,10 +383,8 @@ public final class EndPortalTests {
                 .build();
     }
 
-    /**
-     * A player who has not seen the credits steps into an End portal of the End: the credits roll,
-     * and once they close them they go back to the spawn.
-     */
+    /// A player who has not seen the credits steps into an End portal of the End: the credits roll,
+    /// and once they close them they go back to the spawn.
     @ScenarioTest(timeoutTicks = 2 * TRAVEL_TICKS)
     public static void creditsRollTheFirstTime(final ScenarioTestHelper helper) {
         final World end = end();
@@ -419,7 +398,7 @@ public final class EndPortalTests {
                 .waitUntil(() -> end.entity(player.entityId()).isPresent(), "Expected the player in the End")
                 .execute(() -> {
                     helper.assertFalse(player.hasSeenCredits(), "A new player has not seen the credits");
-                    listener.set(server().events().subscribe(PlayerCreditsEvent.class, event -> {
+                    listener.set(server().events().subscribe(PortalCreditsEvent.class, event -> {
                         if (event.player() == player) {
                             fired.add("credits");
                         }
@@ -445,10 +424,8 @@ public final class EndPortalTests {
                 .build();
     }
 
-    /**
-     * A player who saw the credits steps into an End portal of the End and goes straight back to the
-     * spawn.
-     */
+    /// A player who saw the credits steps into an End portal of the End and goes straight back to the
+    /// spawn.
     @ScenarioTest(timeoutTicks = 2 * TRAVEL_TICKS)
     public static void playerWhoSawTheCreditsGoesHome(final ScenarioTestHelper helper) {
         final World end = end();
