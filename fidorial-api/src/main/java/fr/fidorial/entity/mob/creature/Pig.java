@@ -1,9 +1,9 @@
 package fr.fidorial.entity.mob.creature;
 
 import fr.fidorial.entity.mob.Animal;
+import fr.fidorial.entity.variant.PigSoundVariantDefinition;
+import fr.fidorial.entity.variant.PigVariantDefinition;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.PigSoundVariant;
-import fr.fidorial.registry.data.PigVariant;
 
 /**
  * A pig ({@code minecraft:pig}): it looks and sounds after the biome it spawned in.
@@ -19,7 +19,7 @@ public interface Pig extends Animal {
      *
      * @since 0.1.0
      */
-    TypedKey<PigVariant> variant();
+    TypedKey<PigVariantDefinition> variant();
 
     /**
      * Changes how this pig looks.
@@ -27,14 +27,14 @@ public interface Pig extends Animal {
      * @param variant the new look
      * @since 0.1.0
      */
-    void setVariant(TypedKey<PigVariant> variant);
+    void setVariant(TypedKey<PigVariantDefinition> variant);
 
     /**
      * {@return how this pig sounds}
      *
      * @since 0.1.0
      */
-    TypedKey<PigSoundVariant> soundVariant();
+    TypedKey<PigSoundVariantDefinition> soundVariant();
 
     /**
      * Changes how this pig sounds.
@@ -42,5 +42,5 @@ public interface Pig extends Animal {
      * @param soundVariant the new sounds
      * @since 0.1.0
      */
-    void setSoundVariant(TypedKey<PigSoundVariant> soundVariant);
+    void setSoundVariant(TypedKey<PigSoundVariantDefinition> soundVariant);
 }

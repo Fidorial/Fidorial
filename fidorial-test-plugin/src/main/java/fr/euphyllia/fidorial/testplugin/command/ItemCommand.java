@@ -10,6 +10,7 @@ import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.item.component.ItemLore;
 import fr.fidorial.item.component.SwingAnimation;
+import fr.fidorial.item.component.TooltipDisplay;
 import fr.fidorial.item.data.DataComponentMap;
 import fr.fidorial.item.data.DataComponentTypes;
 import fr.fidorial.registry.TypedKey;
@@ -46,7 +47,7 @@ public final class ItemCommand {
         final CommandSource source = ctx.getSource();
         if (!(source.executor() instanceof final Player player)) {
             plugin.msg(source, "<red>[TestPlugin] Run this command in-game.</red>");
-            return Command.SINGLE_SUCCESS;
+            return 0;
         }
 
         final ItemStack sword = ItemStack.builder(ItemKeys.NETHERITE_SWORD)
@@ -62,13 +63,14 @@ public final class ItemCommand {
                             Component.text("It is said to possess immense power and durability.")
                     ));
                     components.set(DataComponentTypes.LORE, lore);
+                    components.set(DataComponentTypes.TOOLTIP_DISPLAY, new TooltipDisplay(true, false, List.of(DataComponentTypes.DAMAGE.key())));
                 })
                 .build();
 
         player.inventory().set(player.selectedSlot(), sword);
         player.updateInventory();
 
-        plugin.msg(source, "[TestPlugin] You receive " + sword.translationKey());
+        plugin.msg(source, "[TestPlugin] You receive <lang:" + sword.translationKey() + ">");
         return Command.SINGLE_SUCCESS;
     }
 

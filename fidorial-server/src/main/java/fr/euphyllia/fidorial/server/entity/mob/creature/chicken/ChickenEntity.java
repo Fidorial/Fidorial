@@ -18,12 +18,13 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.creature.Chicken;
+import fr.fidorial.entity.variant.ChickenSoundVariantDefinition;
+import fr.fidorial.entity.variant.ChickenVariantDefinition;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.ChickenSoundVariant;
-import fr.fidorial.registry.data.ChickenVariant;
 import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.keys.ChickenSoundVariantKeys;
 import fr.fidorial.registry.keys.ChickenVariantKeys;
@@ -31,11 +32,12 @@ import fr.fidorial.registry.keys.DamageTypeTagKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.ItemTagKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -98,8 +100,8 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
 
     private final PanicGoal panicGoal;
 
-    private TypedKey<ChickenVariant> variant = ChickenVariantKeys.TEMPERATE;
-    private TypedKey<ChickenSoundVariant> soundVariant = ChickenSoundVariantKeys.CLASSIC;
+    private TypedKey<ChickenVariantDefinition> variant = ChickenVariantKeys.TEMPERATE;
+    private TypedKey<ChickenSoundVariantDefinition> soundVariant = ChickenSoundVariantKeys.CLASSIC;
     private int eggTime = nextEggTime();
     private boolean chickenJockey;
 
@@ -165,7 +167,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final float first = random.nextFloat();
         final float second = random.nextFloat();
-        playSound(SoundEvents.CHICKEN_EGG, 1.0f, (first - second) * 0.2f + 1.0f);
+        playSound(SoundEventKeys.ENTITY_CHICKEN_EGG, 1.0f, (first - second) * 0.2f + 1.0f);
         server().debug().gameEvents().emit(world(), GameEventKeys.ENTITY_PLACE, location());
     }
 
@@ -246,25 +248,27 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
     }
 
     @Override
-    public TypedKey<ChickenVariant> variant() {
+    public TypedKey<ChickenVariantDefinition> variant() {
         return variant;
     }
 
     @Override
-    public void setVariant(final TypedKey<ChickenVariant> variant) {
+    public void setVariant(final TypedKey<ChickenVariantDefinition> variant) {
         ThreadContexts.checkEntityChange(this, "changing the variant of a chicken");
+        FarmAnimalVariants.checkRegistered(RegistryKey.CHICKEN_VARIANT, variant);
         this.variant = variant;
         sendToTrackers(variantMetadata());
     }
 
     @Override
-    public TypedKey<ChickenSoundVariant> soundVariant() {
+    public TypedKey<ChickenSoundVariantDefinition> soundVariant() {
         return soundVariant;
     }
 
     @Override
-    public void setSoundVariant(final TypedKey<ChickenSoundVariant> soundVariant) {
+    public void setSoundVariant(final TypedKey<ChickenSoundVariantDefinition> soundVariant) {
         ThreadContexts.checkEntityChange(this, "changing the sounds of a chicken");
+        FarmAnimalVariants.checkRegistered(RegistryKey.CHICKEN_SOUND_VARIANT, soundVariant);
         this.soundVariant = soundVariant;
         sendToTrackers(variantMetadata());
     }
@@ -318,32 +322,31 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
 
     @Override
     protected void onStep() {
-        playSound(voice().step, STEP_VOLUME, 1.0f);
+        playSound(sounds().stepSound(), STEP_VOLUME, 1.0f);
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return voice().ambient;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return sounds().ambientSound();
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return voice().hurt;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return sounds().hurtSound();
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return voice().death;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return sounds().deathSound();
     }
 
     /**
-     * {@return the sounds this chicken makes}: those of its sound variant, or those every chick shares
+     * {@return the sounds this chicken makes}: those its sound variant gives a chicken of its age
      */
-    private Voice voice() {
-        if (isBaby()) {
-            return Voice.BABY;
-        }
-        return soundVariant.equals(ChickenSoundVariantKeys.PICKY) ? Voice.PICKY : Voice.CLASSIC;
+    private ChickenSoundVariantDefinition.Sounds sounds() {
+        final ChickenSoundVariantDefinition definition = FarmAnimalVariants.value(
+                RegistryKey.CHICKEN_SOUND_VARIANT, soundVariant, ChickenSoundVariantKeys.CLASSIC);
+        return isBaby() ? definition.babySounds() : definition.adultSounds();
     }
 
     @Override
@@ -362,28 +365,5 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         this.eggTime = tag.getInt("EggLayTime", eggTime);
         this.variant = FarmAnimalVariants.saved(RegistryKey.CHICKEN_VARIANT, tag.getString("variant"), variant);
         this.soundVariant = FarmAnimalVariants.saved(RegistryKey.CHICKEN_SOUND_VARIANT, tag.getString("sound_variant"), soundVariant);
-    }
-
-    /**
-     * The sounds of a chicken, as vanilla's chicken sound variants list them.
-     */
-    private enum Voice {
-        CLASSIC(SoundEvents.CHICKEN_AMBIENT, SoundEvents.CHICKEN_HURT, SoundEvents.CHICKEN_DEATH, SoundEvents.CHICKEN_STEP),
-        PICKY(SoundEvents.CHICKEN_PICKY_AMBIENT, SoundEvents.CHICKEN_PICKY_HURT, SoundEvents.CHICKEN_PICKY_DEATH,
-                SoundEvents.CHICKEN_PICKY_STEP),
-        BABY(SoundEvents.BABY_CHICKEN_AMBIENT, SoundEvents.BABY_CHICKEN_HURT, SoundEvents.BABY_CHICKEN_DEATH,
-                SoundEvents.BABY_CHICKEN_STEP);
-
-        private final Sound.Type ambient;
-        private final Sound.Type hurt;
-        private final Sound.Type death;
-        private final Sound.Type step;
-
-        Voice(final Sound.Type ambient, final Sound.Type hurt, final Sound.Type death, final Sound.Type step) {
-            this.ambient = ambient;
-            this.hurt = hurt;
-            this.death = death;
-            this.step = step;
-        }
     }
 }

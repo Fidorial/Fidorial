@@ -9,9 +9,11 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.euphyllia.fidorial.server.util.annotations.NeedsToBeRevisited;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.ParticleType;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
@@ -35,7 +37,7 @@ public record ClientboundExplodePacket(
             .then(PrimitiveCodecs.FLOAT, ClientboundExplodePacket::radius)
             .then(PrimitiveCodecs.INT, ClientboundExplodePacket::blockCount)
             .then(PrimitiveCodecs.prefixedNullable(RegistryNetworkCodecs.id(RegistryKey.PARTICLE_TYPE)), ClientboundExplodePacket::explosionParticle)
-            .then(PrimitiveCodecs.prefixedNullable(SoundEventWriter.SOUND_EVENT), ClientboundExplodePacket::explosionSoundKey)
+            .then(PrimitiveCodecs.prefixedNullable(SoundEventWriter.SOUND_EVENT), ClientboundExplodePacket::explosionSoundEvent)
             .then(BlockParticleAlternative.CODEC.listOf(PacketBuffer::writeVarInt), ClientboundExplodePacket::blockParticleAlternatives);
 
     @Override
@@ -48,9 +50,9 @@ public record ClientboundExplodePacket(
         return CODEC;
     }
 
-    private @Nullable Key explosionSoundKey() {
+    private @Nullable Reference<SoundEventDefinition> explosionSoundEvent() {
         final Sound.Type sound = this.explosionSound;
-        return sound == null ? null : sound.key();
+        return sound == null ? null : SoundEventWriter.event(sound);
     }
 
     public record BlockParticleAlternative(TypedKey<ParticleType> particle, float scaling, float speed, int weight) {

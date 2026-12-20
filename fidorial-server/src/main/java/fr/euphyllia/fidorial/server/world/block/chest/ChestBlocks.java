@@ -10,9 +10,9 @@ import fr.fidorial.inventory.Container;
 import fr.fidorial.inventory.DoubleChestInventory;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.SoundEvent;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
@@ -68,12 +68,12 @@ public final class ChestBlocks {
     }
 
     private static ChestBlock copper(final TypedKey<BlockType> key, final int oxidation, final boolean waxed) {
-        final TypedKey<SoundEvent> open = switch (oxidation) {
+        final TypedKey<SoundEventDefinition> open = switch (oxidation) {
             case 2 -> SoundEventKeys.BLOCK_COPPER_CHEST_WEATHERED_OPEN;
             case 3 -> SoundEventKeys.BLOCK_COPPER_CHEST_OXIDIZED_OPEN;
             default -> SoundEventKeys.BLOCK_COPPER_CHEST_OPEN;
         };
-        final TypedKey<SoundEvent> close = switch (oxidation) {
+        final TypedKey<SoundEventDefinition> close = switch (oxidation) {
             case 2 -> SoundEventKeys.BLOCK_COPPER_CHEST_WEATHERED_CLOSE;
             case 3 -> SoundEventKeys.BLOCK_COPPER_CHEST_OXIDIZED_CLOSE;
             default -> SoundEventKeys.BLOCK_COPPER_CHEST_CLOSE;

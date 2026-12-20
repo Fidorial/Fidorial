@@ -12,17 +12,22 @@ import fr.euphyllia.fidorial.server.entity.ai.goal.TemptGoal;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractAnimal;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.fidorial.entity.EntityType;
+import fr.fidorial.entity.variant.CowSoundVariantDefinition;
 import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.keys.DamageTypeTagKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.ItemTagKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.sound.Sound;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -56,6 +61,11 @@ public abstract class AbstractCow extends AbstractAnimal {
 
     private static final float SOUND_VOLUME = 0.4f;
     private static final float STEP_VOLUME = 0.15f;
+    private static final CowSoundVariantDefinition CLASSIC_SOUNDS = new CowSoundVariantDefinition(
+            Optional.of(SoundEventKeys.ENTITY_COW_AMBIENT),
+            Optional.of(SoundEventKeys.ENTITY_COW_HURT),
+            Optional.of(SoundEventKeys.ENTITY_COW_DEATH),
+            Optional.of(SoundEventKeys.ENTITY_COW_STEP));
 
     private static final int MAX_LEATHER = 2;
     private static final int MIN_BEEF = 1;
@@ -121,7 +131,7 @@ public abstract class AbstractCow extends AbstractAnimal {
             final Location at = player.location();
             // the player hears the sound from their own client, which predicts the click
             player.sendToTrackers(new ClientboundSoundPacket(
-                    Sound.sound(SoundEvents.COW_MILK, Sound.Source.PLAYER, 1.0f, 1.0f), at.x(), at.y(), at.z()));
+                    SoundEventKeys.ENTITY_COW_MILK, Sound.Source.PLAYER, LocationPositionData.vec3(at), 1.0f, 1.0f));
             fillItem(player, slot, ItemStack.of(ItemKeys.MILK_BUCKET, 1), true);
             return true;
         }
@@ -146,15 +156,15 @@ public abstract class AbstractCow extends AbstractAnimal {
     }
 
     /**
-     * {@return {@code true} if this cow has the moody voice rather than the classic one}
+     * {@return the sounds this cow makes}: the classic ones, unless it has a sound variant
      */
-    protected boolean isMoody() {
-        return false;
+    protected CowSoundVariantDefinition sounds() {
+        return CLASSIC_SOUNDS;
     }
 
     @Override
     protected final void onStep() {
-        playSound(isMoody() ? SoundEvents.COW_MOODY_STEP : SoundEvents.COW_STEP, STEP_VOLUME, 1.0f);
+        playSound(sounds().stepSound(), STEP_VOLUME, 1.0f);
     }
 
     @Override
@@ -163,17 +173,17 @@ public abstract class AbstractCow extends AbstractAnimal {
     }
 
     @Override
-    protected final Sound.Type ambientSound() {
-        return isMoody() ? SoundEvents.COW_MOODY_AMBIENT : SoundEvents.COW_AMBIENT;
+    protected final Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return sounds().ambientSound();
     }
 
     @Override
-    protected final Sound.Type hurtSound() {
-        return isMoody() ? SoundEvents.COW_MOODY_HURT : SoundEvents.COW_HURT;
+    protected final Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return sounds().hurtSound();
     }
 
     @Override
-    protected final Sound.Type deathSound() {
-        return isMoody() ? SoundEvents.COW_MOODY_DEATH : SoundEvents.COW_DEATH;
+    protected final Optional<Reference<SoundEventDefinition>> deathSound() {
+        return sounds().deathSound();
     }
 }

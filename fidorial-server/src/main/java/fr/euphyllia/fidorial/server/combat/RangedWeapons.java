@@ -141,7 +141,7 @@ public final class RangedWeapons {
             return;
         }
         server.entities().spawn(ball);
-        combat.playAt(player, SoundEventKeys.ENTITY_ICE_BALL_THROW.key(), ICE_BALL_THROW_VOLUME,
+        combat.playAt(player, SoundEventKeys.ENTITY_ICE_BALL_THROW, ICE_BALL_THROW_VOLUME,
                 0.4f / (ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f));
         if (player.gameMode() != GameMode.CREATIVE) {
             ItemWear.setEquipment(player, hand, stack.count() <= 1 ? ItemStack.EMPTY : stack.withCount(stack.count() - 1));
@@ -169,11 +169,11 @@ public final class RangedWeapons {
             final float charge = (float) use.ticks() / chargeTicks;
             if (use.stage() == 0 && charge >= CROSSBOW_START_SOUND_AT) {
                 use.setStage(1);
-                combat.playAt(player, SoundEventKeys.ITEM_CROSSBOW_LOADING_START.key(), 0.5f, 1.0f);
+                combat.playAt(player, SoundEventKeys.ITEM_CROSSBOW_LOADING_START, 0.5f, 1.0f);
             }
             if (use.stage() == 1 && charge >= CROSSBOW_MIDDLE_SOUND_AT) {
                 use.setStage(2);
-                combat.playAt(player, SoundEventKeys.ITEM_CROSSBOW_LOADING_MIDDLE.key(), 0.5f, 1.0f);
+                combat.playAt(player, SoundEventKeys.ITEM_CROSSBOW_LOADING_MIDDLE, 0.5f, 1.0f);
             }
             if (use.ticks() >= chargeTicks + CROSSBOW_EXTRA_USE_TICKS) {
                 release(player);
@@ -250,7 +250,7 @@ public final class RangedWeapons {
         ammo.consume(player);
         ItemWear.hurt(player, hand, shot.size());
         final ThreadLocalRandom random = ThreadLocalRandom.current();
-        combat.playAt(player, SoundEventKeys.ENTITY_ARROW_SHOOT.key(), 1.0f,
+        combat.playAt(player, SoundEventKeys.ENTITY_ARROW_SHOOT, 1.0f,
                 1.0f / (random.nextFloat() * 0.4f + 1.2f) + power * 0.5f);
     }
 
@@ -282,7 +282,7 @@ public final class RangedWeapons {
         ammo.consume(player);
         ItemWear.setEquipment(player, hand, crossbow.with(ChargedProjectiles.TYPE,
                 new ChargedProjectiles(loaded)));
-        combat.playAt(player, SoundEventKeys.ITEM_CROSSBOW_LOADING_END.key(), 1.0f,
+        combat.playAt(player, SoundEventKeys.ITEM_CROSSBOW_LOADING_END, 1.0f,
                 1.0f / (ThreadLocalRandom.current().nextFloat() * 0.5f + 1.0f) + 0.2f);
     }
 
@@ -303,7 +303,7 @@ public final class RangedWeapons {
             final ArrowProjectileEntity arrow = spawnArrow(player, crossbow, ammo, CROSSBOW_ARROW_SPEED, true, true, angle);
             if (arrow != null) {
                 fired++;
-                combat.playAt(player, SoundEventKeys.ITEM_CROSSBOW_SHOOT.key(), 1.0f, crossbowPitch(index));
+                combat.playAt(player, SoundEventKeys.ITEM_CROSSBOW_SHOOT, 1.0f, crossbowPitch(index));
             }
         }
         ItemWear.setEquipment(player, hand, crossbow.reset(ChargedProjectiles.TYPE));
@@ -342,7 +342,7 @@ public final class RangedWeapons {
         if (!creative) {
             ItemWear.setEquipment(player, hand, worn.count() <= 1 ? ItemStack.EMPTY : worn.withCount(worn.count() - 1));
         }
-        combat.playAt(thrown, SoundEventKeys.ITEM_TRIDENT_THROW.key(), 1.0f, 1.0f);
+        combat.playAt(thrown, SoundEventKeys.ITEM_TRIDENT_THROW, 1.0f, 1.0f);
     }
 
     private static boolean isAboutToBreak(final ItemStack stack) {

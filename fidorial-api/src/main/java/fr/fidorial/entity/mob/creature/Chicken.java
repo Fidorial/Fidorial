@@ -1,9 +1,9 @@
 package fr.fidorial.entity.mob.creature;
 
 import fr.fidorial.entity.mob.Animal;
+import fr.fidorial.entity.variant.ChickenSoundVariantDefinition;
+import fr.fidorial.entity.variant.ChickenVariantDefinition;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.ChickenSoundVariant;
-import fr.fidorial.registry.data.ChickenVariant;
 import fr.fidorial.registry.data.Item;
 
 /**
@@ -21,7 +21,7 @@ public interface Chicken extends Animal {
      *
      * @since 0.1.0
      */
-    TypedKey<ChickenVariant> variant();
+    TypedKey<ChickenVariantDefinition> variant();
 
     /**
      * Changes how this chicken looks, and so the eggs it lays.
@@ -29,14 +29,14 @@ public interface Chicken extends Animal {
      * @param variant the new look
      * @since 0.1.0
      */
-    void setVariant(TypedKey<ChickenVariant> variant);
+    void setVariant(TypedKey<ChickenVariantDefinition> variant);
 
     /**
      * {@return how this chicken sounds}
      *
      * @since 0.1.0
      */
-    TypedKey<ChickenSoundVariant> soundVariant();
+    TypedKey<ChickenSoundVariantDefinition> soundVariant();
 
     /**
      * Changes how this chicken sounds.
@@ -44,7 +44,7 @@ public interface Chicken extends Animal {
      * @param soundVariant the new sounds
      * @since 0.1.0
      */
-    void setSoundVariant(TypedKey<ChickenSoundVariant> soundVariant);
+    void setSoundVariant(TypedKey<ChickenSoundVariantDefinition> soundVariant);
 
     /**
      * {@return the egg this chicken lays}, after its variant

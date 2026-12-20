@@ -32,6 +32,7 @@ import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockItems;
@@ -50,6 +51,7 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
@@ -59,14 +61,14 @@ import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.ItemTagKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.farming.FarmingWorld;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -363,18 +365,18 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return creepy ? SoundEvents.ENDERMAN_SCREAM : SoundEvents.ENDERMAN_AMBIENT;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.of(creepy ? SoundEventKeys.ENTITY_ENDERMAN_SCREAM : SoundEventKeys.ENTITY_ENDERMAN_AMBIENT);
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return SoundEvents.ENDERMAN_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(SoundEventKeys.ENTITY_ENDERMAN_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return SoundEvents.ENDERMAN_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(SoundEventKeys.ENTITY_ENDERMAN_DEATH);
     }
 
     @Override
@@ -549,8 +551,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         world.sendToChunkViewers(fromBlock.chunkX(), fromBlock.chunkZ(),
                 new ClientboundLevelEventPacket(ClientboundLevelEventPacket.ENDERMAN_TELEPORT, fromBlock, packed, false));
         world.sendToChunkViewers(fromBlock.chunkX(), fromBlock.chunkZ(), new ClientboundSoundPacket(
-                Sound.sound(SoundEvents.ENDERMAN_TELEPORT, soundSource(), 1.0f, 1.0f), from.x(), from.y(), from.z()));
-        playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0f, 1.0f);
+                SoundEventKeys.ENTITY_ENDERMAN_TELEPORT, soundSource(), LocationPositionData.vec3(from), 1.0f, 1.0f));
+        playSound(SoundEventKeys.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.0f);
         return true;
     }
 

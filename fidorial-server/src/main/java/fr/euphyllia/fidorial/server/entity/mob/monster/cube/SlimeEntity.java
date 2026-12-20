@@ -13,16 +13,18 @@ import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.monster.Slime;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BiomeTagKeys;
 import fr.fidorial.registry.keys.ItemKeys;
+import fr.fidorial.registry.keys.SoundEventKeys;
 import fr.fidorial.registry.keys.TimelineKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.dimension.TimelineReference;
-import net.kyori.adventure.sound.Sound;
 
+import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -170,22 +172,22 @@ public final class SlimeEntity extends AbstractCubeMob implements Slime {
     }
 
     @Override
-    protected Sound.Type jumpSound() {
-        return isTiny() ? SoundEvents.SLIME_JUMP_SMALL : SoundEvents.SLIME_JUMP;
+    protected Reference<SoundEventDefinition> jumpSound() {
+        return isTiny() ? SoundEventKeys.ENTITY_SLIME_JUMP_SMALL : SoundEventKeys.ENTITY_SLIME_JUMP;
     }
 
     @Override
-    protected Sound.Type squishSound() {
-        return isTiny() ? SoundEvents.SLIME_SQUISH_SMALL : SoundEvents.SLIME_SQUISH;
+    protected Reference<SoundEventDefinition> squishSound() {
+        return isTiny() ? SoundEventKeys.ENTITY_SLIME_SQUISH_SMALL : SoundEventKeys.ENTITY_SLIME_SQUISH;
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return isTiny() ? SoundEvents.SLIME_HURT_SMALL : SoundEvents.SLIME_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(isTiny() ? SoundEventKeys.ENTITY_SLIME_HURT_SMALL : SoundEventKeys.ENTITY_SLIME_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return isTiny() ? SoundEvents.SLIME_DEATH_SMALL : SoundEvents.SLIME_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(isTiny() ? SoundEventKeys.ENTITY_SLIME_DEATH_SMALL : SoundEventKeys.ENTITY_SLIME_DEATH);
     }
 }

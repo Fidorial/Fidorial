@@ -93,6 +93,7 @@ public final class DataComponentMap {
     public <T> DataComponentMap with(final DataComponentType<T> type, final T value) {
         Preconditions.checkArgument(type != null, "The type passed to DataComponentMap.with() must not be null");
         Preconditions.checkArgument(value != null, "The value passed to DataComponentMap.with() must not be null");
+        Preconditions.checkArgument(type.accepts(value), "%s is not a value of the data component %s", value, type);
 
         final Map<DataComponentType<?>, Object> copy = new LinkedHashMap<>(values);
         copy.put(type, value);
@@ -251,6 +252,7 @@ public final class DataComponentMap {
         public <T> Builder set(final DataComponentType<T> type, final T value) {
             Preconditions.checkArgument(type != null, "The type passed to DataComponentMap.Builder.set() must not be null");
             Preconditions.checkArgument(value != null, "The value passed to DataComponentMap.Builder.set() must not be null");
+        Preconditions.checkArgument(type.accepts(value), "%s is not a value of the data component %s", value, type);
             values.put(type, value);
             removed.remove(type);
             return this;

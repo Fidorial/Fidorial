@@ -5,9 +5,12 @@ import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.monster.Husk;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.keys.MobEffectKeys;
-import fr.fidorial.sound.SoundEvents;
-import net.kyori.adventure.sound.Sound;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
+
+import java.util.Optional;
 
 /**
  * The husk, the zombie of the deserts: the sun does not burn it, its bare hands leave its target
@@ -58,22 +61,22 @@ public final class HuskEntity extends ZombieEntity implements Husk {
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return SoundEvents.HUSK_AMBIENT;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.of(SoundEventKeys.ENTITY_HUSK_AMBIENT);
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return SoundEvents.HUSK_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(SoundEventKeys.ENTITY_HUSK_HURT);
     }
     @Override
-    protected Sound.Type deathSound() {
-        return SoundEvents.HUSK_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(SoundEventKeys.ENTITY_HUSK_DEATH);
     }
 
     @Override
-    protected Sound.Type stepSound() {
-        return SoundEvents.HUSK_STEP;
+    protected Reference<SoundEventDefinition> stepSound() {
+        return SoundEventKeys.ENTITY_HUSK_STEP;
     }
 
     @Override
@@ -82,8 +85,8 @@ public final class HuskEntity extends ZombieEntity implements Husk {
     }
 
     @Override
-    protected Sound.Type drownedSound() {
-        return SoundEvents.HUSK_CONVERTED_TO_ZOMBIE;
+    protected Reference<SoundEventDefinition> drownedSound() {
+        return SoundEventKeys.ENTITY_HUSK_CONVERTED_TO_ZOMBIE;
     }
 
     @Override
@@ -92,7 +95,7 @@ public final class HuskEntity extends ZombieEntity implements Husk {
     }
 
     @Override
-    protected Sound.Type frozenSound() {
-        return SoundEvents.HUSK_CONVERTED_TO_ZOMBIE;
+    protected Reference<SoundEventDefinition> frozenSound() {
+        return SoundEventKeys.ENTITY_HUSK_CONVERTED_TO_ZOMBIE;
     }
 }

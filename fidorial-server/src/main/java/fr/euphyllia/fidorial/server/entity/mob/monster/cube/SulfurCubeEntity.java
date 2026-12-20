@@ -31,6 +31,7 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.FinePosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.data.DamageType;
@@ -39,7 +40,8 @@ import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.ItemTagKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
@@ -52,6 +54,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
@@ -275,7 +278,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
             dropFromTop(swallowed);
         }
         setSwallowedItem(stack);
-        playSound(SoundEvents.SULFUR_CUBE_ABSORB, 1.0f, 1.0f);
+        playSound(SoundEventKeys.ENTITY_SULFUR_CUBE_ABSORB, 1.0f, 1.0f);
         return true;
     }
 
@@ -296,7 +299,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         }
         setSwallowedItem(ItemStack.EMPTY);
         dropFromTop(spat);
-        playSound(SoundEvents.SULFUR_CUBE_EJECT, 1.0f, 1.0f);
+        playSound(SoundEventKeys.ENTITY_SULFUR_CUBE_EJECT, 1.0f, 1.0f);
         pickupTimer = PICKUP_COOLDOWN;
     }
 
@@ -326,7 +329,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
             if (!held.isEmpty() && isFood(held) && canAgeUp()) {
                 consumeItem(player, slot);
                 ageUp(speedUpSecondsWhenFeeding(-age()), true);
-                playSound(SoundEvents.SMALL_SULFUR_CUBE_EAT, soundVolume(), voicePitch());
+                playSound(SoundEventKeys.ENTITY_SMALL_SULFUR_CUBE_EAT, soundVolume(), voicePitch());
                 return true;
             }
             return super.interact(player, hand);
@@ -379,12 +382,11 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
             return;
         }
         final FinePosition push = event.push();
-        final Sound.Type pushSound = sounds.push();
         final double threshold = sounds.pushImpulseThreshold();
-        if (pushSound != null && pushSoundCooldown <= 0
+        if (sounds.push().isPresent() && pushSoundCooldown <= 0
                 && push.x() * push.x() + push.y() * push.y() + push.z() * push.z() > threshold * threshold) {
             pushSoundCooldown = (int) (sounds.pushCooldown() * 20.0f);
-            playSound(pushSound, 1.0f, 1.0f);
+            playSound(sounds.push(), 1.0f, 1.0f);
         }
         addVelocity(push.x(), push.y(), push.z());
     }
@@ -447,10 +449,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
                 new SulfurCubeKickEventImpl(this, attacker, SulfurCubeKickEvent.Cause.HIT, push));
         if (!event.isCancelled()) {
             addVelocity(event.push().x(), event.push().y(), event.push().z());
-            final Sound.Type hit = sounds.hit();
-            if (hit != null) {
-                playSound(hit, 1.0f, 1.0f);
-            }
+            playSound(sounds.hit(), 1.0f, 1.0f);
         }
         return true;
     }
@@ -636,7 +635,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
                 continue;
             }
             setSwallowedItem(stack);
-            playSound(SoundEvents.SULFUR_CUBE_ABSORB, 1.0f, 1.0f);
+            playSound(SoundEventKeys.ENTITY_SULFUR_CUBE_ABSORB, 1.0f, 1.0f);
             sendToTrackers(new ClientboundTakeItemEntityPacket(drop.entityId(), entityId(), 1));
             drop.setItem(stack.withCount(stack.count() - 1));
         }
@@ -786,26 +785,26 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
     }
 
     @Override
-    protected Sound.Type jumpSound() {
-        return isTiny() ? SoundEvents.SMALL_SULFUR_CUBE_JUMP : SoundEvents.SULFUR_CUBE_JUMP;
+    protected Reference<SoundEventDefinition> jumpSound() {
+        return isTiny() ? SoundEventKeys.ENTITY_SMALL_SULFUR_CUBE_JUMP : SoundEventKeys.ENTITY_SULFUR_CUBE_JUMP;
     }
 
     @Override
-    protected Sound.Type squishSound() {
+    protected Reference<SoundEventDefinition> squishSound() {
         if (isTiny()) {
-            return SoundEvents.SMALL_SULFUR_CUBE_SQUISH;
+            return SoundEventKeys.ENTITY_SMALL_SULFUR_CUBE_SQUISH;
         }
-        return hasSwallowedItem() ? SoundEvents.SULFUR_CUBE_BOUNCE : SoundEvents.SULFUR_CUBE_SQUISH;
+        return hasSwallowedItem() ? SoundEventKeys.ENTITY_SULFUR_CUBE_BOUNCE : SoundEventKeys.ENTITY_SULFUR_CUBE_SQUISH;
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return isTiny() ? SoundEvents.SMALL_SULFUR_CUBE_HURT : SoundEvents.SULFUR_CUBE_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(isTiny() ? SoundEventKeys.ENTITY_SMALL_SULFUR_CUBE_HURT : SoundEventKeys.ENTITY_SULFUR_CUBE_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return isTiny() ? SoundEvents.SMALL_SULFUR_CUBE_DEATH : SoundEvents.SULFUR_CUBE_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(isTiny() ? SoundEventKeys.ENTITY_SMALL_SULFUR_CUBE_DEATH : SoundEventKeys.ENTITY_SULFUR_CUBE_DEATH);
     }
 
     @Override

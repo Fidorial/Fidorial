@@ -7,6 +7,7 @@ import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.combat.DamageSource;
 import fr.fidorial.entity.EntityType;
@@ -18,11 +19,13 @@ import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Attribute;
 import fr.fidorial.registry.keys.AttributeKeys;
 import fr.fidorial.registry.keys.GameEventKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.ChunkPos;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.sound.Sound;
@@ -307,12 +310,12 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         server().workers().regionizer().addTicket(to.key(), chunk);
     }
 
-    protected Sound.@Nullable Type hurtSound() {
-        return null;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.empty();
     }
 
-    protected Sound.@Nullable Type deathSound() {
-        return null;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.empty();
     }
 
     /**
@@ -350,20 +353,14 @@ public abstract class AbstractMob extends AbstractLivingEntity {
     }
 
     public void playHurtSound() {
-        final Sound.Type sound = hurtSound();
-        if (sound != null) {
-            playSound(sound, soundVolume(), voicePitch());
-        }
+        playSound(hurtSound(), soundVolume(), voicePitch());
     }
 
     /**
      * Plays the cry of this mob as it dies, at the volume and pitch of its voice.
      */
     public final void playDeathSound() {
-        final Sound.Type sound = deathSound();
-        if (sound != null) {
-            playSound(sound, soundVolume(), voicePitch());
-        }
+        playSound(deathSound(), soundVolume(), voicePitch());
     }
 
     /**
@@ -544,15 +541,24 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         dispatch(behaviour -> behaviour.onTick(currentTick), "onTick");
     }
 
-    public final void playPositionalSound(final Sound.Type type, final float volume, final float pitch) {
-        final Location loc = location();
-        sendToTrackers(new ClientboundSoundPacket(
-                Sound.sound(type, soundSource(), volume, pitch), loc.x(), loc.y(), loc.z()));
+    public final void playPositionalSound(final Reference<SoundEventDefinition> sound, final float volume, final float pitch) {
+        sendToTrackers(new ClientboundSoundPacket(sound, soundSource(), LocationPositionData.vec3(location()), volume, pitch));
     }
 
     public final void playSound(final Sound.Type type, final float volume, final float pitch) {
         sendToTrackers(new ClientboundSoundEntityPacket(
                 Sound.sound(type, soundSource(), volume, pitch), entityId()));
+    }
+
+    public final void playSound(final Reference<SoundEventDefinition> sound, final float volume, final float pitch) {
+        sendToTrackers(new ClientboundSoundEntityPacket(sound, soundSource(), entityId(), volume, pitch));
+    }
+
+    /**
+     * Plays a sound given by its key or inline, if there is one.
+     */
+    protected final void playSound(final Optional<Reference<SoundEventDefinition>> sound, final float volume, final float pitch) {
+        sound.ifPresent(event -> playSound(event, volume, pitch));
     }
 
     private void dispatch(final Consumer<MobBehaviour> action, final String hook) {

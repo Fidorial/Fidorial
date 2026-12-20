@@ -34,7 +34,7 @@ import fr.fidorial.math.Location;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.block.BlockType;
 import net.kyori.adventure.sound.Sound;
@@ -521,9 +521,8 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
     private void burn(final Location at) {
         sendToTrackers(new ClientboundSoundPacket(
-                Sound.sound(SoundEvents.GENERIC_BURN, soundSource(), 0.4f,
-                        2.0f + ThreadLocalRandom.current().nextFloat() * 0.4f),
-                at.x(), at.y(), at.z()));
+                SoundEventKeys.ENTITY_GENERIC_BURN, soundSource(),
+                LocationPositionData.vec3(at), 0.4f, 2.0f + ThreadLocalRandom.current().nextFloat() * 0.4f));
         discard();
     }
 

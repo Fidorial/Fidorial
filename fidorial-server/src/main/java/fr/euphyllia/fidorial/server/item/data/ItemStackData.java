@@ -179,7 +179,7 @@ public final class ItemStackData {
     }
 
     private static <V> void set(final DataComponentMap.Builder builder, final DataComponentType<V> type, final Object value) {
-        builder.set(type, type.valueType().cast(value));
+        builder.set(type, type.cast(value));
     }
 
     private static Map<ComponentKey, Object> persistedComponents(final DataComponentMap components) {
@@ -317,7 +317,7 @@ public final class ItemStackData {
         if (codec == null) {
             throw new IllegalStateException("No wire codec for component " + type);
         }
-        codec.write(buf, type.valueType().cast(value));
+        codec.write(buf, type.cast(value));
     }
 
     private static ItemStack sent(final ItemStack stack) {
