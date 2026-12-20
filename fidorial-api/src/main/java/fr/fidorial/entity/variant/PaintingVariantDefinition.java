@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.Range;
 
 import java.util.Optional;
 
@@ -19,8 +20,8 @@ import java.util.Optional;
  */
 @MinecraftData
 public record PaintingVariantDefinition(
-        int width,
-        int height,
+        @Range(from = 1L, to = 16L) int width,
+        @Range(from = 1L, to = 16L) int height,
         Key assetId,
         Optional<Component> title,
         Optional<Component> author
