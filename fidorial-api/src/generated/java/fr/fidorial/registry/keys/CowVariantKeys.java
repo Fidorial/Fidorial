@@ -1,9 +1,9 @@
 package fr.fidorial.registry.keys;
 
 import fr.fidorial.annotation.MinecraftData;
+import fr.fidorial.entity.variant.CowVariantDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.CowVariant;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
@@ -16,19 +16,19 @@ public final class CowVariantKeys {
     /**
      * Key for {@code minecraft:cold}.
      */
-    public static final TypedKey<CowVariant> COLD = create("cold");
+    public static final TypedKey<CowVariantDefinition> COLD = create("cold");
 
     /**
      * Key for {@code minecraft:temperate}.
      */
-    public static final TypedKey<CowVariant> TEMPERATE = create("temperate");
+    public static final TypedKey<CowVariantDefinition> TEMPERATE = create("temperate");
 
     /**
      * Key for {@code minecraft:warm}.
      */
-    public static final TypedKey<CowVariant> WARM = create("warm");
+    public static final TypedKey<CowVariantDefinition> WARM = create("warm");
 
-    private static final List<TypedKey<CowVariant>> VALUES = List.of(
+    private static final List<TypedKey<CowVariantDefinition>> VALUES = List.of(
         COLD,
         TEMPERATE,
         WARM
@@ -38,7 +38,7 @@ public final class CowVariantKeys {
         throw new UnsupportedOperationException("CowVariantKeys cannot be instantiated.");
     }
 
-    private static TypedKey<CowVariant> create(@KeyPattern final String value) {
+    private static TypedKey<CowVariantDefinition> create(@KeyPattern final String value) {
         return TypedKey.withRegistry(RegistryKey.COW_VARIANT, value);
     }
 
@@ -47,7 +47,7 @@ public final class CowVariantKeys {
      *
      * @return a stream of registry keys
      */
-    public static Stream<TypedKey<CowVariant>> values() {
+    public static Stream<TypedKey<CowVariantDefinition>> values() {
         return VALUES.stream();
     }
 }

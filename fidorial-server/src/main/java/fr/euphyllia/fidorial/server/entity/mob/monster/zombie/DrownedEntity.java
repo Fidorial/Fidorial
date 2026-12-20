@@ -19,16 +19,18 @@ import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.mob.monster.Drowned;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.keys.BiomeTagKeys;
 import fr.fidorial.registry.keys.ItemKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.biome.BiomeDefinition;
-import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -202,8 +204,8 @@ public final class DrownedEntity extends ZombieEntity implements Drowned {
     }
 
     @Override
-    protected Sound.Type frozenSound() {
-        return SoundEvents.DROWNED_CONVERTED_TO_ZOMBIE;
+    protected Reference<SoundEventDefinition> frozenSound() {
+        return SoundEventKeys.ENTITY_DROWNED_CONVERTED_TO_ZOMBIE;
     }
 
     /**
@@ -227,22 +229,22 @@ public final class DrownedEntity extends ZombieEntity implements Drowned {
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return isInWater() ? SoundEvents.DROWNED_AMBIENT_WATER : SoundEvents.DROWNED_AMBIENT;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.of(isInWater() ? SoundEventKeys.ENTITY_DROWNED_AMBIENT_WATER : SoundEventKeys.ENTITY_DROWNED_AMBIENT);
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return isInWater() ? SoundEvents.DROWNED_HURT_WATER : SoundEvents.DROWNED_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(isInWater() ? SoundEventKeys.ENTITY_DROWNED_HURT_WATER : SoundEventKeys.ENTITY_DROWNED_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return isInWater() ? SoundEvents.DROWNED_DEATH_WATER : SoundEvents.DROWNED_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(isInWater() ? SoundEventKeys.ENTITY_DROWNED_DEATH_WATER : SoundEventKeys.ENTITY_DROWNED_DEATH);
     }
 
     @Override
-    protected Sound.Type stepSound() {
-        return SoundEvents.DROWNED_STEP;
+    protected Reference<SoundEventDefinition> stepSound() {
+        return SoundEventKeys.ENTITY_DROWNED_STEP;
     }
 }

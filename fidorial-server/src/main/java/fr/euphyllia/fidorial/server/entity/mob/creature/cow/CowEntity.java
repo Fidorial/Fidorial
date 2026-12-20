@@ -9,11 +9,11 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.creature.Cow;
+import fr.fidorial.entity.variant.CowSoundVariantDefinition;
+import fr.fidorial.entity.variant.CowVariantDefinition;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.CowSoundVariant;
-import fr.fidorial.registry.data.CowVariant;
 import fr.fidorial.registry.keys.CowSoundVariantKeys;
 import fr.fidorial.registry.keys.CowVariantKeys;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
@@ -36,8 +36,8 @@ public final class CowEntity extends AbstractCow implements Category.Neutral, Co
     private static final int MD_TYPE_COW_VARIANT = 23;
     private static final int MD_TYPE_COW_SOUND_VARIANT = 24;
 
-    private TypedKey<CowVariant> variant = CowVariantKeys.TEMPERATE;
-    private TypedKey<CowSoundVariant> soundVariant = CowSoundVariantKeys.CLASSIC;
+    private TypedKey<CowVariantDefinition> variant = CowVariantKeys.TEMPERATE;
+    private TypedKey<CowSoundVariantDefinition> soundVariant = CowSoundVariantKeys.CLASSIC;
 
     /**
      * Spawns a cow as vanilla does out of nowhere, with a spawn egg or {@code /summon}: an adult, of
@@ -66,25 +66,27 @@ public final class CowEntity extends AbstractCow implements Category.Neutral, Co
     }
 
     @Override
-    public TypedKey<CowVariant> variant() {
+    public TypedKey<CowVariantDefinition> variant() {
         return variant;
     }
 
     @Override
-    public void setVariant(final TypedKey<CowVariant> variant) {
+    public void setVariant(final TypedKey<CowVariantDefinition> variant) {
         ThreadContexts.checkEntityChange(this, "changing the variant of a cow");
+        FarmAnimalVariants.checkRegistered(RegistryKey.COW_VARIANT, variant);
         this.variant = variant;
         sendToTrackers(variantMetadata());
     }
 
     @Override
-    public TypedKey<CowSoundVariant> soundVariant() {
+    public TypedKey<CowSoundVariantDefinition> soundVariant() {
         return soundVariant;
     }
 
     @Override
-    public void setSoundVariant(final TypedKey<CowSoundVariant> soundVariant) {
+    public void setSoundVariant(final TypedKey<CowSoundVariantDefinition> soundVariant) {
         ThreadContexts.checkEntityChange(this, "changing the sounds of a cow");
+        FarmAnimalVariants.checkRegistered(RegistryKey.COW_SOUND_VARIANT, soundVariant);
         this.soundVariant = soundVariant;
         sendToTrackers(variantMetadata());
     }
@@ -112,8 +114,8 @@ public final class CowEntity extends AbstractCow implements Category.Neutral, Co
     }
 
     @Override
-    protected boolean isMoody() {
-        return soundVariant.equals(CowSoundVariantKeys.MOODY);
+    protected CowSoundVariantDefinition sounds() {
+        return FarmAnimalVariants.value(RegistryKey.COW_SOUND_VARIANT, soundVariant, CowSoundVariantKeys.CLASSIC);
     }
 
     @Override

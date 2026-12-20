@@ -37,13 +37,14 @@ import fr.fidorial.event.mob.MobTargetEvent;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.EntityTypeTagKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.ChunkPos;
-import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -720,17 +721,14 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
             return;
         }
         ambientSoundTime = -ambientSoundInterval();
-        final Sound.Type sound = ambientSound();
-        if (sound != null) {
-            playSound(sound, soundVolume(), voicePitch());
-        }
+        playSound(ambientSound(), soundVolume(), voicePitch());
     }
 
     /**
-     * {@return the sound this mob makes now and then, {@code null} for none}
+     * {@return the sound this mob makes now and then, empty for none}
      */
-    protected Sound.@Nullable Type ambientSound() {
-        return null;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.empty();
     }
 
     /**

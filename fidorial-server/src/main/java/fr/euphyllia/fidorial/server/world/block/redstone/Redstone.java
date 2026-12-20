@@ -5,14 +5,15 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundBlockEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.redstone.MovingPistons;
 import fr.euphyllia.fidorial.server.world.redstone.ServerRedstoneWorld;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.GameEvent;
-import fr.fidorial.registry.data.SoundEvent;
 import fr.fidorial.registry.keys.BlockTypeKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
@@ -171,7 +172,7 @@ final class Redstone {
      * @param except the player left out, whose client already played the sound of the block it
      *               used, does for buttons and comparators; {@code null} for none
      */
-    static void playSound(final World world, final BlockPosition position, final TypedKey<SoundEvent> sound, final Sound.Source source,
+    static void playSound(final World world, final BlockPosition position, final TypedKey<SoundEventDefinition> sound, final Sound.Source source,
                           final float volume, final float pitch, final @Nullable Player except) {
         if (!FidorialServer.isInitialized()) {
             return;
@@ -180,6 +181,6 @@ final class Redstone {
         final double y = position.blockY() + 0.5;
         final double z = position.blockZ() + 0.5;
         FidorialServer.getInstance().players().broadcastNear(world, x, y, z,
-                new ClientboundSoundPacket(Sound.sound(sound.key(), source, volume, pitch), x, y, z), except);
+                new ClientboundSoundPacket(sound, source, new PositionData.Vec3D(x, y, z), volume, pitch), except);
     }
 }

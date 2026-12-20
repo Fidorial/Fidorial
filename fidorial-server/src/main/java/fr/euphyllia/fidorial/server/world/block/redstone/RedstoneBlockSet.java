@@ -1,8 +1,8 @@
 package fr.euphyllia.fidorial.server.world.block.redstone;
 
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.SoundEvent;
 import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 
 public enum RedstoneBlockSet {
     WOOD(SoundEventKeys.BLOCK_WOODEN_DOOR_OPEN, SoundEventKeys.BLOCK_WOODEN_DOOR_CLOSE,
@@ -27,16 +27,16 @@ public enum RedstoneBlockSet {
             SoundEventKeys.BLOCK_IRON_TRAPDOOR_OPEN, SoundEventKeys.BLOCK_IRON_TRAPDOOR_CLOSE,
             SoundEventKeys.BLOCK_STONE_BUTTON_CLICK_ON, SoundEventKeys.BLOCK_STONE_BUTTON_CLICK_OFF);
 
-    private final TypedKey<SoundEvent> doorOpen;
-    private final TypedKey<SoundEvent> doorClose;
-    private final TypedKey<SoundEvent> trapdoorOpen;
-    private final TypedKey<SoundEvent> trapdoorClose;
-    private final TypedKey<SoundEvent> buttonOn;
-    private final TypedKey<SoundEvent> buttonOff;
+    private final TypedKey<SoundEventDefinition> doorOpen;
+    private final TypedKey<SoundEventDefinition> doorClose;
+    private final TypedKey<SoundEventDefinition> trapdoorOpen;
+    private final TypedKey<SoundEventDefinition> trapdoorClose;
+    private final TypedKey<SoundEventDefinition> buttonOn;
+    private final TypedKey<SoundEventDefinition> buttonOff;
 
-    RedstoneBlockSet(final TypedKey<SoundEvent> doorOpen, final TypedKey<SoundEvent> doorClose,
-                     final TypedKey<SoundEvent> trapdoorOpen, final TypedKey<SoundEvent> trapdoorClose,
-                     final TypedKey<SoundEvent> buttonOn, final TypedKey<SoundEvent> buttonOff) {
+    RedstoneBlockSet(final TypedKey<SoundEventDefinition> doorOpen, final TypedKey<SoundEventDefinition> doorClose,
+                     final TypedKey<SoundEventDefinition> trapdoorOpen, final TypedKey<SoundEventDefinition> trapdoorClose,
+                     final TypedKey<SoundEventDefinition> buttonOn, final TypedKey<SoundEventDefinition> buttonOff) {
         this.doorOpen = doorOpen;
         this.doorClose = doorClose;
         this.trapdoorOpen = trapdoorOpen;
@@ -45,15 +45,15 @@ public enum RedstoneBlockSet {
         this.buttonOff = buttonOff;
     }
 
-    TypedKey<SoundEvent> door(final boolean open) {
+    TypedKey<SoundEventDefinition> door(final boolean open) {
         return open ? doorOpen : doorClose;
     }
 
-    TypedKey<SoundEvent> trapdoor(final boolean open) {
+    TypedKey<SoundEventDefinition> trapdoor(final boolean open) {
         return open ? trapdoorOpen : trapdoorClose;
     }
 
-    TypedKey<SoundEvent> button(final boolean pressed) {
+    TypedKey<SoundEventDefinition> button(final boolean pressed) {
         return pressed ? buttonOn : buttonOff;
     }
 }

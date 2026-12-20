@@ -100,7 +100,7 @@ public final class ItemWear {
         if (owner instanceof final ServerPlayer player) {
             player.connection().send(event);
         }
-        FidorialServer.getInstance().entities().combat().playAt(owner, SoundEventKeys.ENTITY_ITEM_BREAK.key(), 0.8f,
+        FidorialServer.getInstance().entities().combat().playAt(owner, SoundEventKeys.ENTITY_ITEM_BREAK, 0.8f,
                 0.8f + ThreadLocalRandom.current().nextFloat() * 0.4f);
     }
 

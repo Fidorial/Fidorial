@@ -1,9 +1,9 @@
 package fr.fidorial.registry.keys;
 
 import fr.fidorial.annotation.MinecraftData;
+import fr.fidorial.entity.variant.FrogVariantDefinition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.FrogVariant;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
@@ -16,19 +16,19 @@ public final class FrogVariantKeys {
     /**
      * Key for {@code minecraft:cold}.
      */
-    public static final TypedKey<FrogVariant> COLD = create("cold");
+    public static final TypedKey<FrogVariantDefinition> COLD = create("cold");
 
     /**
      * Key for {@code minecraft:temperate}.
      */
-    public static final TypedKey<FrogVariant> TEMPERATE = create("temperate");
+    public static final TypedKey<FrogVariantDefinition> TEMPERATE = create("temperate");
 
     /**
      * Key for {@code minecraft:warm}.
      */
-    public static final TypedKey<FrogVariant> WARM = create("warm");
+    public static final TypedKey<FrogVariantDefinition> WARM = create("warm");
 
-    private static final List<TypedKey<FrogVariant>> VALUES = List.of(
+    private static final List<TypedKey<FrogVariantDefinition>> VALUES = List.of(
         COLD,
         TEMPERATE,
         WARM
@@ -38,7 +38,7 @@ public final class FrogVariantKeys {
         throw new UnsupportedOperationException("FrogVariantKeys cannot be instantiated.");
     }
 
-    private static TypedKey<FrogVariant> create(@KeyPattern final String value) {
+    private static TypedKey<FrogVariantDefinition> create(@KeyPattern final String value) {
         return TypedKey.withRegistry(RegistryKey.FROG_VARIANT, value);
     }
 
@@ -47,7 +47,7 @@ public final class FrogVariantKeys {
      *
      * @return a stream of registry keys
      */
-    public static Stream<TypedKey<FrogVariant>> values() {
+    public static Stream<TypedKey<FrogVariantDefinition>> values() {
         return VALUES.stream();
     }
 }

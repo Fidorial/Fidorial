@@ -18,22 +18,23 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.entity.mob.creature.Pig;
+import fr.fidorial.entity.variant.PigSoundVariantDefinition;
+import fr.fidorial.entity.variant.PigVariantDefinition;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.PigSoundVariant;
-import fr.fidorial.registry.data.PigVariant;
 import fr.fidorial.registry.keys.DamageTypeTagKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.ItemTagKeys;
 import fr.fidorial.registry.keys.PigSoundVariantKeys;
 import fr.fidorial.registry.keys.PigVariantKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -82,8 +83,8 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
 
     private final PanicGoal panicGoal;
 
-    private TypedKey<PigVariant> variant = PigVariantKeys.TEMPERATE;
-    private TypedKey<PigSoundVariant> soundVariant = PigSoundVariantKeys.CLASSIC;
+    private TypedKey<PigVariantDefinition> variant = PigVariantKeys.TEMPERATE;
+    private TypedKey<PigSoundVariantDefinition> soundVariant = PigSoundVariantKeys.CLASSIC;
 
     /**
      * Spawns a pig as vanilla does out of nowhere, with a spawn egg or {@code /summon}: an adult, of
@@ -155,25 +156,27 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
     }
 
     @Override
-    public TypedKey<PigVariant> variant() {
+    public TypedKey<PigVariantDefinition> variant() {
         return variant;
     }
 
     @Override
-    public void setVariant(final TypedKey<PigVariant> variant) {
+    public void setVariant(final TypedKey<PigVariantDefinition> variant) {
         ThreadContexts.checkEntityChange(this, "changing the variant of a pig");
+        FarmAnimalVariants.checkRegistered(RegistryKey.PIG_VARIANT, variant);
         this.variant = variant;
         sendToTrackers(variantMetadata());
     }
 
     @Override
-    public TypedKey<PigSoundVariant> soundVariant() {
+    public TypedKey<PigSoundVariantDefinition> soundVariant() {
         return soundVariant;
     }
 
     @Override
-    public void setSoundVariant(final TypedKey<PigSoundVariant> soundVariant) {
+    public void setSoundVariant(final TypedKey<PigSoundVariantDefinition> soundVariant) {
         ThreadContexts.checkEntityChange(this, "changing the sounds of a pig");
+        FarmAnimalVariants.checkRegistered(RegistryKey.PIG_SOUND_VARIANT, soundVariant);
         this.soundVariant = soundVariant;
         sendToTrackers(variantMetadata());
     }
@@ -221,40 +224,36 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
 
     @Override
     protected void playEatingSound() {
-        playSound(voice().eat, soundVolume(), voicePitch());
+        playSound(sounds().eatSound(), soundVolume(), voicePitch());
     }
 
     @Override
     protected void onStep() {
-        playSound(voice().step, STEP_VOLUME, 1.0f);
+        playSound(sounds().stepSound(), STEP_VOLUME, 1.0f);
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return voice().ambient;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return sounds().ambientSound();
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return voice().hurt;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return sounds().hurtSound();
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return voice().death;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return sounds().deathSound();
     }
 
     /**
-     * {@return the sounds this pig makes}: those of its sound variant, or those every piglet shares
+     * {@return the sounds this pig makes}: those its sound variant gives a pig of its age
      */
-    private Voice voice() {
-        if (isBaby()) {
-            return Voice.BABY;
-        }
-        if (soundVariant.equals(PigSoundVariantKeys.MINI)) {
-            return Voice.MINI;
-        }
-        return soundVariant.equals(PigSoundVariantKeys.BIG) ? Voice.BIG : Voice.CLASSIC;
+    private PigSoundVariantDefinition.Sounds sounds() {
+        final PigSoundVariantDefinition definition = FarmAnimalVariants.value(
+                RegistryKey.PIG_SOUND_VARIANT, soundVariant, PigSoundVariantKeys.CLASSIC);
+        return isBaby() ? definition.babySounds() : definition.adultSounds();
     }
 
     @Override
@@ -269,33 +268,5 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
         super.loadAdditional(tag);
         this.variant = FarmAnimalVariants.saved(RegistryKey.PIG_VARIANT, tag.getString("variant"), variant);
         this.soundVariant = FarmAnimalVariants.saved(RegistryKey.PIG_SOUND_VARIANT, tag.getString("sound_variant"), soundVariant);
-    }
-
-    /**
-     * The sounds of a pig, as vanilla's pig sound variants list them.
-     */
-    private enum Voice {
-        CLASSIC(SoundEvents.PIG_AMBIENT, SoundEvents.PIG_HURT, SoundEvents.PIG_DEATH, SoundEvents.PIG_EAT, SoundEvents.PIG_STEP),
-        MINI(SoundEvents.PIG_MINI_AMBIENT, SoundEvents.PIG_MINI_HURT, SoundEvents.PIG_MINI_DEATH, SoundEvents.PIG_MINI_EAT,
-                SoundEvents.PIG_STEP),
-        BIG(SoundEvents.PIG_BIG_AMBIENT, SoundEvents.PIG_BIG_HURT, SoundEvents.PIG_BIG_DEATH, SoundEvents.PIG_BIG_EAT,
-                SoundEvents.PIG_STEP),
-        BABY(SoundEvents.BABY_PIG_AMBIENT, SoundEvents.BABY_PIG_HURT, SoundEvents.BABY_PIG_DEATH, SoundEvents.BABY_PIG_EAT,
-                SoundEvents.BABY_PIG_STEP);
-
-        private final Sound.Type ambient;
-        private final Sound.Type hurt;
-        private final Sound.Type death;
-        private final Sound.Type eat;
-        private final Sound.Type step;
-
-        Voice(final Sound.Type ambient, final Sound.Type hurt, final Sound.Type death, final Sound.Type eat,
-              final Sound.Type step) {
-            this.ambient = ambient;
-            this.hurt = hurt;
-            this.death = death;
-            this.eat = eat;
-            this.step = step;
-        }
     }
 }

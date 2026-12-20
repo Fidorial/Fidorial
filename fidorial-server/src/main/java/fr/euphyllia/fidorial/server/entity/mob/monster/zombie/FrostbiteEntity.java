@@ -24,17 +24,19 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.mob.monster.Frostbite;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
+import fr.fidorial.registry.Reference;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BiomeTagKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.registry.keys.MobEffectKeys;
-import fr.fidorial.sound.SoundEvents;
+import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.biome.BiomeDefinition;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import net.kyori.adventure.sound.Sound;
 
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntSupplier;
 
@@ -220,7 +222,7 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
         final IceBallEntity ball = new IceBallEntity(server().entities().ids().allocate(),
                 Location.of(world(), self.x(), fromY, self.z(), yaw(), pitch()), this, velocityX, velocityY, velocityZ);
         server().entities().spawn(ball);
-        playSound(SoundEvents.FROSTBITE_THROW, 1.0f, 0.4f / (random.nextFloat() * 0.4f + 0.8f));
+        playSound(SoundEventKeys.ENTITY_FROSTBITE_THROW, 1.0f, 0.4f / (random.nextFloat() * 0.4f + 0.8f));
         swingMainHand();
     }
 
@@ -256,23 +258,23 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
     }
 
     @Override
-    protected Sound.Type ambientSound() {
-        return SoundEvents.FROSTBITE_AMBIENT;
+    protected Optional<Reference<SoundEventDefinition>> ambientSound() {
+        return Optional.of(SoundEventKeys.ENTITY_FROSTBITE_AMBIENT);
     }
 
     @Override
-    protected Sound.Type hurtSound() {
-        return SoundEvents.FROSTBITE_HURT;
+    protected Optional<Reference<SoundEventDefinition>> hurtSound() {
+        return Optional.of(SoundEventKeys.ENTITY_FROSTBITE_HURT);
     }
 
     @Override
-    protected Sound.Type deathSound() {
-        return SoundEvents.FROSTBITE_DEATH;
+    protected Optional<Reference<SoundEventDefinition>> deathSound() {
+        return Optional.of(SoundEventKeys.ENTITY_FROSTBITE_DEATH);
     }
 
     @Override
-    protected Sound.Type stepSound() {
-        return SoundEvents.FROSTBITE_STEP;
+    protected Reference<SoundEventDefinition> stepSound() {
+        return SoundEventKeys.ENTITY_FROSTBITE_STEP;
     }
 
     @Override
@@ -281,8 +283,8 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
     }
 
     @Override
-    protected Sound.Type drownedSound() {
-        return SoundEvents.FROSTBITE_CONVERTED_TO_ZOMBIE;
+    protected Reference<SoundEventDefinition> drownedSound() {
+        return SoundEventKeys.ENTITY_FROSTBITE_CONVERTED_TO_ZOMBIE;
     }
 
     @Override

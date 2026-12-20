@@ -3,7 +3,7 @@ package fr.euphyllia.fidorial.server.world.portal;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Item;
-import fr.fidorial.registry.data.SoundEvent;
+import fr.fidorial.sound.SoundEventDefinition;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
@@ -40,7 +40,7 @@ record Ignition(Set<Key> dimensions, @Nullable Predicate<BlockState> blocks, Lis
      * @param maxPitch  the highest pitch of the sound
      * @param predicted whether the client of the player plays the sound itself
      */
-    record Igniter(Predicate<TypedKey<Item>> items, @Nullable TypedKey<SoundEvent> sound, float minPitch,
+    record Igniter(Predicate<TypedKey<Item>> items, @Nullable TypedKey<SoundEventDefinition> sound, float minPitch,
                    float maxPitch,
                    boolean predicted) {
     }
