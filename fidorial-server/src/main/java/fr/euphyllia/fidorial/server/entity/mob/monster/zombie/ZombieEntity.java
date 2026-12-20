@@ -31,6 +31,7 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.combat.DamageSource;
 import fr.fidorial.entity.EntityType;
 import fr.fidorial.entity.mob.monster.Zombie;
+import fr.fidorial.event.mob.MobSpawnEvent;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.Reference;
@@ -612,17 +613,21 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
                 return false;
             }
             reinforcement.setTarget(enemy);
+            // charged while no thread ticks it yet
+            reinforcement.reinforcementsAttribute.put(REINFORCEMENT_CALLEE_CHARGE, REINFORCEMENT_CHARGE,
+                    MobAttribute.Operation.ADD_VALUE);
             // the spot may belong to another region than the one this zombie ticks in
             final ChunkPos chunk = reinforcement.location().chunk();
             if (world.scheduler().isOwnedByCurrentThread(world.key(), chunk)) {
-                server().entities().spawn(reinforcement);
-            } else if (!world.scheduler().execute(world.key(), chunk, () -> server().entities().spawn(reinforcement))) {
+                if (!server().entities().spawn(reinforcement, MobSpawnEvent.Reason.REINFORCEMENT)) {
+                    return false;
+                }
+            } else if (!world.scheduler().execute(world.key(), chunk,
+                    () -> server().entities().spawn(reinforcement, MobSpawnEvent.Reason.REINFORCEMENT))) {
                 return false;
             }
             reinforcementsAttribute.put(REINFORCEMENT_CALLER_CHARGE,
                     reinforcementsAttribute.amount(REINFORCEMENT_CALLER_CHARGE) + REINFORCEMENT_CHARGE,
-                    MobAttribute.Operation.ADD_VALUE);
-            reinforcement.reinforcementsAttribute.put(REINFORCEMENT_CALLEE_CHARGE, REINFORCEMENT_CHARGE,
                     MobAttribute.Operation.ADD_VALUE);
             return true;
         }

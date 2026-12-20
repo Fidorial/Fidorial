@@ -11,6 +11,7 @@ import fr.fidorial.combat.DamageSource;
 import fr.fidorial.entity.EntityType;
 import fr.fidorial.entity.mob.Animal;
 import fr.fidorial.entity.player.Player;
+import fr.fidorial.event.mob.MobSpawnEvent;
 import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
@@ -199,7 +200,8 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
 
     /**
      * Gives birth to the child of this animal and a partner, where this animal stands. As in Vanilla,
-     * both parents then wait {@value #PARENT_AGE_AFTER_BREEDING} ticks before they breed again.
+     * both parents then wait {@value #PARENT_AGE_AFTER_BREEDING} ticks before they breed again, even
+     * when a plugin keeps the child out, though nobody earns experience then.
      */
     public final void spawnChildFromBreeding(final AbstractAnimal partner) {
         final AbstractAnimal offspring = createOffspring(partner);
@@ -211,6 +213,9 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
         partner.setAge(PARENT_AGE_AFTER_BREEDING);
         resetLove();
         partner.resetLove();
+        if (!server().entities().spawn(offspring, MobSpawnEvent.Reason.BREEDING)) {
+            return;
+        }
         sendToTrackers(new ClientboundEntityEventPacket(entityId(), ENTITY_EVENT_LOVE_HEARTS));
         final ServerWorld world = serverWorld();
         if (world.gameRuleValues().getBoolean(GameRuleKeys.MOB_DROPS)) {
@@ -218,7 +223,6 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
             server().entities().spawnExperienceOrb(world, at.x(), at.y(), at.z(),
                     1 + ThreadLocalRandom.current().nextInt(MAX_BREEDING_EXPERIENCE));
         }
-        server().entities().spawn(offspring);
     }
 
     /**

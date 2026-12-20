@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.entity.mob.monster.silverfish.SilverfishEnti
 import fr.euphyllia.fidorial.server.util.annotations.NeedsToBeRevisited;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.fidorial.event.mob.MobSpawnEvent;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.item.component.ItemEnchantments;
 import fr.fidorial.item.data.DataComponentTypes;
@@ -97,8 +98,9 @@ public final class InfestedBlocks {
         final FidorialServer server = FidorialServer.getInstance();
         final SilverfishEntity silverfish = SilverfishEntity.leavingBlock(server.entities().ids().allocate(),
                 Location.of(world, position.blockX() + 0.5, position.blockY(), position.blockZ() + 0.5, 0f, 0f));
-        server.entities().spawn(silverfish);
-        silverfish.spawnAnimation();
+        if (server.entities().spawn(silverfish, MobSpawnEvent.Reason.INFESTED_BLOCK)) {
+            silverfish.spawnAnimation();
+        }
     }
 
     private static boolean keepsSilverfishIn(final ItemStack tool) {
