@@ -187,7 +187,7 @@ public final class TemplateBuilder {
         }
         final @Nullable BlockState[][] palettes = {palette.toArray(BlockState[]::new)};
         return new StructureTemplateImpl(key, sizeX, sizeY, sizeZ, palettes, xs, ys, zs, states, nbt, List.of(),
-                List.of());
+                List.of(), List.of());
     }
 
     private int index(final int x, final int y, final int z) {

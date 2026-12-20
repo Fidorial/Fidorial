@@ -83,6 +83,12 @@ public final class BlockStateCodecs {
         return codec.parse(BinaryTagOps.binaryTagOps(), tag).result().orElse(null);
     }
 
+    /// {@return a state as structure templates write it since 26.4: `{id, properties}`}
+    public static CompoundBinaryTag toTemplateNbt(final BlockData state) {
+        return (CompoundBinaryTag) DEFINITION.encodeStart(BinaryTagOps.binaryTagOps(), Definition.of(state))
+                .getOrThrow(IllegalStateException::new);
+    }
+
     /**
      * {@return the block id of a structure template palette entry, whichever format wrote it}
      */

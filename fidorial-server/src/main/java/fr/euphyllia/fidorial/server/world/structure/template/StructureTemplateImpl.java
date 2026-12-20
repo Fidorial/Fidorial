@@ -22,6 +22,7 @@ public final class StructureTemplateImpl implements StructureTemplate {
     private final @Nullable CompoundBinaryTag[] nbt;
     private final List<JigsawInfo> jigsaws;
     private final List<DataMarker> markers;
+    private final List<TemplateEntity> entities;
 
     StructureTemplateImpl(
             final Key key,
@@ -35,7 +36,8 @@ public final class StructureTemplateImpl implements StructureTemplate {
             final int[] states,
             final @Nullable CompoundBinaryTag[] nbt,
             final List<JigsawInfo> jigsaws,
-            final List<DataMarker> markers
+            final List<DataMarker> markers,
+            final List<TemplateEntity> entities
     ) {
         this.key = key;
         this.sizeX = sizeX;
@@ -49,6 +51,7 @@ public final class StructureTemplateImpl implements StructureTemplate {
         this.nbt = nbt;
         this.jigsaws = List.copyOf(jigsaws);
         this.markers = List.copyOf(markers);
+        this.entities = List.copyOf(entities);
     }
 
     @Override
@@ -79,6 +82,11 @@ public final class StructureTemplateImpl implements StructureTemplate {
     @Override
     public int jigsawCount() {
         return jigsaws.size();
+    }
+
+    @Override
+    public int entityCount() {
+        return entities.size();
     }
 
     public int paletteCount() {
@@ -118,6 +126,11 @@ public final class StructureTemplateImpl implements StructureTemplate {
      */
     public List<DataMarker> markers() {
         return markers;
+    }
+
+    /// {@return the entities saved with this template}
+    public List<TemplateEntity> entities() {
+        return entities;
     }
 
     @Override
