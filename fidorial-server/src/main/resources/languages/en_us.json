@@ -86,6 +86,7 @@
 
   "command.summon.done" : "Summoned a <arg:0> (entity #'<arg:1>').",
   "command.summon.notmob" : "<arg:0> is not a summonable mob (yet).",
+  "command.summon.peaceful" : "Monsters cannot be summoned in Peaceful difficulty.",
   "command.summon.refused" : "Summoning a <arg:0> was cancelled.",
   "command.summon.unknown" : "Unknown entity type: <arg:0>",
   "command.summon.usage" : "Usage: /<arg:0> <type> [x y z]",

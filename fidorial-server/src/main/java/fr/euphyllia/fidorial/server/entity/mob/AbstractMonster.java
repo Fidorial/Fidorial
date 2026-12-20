@@ -127,7 +127,7 @@ public abstract class AbstractMonster extends AbstractPathfinderMob implements C
     }
 
     @Override
-    protected final boolean despawnsInPeaceful() {
+    public final boolean despawnsInPeaceful() {
         return true;
     }
 

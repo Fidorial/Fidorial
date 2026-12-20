@@ -765,7 +765,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
     }
 
     @Override
-    protected boolean despawnsInPeaceful() {
+    public boolean despawnsInPeaceful() {
         return false;
     }
 

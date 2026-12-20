@@ -214,7 +214,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
     protected abstract double baseEyeHeight();
 
     @Override
-    protected boolean despawnsInPeaceful() {
+    public boolean despawnsInPeaceful() {
         return true;
     }
 

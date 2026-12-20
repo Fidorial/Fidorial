@@ -754,9 +754,10 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
     }
 
     /**
-     * {@return {@code true} if this mob goes away in a peaceful world}, as the monsters do
+     * {@return {@code true} if this mob goes away in a peaceful world}, as the monsters do; it cannot
+     * be summoned there either
      */
-    protected boolean despawnsInPeaceful() {
+    public boolean despawnsInPeaceful() {
         return false;
     }
 
