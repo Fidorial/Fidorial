@@ -22,6 +22,7 @@ import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.EntityTypeKeys;
+import fr.fidorial.registry.keys.MobEffectKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.World;
@@ -180,6 +181,28 @@ public final class MobSpawnTests {
         } finally {
             subscription.unsubscribe();
         }
+    }
+
+    @ScenarioTest(timeoutTicks = 60)
+    public static void splitCubesComeWithTheEffectsOfTheDeadOne(final ScenarioTestHelper helper) {
+        final World world = helper.world();
+        final AbstractCubeMob slime = (AbstractCubeMob) MobFactories.create(EntityTypes.SLIME,
+                server().entities().ids().allocate(), Location.of(world, 0.5, Y, 0.5, 0f, 0f));
+        slime.setSize(2, true);
+        load(world, Position.block(0, Y, 0));
+        server().entities().spawn(slime);
+        slime.addEffect(server().registries().effects().builder(MobEffectKeys.SPEED).duration(600).build());
+        final List<Boolean> withEffect = new CopyOnWriteArrayList<>();
+        final Subscription subscription = listen(world, event -> withEffect.add(event.mob().hasEffect(MobEffectKeys.SPEED)));
+        helper.sequence()
+                .execute(() -> slime.kill(null))
+                .waitUntil(() -> withEffect.size() >= 2, "The slime should split once dead")
+                .execute(() -> {
+                    subscription.unsubscribe();
+                    helper.assertTrue(!withEffect.contains(false),
+                            "Every cube should already have the effects of the dead one as it comes, not " + withEffect);
+                })
+                .build();
     }
 
     /**

@@ -358,7 +358,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
 
     /**
      * Once dead, a cube bigger than 1 splits into 2 to 4 cubes of half its size around where it
-     * lies, each at full health.
+     * lies, each at full health and with the effects it had, already given as they come.
      */
     @Override
     protected void onDeathAnimationFinished() {
@@ -396,12 +396,10 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
             if (isPersistenceRequired()) {
                 cube.setPersistenceRequired(true);
             }
-            if (!server().entities().spawn(cube, MobSpawnEvent.Reason.SPLIT)) {
-                continue;
-            }
             for (final MobEffectInstance effect : activeEffects()) {
                 cube.addEffect(effect);
             }
+            server().entities().spawn(cube, MobSpawnEvent.Reason.SPLIT);
         }
     }
 
