@@ -11,60 +11,58 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * @param fogColor                         distance fog color, packed RGB — {@code minecraft:visual/fog_color}
- * @param fogStartDistance                 distance in blocks at which fog begins — {@code minecraft:visual/fog_start_distance}
- * @param fogEndDistance                   distance in blocks at which fog reaches full density — {@code minecraft:visual/fog_end_distance}
- * @param skyFogEndDistance                distance in blocks at which sky-visible fog reaches full density — {@code minecraft:visual/sky_fog_end_distance}
- * @param cloudFogEndDistance              distance in blocks at which cloud-visible fog reaches full density — {@code minecraft:visual/cloud_fog_end_distance}
- * @param skyColor                         sky color, packed RGB — {@code minecraft:visual/sky_color}
- * @param sunriseSunsetColor               sunrise/sunset gradient color, packed ARGB — {@code minecraft:visual/sunrise_sunset_color}
- * @param cloudColor                       cloud color, packed ARGB — {@code minecraft:visual/cloud_color}
- * @param cloudHeight                      height, in blocks, at which clouds render — {@code minecraft:visual/cloud_height}
- * @param sunAngle                         sun angle offset, in degrees — {@code minecraft:visual/sun_angle}
- * @param moonAngle                        moon angle offset, in degrees — {@code minecraft:visual/moon_angle}
- * @param starAngle                        star angle offset, in degrees — {@code minecraft:visual/star_angle}
- * @param moonPhase                        moon phase index, within {@code [0, 7]} — {@code minecraft:visual/moon_phase}
- * @param starBrightness                   star brightness, within {@code [0, 1]} — {@code minecraft:visual/star_brightness}
- * @param blockLightTint                   tint applied to block light, packed RGB — {@code minecraft:visual/block_light_tint}
- * @param skyLightColor                    sky light color, packed RGB — {@code minecraft:visual/sky_light_color}
- * @param skyLightFactor                   multiplier applied to sky light, within {@code [0, 1]} — {@code minecraft:visual/sky_light_factor}
- * @param nightVisionColor                 tint applied by Night Vision, packed RGB — {@code minecraft:visual/night_vision_color}
- * @param ambientLightColor                ambient light color, packed RGB — {@code minecraft:visual/ambient_light_color}
- * @param defaultDripstoneParticle         particle used by dripping dripstone — {@code minecraft:visual/default_dripstone_particle}
- * @param waterFogColor                    underwater fog color, packed RGB — {@code minecraft:visual/water_fog_color}
- * @param waterFogStartDistance            distance in blocks at which underwater fog begins — {@code minecraft:visual/water_fog_start_distance}
- * @param waterFogEndDistance              distance in blocks at which underwater fog reaches full density — {@code minecraft:visual/water_fog_end_distance}
- * @param hasSkyOccluder                    whether the lower half of the skybox hides the sun, moon and stars — {@code minecraft:visual/has_sky_occluder}
- * @param musicVolume                      volume music fades to, within {@code [0, 1]} — {@code minecraft:audio/music_volume}
- * @param fireflyBushSounds                whether firefly bushes emit ambient sound — {@code minecraft:audio/firefly_bush_sounds}
- * @param canStartRaid                     whether a raid can begin here — {@code minecraft:gameplay/can_start_raid}
- * @param canPillagerPatrolSpawn           whether pillager patrols spawn here — {@code minecraft:gameplay/can_pillager_patrol_spawn}
- * @param waterEvaporates                  whether placed water evaporates — {@code minecraft:gameplay/water_evaporates}
- * @param bedRule                          when beds are usable to sleep/set spawn — {@code minecraft:gameplay/bed_rule}
- * @param strawBedRule                     when straw beds are usable to sleep/set spawn — {@code minecraft:gameplay/straw_bed_rule}
- * @param respawnAnchorWorks               whether respawn anchors set spawn instead of exploding — {@code minecraft:gameplay/respawn_anchor_works}
- * @param netherPortalSpawnsPiglin         whether entering a nether portal can spawn a piglin — {@code minecraft:gameplay/nether_portal_spawns_piglin}
- * @param fastLava                         whether lava flows and spreads at Nether speed — {@code minecraft:gameplay/fast_lava}
- * @param increasedFireBurnout             whether fire burns out faster — {@code minecraft:gameplay/increased_fire_burnout}
- * @param eyeblossomOpen                   whether eyeblossoms are forced open/closed, or left to their default day cycle — {@code minecraft:gameplay/eyeblossom_open}
- * @param turtleEggHatchChance             chance a turtle egg hatches per random tick, within {@code [0, 1]} — {@code minecraft:gameplay/turtle_egg_hatch_chance}
- * @param piglinsZombify                   whether piglins and hoglins zombify — {@code minecraft:gameplay/piglins_zombify}
- * @param snowGolemMelts                   whether snow golems take damage — {@code minecraft:gameplay/snow_golem_melts}
- * @param creakingActive                   whether creakings are active — {@code minecraft:gameplay/creaking_active}
- * @param surfaceSlimeSpawnChance          chance a slime spawns on the surface, within {@code [0, 1]} — {@code minecraft:gameplay/surface_slime_spawn_chance}
- * @param catWakingUpGiftChance            chance a cat gives a gift on waking up, within {@code [0, 1]} — {@code minecraft:gameplay/cat_waking_up_gift_chance}
- * @param beesStayInHive                   whether bees refuse to leave their hive — {@code minecraft:gameplay/bees_stay_in_hive}
- * @param monstersBurn                     whether monsters burn in daylight — {@code minecraft:gameplay/monsters_burn}
- * @param creatureWorldGenSpawnProbability probability creatures spawn during world generation, within {@code [0, 1]} — {@code minecraft:gameplay/creature_world_gen_spawn_probability}
- * @param villagerActivity                 forced villager schedule activity — {@code minecraft:gameplay/villager_activity}
- * @param babyVillagerActivity             forced baby villager schedule activity — {@code minecraft:gameplay/baby_villager_activity}
- * @param skyLightLevel                    sky light level, within {@code [0, 15]} — {@code minecraft:gameplay/sky_light_level}
- * @param ambientParticles                 particles randomly spawned around the camera, possibly empty — {@code minecraft:visual/ambient_particles}
- * @param ambientSounds                    looping, mood and additions sounds — {@code minecraft:audio/ambient_sounds}
- * @param backgroundMusic                  music tracks — {@code minecraft:audio/background_music}
- * @since 0.1.0
- */
+/// @param fogColor                         distance fog color, packed RGB — `minecraft:visual/fog_color`
+/// @param fogStartDistance                 distance in blocks at which fog begins — `minecraft:visual/fog_start_distance`
+/// @param fogEndDistance                   distance in blocks at which fog reaches full density — `minecraft:visual/fog_end_distance`
+/// @param skyFogEndDistance                distance in blocks at which sky-visible fog reaches full density — `minecraft:visual/sky_fog_end_distance`
+/// @param cloudFogEndDistance              distance in blocks at which cloud-visible fog reaches full density — `minecraft:visual/cloud_fog_end_distance`
+/// @param skyColor                         sky color, packed RGB — `minecraft:visual/sky_color`
+/// @param sunriseSunsetColor               sunrise/sunset gradient color, packed ARGB — `minecraft:visual/sunrise_sunset_color`
+/// @param cloudColor                       cloud color, packed ARGB — `minecraft:visual/cloud_color`
+/// @param cloudHeight                      height, in blocks, at which clouds render — `minecraft:visual/cloud_height`
+/// @param sunAngle                         sun angle offset, in degrees — `minecraft:visual/sun_angle`
+/// @param moonAngle                        moon angle offset, in degrees — `minecraft:visual/moon_angle`
+/// @param starAngle                        star angle offset, in degrees — `minecraft:visual/star_angle`
+/// @param moonPhase                        moon phase index, within `[0, 7]` — `minecraft:visual/moon_phase`
+/// @param starBrightness                   star brightness, within `[0, 1]` — `minecraft:visual/star_brightness`
+/// @param blockLightTint                   tint applied to block light, packed RGB — `minecraft:visual/block_light_tint`
+/// @param skyLightColor                    sky light color, packed RGB — `minecraft:visual/sky_light_color`
+/// @param skyLightFactor                   multiplier applied to sky light, within `[0, 1]` — `minecraft:visual/sky_light_factor`
+/// @param nightVisionColor                 tint applied by Night Vision, packed RGB — `minecraft:visual/night_vision_color`
+/// @param ambientLightColor                ambient light color, packed RGB — `minecraft:visual/ambient_light_color`
+/// @param defaultDripstoneParticle         particle used by dripping dripstone — `minecraft:visual/default_dripstone_particle`
+/// @param waterFogColor                    underwater fog color, packed RGB — `minecraft:visual/water_fog_color`
+/// @param waterFogStartDistance            distance in blocks at which underwater fog begins — `minecraft:visual/water_fog_start_distance`
+/// @param waterFogEndDistance              distance in blocks at which underwater fog reaches full density — `minecraft:visual/water_fog_end_distance`
+/// @param hasSkyOccluder                    whether the lower half of the skybox hides the sun, moon and stars — `minecraft:visual/has_sky_occluder`
+/// @param musicVolume                      volume music fades to, within `[0, 1]` — `minecraft:audio/music_volume`
+/// @param fireflyBushSounds                whether firefly bushes emit ambient sound — `minecraft:audio/firefly_bush_sounds`
+/// @param canStartRaid                     whether a raid can begin here — `minecraft:gameplay/can_start_raid`
+/// @param canPillagerPatrolSpawn           whether pillager patrols spawn here — `minecraft:gameplay/can_pillager_patrol_spawn`
+/// @param waterEvaporates                  whether placed water evaporates — `minecraft:gameplay/water_evaporates`
+/// @param bedRule                          when beds are usable to sleep/set spawn — `minecraft:gameplay/bed_rule`
+/// @param strawBedRule                     when straw beds are usable to sleep/set spawn — `minecraft:gameplay/straw_bed_rule`
+/// @param respawnAnchorWorks               whether respawn anchors set spawn instead of exploding — `minecraft:gameplay/respawn_anchor_works`
+/// @param netherPortalSpawnsPiglin         whether entering a nether portal can spawn a piglin — `minecraft:gameplay/nether_portal_spawns_piglin`
+/// @param fastLava                         whether lava flows and spreads at Nether speed — `minecraft:gameplay/fast_lava`
+/// @param increasedFireBurnout             whether fire burns out faster — `minecraft:gameplay/increased_fire_burnout`
+/// @param eyeblossomOpen                   whether eyeblossoms are forced open/closed, or left to their default day cycle — `minecraft:gameplay/eyeblossom_open`
+/// @param turtleEggHatchChance             chance a turtle egg hatches per random tick, within `[0, 1]` — `minecraft:gameplay/turtle_egg_hatch_chance`
+/// @param piglinsZombify                   whether piglins and hoglins zombify — `minecraft:gameplay/piglins_zombify`
+/// @param snowGolemMelts                   whether snow golems take damage — `minecraft:gameplay/snow_golem_melts`
+/// @param creakingActive                   whether creakings are active — `minecraft:gameplay/creaking_active`
+/// @param surfaceSlimeSpawnChance          chance a slime spawns on the surface, within `[0, 1]` — `minecraft:gameplay/surface_slime_spawn_chance`
+/// @param catWakingUpGiftChance            chance a cat gives a gift on waking up, within `[0, 1]` — `minecraft:gameplay/cat_waking_up_gift_chance`
+/// @param beesStayInHive                   whether bees refuse to leave their hive — `minecraft:gameplay/bees_stay_in_hive`
+/// @param monstersBurn                     whether monsters burn in daylight — `minecraft:gameplay/monsters_burn`
+/// @param creatureWorldGenSpawnProbability probability creatures spawn during world generation, within `[0, 1]` — `minecraft:gameplay/creature_world_gen_spawn_probability`
+/// @param villagerActivity                 forced villager schedule activity — `minecraft:gameplay/villager_activity`
+/// @param babyVillagerActivity             forced baby villager schedule activity — `minecraft:gameplay/baby_villager_activity`
+/// @param skyLightLevel                    sky light level, within `[0, 15]` — `minecraft:gameplay/sky_light_level`
+/// @param ambientParticles                 particles randomly spawned around the camera, possibly empty — `minecraft:visual/ambient_particles`
+/// @param ambientSounds                    looping, mood and additions sounds — `minecraft:audio/ambient_sounds`
+/// @param backgroundMusic                  music tracks — `minecraft:audio/background_music`
+/// @since 0.1.0
 @MinecraftData
 public record EnvironmentAttributes(
         @Nullable Attribute<Integer> fogColor,
@@ -120,56 +118,44 @@ public record EnvironmentAttributes(
         @Nullable BackgroundMusic backgroundMusic
 ) {
 
-    /**
-     * Sets nothing, letting the dimension and the vanilla defaults decide everything.
-     */
+    /// Sets nothing, letting the dimension and the vanilla defaults decide everything.
     public static final EnvironmentAttributes EMPTY = builder().build();
 
     public EnvironmentAttributes {
         ambientParticles = List.copyOf(ambientParticles);
     }
 
-    /**
-     * {@return a new, empty builder}
-     */
+    /// {@return a new, empty builder}
     @Contract(value = "-> new", pure = true)
     public static Builder builder() {
         return new Builder();
     }
 
-    /**
-     * {@return a new builder pre-filled with the values of {@code attributes}}
-     *
-     * @param attributes the attributes to copy
-     */
+    /// {@return a new builder pre-filled with the values of `attributes`}
+    ///
+    /// @param attributes the attributes to copy
     @Contract(value = "_ -> new", pure = true)
     public static Builder builder(final EnvironmentAttributes attributes) {
         return new Builder(attributes);
     }
 
-    /**
-     * Computes the sky color the vanilla generator derives from a given temperature.
-     *
-     * @param temperature the biome temperature
-     * @return the packed RGB sky color
-     */
+    /// Computes the sky color the vanilla generator derives from a given temperature.
+    ///
+    /// @param temperature the biome temperature
+    /// @return the packed RGB sky color
     public static int skyColorFor(final float temperature) {
         final float scaled = Math.clamp(temperature / 3F, -1F, 1F);
         return Color.HSBtoRGB(0.62222224F - scaled * 0.05F, 0.5F + scaled * 0.1F, 1.0F) & 0xFFFFFF;
     }
 
-    /**
-     * {@return whether this sets no attribute at all}
-     */
+    /// {@return whether this sets no attribute at all}
     public boolean isEmpty() {
         return EMPTY.equals(this);
     }
 
-    /**
-     * Mutable builder for {@link EnvironmentAttributes}.
-     *
-     * @since 0.1.0
-     */
+    /// Mutable builder for [EnvironmentAttributes].
+    ///
+    /// @since 0.1.0
     public static final class Builder {
         private final List<AmbientParticle> ambientParticles = new ArrayList<>();
         private @Nullable Attribute<Integer> fogColor;
@@ -280,1212 +266,1018 @@ public record EnvironmentAttributes(
             this.backgroundMusic = attributes.backgroundMusic;
         }
 
-        /**
-         * Sets {@code minecraft:visual/fog_color} as a plain override.
-         *
-         * @param value distance fog color, packed RGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/fog_color` as a plain override.
+        ///
+        /// @param value distance fog color, packed RGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder fogColor(final @Nullable Integer value) {
             this.fogColor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/fog_color}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/fog_color`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder fogColor(final Integer value, final Modifier modifier) {
             this.fogColor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/fog_start_distance} as a plain override.
-         *
-         * @param value distance in blocks at which fog begins, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/fog_start_distance` as a plain override.
+        ///
+        /// @param value distance in blocks at which fog begins, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder fogStartDistance(final @Nullable Float value) {
             this.fogStartDistance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/fog_start_distance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/fog_start_distance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder fogStartDistance(final Float value, final Modifier modifier) {
             this.fogStartDistance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/fog_end_distance} as a plain override.
-         *
-         * @param value distance in blocks at which fog reaches full density, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/fog_end_distance` as a plain override.
+        ///
+        /// @param value distance in blocks at which fog reaches full density, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder fogEndDistance(final @Nullable Float value) {
             this.fogEndDistance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/fog_end_distance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/fog_end_distance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder fogEndDistance(final Float value, final Modifier modifier) {
             this.fogEndDistance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sky_fog_end_distance} as a plain override.
-         *
-         * @param value distance in blocks at which sky-visible fog reaches full density, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sky_fog_end_distance` as a plain override.
+        ///
+        /// @param value distance in blocks at which sky-visible fog reaches full density, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder skyFogEndDistance(final @Nullable Float value) {
             this.skyFogEndDistance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sky_fog_end_distance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sky_fog_end_distance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder skyFogEndDistance(final Float value, final Modifier modifier) {
             this.skyFogEndDistance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/cloud_fog_end_distance} as a plain override.
-         *
-         * @param value distance in blocks at which cloud-visible fog reaches full density, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/cloud_fog_end_distance` as a plain override.
+        ///
+        /// @param value distance in blocks at which cloud-visible fog reaches full density, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder cloudFogEndDistance(final @Nullable Float value) {
             this.cloudFogEndDistance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/cloud_fog_end_distance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/cloud_fog_end_distance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder cloudFogEndDistance(final Float value, final Modifier modifier) {
             this.cloudFogEndDistance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sky_color} as a plain override.
-         *
-         * @param value sky color, packed RGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sky_color` as a plain override.
+        ///
+        /// @param value sky color, packed RGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder skyColor(final @Nullable Integer value) {
             this.skyColor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sky_color}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sky_color`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder skyColor(final Integer value, final Modifier modifier) {
             this.skyColor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sunrise_sunset_color} as a plain override.
-         *
-         * @param value sunrise/sunset gradient color, packed ARGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sunrise_sunset_color` as a plain override.
+        ///
+        /// @param value sunrise/sunset gradient color, packed ARGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder sunriseSunsetColor(final @Nullable Integer value) {
             this.sunriseSunsetColor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sunrise_sunset_color}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sunrise_sunset_color`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder sunriseSunsetColor(final Integer value, final Modifier modifier) {
             this.sunriseSunsetColor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/cloud_color} as a plain override.
-         *
-         * @param value cloud color, packed ARGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/cloud_color` as a plain override.
+        ///
+        /// @param value cloud color, packed ARGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder cloudColor(final @Nullable Integer value) {
             this.cloudColor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/cloud_color}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/cloud_color`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder cloudColor(final Integer value, final Modifier modifier) {
             this.cloudColor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/cloud_height} as a plain override.
-         *
-         * @param value height, in blocks, at which clouds render, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/cloud_height` as a plain override.
+        ///
+        /// @param value height, in blocks, at which clouds render, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder cloudHeight(final @Nullable Float value) {
             this.cloudHeight = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/cloud_height}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/cloud_height`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder cloudHeight(final Float value, final Modifier modifier) {
             this.cloudHeight = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sun_angle} as a plain override.
-         *
-         * @param value sun angle offset, in degrees, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sun_angle` as a plain override.
+        ///
+        /// @param value sun angle offset, in degrees, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder sunAngle(final @Nullable Float value) {
             this.sunAngle = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sun_angle}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sun_angle`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder sunAngle(final Float value, final Modifier modifier) {
             this.sunAngle = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/moon_angle} as a plain override.
-         *
-         * @param value moon angle offset, in degrees, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/moon_angle` as a plain override.
+        ///
+        /// @param value moon angle offset, in degrees, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder moonAngle(final @Nullable Float value) {
             this.moonAngle = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/moon_angle}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/moon_angle`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder moonAngle(final Float value, final Modifier modifier) {
             this.moonAngle = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/star_angle} as a plain override.
-         *
-         * @param value star angle offset, in degrees, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/star_angle` as a plain override.
+        ///
+        /// @param value star angle offset, in degrees, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder starAngle(final @Nullable Float value) {
             this.starAngle = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/star_angle}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/star_angle`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder starAngle(final Float value, final Modifier modifier) {
             this.starAngle = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/moon_phase} as a plain override.
-         *
-         * @param value moon phase index, within {@code [0, 7]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/moon_phase` as a plain override.
+        ///
+        /// @param value moon phase index, within `[0, 7]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder moonPhase(final @Nullable Integer value) {
             this.moonPhase = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/moon_phase}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/moon_phase`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder moonPhase(final Integer value, final Modifier modifier) {
             this.moonPhase = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/star_brightness} as a plain override.
-         *
-         * @param value star brightness, within {@code [0, 1]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/star_brightness` as a plain override.
+        ///
+        /// @param value star brightness, within `[0, 1]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder starBrightness(final @Nullable Float value) {
             this.starBrightness = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/star_brightness}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/star_brightness`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder starBrightness(final Float value, final Modifier modifier) {
             this.starBrightness = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/block_light_tint} as a plain override.
-         *
-         * @param value tint applied to block light, packed RGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/block_light_tint` as a plain override.
+        ///
+        /// @param value tint applied to block light, packed RGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder blockLightTint(final @Nullable Integer value) {
             this.blockLightTint = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/block_light_tint}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/block_light_tint`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder blockLightTint(final Integer value, final Modifier modifier) {
             this.blockLightTint = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sky_light_color} as a plain override.
-         *
-         * @param value sky light color, packed RGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sky_light_color` as a plain override.
+        ///
+        /// @param value sky light color, packed RGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder skyLightColor(final @Nullable Integer value) {
             this.skyLightColor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sky_light_color}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sky_light_color`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder skyLightColor(final Integer value, final Modifier modifier) {
             this.skyLightColor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sky_light_factor} as a plain override.
-         *
-         * @param value multiplier applied to sky light, within {@code [0, 1]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sky_light_factor` as a plain override.
+        ///
+        /// @param value multiplier applied to sky light, within `[0, 1]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder skyLightFactor(final @Nullable Float value) {
             this.skyLightFactor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/sky_light_factor}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/sky_light_factor`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder skyLightFactor(final Float value, final Modifier modifier) {
             this.skyLightFactor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/night_vision_color} as a plain override.
-         *
-         * @param value tint applied by Night Vision, packed RGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/night_vision_color` as a plain override.
+        ///
+        /// @param value tint applied by Night Vision, packed RGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder nightVisionColor(final @Nullable Integer value) {
             this.nightVisionColor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/night_vision_color}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/night_vision_color`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder nightVisionColor(final Integer value, final Modifier modifier) {
             this.nightVisionColor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/ambient_light_color} as a plain override.
-         *
-         * @param value ambient light color, packed RGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/ambient_light_color` as a plain override.
+        ///
+        /// @param value ambient light color, packed RGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder ambientLightColor(final @Nullable Integer value) {
             this.ambientLightColor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/ambient_light_color}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/ambient_light_color`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder ambientLightColor(final Integer value, final Modifier modifier) {
             this.ambientLightColor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/default_dripstone_particle} as a plain override.
-         *
-         * @param value particle used by dripping dripstone, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/default_dripstone_particle` as a plain override.
+        ///
+        /// @param value particle used by dripping dripstone, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder defaultDripstoneParticle(final @Nullable Key value) {
             this.defaultDripstoneParticle = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/default_dripstone_particle}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/default_dripstone_particle`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder defaultDripstoneParticle(final Key value, final Modifier modifier) {
             this.defaultDripstoneParticle = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/water_fog_color} as a plain override.
-         *
-         * @param value underwater fog color, packed RGB, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/water_fog_color` as a plain override.
+        ///
+        /// @param value underwater fog color, packed RGB, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder waterFogColor(final @Nullable Integer value) {
             this.waterFogColor = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/water_fog_color}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/water_fog_color`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder waterFogColor(final Integer value, final Modifier modifier) {
             this.waterFogColor = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/water_fog_start_distance} as a plain override.
-         *
-         * @param value distance in blocks at which underwater fog begins, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/water_fog_start_distance` as a plain override.
+        ///
+        /// @param value distance in blocks at which underwater fog begins, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder waterFogStartDistance(final @Nullable Float value) {
             this.waterFogStartDistance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/water_fog_start_distance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/water_fog_start_distance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder waterFogStartDistance(final Float value, final Modifier modifier) {
             this.waterFogStartDistance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/water_fog_end_distance} as a plain override.
-         *
-         * @param value distance in blocks at which underwater fog reaches full density, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/water_fog_end_distance` as a plain override.
+        ///
+        /// @param value distance in blocks at which underwater fog reaches full density, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder waterFogEndDistance(final @Nullable Float value) {
             this.waterFogEndDistance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/water_fog_end_distance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/water_fog_end_distance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder waterFogEndDistance(final Float value, final Modifier modifier) {
             this.waterFogEndDistance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/has_sky_occluder} as a plain override.
-         *
-         * @param value whether the lower half of the skybox hides the sun, moon and stars, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/has_sky_occluder` as a plain override.
+        ///
+        /// @param value whether the lower half of the skybox hides the sun, moon and stars, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder hasSkyOccluder(final @Nullable Boolean value) {
             this.hasSkyOccluder = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:visual/has_sky_occluder}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:visual/has_sky_occluder`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder hasSkyOccluder(final Boolean value, final Modifier modifier) {
             this.hasSkyOccluder = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:audio/music_volume} as a plain override.
-         *
-         * @param value volume music fades to, within {@code [0, 1]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:audio/music_volume` as a plain override.
+        ///
+        /// @param value volume music fades to, within `[0, 1]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder musicVolume(final @Nullable Float value) {
             this.musicVolume = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:audio/music_volume}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:audio/music_volume`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder musicVolume(final Float value, final Modifier modifier) {
             this.musicVolume = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:audio/firefly_bush_sounds} as a plain override.
-         *
-         * @param value whether firefly bushes emit ambient sound, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:audio/firefly_bush_sounds` as a plain override.
+        ///
+        /// @param value whether firefly bushes emit ambient sound, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder fireflyBushSounds(final @Nullable Boolean value) {
             this.fireflyBushSounds = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:audio/firefly_bush_sounds}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:audio/firefly_bush_sounds`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder fireflyBushSounds(final Boolean value, final Modifier modifier) {
             this.fireflyBushSounds = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/can_start_raid} as a plain override.
-         *
-         * @param value whether a raid can begin here, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/can_start_raid` as a plain override.
+        ///
+        /// @param value whether a raid can begin here, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder canStartRaid(final @Nullable Boolean value) {
             this.canStartRaid = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/can_start_raid}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/can_start_raid`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder canStartRaid(final Boolean value, final Modifier modifier) {
             this.canStartRaid = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/can_pillager_patrol_spawn} as a plain override.
-         *
-         * @param value whether pillager patrols spawn here, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/can_pillager_patrol_spawn` as a plain override.
+        ///
+        /// @param value whether pillager patrols spawn here, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder canPillagerPatrolSpawn(final @Nullable Boolean value) {
             this.canPillagerPatrolSpawn = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/can_pillager_patrol_spawn}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/can_pillager_patrol_spawn`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder canPillagerPatrolSpawn(final Boolean value, final Modifier modifier) {
             this.canPillagerPatrolSpawn = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/water_evaporates} as a plain override.
-         *
-         * @param value whether placed water evaporates, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/water_evaporates` as a plain override.
+        ///
+        /// @param value whether placed water evaporates, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder waterEvaporates(final @Nullable Boolean value) {
             this.waterEvaporates = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/water_evaporates}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/water_evaporates`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder waterEvaporates(final Boolean value, final Modifier modifier) {
             this.waterEvaporates = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/bed_rule} as a plain override.
-         *
-         * @param value when beds are usable to sleep/set spawn, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/bed_rule` as a plain override.
+        ///
+        /// @param value when beds are usable to sleep/set spawn, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder bedRule(final @Nullable BedRule value) {
             this.bedRule = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/bed_rule}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/bed_rule`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder bedRule(final BedRule value, final Modifier modifier) {
             this.bedRule = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/straw_bed_rule} as a plain override.
-         *
-         * @param value when straw beds are usable to sleep/set spawn, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/straw_bed_rule` as a plain override.
+        ///
+        /// @param value when straw beds are usable to sleep/set spawn, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder strawBedRule(final @Nullable BedRule value) {
             this.strawBedRule = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/straw_bed_rule}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/straw_bed_rule`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder strawBedRule(final BedRule value, final Modifier modifier) {
             this.strawBedRule = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/respawn_anchor_works} as a plain override.
-         *
-         * @param value whether respawn anchors set spawn instead of exploding, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/respawn_anchor_works` as a plain override.
+        ///
+        /// @param value whether respawn anchors set spawn instead of exploding, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder respawnAnchorWorks(final @Nullable Boolean value) {
             this.respawnAnchorWorks = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/respawn_anchor_works}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/respawn_anchor_works`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder respawnAnchorWorks(final Boolean value, final Modifier modifier) {
             this.respawnAnchorWorks = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/nether_portal_spawns_piglin} as a plain override.
-         *
-         * @param value whether entering a nether portal can spawn a piglin, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/nether_portal_spawns_piglin` as a plain override.
+        ///
+        /// @param value whether entering a nether portal can spawn a piglin, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder netherPortalSpawnsPiglin(final @Nullable Boolean value) {
             this.netherPortalSpawnsPiglin = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/nether_portal_spawns_piglin}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/nether_portal_spawns_piglin`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder netherPortalSpawnsPiglin(final Boolean value, final Modifier modifier) {
             this.netherPortalSpawnsPiglin = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/fast_lava} as a plain override.
-         *
-         * @param value whether lava flows and spreads at Nether speed, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/fast_lava` as a plain override.
+        ///
+        /// @param value whether lava flows and spreads at Nether speed, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder fastLava(final @Nullable Boolean value) {
             this.fastLava = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/fast_lava}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/fast_lava`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder fastLava(final Boolean value, final Modifier modifier) {
             this.fastLava = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/increased_fire_burnout} as a plain override.
-         *
-         * @param value whether fire burns out faster, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/increased_fire_burnout` as a plain override.
+        ///
+        /// @param value whether fire burns out faster, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder increasedFireBurnout(final @Nullable Boolean value) {
             this.increasedFireBurnout = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/increased_fire_burnout}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/increased_fire_burnout`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder increasedFireBurnout(final Boolean value, final Modifier modifier) {
             this.increasedFireBurnout = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/eyeblossom_open} as a plain override.
-         *
-         * @param value whether eyeblossoms are forced open/closed, or {@link TriState#NOT_SET} to leave their default day cycle, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/eyeblossom_open` as a plain override.
+        ///
+        /// @param value whether eyeblossoms are forced open/closed, or [TriState#NOT_SET] to leave their default day cycle, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder eyeblossomOpen(final @Nullable TriState value) {
             this.eyeblossomOpen = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/eyeblossom_open}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/eyeblossom_open`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder eyeblossomOpen(final TriState value, final Modifier modifier) {
             this.eyeblossomOpen = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/turtle_egg_hatch_chance} as a plain override.
-         *
-         * @param value chance a turtle egg hatches per random tick, within {@code [0, 1]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/turtle_egg_hatch_chance` as a plain override.
+        ///
+        /// @param value chance a turtle egg hatches per random tick, within `[0, 1]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder turtleEggHatchChance(final @Nullable Float value) {
             this.turtleEggHatchChance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/turtle_egg_hatch_chance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/turtle_egg_hatch_chance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder turtleEggHatchChance(final Float value, final Modifier modifier) {
             this.turtleEggHatchChance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/piglins_zombify} as a plain override.
-         *
-         * @param value whether piglins and hoglins zombify, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/piglins_zombify` as a plain override.
+        ///
+        /// @param value whether piglins and hoglins zombify, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder piglinsZombify(final @Nullable Boolean value) {
             this.piglinsZombify = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/piglins_zombify}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/piglins_zombify`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder piglinsZombify(final Boolean value, final Modifier modifier) {
             this.piglinsZombify = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/snow_golem_melts} as a plain override.
-         *
-         * @param value whether snow golems take damage, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/snow_golem_melts` as a plain override.
+        ///
+        /// @param value whether snow golems take damage, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder snowGolemMelts(final @Nullable Boolean value) {
             this.snowGolemMelts = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/snow_golem_melts}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/snow_golem_melts`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder snowGolemMelts(final Boolean value, final Modifier modifier) {
             this.snowGolemMelts = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/creaking_active} as a plain override.
-         *
-         * @param value whether creakings are active, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/creaking_active` as a plain override.
+        ///
+        /// @param value whether creakings are active, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder creakingActive(final @Nullable Boolean value) {
             this.creakingActive = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/creaking_active}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/creaking_active`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder creakingActive(final Boolean value, final Modifier modifier) {
             this.creakingActive = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/surface_slime_spawn_chance} as a plain override.
-         *
-         * @param value chance a slime spawns on the surface, within {@code [0, 1]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/surface_slime_spawn_chance` as a plain override.
+        ///
+        /// @param value chance a slime spawns on the surface, within `[0, 1]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder surfaceSlimeSpawnChance(final @Nullable Float value) {
             this.surfaceSlimeSpawnChance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/surface_slime_spawn_chance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/surface_slime_spawn_chance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder surfaceSlimeSpawnChance(final Float value, final Modifier modifier) {
             this.surfaceSlimeSpawnChance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/cat_waking_up_gift_chance} as a plain override.
-         *
-         * @param value chance a cat gives a gift on waking up, within {@code [0, 1]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/cat_waking_up_gift_chance` as a plain override.
+        ///
+        /// @param value chance a cat gives a gift on waking up, within `[0, 1]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder catWakingUpGiftChance(final @Nullable Float value) {
             this.catWakingUpGiftChance = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/cat_waking_up_gift_chance}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/cat_waking_up_gift_chance`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder catWakingUpGiftChance(final Float value, final Modifier modifier) {
             this.catWakingUpGiftChance = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/bees_stay_in_hive} as a plain override.
-         *
-         * @param value whether bees refuse to leave their hive, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/bees_stay_in_hive` as a plain override.
+        ///
+        /// @param value whether bees refuse to leave their hive, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder beesStayInHive(final @Nullable Boolean value) {
             this.beesStayInHive = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/bees_stay_in_hive}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/bees_stay_in_hive`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder beesStayInHive(final Boolean value, final Modifier modifier) {
             this.beesStayInHive = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/monsters_burn} as a plain override.
-         *
-         * @param value whether monsters burn in daylight, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/monsters_burn` as a plain override.
+        ///
+        /// @param value whether monsters burn in daylight, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder monstersBurn(final @Nullable Boolean value) {
             this.monstersBurn = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/monsters_burn}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/monsters_burn`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder monstersBurn(final Boolean value, final Modifier modifier) {
             this.monstersBurn = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/creature_world_gen_spawn_probability} as a plain override.
-         *
-         * @param value probability creatures spawn during world generation, within {@code [0, 1]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/creature_world_gen_spawn_probability` as a plain override.
+        ///
+        /// @param value probability creatures spawn during world generation, within `[0, 1]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder creatureWorldGenSpawnProbability(final @Nullable Float value) {
             this.creatureWorldGenSpawnProbability = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/creature_world_gen_spawn_probability}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/creature_world_gen_spawn_probability`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder creatureWorldGenSpawnProbability(final Float value, final Modifier modifier) {
             this.creatureWorldGenSpawnProbability = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/villager_activity} as a plain override.
-         *
-         * @param value forced villager schedule activity, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/villager_activity` as a plain override.
+        ///
+        /// @param value forced villager schedule activity, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder villagerActivity(final @Nullable Key value) {
             this.villagerActivity = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/villager_activity}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/villager_activity`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder villagerActivity(final Key value, final Modifier modifier) {
             this.villagerActivity = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/baby_villager_activity} as a plain override.
-         *
-         * @param value forced baby villager schedule activity, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/baby_villager_activity` as a plain override.
+        ///
+        /// @param value forced baby villager schedule activity, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder babyVillagerActivity(final @Nullable Key value) {
             this.babyVillagerActivity = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/baby_villager_activity}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/baby_villager_activity`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder babyVillagerActivity(final Key value, final Modifier modifier) {
             this.babyVillagerActivity = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/sky_light_level} as a plain override.
-         *
-         * @param value sky light level, within {@code [0, 15]}, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/sky_light_level` as a plain override.
+        ///
+        /// @param value sky light level, within `[0, 15]`, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder skyLightLevel(final @Nullable Float value) {
             this.skyLightLevel = value == null ? null : Attribute.of(value);
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:gameplay/sky_light_level}, deriving from the dimension's value.
-         *
-         * @param value    the modifier argument
-         * @param modifier how to combine it
-         * @return this builder
-         */
+        /// Sets `minecraft:gameplay/sky_light_level`, deriving from the dimension's value.
+        ///
+        /// @param value    the modifier argument
+        /// @param modifier how to combine it
+        /// @return this builder
         @Contract("_, _ -> this")
         public Builder skyLightLevel(final Float value, final Modifier modifier) {
             this.skyLightLevel = Attribute.of(value, modifier);
             return this;
         }
 
-        /**
-         * Adds one ambient particle to {@code minecraft:visual/ambient_particles}.
-         *
-         * @param particle the particle
-         * @return this builder
-         */
+        /// Adds one ambient particle to `minecraft:visual/ambient_particles`.
+        ///
+        /// @param particle the particle
+        /// @return this builder
         @Contract("_ -> this")
         public Builder addAmbientParticle(final AmbientParticle particle) {
             Preconditions.checkArgument(particle != null, "The particle passed to EnvironmentAttributes.Builder.addAmbientParticle() must not be null");
@@ -1493,12 +1285,10 @@ public record EnvironmentAttributes(
             return this;
         }
 
-        /**
-         * Replaces the whole ambient particle list.
-         *
-         * @param particles the particles
-         * @return this builder
-         */
+        /// Replaces the whole ambient particle list.
+        ///
+        /// @param particles the particles
+        /// @return this builder
         @Contract("_ -> this")
         public Builder ambientParticles(final List<AmbientParticle> particles) {
             this.ambientParticles.clear();
@@ -1506,33 +1296,27 @@ public record EnvironmentAttributes(
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:audio/ambient_sounds}.
-         *
-         * @param value looping, mood and additions sounds, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:audio/ambient_sounds`.
+        ///
+        /// @param value looping, mood and additions sounds, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder ambientSounds(final @Nullable AmbientSounds value) {
             this.ambientSounds = value;
             return this;
         }
 
-        /**
-         * Sets {@code minecraft:audio/background_music}.
-         *
-         * @param value music tracks, or {@code null} to leave unset
-         * @return this builder
-         */
+        /// Sets `minecraft:audio/background_music`.
+        ///
+        /// @param value music tracks, or `null` to leave unset
+        /// @return this builder
         @Contract("_ -> this")
         public Builder backgroundMusic(final @Nullable BackgroundMusic value) {
             this.backgroundMusic = value;
             return this;
         }
 
-        /**
-         * {@return the immutable attributes described by this builder}
-         */
+        /// {@return the immutable attributes described by this builder}
         @Contract(value = "-> new", pure = true)
         public EnvironmentAttributes build() {
             return new EnvironmentAttributes(

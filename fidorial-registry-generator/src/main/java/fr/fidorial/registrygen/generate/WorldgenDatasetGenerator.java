@@ -20,32 +20,26 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
-/**
- * Gathers everything the noise based world generator reads into one dataset: the noises, the density
- * functions, the noise settings, the material rules and conditions, the carvers, the features, the placed
- * features, the block state providers, what each biome generates, the parameter lists of the multi noise biome
- * sources and the worldgen tags.
- *
- * <p>Each section maps an identifier to the file exactly as the data generator wrote it, one entry per line and
- * sorted, so that a version bump shows up as a readable diff. Structures, structure sets, template pools and
- * processor lists are left out: the structure service reads them from data packs.</p>
- *
- * @since 0.1.0
- */
+/// Gathers everything the noise based world generator reads into one dataset: the noises, the density
+/// functions, the noise settings, the material rules and conditions, the carvers, the features, the placed
+/// features, the block state providers, what each biome generates, the parameter lists of the multi noise biome
+/// sources and the worldgen tags.
+///
+/// Each section maps an identifier to the file exactly as the data generator wrote it, one entry per line and
+/// sorted, so that a version bump shows up as a readable diff. Structures, structure sets, template pools and
+/// processor lists are left out: the structure service reads them from data packs.
+///
+/// @since 0.1.0
 public final class WorldgenDatasetGenerator {
 
     private static final String WORLDGEN = "worldgen/";
     private static final String JSON_EXTENSION = ".json";
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
-    /**
-     * The registries copied as they are: dataset section name, then the folder under each namespace.
-     */
+    /// The registries copied as they are: dataset section name, then the folder under each namespace.
     private static final Map<String, String> REGISTRY_SECTIONS = sections();
 
-    /**
-     * The tag folders copied, under {@code <namespace>/tags/}.
-     */
+    /// The tag folders copied, under `<namespace>/tags/`.
     private static final List<String> TAG_FOLDERS = List.of(
             "worldgen/feature",
             "worldgen/placed_feature",
@@ -53,10 +47,8 @@ public final class WorldgenDatasetGenerator {
             "block"
     );
 
-    /**
-     * What a biome keeps in the dataset: the rest of the biome file is sent to clients and lives in the
-     * registry dataset.
-     */
+    /// What a biome keeps in the dataset: the rest of the biome file is sent to clients and lives in the
+    /// registry dataset.
     private static final List<String> BIOME_GENERATION_FIELDS = List.of(
             "carvers",
             "features",
@@ -81,19 +73,17 @@ public final class WorldgenDatasetGenerator {
         return sections;
     }
 
-    /**
-     * Reads the game data and reports and writes the dataset.
-     *
-     * @param dataDirectory    the {@code data} directory produced by the {@code --server} flag
-     * @param reportsDirectory the {@code reports} directory produced by the {@code --reports} flag
-     * @param outputFile       the dataset to write, replaced when it exists
-     * @return how many entries were written, every section counted
-     * @throws IOException if a file cannot be read or the dataset cannot be written
-     */
+    /// Reads the game data and reports and writes the dataset.
+    ///
+    /// @param dataDirectory    the `data` directory produced by the `--server` flag
+    /// @param reportsDirectory the `reports` directory produced by the `--reports` flag
+    /// @param outputFile       the dataset to write, replaced when it exists
+    /// @return how many entries were written, every section counted
+    /// @throws IOException if a file cannot be read or the dataset cannot be written
     public int generate(final Path dataDirectory, final Path reportsDirectory, final Path outputFile) throws IOException {
-        Objects.requireNonNull(dataDirectory, "dataDirectory");
-        Objects.requireNonNull(reportsDirectory, "reportsDirectory");
-        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(dataDirectory, "The data directory passed to WorldgenDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(reportsDirectory, "The reports directory passed to WorldgenDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(outputFile, "The output file passed to WorldgenDatasetGenerator.generate() must not be null");
 
         final Map<String, Map<String, JsonElement>> dataset = new LinkedHashMap<>();
         for (final Map.Entry<String, String> section : REGISTRY_SECTIONS.entrySet()) {
@@ -109,11 +99,9 @@ public final class WorldgenDatasetGenerator {
         return write(outputFile, dataset);
     }
 
-    /**
-     * Writes sections of entries as a JSON object, one entry per line.
-     *
-     * @return how many entries were written
-     */
+    /// Writes sections of entries as a JSON object, one entry per line.
+    ///
+    /// @return how many entries were written
     private static int write(final Path file, final Map<String, Map<String, JsonElement>> sections) throws IOException {
         final Path parent = file.toAbsolutePath().getParent();
         if (parent != null) {
@@ -161,12 +149,10 @@ public final class WorldgenDatasetGenerator {
         return biomes;
     }
 
-    /**
-     * @param root      a directory holding one folder per namespace
-     * @param directory the folder under each namespace, such as {@code worldgen/noise}
-     * @return every file of that folder, keyed by namespaced identifier and sorted
-     * @throws IOException if a file cannot be read
-     */
+    /// @param root      a directory holding one folder per namespace
+    /// @param directory the folder under each namespace, such as `worldgen/noise`
+    /// @return every file of that folder, keyed by namespaced identifier and sorted
+    /// @throws IOException if a file cannot be read
     private static Map<String, JsonElement> read(final Path root, final String directory) throws IOException {
         final Map<String, JsonElement> files = new TreeMap<>();
         if (!Files.isDirectory(root)) {

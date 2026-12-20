@@ -39,7 +39,7 @@ public final class PacketCatalogs {
                 className,
                 "",
                 ProtocolIdValueKind.IDENTIFIER,
-                "Packet identifiers for the {@code " + stateAndBound + "} state/direction.\n",
+                "Packet identifiers for the `" + stateAndBound + "` state/direction.\n",
                 "Generated from Mojang's packets report; do not edit.");
     }
 
@@ -50,7 +50,7 @@ public final class PacketCatalogs {
                 className,
                 "_ID",
                 ProtocolIdValueKind.PROTOCOL_ID,
-                "Network IDs for the {@code " + stateAndBound + "} state/direction.\n",
+                "Network IDs for the `" + stateAndBound + "` state/direction.\n",
                 "Generated from Mojang's packets report; do not edit.");
     }
 

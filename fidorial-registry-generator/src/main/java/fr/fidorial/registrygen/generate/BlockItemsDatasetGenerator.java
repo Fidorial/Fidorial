@@ -21,36 +21,32 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/**
- * Writes which block each item places, from the outputs of Mojang's data generator.
- *
- * <p>The output maps each item to an object: {@code block}, and for an item with a wall variant,
- * {@code wall} and {@code attachment} ({@code down} or {@code up}). One entry per line, sorted.</p>
- *
- * @since 0.1.0
- */
+/// Writes which block each item places, from the outputs of Mojang's data generator.
+///
+/// The output maps each item to an object: `block`, and for an item with a wall variant,
+/// `wall` and `attachment` (`down` or `up`). One entry per line, sorted.
+///
+/// @since 0.1.0
 public final class BlockItemsDatasetGenerator {
 
     private static final String NAMESPACE = "minecraft:";
     private static final String BLOCK_TRANSLATION = "block.minecraft.";
     private static final Pattern LOOT_ITEM = Pattern.compile("\"name\"\\s*:\\s*\"minecraft:([a-z0-9_]+)\"");
 
-    /**
-     * @param blocksReport          Mojang's {@code reports/blocks.json}
-     * @param itemComponentsReports Mojang's per-item components directory, {@code reports/minecraft/components/item}
-     * @param blockLootTables       Mojang's block loot tables, {@code data/minecraft/loot_table/blocks}
-     * @param blockTags             Mojang's block tags, {@code data/minecraft/tags/block}
-     * @param outputFile            the dataset to write, replaced when it exists
-     * @return how many items were written
-     * @throws IOException if an input cannot be read or the dataset cannot be written
-     */
+    /// @param blocksReport          Mojang's `reports/blocks.json`
+    /// @param itemComponentsReports Mojang's per-item components directory, `reports/minecraft/components/item`
+    /// @param blockLootTables       Mojang's block loot tables, `data/minecraft/loot_table/blocks`
+    /// @param blockTags             Mojang's block tags, `data/minecraft/tags/block`
+    /// @param outputFile            the dataset to write, replaced when it exists
+    /// @return how many items were written
+    /// @throws IOException if an input cannot be read or the dataset cannot be written
     public int generate(final Path blocksReport, final Path itemComponentsReports, final Path blockLootTables,
                         final Path blockTags, final Path outputFile) throws IOException {
-        Objects.requireNonNull(blocksReport, "blocksReport");
-        Objects.requireNonNull(itemComponentsReports, "itemComponentsReports");
-        Objects.requireNonNull(blockLootTables, "blockLootTables");
-        Objects.requireNonNull(blockTags, "blockTags");
-        Objects.requireNonNull(outputFile, "outputFile");
+        Objects.requireNonNull(blocksReport, "The blocks report passed to BlockItemsDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(itemComponentsReports, "The item components reports passed to BlockItemsDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(blockLootTables, "The block loot tables passed to BlockItemsDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(blockTags, "The block tags passed to BlockItemsDatasetGenerator.generate() must not be null");
+        Objects.requireNonNull(outputFile, "The output file passed to BlockItemsDatasetGenerator.generate() must not be null");
 
         final Set<String> blocks = new HashSet<>();
         for (final String key : parse(blocksReport).getAsJsonObject().keySet()) {
@@ -144,9 +140,7 @@ public final class BlockItemsDatasetGenerator {
         return placed.size();
     }
 
-    /**
-     * {@return the translation key of the name of every item, by item}
-     */
+    /// {@return the translation key of the name of every item, by item}
     private static Map<String, String> itemNames(final Path directory) throws IOException {
         if (!Files.isDirectory(directory)) {
             throw new IOException("No item components report in " + directory + ": run the data generator with \"--reports\".");

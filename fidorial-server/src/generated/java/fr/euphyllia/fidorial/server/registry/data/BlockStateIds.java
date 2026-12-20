@@ -9,21 +9,15 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
-/**
- * Registers every block type and its full network state table.
- *
- * <p>Generated from Mojang's registry report; do not edit.</p>
- */
+/// Registers every block type and its full network state table.
+///
+/// Generated from Mojang's registry report; do not edit.
 @MinecraftData
 public final class BlockStateIds {
-    /**
-     * Total number of block states.
-     */
+    /// Total number of block states.
     public static final int STATE_COUNT = 37840;
 
-    /**
-     * Total number of block types.
-     */
+    /// Total number of block types.
     public static final int BLOCK_COUNT = 1311;
 
     private BlockStateIds() {
@@ -4653,11 +4647,9 @@ public final class BlockStateIds {
                 ), 13207, 1));
     }
 
-    /**
-     * Registers every generated block type with the given registry.
-     *
-     * @param registry the registry to populate
-     */
+    /// Registers every generated block type with the given registry.
+    ///
+    /// @param registry the registry to populate
     public static void registerAll(final BlockRegistry registry) {
         Stream.of(
             (Consumer<BlockRegistry>) BlockStateIds::register0,

@@ -8,124 +8,76 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:decorated_pot_pattern} registry.
- */
+/// Typed keys for entries in the `minecraft:decorated_pot_pattern` registry.
 @MinecraftData
 public final class DecoratedPotPatternKeys {
-    /**
-     * Key for {@code minecraft:angler}.
-     */
+    /// Key for `minecraft:angler`.
     public static final TypedKey<DecoratedPotPattern> ANGLER = create("angler");
 
-    /**
-     * Key for {@code minecraft:archer}.
-     */
+    /// Key for `minecraft:archer`.
     public static final TypedKey<DecoratedPotPattern> ARCHER = create("archer");
 
-    /**
-     * Key for {@code minecraft:arms_up}.
-     */
+    /// Key for `minecraft:arms_up`.
     public static final TypedKey<DecoratedPotPattern> ARMS_UP = create("arms_up");
 
-    /**
-     * Key for {@code minecraft:blade}.
-     */
+    /// Key for `minecraft:blade`.
     public static final TypedKey<DecoratedPotPattern> BLADE = create("blade");
 
-    /**
-     * Key for {@code minecraft:brewer}.
-     */
+    /// Key for `minecraft:brewer`.
     public static final TypedKey<DecoratedPotPattern> BREWER = create("brewer");
 
-    /**
-     * Key for {@code minecraft:burn}.
-     */
+    /// Key for `minecraft:burn`.
     public static final TypedKey<DecoratedPotPattern> BURN = create("burn");
 
-    /**
-     * Key for {@code minecraft:danger}.
-     */
+    /// Key for `minecraft:danger`.
     public static final TypedKey<DecoratedPotPattern> DANGER = create("danger");
 
-    /**
-     * Key for {@code minecraft:explorer}.
-     */
+    /// Key for `minecraft:explorer`.
     public static final TypedKey<DecoratedPotPattern> EXPLORER = create("explorer");
 
-    /**
-     * Key for {@code minecraft:flow}.
-     */
+    /// Key for `minecraft:flow`.
     public static final TypedKey<DecoratedPotPattern> FLOW = create("flow");
 
-    /**
-     * Key for {@code minecraft:friend}.
-     */
+    /// Key for `minecraft:friend`.
     public static final TypedKey<DecoratedPotPattern> FRIEND = create("friend");
 
-    /**
-     * Key for {@code minecraft:guster}.
-     */
+    /// Key for `minecraft:guster`.
     public static final TypedKey<DecoratedPotPattern> GUSTER = create("guster");
 
-    /**
-     * Key for {@code minecraft:heart}.
-     */
+    /// Key for `minecraft:heart`.
     public static final TypedKey<DecoratedPotPattern> HEART = create("heart");
 
-    /**
-     * Key for {@code minecraft:heartbreak}.
-     */
+    /// Key for `minecraft:heartbreak`.
     public static final TypedKey<DecoratedPotPattern> HEARTBREAK = create("heartbreak");
 
-    /**
-     * Key for {@code minecraft:howl}.
-     */
+    /// Key for `minecraft:howl`.
     public static final TypedKey<DecoratedPotPattern> HOWL = create("howl");
 
-    /**
-     * Key for {@code minecraft:miner}.
-     */
+    /// Key for `minecraft:miner`.
     public static final TypedKey<DecoratedPotPattern> MINER = create("miner");
 
-    /**
-     * Key for {@code minecraft:mourner}.
-     */
+    /// Key for `minecraft:mourner`.
     public static final TypedKey<DecoratedPotPattern> MOURNER = create("mourner");
 
-    /**
-     * Key for {@code minecraft:plenty}.
-     */
+    /// Key for `minecraft:plenty`.
     public static final TypedKey<DecoratedPotPattern> PLENTY = create("plenty");
 
-    /**
-     * Key for {@code minecraft:prize}.
-     */
+    /// Key for `minecraft:prize`.
     public static final TypedKey<DecoratedPotPattern> PRIZE = create("prize");
 
-    /**
-     * Key for {@code minecraft:scrape}.
-     */
+    /// Key for `minecraft:scrape`.
     public static final TypedKey<DecoratedPotPattern> SCRAPE = create("scrape");
 
-    /**
-     * Key for {@code minecraft:sheaf}.
-     */
+    /// Key for `minecraft:sheaf`.
     public static final TypedKey<DecoratedPotPattern> SHEAF = create("sheaf");
 
-    /**
-     * Key for {@code minecraft:shelter}.
-     */
+    /// Key for `minecraft:shelter`.
     public static final TypedKey<DecoratedPotPattern> SHELTER = create("shelter");
 
-    /**
-     * Key for {@code minecraft:skull}.
-     */
+    /// Key for `minecraft:skull`.
     public static final TypedKey<DecoratedPotPattern> SKULL = create("skull");
 
-    /**
-     * Key for {@code minecraft:snort}.
-     */
+    /// Key for `minecraft:snort`.
     public static final TypedKey<DecoratedPotPattern> SNORT = create("snort");
 
     private static final List<TypedKey<DecoratedPotPattern>> VALUES = List.of(
@@ -162,11 +114,9 @@ public final class DecoratedPotPatternKeys {
         return TypedKey.withRegistry(RegistryKey.DECORATED_POT_PATTERN, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<DecoratedPotPattern>> values() {
         return VALUES.stream();
     }

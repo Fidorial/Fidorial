@@ -5,11 +5,9 @@ import org.jetbrains.annotations.ApiStatus;
 
 import java.lang.reflect.Method;
 
-/**
- * A test method annotated with {@link ScenarioTest}, as discovered by the runner.
- *
- * @since 0.1.0
- */
+/// A test method annotated with [ScenarioTest], as discovered by the runner.
+///
+/// @since 0.1.0
 @ApiStatus.Internal
 public final class ScenarioTestInstance {
 
@@ -18,15 +16,13 @@ public final class ScenarioTestInstance {
     private final int timeoutTicks;
     private final boolean required;
 
-    /**
-     * Wraps a test method.
-     *
-     * @param method       the static method taking a {@link ScenarioTestHelper}
-     * @param group        the group the test belongs to
-     * @param timeoutTicks the number of ticks after which the test fails
-     * @param required     whether a failure fails the whole run
-     * @since 0.1.0
-     */
+    /// Wraps a test method.
+    ///
+    /// @param method       the static method taking a [ScenarioTestHelper]
+    /// @param group        the group the test belongs to
+    /// @param timeoutTicks the number of ticks after which the test fails
+    /// @param required     whether a failure fails the whole run
+    /// @since 0.1.0
     public ScenarioTestInstance(final Method method, final String group, final int timeoutTicks, final boolean required) {
         this.method = method;
         this.group = group;
@@ -34,38 +30,30 @@ public final class ScenarioTestInstance {
         this.required = required;
     }
 
-    /**
-     * {@return the identifier of the test, {@code <class>/<method>}}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the identifier of the test, `<class>/<method>`}
+    ///
+    /// @since 0.1.0
     public String id() {
         return method.getDeclaringClass().getSimpleName() + "/" + method.getName();
     }
 
-    /**
-     * {@return the group the test belongs to}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the group the test belongs to}
+    ///
+    /// @since 0.1.0
     public String group() {
         return group;
     }
 
-    /**
-     * {@return the number of ticks after which the test fails}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the number of ticks after which the test fails}
+    ///
+    /// @since 0.1.0
     public int timeoutTicks() {
         return timeoutTicks;
     }
 
-    /**
-     * {@return {@code true} if a failure fails the whole run}
-     *
-     * @since 0.1.0
-     */
+    /// {@return `true` if a failure fails the whole run}
+    ///
+    /// @since 0.1.0
     public boolean required() {
         return required;
     }

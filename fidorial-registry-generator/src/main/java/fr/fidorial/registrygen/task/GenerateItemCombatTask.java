@@ -18,12 +18,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
-/**
- * Writes the dataset the server fights with: the default combat components of every item, from
- * Mojang's item components report.
- *
- * @since 0.1.0
- */
+/// Writes the dataset the server fights with: the default combat components of every item, from
+/// Mojang's item components report.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateItemCombatTask extends DefaultTask {
 

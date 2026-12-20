@@ -26,15 +26,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-/**
- * Generates {@code RegistryValues}: one record per registry without a bound API type, implementing
- * its marker interface, and the table mapping each registry to the constructor of its values.
- *
- * <p>This keeps the server's registries in step with {@code RegistryKey}: a registry added to
- * {@code SupportedRegistries} gets its values without any hand-written mapping.</p>
- *
- * @since 0.1.0
- */
+/// Generates `RegistryValues`: one record per registry without a bound API type, implementing
+/// its marker interface, and the table mapping each registry to the constructor of its values.
+///
+/// This keeps the server's registries in step with `RegistryKey`: a registry added to
+/// `SupportedRegistries` gets its values without any hand-written mapping.
+///
+/// @since 0.1.0
 public final class RegistryValuesGenerator {
 
     private static final String CLASS_NAME = "RegistryValues";
@@ -42,24 +40,22 @@ public final class RegistryValuesGenerator {
     private static final ClassName KEY = ClassName.get(Key.class);
     private static final ClassName NULLABLE = ClassName.get(Nullable.class);
 
-    /**
-     * Generates the {@code RegistryValues} class.
-     *
-     * @param registryTypes      the registries to emit, all without a bound type
-     * @param valuesPackage      package the class is written into
-     * @param apiRegistryPackage package of the API's {@code RegistryKey}
-     * @param outputDirectory    generated Java source root
-     * @throws IOException if the generated file cannot be written
-     */
+    /// Generates the `RegistryValues` class.
+    ///
+    /// @param registryTypes      the registries to emit, all without a bound type
+    /// @param valuesPackage      package the class is written into
+    /// @param apiRegistryPackage package of the API's `RegistryKey`
+    /// @param outputDirectory    generated Java source root
+    /// @throws IOException if the generated file cannot be written
     public void generate(final List<RegistryTypeDefinition> registryTypes,
                          final String valuesPackage,
                          final String apiRegistryPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(registryTypes, "registryTypes");
-        Objects.requireNonNull(valuesPackage, "valuesPackage");
-        Objects.requireNonNull(apiRegistryPackage, "apiRegistryPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registryTypes, "The registry types passed to RegistryValuesGenerator.generate() must not be null");
+        Objects.requireNonNull(valuesPackage, "The values package passed to RegistryValuesGenerator.generate() must not be null");
+        Objects.requireNonNull(apiRegistryPackage, "The API registry package passed to RegistryValuesGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryValuesGenerator.generate() must not be null");
 
         final ClassName registryKey = ClassName.get(apiRegistryPackage, "RegistryKey");
         final ClassName self = ClassName.get(valuesPackage, CLASS_NAME);
@@ -74,7 +70,7 @@ public final class RegistryValuesGenerator {
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Values of the registries without a bound API type, each carrying only its key.\n\n")
-                .addJavadoc("<p>Generated from {@code SupportedRegistries}; do not edit.</p>\n")
+                .addJavadoc("Generated from `SupportedRegistries`; do not edit.\n")
                 .addField(FieldSpec.builder(factoriesType, "FACTORIES", Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
                         .initializer("factories()")
                         .build())
@@ -89,7 +85,7 @@ public final class RegistryValuesGenerator {
                 .annotated(AnnotationSpec.builder(NULLABLE).build());
 
         type.addMethod(MethodSpec.methodBuilder("factory")
-                .addJavadoc("{@return the constructor of the values of {@code registry}, or {@code null} when it has a bound API type}\n\n")
+                .addJavadoc("{@return the constructor of the values of `registry`, or `null` when it has a bound API type}\n\n")
                 .addJavadoc("@param registry the registry\n")
                 .addJavadoc("@param <T>      the value type\n")
                 .addAnnotation(AnnotationSpec.builder(SuppressWarnings.class).addMember("value", "$S", "unchecked").build())
@@ -112,11 +108,12 @@ public final class RegistryValuesGenerator {
 
             type.addType(TypeSpec.recordBuilder(value.simpleName())
                     .addModifiers(Modifier.PUBLIC)
-                    .addJavadoc("A {@code $L} entry.\n", registryType.identifier())
+                    .addJavadoc("A `$L` entry.\n", registryType.identifier())
                     .recordConstructor(MethodSpec.compactConstructorBuilder()
                             .addModifiers(Modifier.PUBLIC)
                             .addParameter(KEY, "key")
-                            .addStatement("$T.requireNonNull(key, $S)", Objects.class, "key")
+                            .addStatement("$T.checkArgument(key != null, $S)", GenerationUtils.PRECONDITIONS,
+                                    "The key of a " + registryType.identifier() + " value must not be null")
                             .build())
                     .addSuperinterface(marker)
                     .build());
@@ -132,10 +129,9 @@ public final class RegistryValuesGenerator {
                 .addStatement("return $T.copyOf(factories)", Map.class)
                 .build());
 
-        JavaFile.builder(valuesPackage, type.build())
+        GenerationUtils.write(JavaFile.builder(valuesPackage, type.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 }

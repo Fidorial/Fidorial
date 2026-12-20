@@ -7,13 +7,11 @@ import fr.fidorial.sound.SoundEventDefinition;
 
 import java.util.Optional;
 
-/**
- * A wolf sound variant: the sounds adult and baby wolfs make.
- *
- * @param adultSounds the sounds of an adult wolf
- * @param babySounds  the sounds of a baby wolf
- * @since 0.1.0
- */
+/// A wolf sound variant: the sounds adult and baby wolfs make.
+///
+/// @param adultSounds the sounds of an adult wolf
+/// @param babySounds  the sounds of a baby wolf
+/// @since 0.1.0
 @MinecraftData
 public record WolfSoundVariantDefinition(Sounds adultSounds, Sounds babySounds) {
 
@@ -22,18 +20,16 @@ public record WolfSoundVariantDefinition(Sounds adultSounds, Sounds babySounds) 
         Preconditions.checkArgument(babySounds != null, "The baby sounds of a wolf sound variant must not be null");
     }
 
-    /**
-     * The sounds a wolf makes.
-     *
-     * @param ambientSound the sound played now and then, empty for none
-     * @param deathSound   the sound played when it dies, empty for none
-     * @param growlSound   the sound played when it growls, empty for none
-     * @param hurtSound    the sound played when it is hurt, empty for none
-     * @param pantSound    the sound played when it pants, empty for none
-     * @param whineSound   the sound played when it whines, empty for none
-     * @param stepSound    the sound played as it walks, empty for none
-     * @since 0.1.0
-     */
+    /// The sounds a wolf makes.
+    ///
+    /// @param ambientSound the sound played now and then, empty for none
+    /// @param deathSound   the sound played when it dies, empty for none
+    /// @param growlSound   the sound played when it growls, empty for none
+    /// @param hurtSound    the sound played when it is hurt, empty for none
+    /// @param pantSound    the sound played when it pants, empty for none
+    /// @param whineSound   the sound played when it whines, empty for none
+    /// @param stepSound    the sound played as it walks, empty for none
+    /// @since 0.1.0
     public record Sounds(
             Optional<Reference<SoundEventDefinition>> ambientSound,
             Optional<Reference<SoundEventDefinition>> deathSound,

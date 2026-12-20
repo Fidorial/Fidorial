@@ -8,29 +8,19 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:dimension_type} registry.
- */
+/// Typed keys for entries in the `minecraft:dimension_type` registry.
 @MinecraftData
 public final class DimensionTypeKeys {
-    /**
-     * Key for {@code minecraft:overworld}.
-     */
+    /// Key for `minecraft:overworld`.
     public static final TypedKey<DimensionTypeDefinition> OVERWORLD = create("overworld");
 
-    /**
-     * Key for {@code minecraft:overworld_caves}.
-     */
+    /// Key for `minecraft:overworld_caves`.
     public static final TypedKey<DimensionTypeDefinition> OVERWORLD_CAVES = create("overworld_caves");
 
-    /**
-     * Key for {@code minecraft:the_end}.
-     */
+    /// Key for `minecraft:the_end`.
     public static final TypedKey<DimensionTypeDefinition> THE_END = create("the_end");
 
-    /**
-     * Key for {@code minecraft:the_nether}.
-     */
+    /// Key for `minecraft:the_nether`.
     public static final TypedKey<DimensionTypeDefinition> THE_NETHER = create("the_nether");
 
     private static final List<TypedKey<DimensionTypeDefinition>> VALUES = List.of(
@@ -48,11 +38,9 @@ public final class DimensionTypeKeys {
         return TypedKey.withRegistry(RegistryKey.DIMENSION_TYPE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<DimensionTypeDefinition>> values() {
         return VALUES.stream();
     }

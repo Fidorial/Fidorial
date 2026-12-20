@@ -38,12 +38,10 @@ public final class MojangProfileRepository {
         this(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build(), Duration.ofSeconds(10));
     }
 
-    /**
-     * Creates a repository using the given HTTP client.
-     *
-     * @param http    the client used to issue requests
-     * @param timeout the timeout applied to each request
-     */
+    /// Creates a repository using the given HTTP client.
+    ///
+    /// @param http    the client used to issue requests
+    /// @param timeout the timeout applied to each request
     public MojangProfileRepository(final HttpClient http, final Duration timeout) {
         this.http = http;
         this.timeout = timeout;
@@ -58,13 +56,11 @@ public final class MojangProfileRepository {
         return uuid.toString().replace("-", "");
     }
 
-    /**
-     * Resolves a single name.
-     *
-     * @param name the player name
-     * @return a future completing with the profile, or with an empty result if the name is unused
-     * or the API cannot be reached
-     */
+    /// Resolves a single name.
+    ///
+    /// @param name the player name
+    /// @return a future completing with the profile, or with an empty result if the name is unused
+    /// or the API cannot be reached
     public CompletableFuture<Optional<GameProfile>> byName(final String name) {
         final HttpRequest request = HttpRequest.newBuilder(
                         URI.create(SINGLE_NAME.formatted(URLEncoder.encode(name, StandardCharsets.UTF_8))))
@@ -83,13 +79,11 @@ public final class MojangProfileRepository {
                 .exceptionally(_ -> Optional.empty());
     }
 
-    /**
-     * Resolves several names, issuing one request per batch accepted by the API.
-     *
-     * @param names the player names; duplicates and case differences are collapsed
-     * @return a future completing with the resolved profiles, keyed by lowercase name; names that
-     * do not resolve are absent from the result
-     */
+    /// Resolves several names, issuing one request per batch accepted by the API.
+    ///
+    /// @param names the player names; duplicates and case differences are collapsed
+    /// @return a future completing with the resolved profiles, keyed by lowercase name; names that
+    /// do not resolve are absent from the result
     public CompletableFuture<Map<String, GameProfile>> byNames(final Collection<String> names) {
         final Set<String> distinct = new LinkedHashSet<>();
         for (final String name : names) {
@@ -141,13 +135,11 @@ public final class MojangProfileRepository {
                 .exceptionally(_ -> Map.of());
     }
 
-    /**
-     * Reads the full profile of an identity, including its signed properties.
-     *
-     * @param uuid the player identity
-     * @return a future completing with the profile, or with an empty result if the identity is
-     * unknown or the API cannot be reached
-     */
+    /// Reads the full profile of an identity, including its signed properties.
+    ///
+    /// @param uuid the player identity
+    /// @return a future completing with the profile, or with an empty result if the identity is
+    /// unknown or the API cannot be reached
     public CompletableFuture<Optional<GameProfile>> byId(final UUID uuid) {
         final HttpRequest request = HttpRequest.newBuilder(URI.create(PROFILE_BY_ID.formatted(dashless(uuid))))
                 .timeout(timeout)

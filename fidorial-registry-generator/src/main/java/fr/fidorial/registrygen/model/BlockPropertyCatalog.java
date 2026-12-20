@@ -10,11 +10,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * The distinct block properties of Mojang's block report, typed and named once for the API and the server.
- *
- * @since 0.1.0
- */
+/// The distinct block properties of Mojang's block report, typed and named once for the API and the server.
+///
+/// @since 0.1.0
 public final class BlockPropertyCatalog {
 
     private static final String WORLD = "fr.fidorial.world";

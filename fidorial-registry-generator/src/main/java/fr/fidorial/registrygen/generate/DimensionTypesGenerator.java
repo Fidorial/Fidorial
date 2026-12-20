@@ -24,7 +24,7 @@ public final class DimensionTypesGenerator {
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("""
                         Provides the built-in Minecraft dimension type definitions.
-                        <p>
+
                         These definitions correspond to the vanilla dimension types registered
                         by Minecraft and can be used when constructing or referencing vanilla
                         dimensions.
@@ -41,11 +41,10 @@ public final class DimensionTypesGenerator {
             addDimensionTypeField(type, entry, registryKeysClass);
         }
 
-        JavaFile.builder("fr.fidorial.world.dimension.types", type.build())
+        GenerationUtils.write(JavaFile.builder("fr.fidorial.world.dimension.types", type.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 
     private static void addDimensionTypeField(
@@ -70,7 +69,7 @@ public final class DimensionTypesGenerator {
                                 fieldName
                         )
                         .addJavadoc(
-                                "The {@code $L} dimension type.\n\n@since 0.1.0\n",
+                                "The `$L` dimension type.\n\n@since 0.1.0\n",
                                 entry.identifier()
                         )
                         .build()

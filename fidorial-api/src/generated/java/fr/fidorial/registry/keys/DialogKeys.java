@@ -8,24 +8,16 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:dialog} registry.
- */
+/// Typed keys for entries in the `minecraft:dialog` registry.
 @MinecraftData
 public final class DialogKeys {
-    /**
-     * Key for {@code minecraft:custom_options}.
-     */
+    /// Key for `minecraft:custom_options`.
     public static final TypedKey<DialogDefinition> CUSTOM_OPTIONS = create("custom_options");
 
-    /**
-     * Key for {@code minecraft:quick_actions}.
-     */
+    /// Key for `minecraft:quick_actions`.
     public static final TypedKey<DialogDefinition> QUICK_ACTIONS = create("quick_actions");
 
-    /**
-     * Key for {@code minecraft:server_links}.
-     */
+    /// Key for `minecraft:server_links`.
     public static final TypedKey<DialogDefinition> SERVER_LINKS = create("server_links");
 
     private static final List<TypedKey<DialogDefinition>> VALUES = List.of(
@@ -42,11 +34,9 @@ public final class DialogKeys {
         return TypedKey.withRegistry(RegistryKey.DIALOG, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<DialogDefinition>> values() {
         return VALUES.stream();
     }

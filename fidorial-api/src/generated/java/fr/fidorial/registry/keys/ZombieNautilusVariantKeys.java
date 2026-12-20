@@ -8,19 +8,13 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:zombie_nautilus_variant} registry.
- */
+/// Typed keys for entries in the `minecraft:zombie_nautilus_variant` registry.
 @MinecraftData
 public final class ZombieNautilusVariantKeys {
-    /**
-     * Key for {@code minecraft:temperate}.
-     */
+    /// Key for `minecraft:temperate`.
     public static final TypedKey<ZombieNautilusVariantDefinition> TEMPERATE = create("temperate");
 
-    /**
-     * Key for {@code minecraft:warm}.
-     */
+    /// Key for `minecraft:warm`.
     public static final TypedKey<ZombieNautilusVariantDefinition> WARM = create("warm");
 
     private static final List<TypedKey<ZombieNautilusVariantDefinition>> VALUES = List.of(
@@ -37,11 +31,9 @@ public final class ZombieNautilusVariantKeys {
         return TypedKey.withRegistry(RegistryKey.ZOMBIE_NAUTILUS_VARIANT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<ZombieNautilusVariantDefinition>> values() {
         return VALUES.stream();
     }

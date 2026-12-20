@@ -18,12 +18,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.inject.Inject;
 
-/**
- * Bundles the world generation data dumped by the data generator of the game into the dataset the noise based
- * generator of the server reads.
- *
- * @since 0.1.0
- */
+/// Bundles the world generation data dumped by the data generator of the game into the dataset the noise based
+/// generator of the server reads.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateWorldgenTask extends DefaultTask {
 

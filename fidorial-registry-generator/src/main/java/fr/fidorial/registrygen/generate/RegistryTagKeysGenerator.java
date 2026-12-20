@@ -20,28 +20,24 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * Generates the tag key classes of the vanilla tags, such as {@code BiomeTagKeys}.
- *
- * @since 0.1.0
- */
+/// Generates the tag key classes of the vanilla tags, such as `BiomeTagKeys`.
+///
+/// @since 0.1.0
 public final class RegistryTagKeysGenerator {
 
     private static final ClassName KEY_PATTERN = ClassName.get(KeyPattern.class);
     private static final String MINECRAFT_PREFIX = "minecraft:";
 
-    /**
-     * Generates a tag key class.
-     *
-     * @param registryType    configured Java type information
-     * @param tags            the vanilla tags of the registry
-     * @param registryKey        class holding the {@code RegistryKey} constants
-     * @param apiRegistryPackage package of the API's {@code TagKey}
-     * @param valueType       fully qualified type of the registry values
-     * @param keysPackage     package this class is written to
-     * @param outputDirectory generated Java source root
-     * @throws IOException if the source file cannot be written
-     */
+    /// Generates a tag key class.
+    ///
+    /// @param registryType    configured Java type information
+    /// @param tags            the vanilla tags of the registry
+    /// @param registryKey        class holding the `RegistryKey` constants
+    /// @param apiRegistryPackage package of the API's `TagKey`
+    /// @param valueType       fully qualified type of the registry values
+    /// @param keysPackage     package this class is written to
+    /// @param outputDirectory generated Java source root
+    /// @throws IOException if the source file cannot be written
     public void generate(final RegistryTypeDefinition registryType,
                          final List<RegistryTagDefinition> tags,
                          final ClassName registryKey,
@@ -50,13 +46,13 @@ public final class RegistryTagKeysGenerator {
                          final String keysPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(registryType, "registryType");
-        Objects.requireNonNull(tags, "tags");
-        Objects.requireNonNull(registryKey, "registryKey");
-        Objects.requireNonNull(apiRegistryPackage, "apiRegistryPackage");
-        Objects.requireNonNull(valueType, "valueType");
-        Objects.requireNonNull(keysPackage, "keysPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registryType, "The registry type passed to RegistryTagKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(tags, "The tags passed to RegistryTagKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(registryKey, "The registry key passed to RegistryTagKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(apiRegistryPackage, "The API registry package passed to RegistryTagKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(valueType, "The value type passed to RegistryTagKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(keysPackage, "The keys package passed to RegistryTagKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryTagKeysGenerator.generate() must not be null");
 
         final ClassName tagKey = ClassName.get(apiRegistryPackage, "TagKey");
         final ParameterizedTypeName tagKeyType = ParameterizedTypeName.get(tagKey, GenerationUtils.typeName(valueType));
@@ -64,7 +60,7 @@ public final class RegistryTagKeysGenerator {
         final TypeSpec.Builder type = TypeSpec.classBuilder(registryType.tagKeysClassName())
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
-                .addJavadoc("Keys of the vanilla tags of the {@code $L} registry.\n", registryType.identifier());
+                .addJavadoc("Keys of the vanilla tags of the `$L` registry.\n", registryType.identifier());
 
         final Set<String> fieldNames = new HashSet<>();
         for (final RegistryTagDefinition tag : tags) {
@@ -75,7 +71,7 @@ public final class RegistryTagKeysGenerator {
             }
             type.addField(FieldSpec.builder(tagKeyType, fieldName, Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
                     .initializer("create($S)", value(tag.identifier()))
-                    .addJavadoc("Tag {@code #$L}.\n", tag.identifier())
+                    .addJavadoc("Tag `#$L`.\n", tag.identifier())
                     .build());
         }
 
@@ -93,11 +89,10 @@ public final class RegistryTagKeysGenerator {
                         GenerationUtils.constantName(registryType.path(), true), "value")
                 .build());
 
-        JavaFile.builder(keysPackage, type.build())
+        GenerationUtils.write(JavaFile.builder(keysPackage, type.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 
     private static String value(final String identifier) {

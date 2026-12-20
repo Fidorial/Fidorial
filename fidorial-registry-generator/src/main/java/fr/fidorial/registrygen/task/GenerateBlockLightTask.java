@@ -17,19 +17,15 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
-/**
- * Writes how much light every block state emits and stops, from PrismarineJS's light properties. See
- * {@link BlockLightDatasetGenerator}.
- *
- * @since 0.1.0
- */
+/// Writes how much light every block state emits and stops, from PrismarineJS's light properties. See
+/// [BlockLightDatasetGenerator].
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateBlockLightTask extends DefaultTask {
 
-    /**
-     * Prismarine's {@code lightProperties.json}, which older data versions do not have: the light of
-     * each block then comes from the default state in {@link #getPrismarineBlocksReport()}.
-     */
+    /// Prismarine's `lightProperties.json`, which older data versions do not have: the light of
+    /// each block then comes from the default state in [#getPrismarineBlocksReport()].
     @InputFiles
     @PathSensitive(PathSensitivity.NONE)
     public abstract ConfigurableFileCollection getPrismarineLightProperties();

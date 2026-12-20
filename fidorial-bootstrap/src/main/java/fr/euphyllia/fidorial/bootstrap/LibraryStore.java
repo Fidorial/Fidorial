@@ -27,15 +27,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * The shared library cache, laid out like a local Maven repository under {@code libraries/}.
- *
- * <p>The same instance backs the server's own dependencies and every plugin's declared
- * libraries, so two plugins asking for the same jar download it once and share the file.
- *
- * <p>Every entry carries a SHA-256 computed at build time. A file that does not match is
- * re-downloaded; a download that does not match is a hard failure, never a warning.
- */
+/// The shared library cache, laid out like a local Maven repository under `libraries/`.
+///
+/// The same instance backs the server's own dependencies and every plugin's declared
+/// libraries, so two plugins asking for the same jar download it once and share the file.
+///
+/// Every entry carries a SHA-256 computed at build time. A file that does not match is
+/// re-downloaded; a download that does not match is a hard failure, never a warning.
 public final class LibraryStore {
 
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(15);
@@ -72,17 +70,15 @@ public final class LibraryStore {
         return resolve(artifacts, what, List.of());
     }
 
-    /**
-     * Same, with repositories appended after the server's own — used by plugins that pull a
-     * library from somewhere the server does not mirror.
-     *
-     * <p>Extras come last on purpose: the mirror always gets first refusal, so a plugin
-     * cannot quietly reroute an artifact the server already trusts. Integrity does not
-     * depend on where a jar comes from anyway, since every entry is pinned to a SHA-256 at
-     * build time; what an extra repository buys an attacker is a request to a host of their
-     * choosing, which is why {@code -Dfidorial.libraries.pluginRepositories=false} turns the
-     * whole mechanism off for administrators who need a closed network.
-     */
+    /// Same, with repositories appended after the server's own — used by plugins that pull a
+    /// library from somewhere the server does not mirror.
+    ///
+    /// Extras come last on purpose: the mirror always gets first refusal, so a plugin
+    /// cannot quietly reroute an artifact the server already trusts. Integrity does not
+    /// depend on where a jar comes from anyway, since every entry is pinned to a SHA-256 at
+    /// build time; what an extra repository buys an attacker is a request to a host of their
+    /// choosing, which is why `-Dfidorial.libraries.pluginRepositories=false` turns the
+    /// whole mechanism off for administrators who need a closed network.
     public List<Path> resolve(
             final List<Artifact> artifacts,
             final String what,
@@ -261,11 +257,9 @@ public final class LibraryStore {
         throw new BootstrapException(String.join(System.lineSeparator() + "      ", failures));
     }
 
-    /**
-     * A mirror that has to be bypassed is a mirror that is missing a proxy. Saying so out
-     * loud is the difference between "it works" and "it works, and someone else is paying
-     * for the bandwidth".
-     */
+    /// A mirror that has to be bypassed is a mirror that is missing a proxy. Saying so out
+    /// loud is the difference between "it works" and "it works, and someone else is paying
+    /// for the bandwidth".
     private void reportFallbacks() {
         if (servedByFallback.isEmpty()) {
             return;

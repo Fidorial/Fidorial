@@ -22,11 +22,9 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * The public keys Mojang uses to sign a player's chat session key, fetched from
- * {@code https://api.minecraftservices.com/publickeys} and refreshed on the configured interval.
- * A session's signature is trusted if it verifies against any currently cached key.
- */
+/// The public keys Mojang uses to sign a player's chat session key, fetched from
+/// `https://api.minecraftservices.com/publickeys` and refreshed on the configured interval.
+/// A session's signature is trusted if it verifies against any currently cached key.
 public final class MojangChatSigningKeys {
 
     private static final URI ENDPOINT = URI.create("https://api.minecraftservices.com/publickeys");
@@ -43,9 +41,7 @@ public final class MojangChatSigningKeys {
         this.http = http;
     }
 
-    /**
-     * @return the currently cached keys, refreshing them first if the cache has expired
-     */
+    /// @return the currently cached keys, refreshing them first if the cache has expired
     public CompletableFuture<List<PublicKey>> keys() {
         final Cached current = cached.get();
         if (Instant.now().isBefore(current.refreshAfter())) {

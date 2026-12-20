@@ -6,19 +6,17 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Objects;
 
-/**
- * Represents a workspace environment for generating Minecraft version-specific registries.
- * The `WorkingSpace` class manages directories and files associated with the
- * Minecraft version, server JAR, data output, and reports.
- * <p>
- * This class provides facilities to:
- * - Initialize necessary directory structures.
- * - Access paths associated with the workspace (e.g., server JAR location).
- * - Verify the existence of expected files or directories, such as reports or the server JAR.
- * - Clean up workspace directories, either for a specific Minecraft version or the entire root.
- *
- * @since 0.1.0
- */
+/// Represents a workspace environment for generating Minecraft version-specific registries.
+/// The `WorkingSpace` class manages directories and files associated with the
+/// Minecraft version, server JAR, data output, and reports.
+///
+/// This class provides facilities to:
+/// - Initialize necessary directory structures.
+/// - Access paths associated with the workspace (e.g., server JAR location).
+/// - Verify the existence of expected files or directories, such as reports or the server JAR.
+/// - Clean up workspace directories, either for a specific Minecraft version or the entire root.
+///
+/// @since 0.1.0
 public final class WorkingSpace {
 
     private final String minecraftVersion;
@@ -33,15 +31,13 @@ public final class WorkingSpace {
     private final Path dataDirectory;
     private final Path reportsDirectory;
 
-    /**
-     * Creates a version-specific registry-generation workspace.
-     *
-     * @param rootDirectory    persistent working root, such as {@code build/working}
-     * @param minecraftVersion target Minecraft version
-     */
+    /// Creates a version-specific registry-generation workspace.
+    ///
+    /// @param rootDirectory    persistent working root, such as `build/working`
+    /// @param minecraftVersion target Minecraft version
     public WorkingSpace(final Path rootDirectory, final String minecraftVersion) {
-        Objects.requireNonNull(rootDirectory, "rootDirectory");
-        Objects.requireNonNull(minecraftVersion, "minecraftVersion");
+        Objects.requireNonNull(rootDirectory, "The root directory of a working space must not be null");
+        Objects.requireNonNull(minecraftVersion, "The Minecraft version of a working space must not be null");
 
         if (minecraftVersion.isBlank()) {
             throw new IllegalArgumentException("Minecraft version cannot be blank.");
@@ -57,172 +53,146 @@ public final class WorkingSpace {
         this.reportsDirectory = dataDirectory.resolve("reports");
     }
 
-    /**
-     * Creates the directories required by the registry-generation pipeline.
-     *
-     * @throws IOException when one of the directories cannot be created
-     */
+    /// Creates the directories required by the registry-generation pipeline.
+    ///
+    /// @throws IOException when one of the directories cannot be created
     public void initialize() throws IOException {
         Files.createDirectories(jarDirectory);
         Files.createDirectories(dataDirectory);
     }
 
-    /**
-     * Returns the target Minecraft version.
-     *
-     * @return Minecraft version
-     */
+    /// Returns the target Minecraft version.
+    ///
+    /// @return Minecraft version
     public String minecraftVersion() {
         return minecraftVersion;
     }
 
-    /**
-     * Returns the persistent working root.
-     *
-     * <p>Example:</p>
-     *
-     * <pre>{@code
-     * fidorial-registry-generator/build/working
-     * }</pre>
-     *
-     * @return working root
-     */
+    /// Returns the persistent working root.
+    ///
+    /// Example:
+    ///
+    /// ```
+    /// fidorial-registry-generator/build/working
+    /// ```
+    ///
+    /// @return working root
     public Path rootDirectory() {
         return rootDirectory;
     }
 
-    /**
-     * Returns the directory containing all Minecraft-version workspaces.
-     *
-     * <p>Example:</p>
-     *
-     * <pre>{@code
-     * fidorial-registry-generator/build/working/minecraft
-     * }</pre>
-     *
-     * @return Minecraft workspace directory
-     */
+    /// Returns the directory containing all Minecraft-version workspaces.
+    ///
+    /// Example:
+    ///
+    /// ```
+    /// fidorial-registry-generator/build/working/minecraft
+    /// ```
+    ///
+    /// @return Minecraft workspace directory
     public Path minecraftDirectory() {
         return minecraftDirectory;
     }
 
-    /**
-     * Returns the workspace for the selected Minecraft version.
-     *
-     * <p>Example:</p>
-     *
-     * <pre>{@code
-     * fidorial-registry-generator/build/working/minecraft/26.2
-     * }</pre>
-     *
-     * @return version-specific workspace
-     */
+    /// Returns the workspace for the selected Minecraft version.
+    ///
+    /// Example:
+    ///
+    /// ```
+    /// fidorial-registry-generator/build/working/minecraft/26.2
+    /// ```
+    ///
+    /// @return version-specific workspace
     public Path versionDirectory() {
         return versionDirectory;
     }
 
-    /**
-     * Returns the directory containing the downloaded server JAR.
-     *
-     * @return server JAR directory
-     */
+    /// Returns the directory containing the downloaded server JAR.
+    ///
+    /// @return server JAR directory
     public Path jarDirectory() {
         return jarDirectory;
     }
 
-    /**
-     * Returns the location of the official Minecraft server JAR.
-     *
-     * <p>Example:</p>
-     *
-     * <pre>{@code
-     * build/working/minecraft/26.2/jar/server.jar
-     * }</pre>
-     *
-     * @return server JAR path
-     */
+    /// Returns the location of the official Minecraft server JAR.
+    ///
+    /// Example:
+    ///
+    /// ```
+    /// build/working/minecraft/26.2/jar/server.jar
+    /// ```
+    ///
+    /// @return server JAR path
     public Path serverJar() {
         return serverJar;
     }
 
-    /**
-     * Returns the output directory passed to Mojang's data generator.
-     *
-     * <p>Mojang will normally create directories such as {@code reports} beneath this directory.</p>
-     *
-     * @return data-generator output directory
-     */
+    /// Returns the output directory passed to Mojang's data generator.
+    ///
+    /// Mojang will normally create directories such as `reports` beneath this directory.
+    ///
+    /// @return data-generator output directory
     public Path dataDirectory() {
         return dataDirectory;
     }
 
-    /**
-     * Returns the expected Mojang registry-report directory.
-     *
-     * <p>Example:</p>
-     *
-     * <pre>{@code
-     * build/working/minecraft/26.2/data/reports
-     * }</pre>
-     *
-     * @return generated reports directory
-     */
+    /// Returns the expected Mojang registry-report directory.
+    ///
+    /// Example:
+    ///
+    /// ```
+    /// build/working/minecraft/26.2/data/reports
+    /// ```
+    ///
+    /// @return generated reports directory
     public Path reportsDirectory() {
         return reportsDirectory;
     }
 
-    /**
-     * Returns whether a server JAR currently exists in this workspace.
-     *
-     * @return {@code true} when the server JAR exists as a regular file
-     */
+    /// Returns whether a server JAR currently exists in this workspace.
+    ///
+    /// @return `true` when the server JAR exists as a regular file
     public boolean hasServerJar() {
         return Files.isRegularFile(serverJar);
     }
 
-    /**
-     * Returns whether Mojang's reports directory currently exists.
-     *
-     * @return {@code true} when the reports directory exists
-     */
+    /// Returns whether Mojang's reports directory currently exists.
+    ///
+    /// @return `true` when the reports directory exists
     public boolean hasReports() {
         return Files.isDirectory(reportsDirectory);
     }
 
-    /**
-     * Deletes the directory associated with the current Minecraft version and all
-     * of its contents recursively.
-     * <p>
-     * This method targets the directory represented by the {@code versionDirectory}
-     * field of the {@code WorkingSpace} class. It removes all files and
-     * subdirectories within it. If the directory does not exist, the method exits without
-     * performing any action.
-     * <p>
-     * This operation is typically used to clean up resources specific to a Minecraft
-     * version workspace. Use this method cautiously, as it permanently deletes all
-     * contents within the directory and cannot be undone.
-     *
-     * @throws IOException if an I/O error occurs while deleting files or directories
-     */
+    /// Deletes the directory associated with the current Minecraft version and all
+    /// of its contents recursively.
+    ///
+    /// This method targets the directory represented by the `versionDirectory`
+    /// field of the `WorkingSpace` class. It removes all files and
+    /// subdirectories within it. If the directory does not exist, the method exits without
+    /// performing any action.
+    ///
+    /// This operation is typically used to clean up resources specific to a Minecraft
+    /// version workspace. Use this method cautiously, as it permanently deletes all
+    /// contents within the directory and cannot be undone.
+    ///
+    /// @throws IOException if an I/O error occurs while deleting files or directories
     public void deleteVersionDirectory() throws IOException {
         deleteRecursively(versionDirectory);
     }
 
 
-    /**
-     * Deletes the root directory and all of its contents recursively.
-     * <p>
-     * This method removes the persistent working root directory specified by the
-     * {@code rootDirectory} field. All nested files and subdirectories are
-     * deleted as part of this operation. If the directory does not exist,
-     * the method exits without performing any action.
-     * <p>
-     * This operation is intended for scenarios where the entire workspace
-     * structure needs to be cleaned up. Use this with caution as it cannot
-     * be undone.
-     *
-     * @throws IOException if an I/O error occurs while deleting files or directories
-     */
+    /// Deletes the root directory and all of its contents recursively.
+    ///
+    /// This method removes the persistent working root directory specified by the
+    /// `rootDirectory` field. All nested files and subdirectories are
+    /// deleted as part of this operation. If the directory does not exist,
+    /// the method exits without performing any action.
+    ///
+    /// This operation is intended for scenarios where the entire workspace
+    /// structure needs to be cleaned up. Use this with caution as it cannot
+    /// be undone.
+    ///
+    /// @throws IOException if an I/O error occurs while deleting files or directories
     public void deleteRootDirectory() throws IOException {
         deleteRecursively(rootDirectory);
     }

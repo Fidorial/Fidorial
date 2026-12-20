@@ -4,51 +4,29 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
-/**
- * The equipment slots an attribute modifier applies in.
- *
- * @since 0.1.0
- */
+/// The equipment slots an attribute modifier applies in.
+///
+/// @since 0.1.0
 public enum EquipmentSlotGroup {
-    /**
-     * Any slot.
-     */
+    /// Any slot.
     ANY(0, "any"),
-    /**
-     * The main hand.
-     */
+    /// The main hand.
     MAIN_HAND(1, "mainhand"),
-    /**
-     * The off hand.
-     */
+    /// The off hand.
     OFF_HAND(2, "offhand"),
-    /**
-     * Either hand.
-     */
+    /// Either hand.
     HAND(3, "hand"),
-    /**
-     * The boots slot.
-     */
+    /// The boots slot.
     FEET(4, "feet"),
-    /**
-     * The leggings slot.
-     */
+    /// The leggings slot.
     LEGS(5, "legs"),
-    /**
-     * The chestplate slot.
-     */
+    /// The chestplate slot.
     CHEST(6, "chest"),
-    /**
-     * The helmet slot.
-     */
+    /// The helmet slot.
     HEAD(7, "head"),
-    /**
-     * Any armor slot.
-     */
+    /// Any armor slot.
     ARMOR(8, "armor"),
-    /**
-     * The body armor slot of animals, such as horse armor.
-     */
+    /// The body armor slot of animals, such as horse armor.
     BODY(9, "body");
 
     private final int networkId;
@@ -59,30 +37,24 @@ public enum EquipmentSlotGroup {
         this.serializedName = serializedName;
     }
 
-    /**
-     * {@return the protocol identifier of this group}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the protocol identifier of this group}
+    ///
+    /// @since 0.1.0
     public int networkId() {
         return networkId;
     }
 
-    /**
-     * {@return the name used in data components, for instance {@code mainhand}}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the name used in data components, for instance `mainhand`}
+    ///
+    /// @since 0.1.0
     public String serializedName() {
         return serializedName;
     }
 
-    /**
-     * {@return whether {@code slot} belongs to this group}
-     *
-     * @param slot the slot
-     * @since 0.1.0
-     */
+    /// {@return whether `slot` belongs to this group}
+    ///
+    /// @param slot the slot
+    /// @since 0.1.0
     public boolean test(final EquipmentSlot slot) {
         return switch (this) {
             case ANY -> true;
@@ -98,12 +70,10 @@ public enum EquipmentSlotGroup {
         };
     }
 
-    /**
-     * {@return the group with a serialized name, {@link #ANY} when it is unknown or {@code null}}
-     *
-     * @param name the serialized name
-     * @since 0.1.0
-     */
+    /// {@return the group with a serialized name, [#ANY] when it is unknown or `null`}
+    ///
+    /// @param name the serialized name
+    /// @since 0.1.0
     public static EquipmentSlotGroup byName(@Nullable final String name) {
         if (name == null) {
             return ANY;

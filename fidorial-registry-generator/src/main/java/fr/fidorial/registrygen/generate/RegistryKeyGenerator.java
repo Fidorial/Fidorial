@@ -22,44 +22,41 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Generates the central {@code RegistryKey} record.
- *
- * @since 0.1.0
- */
+/// Generates the central `RegistryKey` record.
+///
+/// @since 0.1.0
 public final class RegistryKeyGenerator {
 
     private static final ClassName KEY = ClassName.get(Key.class);
     private static final ClassName KEY_PATTERN = ClassName.get(KeyPattern.class);
     private static final ClassName NULLABLE = ClassName.get(Nullable.class);
 
-    /**
-     * Generates {@code RegistryKey.java}.
-     *
-     * @param registryTypes   configured supported registries
-     * @param registryPackage package {@code RegistryKey} itself is written to
-     * @param dataPackage     base package for marker interfaces (each registry type's own
-     *                        subpackage is resolved against this, if it has one); bound
-     *                        registries use their own type instead
-     * @param outputDirectory generated source root
-     * @throws IOException if the generated file cannot be written
-     */
+    /// Generates `RegistryKey.java`.
+    ///
+    /// @param registryTypes   configured supported registries
+    /// @param registryPackage package `RegistryKey` itself is written to
+    /// @param dataPackage     base package for marker interfaces (each registry type's own
+    ///                        subpackage is resolved against this, if it has one); bound
+    ///                        registries use their own type instead
+    /// @param outputDirectory generated source root
+    /// @throws IOException if the generated file cannot be written
     public void generate(final List<RegistryTypeDefinition> registryTypes,
                          final String registryPackage,
                          final String dataPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(registryTypes, "registryTypes");
-        Objects.requireNonNull(registryPackage, "registryPackage");
-        Objects.requireNonNull(dataPackage, "dataPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registryTypes, "The registry types passed to RegistryKeyGenerator.generate() must not be null");
+        Objects.requireNonNull(registryPackage, "The registry package passed to RegistryKeyGenerator.generate() must not be null");
+        Objects.requireNonNull(dataPackage, "The data package passed to RegistryKeyGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryKeyGenerator.generate() must not be null");
 
         final ClassName registryKey = ClassName.get(registryPackage, "RegistryKey");
 
         final MethodSpec constructor = MethodSpec.compactConstructorBuilder()
                 .addModifiers(Modifier.PUBLIC)
                 .addParameter(Key.class, "key")
-                .addStatement("$T.requireNonNull(key, $S)", Objects.class, "key")
+                .addStatement("$T.checkArgument(key != null, $S)", GenerationUtils.PRECONDITIONS,
+                        "The key of a registry key must not be null")
                 .build();
         final TypeVariableName typeVariable = TypeVariableName.get("T");
         final TypeSpec.Builder registryKeyType = TypeSpec
@@ -80,31 +77,29 @@ public final class RegistryKeyGenerator {
         registryKeyType.addMethod(createEqualsMethod(registryKey));
         registryKeyType.addMethod(createHashCodeMethod());
 
-        JavaFile.builder(registryPackage, registryKeyType.build()).indent("    ").skipJavaLangImports(true).build().writeTo(outputDirectory);
+        GenerationUtils.write(JavaFile.builder(registryPackage, registryKeyType.build()).indent("    ").skipJavaLangImports(true).build(), outputDirectory);
     }
 
-    /**
-     * Generates a class holding the {@code RegistryKey} constants of registries kept out of the
-     * API, such as {@code ServerRegistryKey}.
-     *
-     * @param registryTypes   the registries to hold keys for
-     * @param holder          the class to generate
-     * @param registryKey     the API's {@code RegistryKey}
-     * @param dataPackage     base package for marker interfaces; bound registries use their own type
-     * @param outputDirectory generated source root
-     * @throws IOException if the generated file cannot be written
-     */
+    /// Generates a class holding the `RegistryKey` constants of registries kept out of the
+    /// API, such as `ServerRegistryKey`.
+    ///
+    /// @param registryTypes   the registries to hold keys for
+    /// @param holder          the class to generate
+    /// @param registryKey     the API's `RegistryKey`
+    /// @param dataPackage     base package for marker interfaces; bound registries use their own type
+    /// @param outputDirectory generated source root
+    /// @throws IOException if the generated file cannot be written
     public void generateHolder(final List<RegistryTypeDefinition> registryTypes,
                                final ClassName holder,
                                final ClassName registryKey,
                                final String dataPackage,
                                final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(registryTypes, "registryTypes");
-        Objects.requireNonNull(holder, "holder");
-        Objects.requireNonNull(registryKey, "registryKey");
-        Objects.requireNonNull(dataPackage, "dataPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registryTypes, "The registry types passed to RegistryKeyGenerator.generateHolder() must not be null");
+        Objects.requireNonNull(holder, "The holder passed to RegistryKeyGenerator.generateHolder() must not be null");
+        Objects.requireNonNull(registryKey, "The registry key passed to RegistryKeyGenerator.generateHolder() must not be null");
+        Objects.requireNonNull(dataPackage, "The data package passed to RegistryKeyGenerator.generateHolder() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryKeyGenerator.generateHolder() must not be null");
 
         final TypeSpec.Builder holderType = TypeSpec.classBuilder(holder)
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
@@ -117,7 +112,7 @@ public final class RegistryKeyGenerator {
                             GenerationUtils.constantName(registryType.path(), true),
                             Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
                     .initializer("$T.of($T.key($S))", registryKey, KEY, registryType.path())
-                    .addJavadoc("Registry key for {@code $L}.\n", registryType.identifier())
+                    .addJavadoc("Registry key for `$L`.\n", registryType.identifier())
                     .build());
         }
 
@@ -126,7 +121,7 @@ public final class RegistryKeyGenerator {
                 .addStatement("throw new $T($S)", UnsupportedOperationException.class, holder.simpleName() + " cannot be instantiated.")
                 .build());
 
-        JavaFile.builder(holder.packageName(), holderType.build()).indent("    ").skipJavaLangImports(true).build().writeTo(outputDirectory);
+        GenerationUtils.write(JavaFile.builder(holder.packageName(), holderType.build()).indent("    ").skipJavaLangImports(true).build(), outputDirectory);
     }
 
     private static void addRegistryFields(final TypeSpec.Builder registryKeyType,
@@ -143,22 +138,20 @@ public final class RegistryKeyGenerator {
             final String fieldName = GenerationUtils.constantName(registryType.path(), true);
             registryKeyType.addField(FieldSpec.builder(fieldType, fieldName, Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
                     .initializer("of($S)", registryType.path())
-                    .addJavadoc("Registry key for {@code $L}.\n", registryType.identifier())
+                    .addJavadoc("Registry key for `$L`.\n", registryType.identifier())
                     .build());
         }
     }
 
-    /**
-     * Generates:
-     *
-     * <pre>{@code
-     * private static <T> RegistryKey<T> of(
-     *         @KeyPattern final String path
-     * ) {
-     *     return new RegistryKey<>(Key.key(path));
-     * }
-     * }</pre>
-     */
+    /// Generates:
+    ///
+    /// ```java
+    /// private static <T> RegistryKey<T> of(
+    ///         @KeyPattern final String path
+    /// ) {
+    ///     return new RegistryKey<>(Key.key(path));
+    /// }
+    /// ```
     private static MethodSpec createFactoryMethod(final ClassName registryKey) {
 
         final TypeVariableName typeVariable = TypeVariableName.get("T");

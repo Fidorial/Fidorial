@@ -8,54 +8,34 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:wolf_variant} registry.
- */
+/// Typed keys for entries in the `minecraft:wolf_variant` registry.
 @MinecraftData
 public final class WolfVariantKeys {
-    /**
-     * Key for {@code minecraft:ashen}.
-     */
+    /// Key for `minecraft:ashen`.
     public static final TypedKey<WolfVariantDefinition> ASHEN = create("ashen");
 
-    /**
-     * Key for {@code minecraft:black}.
-     */
+    /// Key for `minecraft:black`.
     public static final TypedKey<WolfVariantDefinition> BLACK = create("black");
 
-    /**
-     * Key for {@code minecraft:chestnut}.
-     */
+    /// Key for `minecraft:chestnut`.
     public static final TypedKey<WolfVariantDefinition> CHESTNUT = create("chestnut");
 
-    /**
-     * Key for {@code minecraft:pale}.
-     */
+    /// Key for `minecraft:pale`.
     public static final TypedKey<WolfVariantDefinition> PALE = create("pale");
 
-    /**
-     * Key for {@code minecraft:rusty}.
-     */
+    /// Key for `minecraft:rusty`.
     public static final TypedKey<WolfVariantDefinition> RUSTY = create("rusty");
 
-    /**
-     * Key for {@code minecraft:snowy}.
-     */
+    /// Key for `minecraft:snowy`.
     public static final TypedKey<WolfVariantDefinition> SNOWY = create("snowy");
 
-    /**
-     * Key for {@code minecraft:spotted}.
-     */
+    /// Key for `minecraft:spotted`.
     public static final TypedKey<WolfVariantDefinition> SPOTTED = create("spotted");
 
-    /**
-     * Key for {@code minecraft:striped}.
-     */
+    /// Key for `minecraft:striped`.
     public static final TypedKey<WolfVariantDefinition> STRIPED = create("striped");
 
-    /**
-     * Key for {@code minecraft:woods}.
-     */
+    /// Key for `minecraft:woods`.
     public static final TypedKey<WolfVariantDefinition> WOODS = create("woods");
 
     private static final List<TypedKey<WolfVariantDefinition>> VALUES = List.of(
@@ -78,11 +58,9 @@ public final class WolfVariantKeys {
         return TypedKey.withRegistry(RegistryKey.WOLF_VARIANT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<WolfVariantDefinition>> values() {
         return VALUES.stream();
     }

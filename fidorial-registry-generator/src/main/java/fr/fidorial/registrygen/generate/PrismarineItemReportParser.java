@@ -16,23 +16,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Parses PrismarineJS's {@code minecraft-data} {@code items.json} report.
- *
- * @since 0.1.0
- */
+/// Parses PrismarineJS's `minecraft-data` `items.json` report.
+///
+/// @since 0.1.0
 public final class PrismarineItemReportParser {
 
     private static final int DEFAULT_STACK_SIZE = 64;
 
-    /**
-     * Parses a Prismarine {@code items.json} file into a name-keyed lookup.
-     *
-     * @param itemsJson path to Prismarine's {@code items.json}
-     * @return item definitions keyed by plain item name, in report order
-     *
-     * @throws IOException if the file cannot be read or isn't the expected array shape
-     */
+    /// Parses a Prismarine `items.json` file into a name-keyed lookup.
+    ///
+    /// @param itemsJson path to Prismarine's `items.json`
+    /// @return item definitions keyed by plain item name, in report order
+    ///
+    /// @throws IOException if the file cannot be read or isn't the expected array shape
     public Map<String, PrismarineItemDefinition> parse(final Path itemsJson) throws IOException {
 
         final JsonArray root;

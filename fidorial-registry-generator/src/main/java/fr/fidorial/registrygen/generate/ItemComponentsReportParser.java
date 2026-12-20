@@ -16,12 +16,10 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
-/**
- * Parses Mojang's report of the default components of every item, written by the data
- * generator's {@code --reports} flag.
- *
- * @since 0.1.0
- */
+/// Parses Mojang's report of the default components of every item, written by the data
+/// generator's `--reports` flag.
+///
+/// @since 0.1.0
 public final class ItemComponentsReportParser {
 
     private static final String COMPONENTS = "components";
@@ -30,13 +28,11 @@ public final class ItemComponentsReportParser {
     private static final String TOOL = "minecraft:tool";
     private static final String JSON_EXTENSION = ".json";
 
-    /**
-     * @param report the per-item directory ({@code reports/minecraft/components/item}) or the
-     *               legacy {@code reports/items.json}; nothing is read when it does not exist
-     * @return the slot each equippable item is worn in ({@code head}, {@code chest}, {@code body}...),
-     *         keyed by plain item name and sorted
-     * @throws IOException if a file cannot be read or isn't the expected shape
-     */
+    /// @param report the per-item directory (`reports/minecraft/components/item`) or the
+    ///               legacy `reports/items.json`; nothing is read when it does not exist
+    /// @return the slot each equippable item is worn in (`head`, `chest`, `body`...),
+    ///         keyed by plain item name and sorted
+    /// @throws IOException if a file cannot be read or isn't the expected shape
     public Map<String, String> parseEquipmentSlots(final Path report) throws IOException {
         final Map<String, String> slots = new TreeMap<>();
         for (final Map.Entry<String, JsonObject> item : parseComponents(report).entrySet()) {
@@ -48,13 +44,11 @@ public final class ItemComponentsReportParser {
         return slots;
     }
 
-    /**
-     * @param report the per-item directory ({@code reports/minecraft/components/item}) or the
-     *               legacy {@code reports/items.json}; nothing is read when it does not exist
-     * @return the {@code minecraft:tool} component of every item that has one, keyed by plain item
-     *         name and sorted
-     * @throws IOException if a file cannot be read or isn't the expected shape
-     */
+    /// @param report the per-item directory (`reports/minecraft/components/item`) or the
+    ///               legacy `reports/items.json`; nothing is read when it does not exist
+    /// @return the `minecraft:tool` component of every item that has one, keyed by plain item
+    ///         name and sorted
+    /// @throws IOException if a file cannot be read or isn't the expected shape
     public Map<String, JsonObject> parseTools(final Path report) throws IOException {
         final Map<String, JsonObject> tools = new TreeMap<>();
         for (final Map.Entry<String, JsonObject> item : parseComponents(report).entrySet()) {
@@ -66,14 +60,12 @@ public final class ItemComponentsReportParser {
         return tools;
     }
 
-    /**
-     * @param report the per-item directory ({@code reports/minecraft/components/item}) or the
-     *               legacy {@code reports/items.json}; nothing is read when it does not exist
-     * @return the default components of every item, keyed by plain item name and sorted
-     * @throws IOException if a file cannot be read or isn't the expected shape
-     */
+    /// @param report the per-item directory (`reports/minecraft/components/item`) or the
+    ///               legacy `reports/items.json`; nothing is read when it does not exist
+    /// @return the default components of every item, keyed by plain item name and sorted
+    /// @throws IOException if a file cannot be read or isn't the expected shape
     public Map<String, JsonObject> parseComponents(final Path report) throws IOException {
-        Objects.requireNonNull(report, "report");
+        Objects.requireNonNull(report, "The report passed to ItemComponentsReportParser.parseComponents() must not be null");
 
         final Map<String, JsonObject> items = new TreeMap<>();
         if (Files.isDirectory(report)) {
@@ -112,9 +104,7 @@ public final class ItemComponentsReportParser {
         }
     }
 
-    /**
-     * The report wraps the components in a {@code components} object; tolerate a bare map too.
-     */
+    /// The report wraps the components in a `components` object; tolerate a bare map too.
     private static JsonObject components(final JsonElement item) {
         if (!item.isJsonObject()) {
             return null;

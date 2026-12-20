@@ -5,12 +5,10 @@ import fr.fidorial.world.block.BlockTrait;
 import fr.fidorial.world.block.data.FaceAttachable;
 import fr.fidorial.world.block.data.Powerable;
 
-/**
- * The block state of a lever or a button: the surface it hangs on, its facing, and whether it is
- * on.
- *
- * @since 0.1.0
- */
+/// The block state of a lever or a button: the surface it hangs on, its facing, and whether it is
+/// on.
+///
+/// @since 0.1.0
 @BlockTrait
 public interface Switch extends FaceAttachable, Powerable {
 

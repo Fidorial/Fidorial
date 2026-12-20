@@ -8,94 +8,58 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:block_predicate_type} registry.
- */
+/// Typed keys for entries in the `minecraft:block_predicate_type` registry.
 @MinecraftData
 public final class BlockPredicateTypeKeys {
-    /**
-     * Key for {@code minecraft:all_of}.
-     */
+    /// Key for `minecraft:all_of`.
     public static final TypedKey<BlockPredicateType> ALL_OF = create("all_of");
 
-    /**
-     * Key for {@code minecraft:any_of}.
-     */
+    /// Key for `minecraft:any_of`.
     public static final TypedKey<BlockPredicateType> ANY_OF = create("any_of");
 
-    /**
-     * Key for {@code minecraft:below_heightmap}.
-     */
+    /// Key for `minecraft:below_heightmap`.
     public static final TypedKey<BlockPredicateType> BELOW_HEIGHTMAP = create("below_heightmap");
 
-    /**
-     * Key for {@code minecraft:has_sturdy_face}.
-     */
+    /// Key for `minecraft:has_sturdy_face`.
     public static final TypedKey<BlockPredicateType> HAS_STURDY_FACE = create("has_sturdy_face");
 
-    /**
-     * Key for {@code minecraft:height_range}.
-     */
+    /// Key for `minecraft:height_range`.
     public static final TypedKey<BlockPredicateType> HEIGHT_RANGE = create("height_range");
 
-    /**
-     * Key for {@code minecraft:inside_world_bounds}.
-     */
+    /// Key for `minecraft:inside_world_bounds`.
     public static final TypedKey<BlockPredicateType> INSIDE_WORLD_BOUNDS = create("inside_world_bounds");
 
-    /**
-     * Key for {@code minecraft:matching_biomes}.
-     */
+    /// Key for `minecraft:matching_biomes`.
     public static final TypedKey<BlockPredicateType> MATCHING_BIOMES = create("matching_biomes");
 
-    /**
-     * Key for {@code minecraft:matching_block_tag}.
-     */
+    /// Key for `minecraft:matching_block_tag`.
     public static final TypedKey<BlockPredicateType> MATCHING_BLOCK_TAG = create("matching_block_tag");
 
-    /**
-     * Key for {@code minecraft:matching_blocks}.
-     */
+    /// Key for `minecraft:matching_blocks`.
     public static final TypedKey<BlockPredicateType> MATCHING_BLOCKS = create("matching_blocks");
 
-    /**
-     * Key for {@code minecraft:matching_fluids}.
-     */
+    /// Key for `minecraft:matching_fluids`.
     public static final TypedKey<BlockPredicateType> MATCHING_FLUIDS = create("matching_fluids");
 
-    /**
-     * Key for {@code minecraft:not}.
-     */
+    /// Key for `minecraft:not`.
     public static final TypedKey<BlockPredicateType> NOT = create("not");
 
-    /**
-     * Key for {@code minecraft:replaceable}.
-     */
+    /// Key for `minecraft:replaceable`.
     public static final TypedKey<BlockPredicateType> REPLACEABLE = create("replaceable");
 
-    /**
-     * Key for {@code minecraft:solid}.
-     */
+    /// Key for `minecraft:solid`.
     public static final TypedKey<BlockPredicateType> SOLID = create("solid");
 
-    /**
-     * Key for {@code minecraft:true}.
-     */
+    /// Key for `minecraft:true`.
     public static final TypedKey<BlockPredicateType> TRUE = create("true");
 
-    /**
-     * Key for {@code minecraft:unobstructed}.
-     */
+    /// Key for `minecraft:unobstructed`.
     public static final TypedKey<BlockPredicateType> UNOBSTRUCTED = create("unobstructed");
 
-    /**
-     * Key for {@code minecraft:volume_match}.
-     */
+    /// Key for `minecraft:volume_match`.
     public static final TypedKey<BlockPredicateType> VOLUME_MATCH = create("volume_match");
 
-    /**
-     * Key for {@code minecraft:would_survive}.
-     */
+    /// Key for `minecraft:would_survive`.
     public static final TypedKey<BlockPredicateType> WOULD_SURVIVE = create("would_survive");
 
     private static final List<TypedKey<BlockPredicateType>> VALUES = List.of(
@@ -126,11 +90,9 @@ public final class BlockPredicateTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.BLOCK_PREDICATE_TYPE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<BlockPredicateType>> values() {
         return VALUES.stream();
     }

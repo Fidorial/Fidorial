@@ -15,13 +15,11 @@ import org.gradle.api.tasks.TaskAction;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-/**
- * Writes, for each block state, whether it conducts redstone power and which faces hold other
- * blocks, from PrismarineJS's collision shapes and Mojang's block tags. See
- * {@link BlockSupportDatasetGenerator}.
- *
- * @since 0.1.0
- */
+/// Writes, for each block state, whether it conducts redstone power and which faces hold other
+/// blocks, from PrismarineJS's collision shapes and Mojang's block tags. See
+/// [BlockSupportDatasetGenerator].
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateBlockSupportTask extends DefaultTask {
 

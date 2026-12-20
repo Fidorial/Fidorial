@@ -11,78 +11,64 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * A control the player fills in a dialog, whose value is sent back in the {@link DialogResponse}.
- *
- * @since 0.1.0
- */
+/// A control the player fills in a dialog, whose value is sent back in the [DialogResponse].
+///
+/// @since 0.1.0
 @MinecraftData
 @SinceMinecraft("1.21.6")
 public sealed interface DialogInput
         permits DialogInput.Text, DialogInput.Bool, DialogInput.SingleOption, DialogInput.NumberRange {
-    /**
-     * Largest width the client accepts for an input control.
-     *
-     * @since 0.1.0
-     */
+    /// Largest width the client accepts for an input control.
+    ///
+    /// @since 0.1.0
     int MAX_WIDTH = 1024;
 
-    /**
-     * Default width of an input control.
-     *
-     * @since 0.1.0
-     */
+    /// Default width of an input control.
+    ///
+    /// @since 0.1.0
     int DEFAULT_WIDTH = 200;
 
-    /**
-     * Starts building a single line text field.
-     *
-     * @param key   the identifier the value is sent under
-     * @param label the label displayed next to the field
-     * @return a fresh builder
-     * @since 0.1.0
-     */
+    /// Starts building a single line text field.
+    ///
+    /// @param key   the identifier the value is sent under
+    /// @param label the label displayed next to the field
+    /// @return a fresh builder
+    /// @since 0.1.0
     @Contract("_, _ -> new")
     static Text.Builder text(final String key, final ComponentLike label) {
         return new Text.Builder(key, label.asComponent());
     }
 
-    /**
-     * Creates an unchecked checkbox sending {@code true} or {@code false}.
-     *
-     * @param key   the identifier the value is sent under
-     * @param label the label displayed next to the checkbox
-     * @return the input control
-     * @since 0.1.0
-     */
+    /// Creates an unchecked checkbox sending `true` or `false`.
+    ///
+    /// @param key   the identifier the value is sent under
+    /// @param label the label displayed next to the checkbox
+    /// @return the input control
+    /// @since 0.1.0
     @Contract("_, _ -> new")
     static Bool checkbox(final String key, final ComponentLike label) {
         return new Bool(key, label.asComponent(), false, "true", "false");
     }
 
-    /**
-     * Starts building a preset option selection.
-     *
-     * @param key   the identifier the value is sent under
-     * @param label the label displayed next to the control
-     * @return a fresh builder
-     * @since 0.1.0
-     */
+    /// Starts building a preset option selection.
+    ///
+    /// @param key   the identifier the value is sent under
+    /// @param label the label displayed next to the control
+    /// @return a fresh builder
+    /// @since 0.1.0
     @Contract("_, _ -> new")
     static SingleOption.Builder singleOption(final String key, final ComponentLike label) {
         return new SingleOption.Builder(key, label.asComponent());
     }
 
-    /**
-     * Starts building a number slider.
-     *
-     * @param key   the identifier the value is sent under
-     * @param label the label displayed next to the slider
-     * @param start the lowest value of the slider
-     * @param end   the highest value of the slider
-     * @return a fresh builder
-     * @since 0.1.0
-     */
+    /// Starts building a number slider.
+    ///
+    /// @param key   the identifier the value is sent under
+    /// @param label the label displayed next to the slider
+    /// @param start the lowest value of the slider
+    /// @param end   the highest value of the slider
+    /// @return a fresh builder
+    /// @since 0.1.0
     @Contract("_, _, _, _ -> new")
     static NumberRange.Builder numberRange(
             final String key,
@@ -93,38 +79,32 @@ public sealed interface DialogInput
         return new NumberRange.Builder(key, label.asComponent(), start, end);
     }
 
-    /**
-     * {@return the identifier the submitted value is sent under}
-     *
-     * <p>Only letters, digits and {@code _} are allowed, so that the key is usable as a macro
-     * argument.</p>
-     *
-     * @since 0.1.0
-     */
+    /// {@return the identifier the submitted value is sent under}
+    ///
+    /// Only letters, digits and `_` are allowed, so that the key is usable as a macro
+    /// argument.
+    ///
+    /// @since 0.1.0
     String key();
 
-    /**
-     * {@return the label displayed to the left of the control}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the label displayed to the left of the control}
+    ///
+    /// @since 0.1.0
     Component label();
 
-    /**
-     * A text field.
-     *
-     * <p>Substituted into a macro command with special characters escaped, and sent as a plain
-     * string tag to a custom action.</p>
-     *
-     * @param key          the identifier the value is sent under
-     * @param label        the label displayed to the left of the field
-     * @param width        the width of the field, between 1 and {@value DialogInput#MAX_WIDTH}
-     * @param labelVisible whether the label is drawn at all
-     * @param initial      the value the field starts with
-     * @param maxLength    the largest number of characters the player may type
-     * @param multiline    when present, turns the field into a multiline text area
-     * @since 0.1.0
-     */
+    /// A text field.
+    ///
+    /// Substituted into a macro command with special characters escaped, and sent as a plain
+    /// string tag to a custom action.
+    ///
+    /// @param key          the identifier the value is sent under
+    /// @param label        the label displayed to the left of the field
+    /// @param width        the width of the field, between 1 and {@value DialogInput#MAX_WIDTH}
+    /// @param labelVisible whether the label is drawn at all
+    /// @param initial      the value the field starts with
+    /// @param maxLength    the largest number of characters the player may type
+    /// @param multiline    when present, turns the field into a multiline text area
+    /// @since 0.1.0
     record Text(
             String key,
             Component label,
@@ -135,23 +115,19 @@ public sealed interface DialogInput
             @Nullable Multiline multiline
     ) implements DialogInput {
 
-        /**
-         * Default value of {@link #maxLength()}.
-         *
-         * @since 0.1.0
-         */
+        /// Default value of [#maxLength()].
+        ///
+        /// @since 0.1.0
         public static final int DEFAULT_MAX_LENGTH = 32;
 
-        /**
-         * @param key          the identifier the value is sent under
-         * @param label        the label displayed to the left of the field
-         * @param width        the width of the field
-         * @param labelVisible whether the label is drawn at all
-         * @param initial      the value the field starts with
-         * @param maxLength    the largest number of characters the player may type
-         * @param multiline    when present, turns the field into a multiline text area
-         * @since 0.1.0
-         */
+        /// @param key          the identifier the value is sent under
+        /// @param label        the label displayed to the left of the field
+        /// @param width        the width of the field
+        /// @param labelVisible whether the label is drawn at all
+        /// @param initial      the value the field starts with
+        /// @param maxLength    the largest number of characters the player may type
+        /// @param multiline    when present, turns the field into a multiline text area
+        /// @since 0.1.0
         public Text {
             DialogValidation.inputKey(key);
             Preconditions.checkArgument(label != null, "The label of a dialog input text must not be null");
@@ -160,28 +136,22 @@ public sealed interface DialogInput
             DialogValidation.positive(maxLength, "maximum length");
         }
 
-        /**
-         * Turns a text field into a text area.
-         *
-         * @param maxLines the largest number of lines accepted, or {@code null} for no limit
-         * @param height   the height of the area, between 1 and {@value #MAX_HEIGHT}, or
-         *                 {@code null} for the client default
-         * @since 0.1.0
-         */
+        /// Turns a text field into a text area.
+        ///
+        /// @param maxLines the largest number of lines accepted, or `null` for no limit
+        /// @param height   the height of the area, between 1 and {@value #MAX_HEIGHT}, or
+        ///                 `null` for the client default
+        /// @since 0.1.0
         public record Multiline(@Nullable Integer maxLines, @Nullable Integer height) {
 
-            /**
-             * Largest height the client accepts for a text area.
-             *
-             * @since 0.1.0
-             */
+            /// Largest height the client accepts for a text area.
+            ///
+            /// @since 0.1.0
             public static final int MAX_HEIGHT = 512;
 
-            /**
-             * @param maxLines the largest number of lines accepted, or {@code null} for no limit
-             * @param height   the height of the area, or {@code null} for the client default
-             * @since 0.1.0
-             */
+            /// @param maxLines the largest number of lines accepted, or `null` for no limit
+            /// @param height   the height of the area, or `null` for the client default
+            /// @since 0.1.0
             public Multiline {
                 if (maxLines != null) {
                     DialogValidation.positive(maxLines, "maximum line count");
@@ -192,11 +162,9 @@ public sealed interface DialogInput
             }
         }
 
-        /**
-         * Fluent builder for {@link Text}.
-         *
-         * @since 0.1.0
-         */
+        /// Fluent builder for [Text].
+        ///
+        /// @since 0.1.0
         public static final class Builder {
 
             private final String key;
@@ -213,44 +181,36 @@ public sealed interface DialogInput
                 this.label = label;
             }
 
-            /**
-             * @param label the label displayed to the left of the field
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param label the label displayed to the left of the field
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder label(final ComponentLike label) {
                 this.label = label.asComponent();
                 return this;
             }
 
-            /**
-             * @param width the width of the field
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param width the width of the field
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder width(final int width) {
                 this.width = width;
                 return this;
             }
 
-            /**
-             * @param labelVisible whether the label is drawn at all
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param labelVisible whether the label is drawn at all
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder labelVisible(final boolean labelVisible) {
                 this.labelVisible = labelVisible;
                 return this;
             }
 
-            /**
-             * @param initial the value the field starts with
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param initial the value the field starts with
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder initial(final String initial) {
                 Preconditions.checkArgument(initial != null, "The initial value passed to DialogInput.Text.Builder.initial() must not be null");
@@ -258,36 +218,30 @@ public sealed interface DialogInput
                 return this;
             }
 
-            /**
-             * @param maxLength the largest number of characters the player may type
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param maxLength the largest number of characters the player may type
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder maxLength(final int maxLength) {
                 this.maxLength = maxLength;
                 return this;
             }
 
-            /**
-             * Turns the field into a text area.
-             *
-             * @param maxLines the largest number of lines accepted, or {@code null} for no limit
-             * @param height   the height of the area, or {@code null} for the client default
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// Turns the field into a text area.
+            ///
+            /// @param maxLines the largest number of lines accepted, or `null` for no limit
+            /// @param height   the height of the area, or `null` for the client default
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_, _ -> this")
             public Builder multiline(final @Nullable Integer maxLines, final @Nullable Integer height) {
                 this.multiline = new Multiline(maxLines, height);
                 return this;
             }
 
-            /**
-             * {@return the built input control}
-             *
-             * @since 0.1.0
-             */
+            /// {@return the built input control}
+            ///
+            /// @since 0.1.0
             @Contract("-> new")
             public Text build() {
                 return new Text(key, label, width, labelVisible, initial, maxLength, multiline);
@@ -295,26 +249,22 @@ public sealed interface DialogInput
         }
     }
 
-    /**
-     * A checkbox, mapping to the vanilla {@code minecraft:boolean} control.
-     *
-     * @param key     the identifier the value is sent under
-     * @param label   the label displayed to the left of the checkbox
-     * @param initial whether the box starts checked
-     * @param onTrue  the string sent while the box is checked
-     * @param onFalse the string sent while the box is unchecked
-     * @since 0.1.0
-     */
+    /// A checkbox, mapping to the vanilla `minecraft:boolean` control.
+    ///
+    /// @param key     the identifier the value is sent under
+    /// @param label   the label displayed to the left of the checkbox
+    /// @param initial whether the box starts checked
+    /// @param onTrue  the string sent while the box is checked
+    /// @param onFalse the string sent while the box is unchecked
+    /// @since 0.1.0
     record Bool(String key, Component label, boolean initial, String onTrue, String onFalse) implements DialogInput {
 
-        /**
-         * @param key     the identifier the value is sent under
-         * @param label   the label displayed to the left of the checkbox
-         * @param initial whether the box starts checked
-         * @param onTrue  the string sent while the box is checked
-         * @param onFalse the string sent while the box is unchecked
-         * @since 0.1.0
-         */
+        /// @param key     the identifier the value is sent under
+        /// @param label   the label displayed to the left of the checkbox
+        /// @param initial whether the box starts checked
+        /// @param onTrue  the string sent while the box is checked
+        /// @param onFalse the string sent while the box is unchecked
+        /// @since 0.1.0
         public Bool {
             DialogValidation.inputKey(key);
             Preconditions.checkArgument(label != null, "The label of a dialog input bool must not be null");
@@ -322,38 +272,32 @@ public sealed interface DialogInput
             Preconditions.checkArgument(onFalse != null, "The value a dialog input bool sends when unchecked must not be null");
         }
 
-        /**
-         * @param initial whether the box starts checked
-         * @return a copy of this control starting in the given state
-         * @since 0.1.0
-         */
+        /// @param initial whether the box starts checked
+        /// @return a copy of this control starting in the given state
+        /// @since 0.1.0
         @Contract("_ -> new")
         public Bool initial(final boolean initial) {
             return new Bool(key, label, initial, onTrue, onFalse);
         }
 
-        /**
-         * @param onTrue  the string sent while the box is checked
-         * @param onFalse the string sent while the box is unchecked
-         * @return a copy of this control sending the given values
-         * @since 0.1.0
-         */
+        /// @param onTrue  the string sent while the box is checked
+        /// @param onFalse the string sent while the box is unchecked
+        /// @return a copy of this control sending the given values
+        /// @since 0.1.0
         @Contract("_, _ -> new")
         public Bool values(final String onTrue, final String onFalse) {
             return new Bool(key, label, initial, onTrue, onFalse);
         }
     }
 
-    /**
-     * A drop-down of preset options.
-     *
-     * @param key          the identifier the value is sent under
-     * @param label        the label displayed to the left of the control
-     * @param options      the options to pick from, never empty
-     * @param labelVisible whether the label is drawn at all
-     * @param width        the width of the control, between 1 and {@value DialogInput#MAX_WIDTH}
-     * @since 0.1.0
-     */
+    /// A drop-down of preset options.
+    ///
+    /// @param key          the identifier the value is sent under
+    /// @param label        the label displayed to the left of the control
+    /// @param options      the options to pick from, never empty
+    /// @param labelVisible whether the label is drawn at all
+    /// @param width        the width of the control, between 1 and {@value DialogInput#MAX_WIDTH}
+    /// @since 0.1.0
     record SingleOption(
             String key,
             Component label,
@@ -362,21 +306,17 @@ public sealed interface DialogInput
             int width
     ) implements DialogInput {
 
-        /**
-         * @param key          the identifier the value is sent under
-         * @param label        the label displayed to the left of the control
-         * @param options      the options to pick from, never empty
-         * @param labelVisible whether the label is drawn at all
-         * @param width        the width of the control
-         * @since 0.1.0
-         */
+        /// @param key          the identifier the value is sent under
+        /// @param label        the label displayed to the left of the control
+        /// @param options      the options to pick from, never empty
+        /// @param labelVisible whether the label is drawn at all
+        /// @param width        the width of the control
+        /// @since 0.1.0
         public SingleOption {
             DialogValidation.inputKey(key);
             Preconditions.checkArgument(label != null, "The label of a dialog input single option must not be null");
             options = List.copyOf(options);
-            if (options.isEmpty()) {
-                throw new IllegalArgumentException("A single_option input needs at least one option");
-            }
+            Preconditions.checkArgument(!options.isEmpty(), "A single_option input needs at least one option");
             DialogValidation.width(width, MAX_WIDTH, "width");
 
             int initial = 0;
@@ -385,73 +325,57 @@ public sealed interface DialogInput
                     initial++;
                 }
             }
-            if (initial > 1) {
-                throw new IllegalArgumentException("At most one option may be marked as initial, found " + initial);
-            }
+            Preconditions.checkArgument(initial <= 1, "At most one option may be marked as initial, found %s", initial);
         }
 
-        /**
-         * One entry of a {@link SingleOption} control.
-         *
-         * @param id      the value sent when this entry is picked
-         * @param display how the entry reads on screen, or {@code null} to display {@code id}
-         * @param initial whether the control starts on this entry
-         * @since 0.1.0
-         */
+        /// One entry of a [SingleOption] control.
+        ///
+        /// @param id      the value sent when this entry is picked
+        /// @param display how the entry reads on screen, or `null` to display `id`
+        /// @param initial whether the control starts on this entry
+        /// @since 0.1.0
         public record Entry(String id, @Nullable Component display, boolean initial) {
 
-            /**
-             * @param id      the value sent when this entry is picked
-             * @param display how the entry reads on screen, or {@code null} to display {@code id}
-             * @param initial whether the control starts on this entry
-             * @since 0.1.0
-             */
+            /// @param id      the value sent when this entry is picked
+            /// @param display how the entry reads on screen, or `null` to display `id`
+            /// @param initial whether the control starts on this entry
+            /// @since 0.1.0
             public Entry {
                 Preconditions.checkArgument(id != null, "The ID of a dialog input single option entry must not be null");
-                if (id.isEmpty()) {
-                    throw new IllegalArgumentException("An option id cannot be empty");
-                }
+                Preconditions.checkArgument(!id.isEmpty(), "An option id cannot be empty");
             }
 
-            /**
-             * Creates an entry displaying its own identifier.
-             *
-             * @param id the value sent when this entry is picked
-             * @return the entry
-             * @since 0.1.0
-             */
+            /// Creates an entry displaying its own identifier.
+            ///
+            /// @param id the value sent when this entry is picked
+            /// @return the entry
+            /// @since 0.1.0
             @Contract("_ -> new")
             public static Entry of(final String id) {
                 return new Entry(id, null, false);
             }
 
-            /**
-             * @param id      the value sent when this entry is picked
-             * @param display how the entry reads on screen
-             * @return the entry
-             * @since 0.1.0
-             */
+            /// @param id      the value sent when this entry is picked
+            /// @param display how the entry reads on screen
+            /// @return the entry
+            /// @since 0.1.0
             @Contract("_, _ -> new")
             public static Entry of(final String id, final ComponentLike display) {
                 return new Entry(id, display.asComponent(), false);
             }
 
-            /**
-             * {@return a copy of this entry the control starts on}
-             *
-             * @since 0.1.0
-             */
+            /// {@return a copy of this entry the control starts on}
+            ///
+            /// @since 0.1.0
             @Contract("-> new")
             public Entry asInitial() {
                 return new Entry(id, display, true);
             }
         }
 
-        /**
-         * Fluent builder for {@link SingleOption}.
-         *
-         * @since 0.1.0
-         */
+        /// Fluent builder for [SingleOption].
+        ///
+        /// @since 0.1.0
         public static final class Builder {
 
             private final String key;
@@ -466,44 +390,36 @@ public sealed interface DialogInput
                 this.label = label;
             }
 
-            /**
-             * @param label the label displayed to the left of the control
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param label the label displayed to the left of the control
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder label(final ComponentLike label) {
                 this.label = label.asComponent();
                 return this;
             }
 
-            /**
-             * @param labelVisible whether the label is drawn at all
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param labelVisible whether the label is drawn at all
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder labelVisible(final boolean labelVisible) {
                 this.labelVisible = labelVisible;
                 return this;
             }
 
-            /**
-             * @param width the width of the control
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param width the width of the control
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder width(final int width) {
                 this.width = width;
                 return this;
             }
 
-            /**
-             * @param option the entry to append
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param option the entry to append
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder option(final Entry option) {
                 Preconditions.checkArgument(option != null, "The option passed to DialogInput.SingleOption.Builder.option() must not be null");
@@ -511,33 +427,27 @@ public sealed interface DialogInput
                 return this;
             }
 
-            /**
-             * @param id      the value sent when this entry is picked
-             * @param display how the entry reads on screen
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param id      the value sent when this entry is picked
+            /// @param display how the entry reads on screen
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_, _ -> this")
             public Builder option(final String id, final ComponentLike display) {
                 return option(Entry.of(id, display));
             }
 
-            /**
-             * @param options the entries to append
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param options the entries to append
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder options(final List<Entry> options) {
                 this.options.addAll(options);
                 return this;
             }
 
-            /**
-             * {@return the built input control}
-             *
-             * @since 0.1.0
-             */
+            /// {@return the built input control}
+            ///
+            /// @since 0.1.0
             @Contract("-> new")
             public SingleOption build() {
                 return new SingleOption(key, label, List.copyOf(options), labelVisible, width);
@@ -545,21 +455,19 @@ public sealed interface DialogInput
         }
     }
 
-    /**
-     * A slider between two numbers.
-     *
-     * @param key         the identifier the value is sent under
-     * @param label       the label displayed to the left of the slider
-     * @param labelFormat the translation key building the label, taking the label and the current
-     *                    value as arguments
-     * @param width       the width of the slider, between 1 and {@value DialogInput#MAX_WIDTH}
-     * @param start       the lowest value of the slider
-     * @param end         the highest value of the slider
-     * @param step        the increment between two accepted values, or {@code null} to accept any
-     *                    value in the range
-     * @param initial     the value the slider starts on, or {@code null} for the middle of the range
-     * @since 0.1.0
-     */
+    /// A slider between two numbers.
+    ///
+    /// @param key         the identifier the value is sent under
+    /// @param label       the label displayed to the left of the slider
+    /// @param labelFormat the translation key building the label, taking the label and the current
+    ///                    value as arguments
+    /// @param width       the width of the slider, between 1 and {@value DialogInput#MAX_WIDTH}
+    /// @param start       the lowest value of the slider
+    /// @param end         the highest value of the slider
+    /// @param step        the increment between two accepted values, or `null` to accept any
+    ///                    value in the range
+    /// @param initial     the value the slider starts on, or `null` for the middle of the range
+    /// @since 0.1.0
     record NumberRange(
             String key,
             Component label,
@@ -571,24 +479,20 @@ public sealed interface DialogInput
             @Nullable Float initial
     ) implements DialogInput {
 
-        /**
-         * Default value of {@link #labelFormat()}.
-         *
-         * @since 0.1.0
-         */
+        /// Default value of [#labelFormat()].
+        ///
+        /// @since 0.1.0
         public static final String DEFAULT_LABEL_FORMAT = "options.generic_value";
 
-        /**
-         * @param key         the identifier the value is sent under
-         * @param label       the label displayed to the left of the slider
-         * @param labelFormat the translation key building the label
-         * @param width       the width of the slider
-         * @param start       the lowest value of the slider
-         * @param end         the highest value of the slider
-         * @param step        the increment between two accepted values, or {@code null} for any
-         * @param initial     the value the slider starts on, or {@code null} for the middle
-         * @since 0.1.0
-         */
+        /// @param key         the identifier the value is sent under
+        /// @param label       the label displayed to the left of the slider
+        /// @param labelFormat the translation key building the label
+        /// @param width       the width of the slider
+        /// @param start       the lowest value of the slider
+        /// @param end         the highest value of the slider
+        /// @param step        the increment between two accepted values, or `null` for any
+        /// @param initial     the value the slider starts on, or `null` for the middle
+        /// @since 0.1.0
         public NumberRange {
             DialogValidation.inputKey(key);
             Preconditions.checkArgument(label != null, "The label of a dialog input number range must not be null");
@@ -599,11 +503,9 @@ public sealed interface DialogInput
             }
         }
 
-        /**
-         * Fluent builder for {@link NumberRange}.
-         *
-         * @since 0.1.0
-         */
+        /// Fluent builder for [NumberRange].
+        ///
+        /// @since 0.1.0
         public static final class Builder {
 
             private final String key;
@@ -623,22 +525,18 @@ public sealed interface DialogInput
                 this.end = end;
             }
 
-            /**
-             * @param label the label displayed to the left of the slider
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param label the label displayed to the left of the slider
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder label(final ComponentLike label) {
                 this.label = label.asComponent();
                 return this;
             }
 
-            /**
-             * @param labelFormat the translation key building the label
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param labelFormat the translation key building the label
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder labelFormat(final String labelFormat) {
                 Preconditions.checkArgument(labelFormat != null, "The label format passed to DialogInput.NumberRange.Builder.labelFormat() must not be null");
@@ -646,44 +544,36 @@ public sealed interface DialogInput
                 return this;
             }
 
-            /**
-             * @param width the width of the slider
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param width the width of the slider
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder width(final int width) {
                 this.width = width;
                 return this;
             }
 
-            /**
-             * @param step the increment between two accepted values
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param step the increment between two accepted values
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder step(final float step) {
                 this.step = step;
                 return this;
             }
 
-            /**
-             * @param initial the value the slider starts on
-             * @return this builder
-             * @since 0.1.0
-             */
+            /// @param initial the value the slider starts on
+            /// @return this builder
+            /// @since 0.1.0
             @Contract("_ -> this")
             public Builder initial(final float initial) {
                 this.initial = initial;
                 return this;
             }
 
-            /**
-             * {@return the built input control}
-             *
-             * @since 0.1.0
-             */
+            /// {@return the built input control}
+            ///
+            /// @since 0.1.0
             @Contract("-> new")
             public NumberRange build() {
                 return new NumberRange(key, label, labelFormat, width, start, end, step, initial);

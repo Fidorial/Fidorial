@@ -17,9 +17,9 @@ public record Artifact(String id, String path, String sha256, long size) {
     private static final String BUNDLED_PREFIX = ".fidorial/";
 
     public Artifact {
-        Objects.requireNonNull(id, "id");
-        Objects.requireNonNull(path, "path");
-        Objects.requireNonNull(sha256, "sha256");
+        Objects.requireNonNull(id, "The ID of an artifact must not be null");
+        Objects.requireNonNull(path, "The path of an artifact must not be null");
+        Objects.requireNonNull(sha256, "The SHA-256 of an artifact must not be null");
         if (sha256.length() != 64) {
             throw new IllegalArgumentException("not a sha-256 digest: " + sha256);
         }
@@ -54,11 +54,9 @@ public record Artifact(String id, String path, String sha256, long size) {
         return Collections.unmodifiableList(artifacts);
     }
 
-    /**
-     * A unique snapshot version: {@code 1.0-20260208.124123-2}. Maven keeps these in the
-     * {@code 1.0-SNAPSHOT} directory while the file name carries the timestamp, so one
-     * cannot be derived from the other naively.
-     */
+    /// A unique snapshot version: `1.0-20260208.124123-2`. Maven keeps these in the
+    /// `1.0-SNAPSHOT` directory while the file name carries the timestamp, so one
+    /// cannot be derived from the other naively.
     private static final Pattern UNIQUE_SNAPSHOT = Pattern.compile("^(.*)-\\d{8}\\.\\d{6}-\\d+$");
 
     public static Artifact external(final String coordinates, final String sha256, final long size) {

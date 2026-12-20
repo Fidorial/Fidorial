@@ -13,12 +13,10 @@ import org.gradle.api.tasks.TaskAction;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-/**
- * Writes the collision shape of every block state, from PrismarineJS's collision shapes. See
- * {@link BlockCollisionDatasetGenerator}.
- *
- * @since 0.1.0
- */
+/// Writes the collision shape of every block state, from PrismarineJS's collision shapes. See
+/// [BlockCollisionDatasetGenerator].
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateBlockCollisionTask extends DefaultTask {
 

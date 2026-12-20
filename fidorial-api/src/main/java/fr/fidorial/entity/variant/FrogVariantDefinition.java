@@ -4,12 +4,10 @@ import com.google.common.base.Preconditions;
 import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.key.Key;
 
-/**
- * A frog variant: the texture of the frog.
- *
- * @param assetId the texture of the frog
- * @since 0.1.0
- */
+/// A frog variant: the texture of the frog.
+///
+/// @param assetId the texture of the frog
+/// @since 0.1.0
 @MinecraftData
 public record FrogVariantDefinition(Key assetId) {
 

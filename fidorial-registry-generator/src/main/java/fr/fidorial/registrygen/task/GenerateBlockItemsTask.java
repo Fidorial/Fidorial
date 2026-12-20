@@ -15,12 +15,10 @@ import org.gradle.api.tasks.TaskAction;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-/**
- * Writes which block each item places, from the outputs of Mojang's data generator only. See
- * {@link BlockItemsDatasetGenerator}.
- *
- * @since 0.1.0
- */
+/// Writes which block each item places, from the outputs of Mojang's data generator only. See
+/// [BlockItemsDatasetGenerator].
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateBlockItemsTask extends DefaultTask {
 

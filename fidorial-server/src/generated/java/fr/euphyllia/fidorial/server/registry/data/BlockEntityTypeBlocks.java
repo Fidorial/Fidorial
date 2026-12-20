@@ -9,12 +9,10 @@ import fr.fidorial.world.block.BlockType;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The block entity type each block carries.
- *
- * <p>Joined from Mojang's registry report and PrismarineJS's
- * {@code minecraft-data} block entities report; do not edit.</p>
- */
+/// The block entity type each block carries.
+///
+/// Joined from Mojang's registry report and PrismarineJS's
+/// `minecraft-data` block entities report; do not edit.
 @MinecraftData
 public final class BlockEntityTypeBlocks {
     private static final Object2ObjectOpenHashMap<TypedKey<BlockType>, TypedKey<BlockEntityType>> BLOCK_ENTITY_TYPE = new Object2ObjectOpenHashMap<>(191);
@@ -23,10 +21,8 @@ public final class BlockEntityTypeBlocks {
         throw new UnsupportedOperationException("BlockEntityTypeBlocks cannot be instantiated.");
     }
 
-    /**
-     * @param block the block
-     * @return the block entity type it carries, {@code null} when it carries none
-     */
+    /// @param block the block
+    /// @return the block entity type it carries, `null` when it carries none
     public static @Nullable TypedKey<BlockEntityType> blockEntityType(
             final TypedKey<BlockType> block) {
         return BLOCK_ENTITY_TYPE.get(block);
@@ -226,10 +222,8 @@ public final class BlockEntityTypeBlocks {
         BLOCK_ENTITY_TYPE.put(BlockTypeKeys.POTENT_SULFUR, BlockEntityTypeKeys.POTENT_SULFUR);
     }
 
-    /**
-     * Fills the lookup table. Called once during server start-up;
-     * calling it again is harmless but pointless.
-     */
+    /// Fills the lookup table. Called once during server start-up;
+    /// calling it again is harmless but pointless.
     public static void bootstrap() {
         registerBlockEntityTypes0();
     }

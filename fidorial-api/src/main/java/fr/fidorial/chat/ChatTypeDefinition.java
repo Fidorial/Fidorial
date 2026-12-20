@@ -7,14 +7,12 @@ import net.kyori.adventure.chat.ChatType;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.Contract;
 
-/**
- * A complete chat type definition, ready to be sent to clients.
- *
- * @param typedKey  the key of the chat type, typed against the {@code minecraft:chat_type} registry
- * @param chat      how the message is shown in the chat log
- * @param narration how the message is read out for narration/accessibility
- * @since 0.1.0
- */
+/// A complete chat type definition, ready to be sent to clients.
+///
+/// @param typedKey  the key of the chat type, typed against the `minecraft:chat_type` registry
+/// @param chat      how the message is shown in the chat log
+/// @param narration how the message is read out for narration/accessibility
+/// @since 0.1.0
 @MinecraftData
 public record ChatTypeDefinition(
         TypedKey<ChatTypeDefinition> typedKey,
@@ -28,21 +26,17 @@ public record ChatTypeDefinition(
         Preconditions.checkArgument(narration != null, "The narration of a chat type definition must not be null");
     }
 
-    /**
-     * {@return a new builder for the chat type identified by {@code key}}
-     *
-     * @param key the namespaced identifier of the chat type
-     */
+    /// {@return a new builder for the chat type identified by `key`}
+    ///
+    /// @param key the namespaced identifier of the chat type
     @Contract(value = "_ -> new", pure = true)
     public static ChatTypeBuilder builder(final TypedKey<ChatTypeDefinition> key) {
         return new ChatTypeBuilder(key);
     }
 
-    /**
-     * {@return a new builder pre-filled with the values of {@code definition}}
-     *
-     * @param definition the definition to copy
-     */
+    /// {@return a new builder pre-filled with the values of `definition`}
+    ///
+    /// @param definition the definition to copy
     @Contract(value = "_ -> new", pure = true)
     public static ChatTypeBuilder builder(final ChatTypeDefinition definition) {
         return new ChatTypeBuilder(definition);

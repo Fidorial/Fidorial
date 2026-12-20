@@ -5,836 +5,504 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.kyori.adventure.key.Key;
 
-/**
- * Network IDs for entries in the {@code minecraft:entity_type} registry.
- *
- * <p>Generated from Mojang's registry report; do not edit.</p>
- */
+/// Network IDs for entries in the `minecraft:entity_type` registry.
+///
+/// Generated from Mojang's registry report; do not edit.
 @MinecraftData
 public interface EntityTypeIds {
-    /**
-     * Returned by {@link #id(Key)} when the identifier is unknown.
-     */
+    /// Returned by [#id(Key)] when the identifier is unknown.
     int UNKNOWN = -1;
 
-    /**
-     * {@code minecraft:acacia_boat}
-     */
+    /// `minecraft:acacia_boat`
     int ACACIA_BOAT_ENTITY_ID = 0;
 
-    /**
-     * {@code minecraft:acacia_chest_boat}
-     */
+    /// `minecraft:acacia_chest_boat`
     int ACACIA_CHEST_BOAT_ENTITY_ID = 1;
 
-    /**
-     * {@code minecraft:allay}
-     */
+    /// `minecraft:allay`
     int ALLAY_ENTITY_ID = 2;
 
-    /**
-     * {@code minecraft:area_effect_cloud}
-     */
+    /// `minecraft:area_effect_cloud`
     int AREA_EFFECT_CLOUD_ENTITY_ID = 3;
 
-    /**
-     * {@code minecraft:armadillo}
-     */
+    /// `minecraft:armadillo`
     int ARMADILLO_ENTITY_ID = 4;
 
-    /**
-     * {@code minecraft:armor_stand}
-     */
+    /// `minecraft:armor_stand`
     int ARMOR_STAND_ENTITY_ID = 5;
 
-    /**
-     * {@code minecraft:arrow}
-     */
+    /// `minecraft:arrow`
     int ARROW_ENTITY_ID = 6;
 
-    /**
-     * {@code minecraft:axolotl}
-     */
+    /// `minecraft:axolotl`
     int AXOLOTL_ENTITY_ID = 7;
 
-    /**
-     * {@code minecraft:bamboo_chest_raft}
-     */
+    /// `minecraft:bamboo_chest_raft`
     int BAMBOO_CHEST_RAFT_ENTITY_ID = 8;
 
-    /**
-     * {@code minecraft:bamboo_raft}
-     */
+    /// `minecraft:bamboo_raft`
     int BAMBOO_RAFT_ENTITY_ID = 9;
 
-    /**
-     * {@code minecraft:bat}
-     */
+    /// `minecraft:bat`
     int BAT_ENTITY_ID = 10;
 
-    /**
-     * {@code minecraft:bee}
-     */
+    /// `minecraft:bee`
     int BEE_ENTITY_ID = 11;
 
-    /**
-     * {@code minecraft:birch_boat}
-     */
+    /// `minecraft:birch_boat`
     int BIRCH_BOAT_ENTITY_ID = 12;
 
-    /**
-     * {@code minecraft:birch_chest_boat}
-     */
+    /// `minecraft:birch_chest_boat`
     int BIRCH_CHEST_BOAT_ENTITY_ID = 13;
 
-    /**
-     * {@code minecraft:blaze}
-     */
+    /// `minecraft:blaze`
     int BLAZE_ENTITY_ID = 14;
 
-    /**
-     * {@code minecraft:block_display}
-     */
+    /// `minecraft:block_display`
     int BLOCK_DISPLAY_ENTITY_ID = 15;
 
-    /**
-     * {@code minecraft:bogged}
-     */
+    /// `minecraft:bogged`
     int BOGGED_ENTITY_ID = 16;
 
-    /**
-     * {@code minecraft:breeze}
-     */
+    /// `minecraft:breeze`
     int BREEZE_ENTITY_ID = 17;
 
-    /**
-     * {@code minecraft:breeze_wind_charge}
-     */
+    /// `minecraft:breeze_wind_charge`
     int BREEZE_WIND_CHARGE_ENTITY_ID = 18;
 
-    /**
-     * {@code minecraft:camel}
-     */
+    /// `minecraft:camel`
     int CAMEL_ENTITY_ID = 19;
 
-    /**
-     * {@code minecraft:camel_husk}
-     */
+    /// `minecraft:camel_husk`
     int CAMEL_HUSK_ENTITY_ID = 20;
 
-    /**
-     * {@code minecraft:cat}
-     */
+    /// `minecraft:cat`
     int CAT_ENTITY_ID = 21;
 
-    /**
-     * {@code minecraft:cave_spider}
-     */
+    /// `minecraft:cave_spider`
     int CAVE_SPIDER_ENTITY_ID = 22;
 
-    /**
-     * {@code minecraft:cherry_boat}
-     */
+    /// `minecraft:cherry_boat`
     int CHERRY_BOAT_ENTITY_ID = 23;
 
-    /**
-     * {@code minecraft:cherry_chest_boat}
-     */
+    /// `minecraft:cherry_chest_boat`
     int CHERRY_CHEST_BOAT_ENTITY_ID = 24;
 
-    /**
-     * {@code minecraft:chest_minecart}
-     */
+    /// `minecraft:chest_minecart`
     int CHEST_MINECART_ENTITY_ID = 25;
 
-    /**
-     * {@code minecraft:chicken}
-     */
+    /// `minecraft:chicken`
     int CHICKEN_ENTITY_ID = 26;
 
-    /**
-     * {@code minecraft:cod}
-     */
+    /// `minecraft:cod`
     int COD_ENTITY_ID = 27;
 
-    /**
-     * {@code minecraft:command_block_minecart}
-     */
+    /// `minecraft:command_block_minecart`
     int COMMAND_BLOCK_MINECART_ENTITY_ID = 29;
 
-    /**
-     * {@code minecraft:copper_golem}
-     */
+    /// `minecraft:copper_golem`
     int COPPER_GOLEM_ENTITY_ID = 28;
 
-    /**
-     * {@code minecraft:cow}
-     */
+    /// `minecraft:cow`
     int COW_ENTITY_ID = 30;
 
-    /**
-     * {@code minecraft:creaking}
-     */
+    /// `minecraft:creaking`
     int CREAKING_ENTITY_ID = 31;
 
-    /**
-     * {@code minecraft:creeper}
-     */
+    /// `minecraft:creeper`
     int CREEPER_ENTITY_ID = 32;
 
-    /**
-     * {@code minecraft:cushion}
-     */
+    /// `minecraft:cushion`
     int CUSHION_ENTITY_ID = 33;
 
-    /**
-     * {@code minecraft:dark_oak_boat}
-     */
+    /// `minecraft:dark_oak_boat`
     int DARK_OAK_BOAT_ENTITY_ID = 34;
 
-    /**
-     * {@code minecraft:dark_oak_chest_boat}
-     */
+    /// `minecraft:dark_oak_chest_boat`
     int DARK_OAK_CHEST_BOAT_ENTITY_ID = 35;
 
-    /**
-     * {@code minecraft:dolphin}
-     */
+    /// `minecraft:dolphin`
     int DOLPHIN_ENTITY_ID = 36;
 
-    /**
-     * {@code minecraft:donkey}
-     */
+    /// `minecraft:donkey`
     int DONKEY_ENTITY_ID = 37;
 
-    /**
-     * {@code minecraft:dragon_fireball}
-     */
+    /// `minecraft:dragon_fireball`
     int DRAGON_FIREBALL_ENTITY_ID = 38;
 
-    /**
-     * {@code minecraft:drowned}
-     */
+    /// `minecraft:drowned`
     int DROWNED_ENTITY_ID = 39;
 
-    /**
-     * {@code minecraft:egg}
-     */
+    /// `minecraft:egg`
     int EGG_ENTITY_ID = 40;
 
-    /**
-     * {@code minecraft:elder_guardian}
-     */
+    /// `minecraft:elder_guardian`
     int ELDER_GUARDIAN_ENTITY_ID = 41;
 
-    /**
-     * {@code minecraft:end_crystal}
-     */
+    /// `minecraft:end_crystal`
     int END_CRYSTAL_ENTITY_ID = 46;
 
-    /**
-     * {@code minecraft:ender_dragon}
-     */
+    /// `minecraft:ender_dragon`
     int ENDER_DRAGON_ENTITY_ID = 44;
 
-    /**
-     * {@code minecraft:ender_pearl}
-     */
+    /// `minecraft:ender_pearl`
     int ENDER_PEARL_ENTITY_ID = 45;
 
-    /**
-     * {@code minecraft:enderman}
-     */
+    /// `minecraft:enderman`
     int ENDERMAN_ENTITY_ID = 42;
 
-    /**
-     * {@code minecraft:endermite}
-     */
+    /// `minecraft:endermite`
     int ENDERMITE_ENTITY_ID = 43;
 
-    /**
-     * {@code minecraft:evoker}
-     */
+    /// `minecraft:evoker`
     int EVOKER_ENTITY_ID = 47;
 
-    /**
-     * {@code minecraft:evoker_fangs}
-     */
+    /// `minecraft:evoker_fangs`
     int EVOKER_FANGS_ENTITY_ID = 48;
 
-    /**
-     * {@code minecraft:experience_bottle}
-     */
+    /// `minecraft:experience_bottle`
     int EXPERIENCE_BOTTLE_ENTITY_ID = 49;
 
-    /**
-     * {@code minecraft:experience_orb}
-     */
+    /// `minecraft:experience_orb`
     int EXPERIENCE_ORB_ENTITY_ID = 50;
 
-    /**
-     * {@code minecraft:eye_of_ender}
-     */
+    /// `minecraft:eye_of_ender`
     int EYE_OF_ENDER_ENTITY_ID = 51;
 
-    /**
-     * {@code minecraft:falling_block}
-     */
+    /// `minecraft:falling_block`
     int FALLING_BLOCK_ENTITY_ID = 52;
 
-    /**
-     * {@code minecraft:fireball}
-     */
+    /// `minecraft:fireball`
     int FIREBALL_ENTITY_ID = 53;
 
-    /**
-     * {@code minecraft:firework_rocket}
-     */
+    /// `minecraft:firework_rocket`
     int FIREWORK_ROCKET_ENTITY_ID = 54;
 
-    /**
-     * {@code minecraft:fishing_bobber}
-     */
+    /// `minecraft:fishing_bobber`
     int FISHING_BOBBER_ENTITY_ID = 162;
 
-    /**
-     * {@code minecraft:fox}
-     */
+    /// `minecraft:fox`
     int FOX_ENTITY_ID = 55;
 
-    /**
-     * {@code minecraft:frog}
-     */
+    /// `minecraft:frog`
     int FROG_ENTITY_ID = 56;
 
-    /**
-     * {@code minecraft:frostbite}
-     */
+    /// `minecraft:frostbite`
     int FROSTBITE_ENTITY_ID = 57;
 
-    /**
-     * {@code minecraft:furnace_minecart}
-     */
+    /// `minecraft:furnace_minecart`
     int FURNACE_MINECART_ENTITY_ID = 58;
 
-    /**
-     * {@code minecraft:ghast}
-     */
+    /// `minecraft:ghast`
     int GHAST_ENTITY_ID = 59;
 
-    /**
-     * {@code minecraft:giant}
-     */
+    /// `minecraft:giant`
     int GIANT_ENTITY_ID = 61;
 
-    /**
-     * {@code minecraft:glow_item_frame}
-     */
+    /// `minecraft:glow_item_frame`
     int GLOW_ITEM_FRAME_ENTITY_ID = 62;
 
-    /**
-     * {@code minecraft:glow_squid}
-     */
+    /// `minecraft:glow_squid`
     int GLOW_SQUID_ENTITY_ID = 63;
 
-    /**
-     * {@code minecraft:goat}
-     */
+    /// `minecraft:goat`
     int GOAT_ENTITY_ID = 64;
 
-    /**
-     * {@code minecraft:guardian}
-     */
+    /// `minecraft:guardian`
     int GUARDIAN_ENTITY_ID = 65;
 
-    /**
-     * {@code minecraft:happy_ghast}
-     */
+    /// `minecraft:happy_ghast`
     int HAPPY_GHAST_ENTITY_ID = 60;
 
-    /**
-     * {@code minecraft:hoglin}
-     */
+    /// `minecraft:hoglin`
     int HOGLIN_ENTITY_ID = 66;
 
-    /**
-     * {@code minecraft:hopper_minecart}
-     */
+    /// `minecraft:hopper_minecart`
     int HOPPER_MINECART_ENTITY_ID = 67;
 
-    /**
-     * {@code minecraft:horse}
-     */
+    /// `minecraft:horse`
     int HORSE_ENTITY_ID = 68;
 
-    /**
-     * {@code minecraft:husk}
-     */
+    /// `minecraft:husk`
     int HUSK_ENTITY_ID = 69;
 
-    /**
-     * {@code minecraft:ice_ball}
-     */
+    /// `minecraft:ice_ball`
     int ICE_BALL_ENTITY_ID = 70;
 
-    /**
-     * {@code minecraft:illusioner}
-     */
+    /// `minecraft:illusioner`
     int ILLUSIONER_ENTITY_ID = 71;
 
-    /**
-     * {@code minecraft:interaction}
-     */
+    /// `minecraft:interaction`
     int INTERACTION_ENTITY_ID = 72;
 
-    /**
-     * {@code minecraft:iron_golem}
-     */
+    /// `minecraft:iron_golem`
     int IRON_GOLEM_ENTITY_ID = 73;
 
-    /**
-     * {@code minecraft:item}
-     */
+    /// `minecraft:item`
     int ITEM_ENTITY_ID = 74;
 
-    /**
-     * {@code minecraft:item_display}
-     */
+    /// `minecraft:item_display`
     int ITEM_DISPLAY_ENTITY_ID = 75;
 
-    /**
-     * {@code minecraft:item_frame}
-     */
+    /// `minecraft:item_frame`
     int ITEM_FRAME_ENTITY_ID = 76;
 
-    /**
-     * {@code minecraft:jungle_boat}
-     */
+    /// `minecraft:jungle_boat`
     int JUNGLE_BOAT_ENTITY_ID = 77;
 
-    /**
-     * {@code minecraft:jungle_chest_boat}
-     */
+    /// `minecraft:jungle_chest_boat`
     int JUNGLE_CHEST_BOAT_ENTITY_ID = 78;
 
-    /**
-     * {@code minecraft:leash_knot}
-     */
+    /// `minecraft:leash_knot`
     int LEASH_KNOT_ENTITY_ID = 79;
 
-    /**
-     * {@code minecraft:lightning_bolt}
-     */
+    /// `minecraft:lightning_bolt`
     int LIGHTNING_BOLT_ENTITY_ID = 80;
 
-    /**
-     * {@code minecraft:lingering_potion}
-     */
+    /// `minecraft:lingering_potion`
     int LINGERING_POTION_ENTITY_ID = 111;
 
-    /**
-     * {@code minecraft:llama}
-     */
+    /// `minecraft:llama`
     int LLAMA_ENTITY_ID = 81;
 
-    /**
-     * {@code minecraft:llama_spit}
-     */
+    /// `minecraft:llama_spit`
     int LLAMA_SPIT_ENTITY_ID = 82;
 
-    /**
-     * {@code minecraft:magma_cube}
-     */
+    /// `minecraft:magma_cube`
     int MAGMA_CUBE_ENTITY_ID = 83;
 
-    /**
-     * {@code minecraft:mangrove_boat}
-     */
+    /// `minecraft:mangrove_boat`
     int MANGROVE_BOAT_ENTITY_ID = 84;
 
-    /**
-     * {@code minecraft:mangrove_chest_boat}
-     */
+    /// `minecraft:mangrove_chest_boat`
     int MANGROVE_CHEST_BOAT_ENTITY_ID = 85;
 
-    /**
-     * {@code minecraft:mannequin}
-     */
+    /// `minecraft:mannequin`
     int MANNEQUIN_ENTITY_ID = 86;
 
-    /**
-     * {@code minecraft:marker}
-     */
+    /// `minecraft:marker`
     int MARKER_ENTITY_ID = 87;
 
-    /**
-     * {@code minecraft:minecart}
-     */
+    /// `minecraft:minecart`
     int MINECART_ENTITY_ID = 88;
 
-    /**
-     * {@code minecraft:mooshroom}
-     */
+    /// `minecraft:mooshroom`
     int MOOSHROOM_ENTITY_ID = 89;
 
-    /**
-     * {@code minecraft:mule}
-     */
+    /// `minecraft:mule`
     int MULE_ENTITY_ID = 90;
 
-    /**
-     * {@code minecraft:nautilus}
-     */
+    /// `minecraft:nautilus`
     int NAUTILUS_ENTITY_ID = 91;
 
-    /**
-     * {@code minecraft:oak_boat}
-     */
+    /// `minecraft:oak_boat`
     int OAK_BOAT_ENTITY_ID = 92;
 
-    /**
-     * {@code minecraft:oak_chest_boat}
-     */
+    /// `minecraft:oak_chest_boat`
     int OAK_CHEST_BOAT_ENTITY_ID = 93;
 
-    /**
-     * {@code minecraft:ocelot}
-     */
+    /// `minecraft:ocelot`
     int OCELOT_ENTITY_ID = 94;
 
-    /**
-     * {@code minecraft:ominous_item_spawner}
-     */
+    /// `minecraft:ominous_item_spawner`
     int OMINOUS_ITEM_SPAWNER_ENTITY_ID = 95;
 
-    /**
-     * {@code minecraft:painting}
-     */
+    /// `minecraft:painting`
     int PAINTING_ENTITY_ID = 96;
 
-    /**
-     * {@code minecraft:pale_oak_boat}
-     */
+    /// `minecraft:pale_oak_boat`
     int PALE_OAK_BOAT_ENTITY_ID = 97;
 
-    /**
-     * {@code minecraft:pale_oak_chest_boat}
-     */
+    /// `minecraft:pale_oak_chest_boat`
     int PALE_OAK_CHEST_BOAT_ENTITY_ID = 98;
 
-    /**
-     * {@code minecraft:panda}
-     */
+    /// `minecraft:panda`
     int PANDA_ENTITY_ID = 99;
 
-    /**
-     * {@code minecraft:parched}
-     */
+    /// `minecraft:parched`
     int PARCHED_ENTITY_ID = 100;
 
-    /**
-     * {@code minecraft:parrot}
-     */
+    /// `minecraft:parrot`
     int PARROT_ENTITY_ID = 101;
 
-    /**
-     * {@code minecraft:phantom}
-     */
+    /// `minecraft:phantom`
     int PHANTOM_ENTITY_ID = 102;
 
-    /**
-     * {@code minecraft:pig}
-     */
+    /// `minecraft:pig`
     int PIG_ENTITY_ID = 103;
 
-    /**
-     * {@code minecraft:piglin}
-     */
+    /// `minecraft:piglin`
     int PIGLIN_ENTITY_ID = 104;
 
-    /**
-     * {@code minecraft:piglin_brute}
-     */
+    /// `minecraft:piglin_brute`
     int PIGLIN_BRUTE_ENTITY_ID = 105;
 
-    /**
-     * {@code minecraft:pillager}
-     */
+    /// `minecraft:pillager`
     int PILLAGER_ENTITY_ID = 106;
 
-    /**
-     * {@code minecraft:player}
-     */
+    /// `minecraft:player`
     int PLAYER_ENTITY_ID = 161;
 
-    /**
-     * {@code minecraft:polar_bear}
-     */
+    /// `minecraft:polar_bear`
     int POLAR_BEAR_ENTITY_ID = 107;
 
-    /**
-     * {@code minecraft:poplar_boat}
-     */
+    /// `minecraft:poplar_boat`
     int POPLAR_BOAT_ENTITY_ID = 108;
 
-    /**
-     * {@code minecraft:poplar_chest_boat}
-     */
+    /// `minecraft:poplar_chest_boat`
     int POPLAR_CHEST_BOAT_ENTITY_ID = 109;
 
-    /**
-     * {@code minecraft:pufferfish}
-     */
+    /// `minecraft:pufferfish`
     int PUFFERFISH_ENTITY_ID = 112;
 
-    /**
-     * {@code minecraft:rabbit}
-     */
+    /// `minecraft:rabbit`
     int RABBIT_ENTITY_ID = 113;
 
-    /**
-     * {@code minecraft:ravager}
-     */
+    /// `minecraft:ravager`
     int RAVAGER_ENTITY_ID = 114;
 
-    /**
-     * {@code minecraft:salmon}
-     */
+    /// `minecraft:salmon`
     int SALMON_ENTITY_ID = 115;
 
-    /**
-     * {@code minecraft:sheep}
-     */
+    /// `minecraft:sheep`
     int SHEEP_ENTITY_ID = 116;
 
-    /**
-     * {@code minecraft:shulker}
-     */
+    /// `minecraft:shulker`
     int SHULKER_ENTITY_ID = 117;
 
-    /**
-     * {@code minecraft:shulker_bullet}
-     */
+    /// `minecraft:shulker_bullet`
     int SHULKER_BULLET_ENTITY_ID = 118;
 
-    /**
-     * {@code minecraft:silverfish}
-     */
+    /// `minecraft:silverfish`
     int SILVERFISH_ENTITY_ID = 119;
 
-    /**
-     * {@code minecraft:skeleton}
-     */
+    /// `minecraft:skeleton`
     int SKELETON_ENTITY_ID = 120;
 
-    /**
-     * {@code minecraft:skeleton_horse}
-     */
+    /// `minecraft:skeleton_horse`
     int SKELETON_HORSE_ENTITY_ID = 121;
 
-    /**
-     * {@code minecraft:slime}
-     */
+    /// `minecraft:slime`
     int SLIME_ENTITY_ID = 122;
 
-    /**
-     * {@code minecraft:small_fireball}
-     */
+    /// `minecraft:small_fireball`
     int SMALL_FIREBALL_ENTITY_ID = 123;
 
-    /**
-     * {@code minecraft:sniffer}
-     */
+    /// `minecraft:sniffer`
     int SNIFFER_ENTITY_ID = 124;
 
-    /**
-     * {@code minecraft:snow_golem}
-     */
+    /// `minecraft:snow_golem`
     int SNOW_GOLEM_ENTITY_ID = 126;
 
-    /**
-     * {@code minecraft:snowball}
-     */
+    /// `minecraft:snowball`
     int SNOWBALL_ENTITY_ID = 125;
 
-    /**
-     * {@code minecraft:spawner_minecart}
-     */
+    /// `minecraft:spawner_minecart`
     int SPAWNER_MINECART_ENTITY_ID = 127;
 
-    /**
-     * {@code minecraft:spectral_arrow}
-     */
+    /// `minecraft:spectral_arrow`
     int SPECTRAL_ARROW_ENTITY_ID = 128;
 
-    /**
-     * {@code minecraft:spider}
-     */
+    /// `minecraft:spider`
     int SPIDER_ENTITY_ID = 129;
 
-    /**
-     * {@code minecraft:splash_potion}
-     */
+    /// `minecraft:splash_potion`
     int SPLASH_POTION_ENTITY_ID = 110;
 
-    /**
-     * {@code minecraft:spruce_boat}
-     */
+    /// `minecraft:spruce_boat`
     int SPRUCE_BOAT_ENTITY_ID = 130;
 
-    /**
-     * {@code minecraft:spruce_chest_boat}
-     */
+    /// `minecraft:spruce_chest_boat`
     int SPRUCE_CHEST_BOAT_ENTITY_ID = 131;
 
-    /**
-     * {@code minecraft:squid}
-     */
+    /// `minecraft:squid`
     int SQUID_ENTITY_ID = 132;
 
-    /**
-     * {@code minecraft:stray}
-     */
+    /// `minecraft:stray`
     int STRAY_ENTITY_ID = 133;
 
-    /**
-     * {@code minecraft:strider}
-     */
+    /// `minecraft:strider`
     int STRIDER_ENTITY_ID = 134;
 
-    /**
-     * {@code minecraft:sulfur_cube}
-     */
+    /// `minecraft:sulfur_cube`
     int SULFUR_CUBE_ENTITY_ID = 135;
 
-    /**
-     * {@code minecraft:tadpole}
-     */
+    /// `minecraft:tadpole`
     int TADPOLE_ENTITY_ID = 136;
 
-    /**
-     * {@code minecraft:text_display}
-     */
+    /// `minecraft:text_display`
     int TEXT_DISPLAY_ENTITY_ID = 137;
 
-    /**
-     * {@code minecraft:tnt}
-     */
+    /// `minecraft:tnt`
     int TNT_ENTITY_ID = 138;
 
-    /**
-     * {@code minecraft:tnt_minecart}
-     */
+    /// `minecraft:tnt_minecart`
     int TNT_MINECART_ENTITY_ID = 139;
 
-    /**
-     * {@code minecraft:trader_llama}
-     */
+    /// `minecraft:trader_llama`
     int TRADER_LLAMA_ENTITY_ID = 140;
 
-    /**
-     * {@code minecraft:trident}
-     */
+    /// `minecraft:trident`
     int TRIDENT_ENTITY_ID = 141;
 
-    /**
-     * {@code minecraft:tropical_fish}
-     */
+    /// `minecraft:tropical_fish`
     int TROPICAL_FISH_ENTITY_ID = 142;
 
-    /**
-     * {@code minecraft:turtle}
-     */
+    /// `minecraft:turtle`
     int TURTLE_ENTITY_ID = 143;
 
-    /**
-     * {@code minecraft:vex}
-     */
+    /// `minecraft:vex`
     int VEX_ENTITY_ID = 144;
 
-    /**
-     * {@code minecraft:villager}
-     */
+    /// `minecraft:villager`
     int VILLAGER_ENTITY_ID = 145;
 
-    /**
-     * {@code minecraft:vindicator}
-     */
+    /// `minecraft:vindicator`
     int VINDICATOR_ENTITY_ID = 146;
 
-    /**
-     * {@code minecraft:wandering_trader}
-     */
+    /// `minecraft:wandering_trader`
     int WANDERING_TRADER_ENTITY_ID = 147;
 
-    /**
-     * {@code minecraft:warden}
-     */
+    /// `minecraft:warden`
     int WARDEN_ENTITY_ID = 148;
 
-    /**
-     * {@code minecraft:wind_charge}
-     */
+    /// `minecraft:wind_charge`
     int WIND_CHARGE_ENTITY_ID = 149;
 
-    /**
-     * {@code minecraft:witch}
-     */
+    /// `minecraft:witch`
     int WITCH_ENTITY_ID = 150;
 
-    /**
-     * {@code minecraft:wither}
-     */
+    /// `minecraft:wither`
     int WITHER_ENTITY_ID = 151;
 
-    /**
-     * {@code minecraft:wither_skeleton}
-     */
+    /// `minecraft:wither_skeleton`
     int WITHER_SKELETON_ENTITY_ID = 152;
 
-    /**
-     * {@code minecraft:wither_skull}
-     */
+    /// `minecraft:wither_skull`
     int WITHER_SKULL_ENTITY_ID = 153;
 
-    /**
-     * {@code minecraft:wolf}
-     */
+    /// `minecraft:wolf`
     int WOLF_ENTITY_ID = 154;
 
-    /**
-     * {@code minecraft:zoglin}
-     */
+    /// `minecraft:zoglin`
     int ZOGLIN_ENTITY_ID = 155;
 
-    /**
-     * {@code minecraft:zombie}
-     */
+    /// `minecraft:zombie`
     int ZOMBIE_ENTITY_ID = 156;
 
-    /**
-     * {@code minecraft:zombie_horse}
-     */
+    /// `minecraft:zombie_horse`
     int ZOMBIE_HORSE_ENTITY_ID = 157;
 
-    /**
-     * {@code minecraft:zombie_nautilus}
-     */
+    /// `minecraft:zombie_nautilus`
     int ZOMBIE_NAUTILUS_ENTITY_ID = 158;
 
-    /**
-     * {@code minecraft:zombie_villager}
-     */
+    /// `minecraft:zombie_villager`
     int ZOMBIE_VILLAGER_ENTITY_ID = 159;
 
-    /**
-     * {@code minecraft:zombified_piglin}
-     */
+    /// `minecraft:zombified_piglin`
     int ZOMBIFIED_PIGLIN_ENTITY_ID = 160;
 
-    /**
-     * Identifier to protocol ID lookup table.
-     */
+    /// Identifier to protocol ID lookup table.
     Object2IntMap<Key> BY_IDENTIFIER = new Object2IntOpenHashMap<>(
         new Key[] {
             Key.key("acacia_boat"),
@@ -1168,12 +836,10 @@ public interface EntityTypeIds {
         }
     );
 
-    /**
-     * Resolves the protocol ID for a namespaced identifier.
-     *
-     * @param identifier namespaced identifier, e.g. {@code Key.key("minecraft", "chest")}
-     * @return the protocol ID, or {@link #UNKNOWN} when the identifier is unknown
-     */
+    /// Resolves the protocol ID for a namespaced identifier.
+    ///
+    /// @param identifier namespaced identifier, e.g. `Key.key("minecraft", "chest")`
+    /// @return the protocol ID, or [#UNKNOWN] when the identifier is unknown
     static int id(final Key identifier) {
         return BY_IDENTIFIER.getOrDefault(identifier, UNKNOWN);
     }

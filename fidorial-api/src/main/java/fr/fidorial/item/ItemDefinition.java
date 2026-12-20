@@ -11,20 +11,16 @@ import fr.fidorial.registry.data.Item;
 
 import java.util.function.Consumer;
 
-/**
- * Everything the server needs to build an item a plugin invented.
- *
- * @param key         the identifier the item is created and saved under
- * @param networkType the vanilla item the client renders
- * @param components  the components every stack of this item starts with
- * @since 0.1.0
- */
+/// Everything the server needs to build an item a plugin invented.
+///
+/// @param key         the identifier the item is created and saved under
+/// @param networkType the vanilla item the client renders
+/// @param components  the components every stack of this item starts with
+/// @since 0.1.0
 public record ItemDefinition(TypedKey<Item> key, TypedKey<Item> networkType, DataComponentMap components)
         implements DataComponentHolder {
 
-    /**
-     * What an item stacks to when it says nothing about it.
-     */
+    /// What an item stacks to when it says nothing about it.
     public static final int DEFAULT_MAX_STACK_SIZE = 1;
 
     public ItemDefinition {
@@ -35,43 +31,30 @@ public record ItemDefinition(TypedKey<Item> key, TypedKey<Item> networkType, Dat
         final int stackSize = components.getOrDefault(DataComponentTypes.MAX_STACK_SIZE, DEFAULT_MAX_STACK_SIZE);
         final int damage = components.getOrDefault(DataComponentTypes.MAX_DAMAGE, 0);
 
-        if (stackSize < 1) {
-            throw new IllegalArgumentException("The maximum stack size of an item must be at least 1, got " + stackSize);
-        }
+        Preconditions.checkArgument(stackSize >= 1, "The maximum stack size of an item must be at least 1, got %s", stackSize);
 
-        if (damage < 0) {
-            throw new IllegalArgumentException("The maximum damage of an item cannot be negative, got " + damage);
-        }
+        Preconditions.checkArgument(damage >= 0, "The maximum damage of an item cannot be negative, got %s", damage);
 
-        if (stackSize > 1 && damage > 0) {
-            throw new IllegalArgumentException(
-                    "An item that stacks cannot have durability: " + key + " stacks to " + stackSize);
-        }
+        Preconditions.checkArgument(stackSize <= 1 || damage <= 0, "An item that stacks cannot have durability: %s stacks to %s", key, stackSize);
     }
 
-    /**
-     * @param key         the identifier the item is created and saved under
-     * @param networkType the vanilla item the client renders
-     * @return a builder pre-filled with the defaults of a plain, unstackable tool
-     * @since 0.1.0
-     */
+    /// @param key         the identifier the item is created and saved under
+    /// @param networkType the vanilla item the client renders
+    /// @return a builder pre-filled with the defaults of a plain, unstackable tool
+    /// @since 0.1.0
     public static Builder builder(final TypedKey<Item> key, final TypedKey<Item> networkType) {
         return new Builder(key, networkType);
     }
 
-    /**
-     * @return a builder pre-populated with this definition
-     * @since 0.1.0
-     */
+    /// @return a builder pre-populated with this definition
+    /// @since 0.1.0
     public Builder toBuilder() {
         return new Builder(key, networkType, DataComponentEditor.of(components));
     }
 
-    /**
-     * Assembles an {@link ItemDefinition}.
-     *
-     * @since 0.1.0
-     */
+    /// Assembles an [ItemDefinition].
+    ///
+    /// @since 0.1.0
     public static final class Builder {
 
         private final TypedKey<Item> key;
@@ -93,45 +76,37 @@ public record ItemDefinition(TypedKey<Item> key, TypedKey<Item> networkType, Dat
             this.components = components;
         }
 
-        /**
-         * Describes what every stack of this item starts out looking like, through
-         * the same editor {@link ItemStack#edit(Consumer)} hands out.
-         *
-         * @param editor given the editor this builder is filling in
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// Describes what every stack of this item starts out looking like, through
+        /// the same editor [ItemStack#edit(Consumer)] hands out.
+        ///
+        /// @param editor given the editor this builder is filling in
+        /// @return this builder
+        /// @since 0.1.0
         public Builder edit(final Consumer<DataComponentEditor> editor) {
             editor.accept(components);
             return this;
         }
 
-        /**
-         * @param type  the component to set
-         * @param value the value
-         * @param <T>   the component's value type
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param type  the component to set
+        /// @param value the value
+        /// @param <T>   the component's value type
+        /// @return this builder
+        /// @since 0.1.0
         public <T> Builder set(final DataComponentType<T> type, final T value) {
             components.set(type, value);
             return this;
         }
 
-        /**
-         * @param type the component to stop declaring
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param type the component to stop declaring
+        /// @return this builder
+        /// @since 0.1.0
         public Builder reset(final DataComponentType<?> type) {
             components.reset(type);
             return this;
         }
 
-        /**
-         * @return the assembled definition
-         * @since 0.1.0
-         */
+        /// @return the assembled definition
+        /// @since 0.1.0
         public ItemDefinition build() {
             return new ItemDefinition(key, networkType, components.components());
         }

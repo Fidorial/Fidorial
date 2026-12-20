@@ -8,14 +8,10 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:test_environment} registry.
- */
+/// Typed keys for entries in the `minecraft:test_environment` registry.
 @MinecraftData
 public final class TestEnvironmentKeys {
-    /**
-     * Key for {@code minecraft:default}.
-     */
+    /// Key for `minecraft:default`.
     public static final TypedKey<TestEnvironment> DEFAULT = create("default");
 
     private static final List<TypedKey<TestEnvironment>> VALUES = List.of(
@@ -30,11 +26,9 @@ public final class TestEnvironmentKeys {
         return TypedKey.withRegistry(RegistryKey.TEST_ENVIRONMENT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<TestEnvironment>> values() {
         return VALUES.stream();
     }

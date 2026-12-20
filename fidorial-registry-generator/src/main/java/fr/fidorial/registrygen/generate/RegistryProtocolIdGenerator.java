@@ -23,23 +23,21 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Generates a holder of {@code int} constants for every {@link RegistryEntryDefinition}
- * of a registry, e.g. {@code CHEST_BLOCK_ENTITY_ID = 8}.
- *
- * <p>In addition to the constants, an identifier &rarr; protocol ID lookup table is
- * emitted so callers can resolve an ID at runtime without depending on a
- * compile-time constant name that may disappear in a future Minecraft version.</p>
- *
- * <p>Since the addition of packet catalogs, this generator also supports emitting
- * a {@link Key}-constant holder (see {@link ProtocolIdValueKind#IDENTIFIER}),
- * for registries whose entries are looked up by namespaced identifier rather than
- * by network ID. The {@code minecraft} namespace is stripped when emitting these
- * keys, so {@code minecraft:core} becomes {@code Key.key("core")} while
- * {@code brigadier:boolean} becomes {@code Key.key("brigadier", "boolean")}.</p>
- *
- * @since 0.1.0
- */
+/// Generates a holder of `int` constants for every [RegistryEntryDefinition]
+/// of a registry, e.g. `CHEST_BLOCK_ENTITY_ID = 8`.
+///
+/// In addition to the constants, an identifier → protocol ID lookup table is
+/// emitted so callers can resolve an ID at runtime without depending on a
+/// compile-time constant name that may disappear in a future Minecraft version.
+///
+/// Since the addition of packet catalogs, this generator also supports emitting
+/// a [Key]-constant holder (see [ProtocolIdValueKind#IDENTIFIER]),
+/// for registries whose entries are looked up by namespaced identifier rather than
+/// by network ID. The `minecraft` namespace is stripped when emitting these
+/// keys, so `minecraft:core` becomes `Key.key("core")` while
+/// `brigadier:boolean` becomes `Key.key("brigadier", "boolean")`.
+///
+/// @since 0.1.0
 public final class RegistryProtocolIdGenerator {
 
     private static final String LOOKUP_FIELD = "BY_IDENTIFIER";
@@ -49,21 +47,19 @@ public final class RegistryProtocolIdGenerator {
     private static final ClassName OBJECT_2_INT_MAP = ClassName.get(FASTUTIL_OBJECTS, "Object2IntMap");
     private static final ClassName OBJECT_2_INT_OPEN_HASH_MAP = ClassName.get(FASTUTIL_OBJECTS, "Object2IntOpenHashMap");
 
-    /**
-     * Generates the protocol ID holder for a registry.
-     *
-     * @param registry        parsed Mojang registry definition
-     * @param target          generation target (package, class name, constant suffix, value kind)
-     * @param outputDirectory generated Java source root
-     * @throws IOException if the source file cannot be written
-     */
+    /// Generates the protocol ID holder for a registry.
+    ///
+    /// @param registry        parsed Mojang registry definition
+    /// @param target          generation target (package, class name, constant suffix, value kind)
+    /// @param outputDirectory generated Java source root
+    /// @throws IOException if the source file cannot be written
     public void generate(final RegistryDefinition registry,
                          final ProtocolIdTarget target,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(registry, "registry");
-        Objects.requireNonNull(target, "target");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registry, "The registry passed to RegistryProtocolIdGenerator.generate() must not be null");
+        Objects.requireNonNull(target, "The target passed to RegistryProtocolIdGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryProtocolIdGenerator.generate() must not be null");
 
         if (!registry.identifier().equals(target.registryIdentifier())) {
             throw new IllegalArgumentException("Protocol ID target '" + target.registryIdentifier()
@@ -80,12 +76,12 @@ public final class RegistryProtocolIdGenerator {
                 .addModifiers(Modifier.PUBLIC)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc(target.classJavadoc())
-                .addJavadoc("\n<p>$L</p>\n", target.registryDescription());
+                .addJavadoc("\n$L\n", target.registryDescription());
 
         if (isProtocolId) {
             typeBuilder.addField(FieldSpec.builder(int.class, UNKNOWN_FIELD, Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
                     .initializer("$L", -1)
-                    .addJavadoc("Returned by {@link #id($T)} when the identifier is unknown.\n", Key.class)
+                    .addJavadoc("Returned by [#id($T)] when the identifier is unknown.\n", Key.class)
                     .build());
         }
 
@@ -101,7 +97,7 @@ public final class RegistryProtocolIdGenerator {
             }
 
             final FieldSpec.Builder field = FieldSpec.builder(fieldType, fieldName, Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
-                    .addJavadoc("{@code $L}\n", entry.identifier());
+                    .addJavadoc("`$L`\n", entry.identifier());
 
             if (isProtocolId) {
                 field.initializer("$L", entry.protocolId());
@@ -119,11 +115,10 @@ public final class RegistryProtocolIdGenerator {
             typeBuilder.addMethod(MethodSpec.constructorBuilder().addModifiers(Modifier.PRIVATE).build());
         }
 
-        JavaFile.builder(target.packageName(), typeBuilder.build())
+        GenerationUtils.write(JavaFile.builder(target.packageName(), typeBuilder.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 
     private static FieldSpec createLookupField(final Map<String, String> constantsByIdentifier) {
@@ -170,8 +165,8 @@ public final class RegistryProtocolIdGenerator {
                 .returns(int.class)
                 .addParameter(identifier)
                 .addJavadoc("Resolves the protocol ID for a namespaced identifier.\n\n")
-                .addJavadoc("@param identifier namespaced identifier, e.g. {@code Key.key(\"minecraft\", \"chest\")}\n")
-                .addJavadoc("@return the protocol ID, or {@link #$L} when the identifier is unknown\n", UNKNOWN_FIELD)
+                .addJavadoc("@param identifier namespaced identifier, e.g. `Key.key(\"minecraft\", \"chest\")`\n")
+                .addJavadoc("@return the protocol ID, or [#$L] when the identifier is unknown\n", UNKNOWN_FIELD)
                 .addStatement("return $N.getOrDefault($N, $L)", LOOKUP_FIELD, "identifier", UNKNOWN_FIELD)
                 .build();
     }

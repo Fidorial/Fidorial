@@ -8,16 +8,14 @@ import fr.fidorial.world.block.data.Waterlogged;
 
 import java.util.Optional;
 
-/**
- * The block state of a chest, a trapped chest or a copper chest: the way its front faces, whether
- * it holds water, and whether it is half of a large chest.
- *
- * <p>Two chests form a large chest when each one's {@link #partnerDirection()} points at the other:
- * the {@link Type#RIGHT right} half has its partner on its own left, that is on the right of a
- * player facing its front, and the {@link Type#LEFT left} half has it on its own right.</p>
- *
- * @since 0.1.0
- */
+/// The block state of a chest, a trapped chest or a copper chest: the way its front faces, whether
+/// it holds water, and whether it is half of a large chest.
+///
+/// Two chests form a large chest when each one's [#partnerDirection()] points at the other:
+/// the [`right`][Type#RIGHT] half has its partner on its own left, that is on the right of a
+/// player facing its front, and the [`left`][Type#LEFT] half has it on its own right.
+///
+/// @since 0.1.0
 @BlockTrait(values = @BlockTrait.Values(property = Names.TYPE, allowed = {"single", "left", "right"}, exactly = true))
 public interface Chest extends Directional, Waterlogged {
 
@@ -31,44 +29,36 @@ public interface Chest extends Directional, Waterlogged {
         return (Chest) Waterlogged.super.withWaterlogged(waterlogged);
     }
 
-    /**
-     * {@return whether the chest stands alone or which half of a large chest it is}
-     *
-     * @since 0.1.0
-     */
+    /// {@return whether the chest stands alone or which half of a large chest it is}
+    ///
+    /// @since 0.1.0
     default Type getType() {
         return get(type().choice(Names.TYPE, Type.class));
     }
 
-    /**
-     * {@return the same chest, standing alone or as another half}
-     *
-     * <p>This only changes the state: the chest next to it is not told.</p>
-     *
-     * @param type the half the chest is, {@link Type#SINGLE} to stand alone
-     * @since 0.1.0
-     */
+    /// {@return the same chest, standing alone or as another half}
+    ///
+    /// This only changes the state: the chest next to it is not told.
+    ///
+    /// @param type the half the chest is, [Type#SINGLE] to stand alone
+    /// @since 0.1.0
     default Chest withType(final Type type) {
         return (Chest) with(type().choice(Names.TYPE, Type.class), type);
     }
 
-    /**
-     * {@return the side the other half of the large chest is on, empty for a chest standing alone}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the side the other half of the large chest is on, empty for a chest standing alone}
+    ///
+    /// @since 0.1.0
     default Optional<BlockFace> partnerDirection() {
         return partnerDirection(getFacing(), getType());
     }
 
-    /**
-     * {@return the side the other half of a large chest is on, empty for {@link Type#SINGLE}}
-     *
-     * @param facing the side the front of the chest faces, a horizontal one
-     * @param type   the half the chest is
-     * @throws IllegalArgumentException if {@code facing} is vertical
-     * @since 0.1.0
-     */
+    /// {@return the side the other half of a large chest is on, empty for [Type#SINGLE]}
+    ///
+    /// @param facing the side the front of the chest faces, a horizontal one
+    /// @param type   the half the chest is
+    /// @throws IllegalArgumentException if `facing` is vertical
+    /// @since 0.1.0
     static Optional<BlockFace> partnerDirection(final BlockFace facing, final Type type) {
         return switch (type) {
             case SINGLE -> Optional.empty();
@@ -88,28 +78,20 @@ public interface Chest extends Directional, Waterlogged {
         };
     }
 
-    /**
-     * Whether a chest stands alone, and which half of a large chest it is otherwise.
-     *
-     * @since 0.1.0
-     */
+    /// Whether a chest stands alone, and which half of a large chest it is otherwise.
+    ///
+    /// @since 0.1.0
     enum Type {
 
-        /**
-         * A chest standing alone. Stored as {@code single}.
-         */
+        /// A chest standing alone. Stored as `single`.
         SINGLE("single"),
 
-        /**
-         * The left half of a large chest, seen from the chest: the second half of its window.
-         * Stored as {@code left}.
-         */
+        /// The left half of a large chest, seen from the chest: the second half of its window.
+        /// Stored as `left`.
         LEFT("left"),
 
-        /**
-         * The right half of a large chest, seen from the chest: the first half of its window.
-         * Stored as {@code right}.
-         */
+        /// The right half of a large chest, seen from the chest: the first half of its window.
+        /// Stored as `right`.
         RIGHT("right");
 
         private final String value;
@@ -118,13 +100,11 @@ public interface Chest extends Directional, Waterlogged {
             this.value = value;
         }
 
-        /**
-         * {@return the value of this enum stored as the given string}
-         *
-         * @param value the value as stored in the block state
-         * @throws IllegalArgumentException if the value is unknown
-         * @since 0.1.0
-         */
+        /// {@return the value of this enum stored as the given string}
+        ///
+        /// @param value the value as stored in the block state
+        /// @throws IllegalArgumentException if the value is unknown
+        /// @since 0.1.0
         public static Type fromValue(final String value) {
             for (final Type type : values()) {
                 if (type.value.equals(value)) {
@@ -134,21 +114,17 @@ public interface Chest extends Directional, Waterlogged {
             throw new IllegalArgumentException("Unknown chest type: " + value);
         }
 
-        /**
-         * {@return the value as stored in the block state}
-         *
-         * @since 0.1.0
-         */
+        /// {@return the value as stored in the block state}
+        ///
+        /// @since 0.1.0
         public String value() {
             return value;
         }
 
-        /**
-         * {@return the half the partner of a chest of this half is: left for right, right for left,
-         * single for single}
-         *
-         * @since 0.1.0
-         */
+        /// {@return the half the partner of a chest of this half is: left for right, right for left,
+        /// single for single}
+        ///
+        /// @since 0.1.0
         public Type opposite() {
             return switch (this) {
                 case SINGLE -> SINGLE;

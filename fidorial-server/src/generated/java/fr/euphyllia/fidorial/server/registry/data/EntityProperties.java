@@ -4,16 +4,14 @@ import fr.fidorial.annotation.MinecraftData;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import net.kyori.adventure.key.Key;
 
-/**
- * Per-entity hitbox dimensions.
- *
- * <p>Joined from Mojang's entity registry report and PrismarineJS's
- * {@code minecraft-data} entities report; do not edit.</p>
- *
- * <p>These are the type's <em>defaults</em>. An individual entity may
- * scale them (a baby, a slime's size, a sitting pose), so read the
- * entity's own dimensions when you have one in hand.</p>
- */
+/// Per-entity hitbox dimensions.
+///
+/// Joined from Mojang's entity registry report and PrismarineJS's
+/// `minecraft-data` entities report; do not edit.
+///
+/// These are the type's _defaults_. An individual entity may
+/// scale them (a baby, a slime's size, a sitting pose), so read the
+/// entity's own dimensions when you have one in hand.
 @MinecraftData
 public final class EntityProperties {
     private static final Object2FloatOpenHashMap<Key> WIDTH = new Object2FloatOpenHashMap<>(163);
@@ -29,18 +27,14 @@ public final class EntityProperties {
         throw new UnsupportedOperationException("EntityProperties cannot be instantiated.");
     }
 
-    /**
-     * @param entity namespaced entity type identifier
-     * @return hitbox width in blocks; {@code 0.6} when the entity type has no recorded data
-     */
+    /// @param entity namespaced entity type identifier
+    /// @return hitbox width in blocks; `0.6` when the entity type has no recorded data
     public static float width(final Key entity) {
         return WIDTH.getFloat(entity);
     }
 
-    /**
-     * @param entity namespaced entity type identifier
-     * @return hitbox height in blocks; {@code 1.8} when the entity type has no recorded data
-     */
+    /// @param entity namespaced entity type identifier
+    /// @return hitbox height in blocks; `1.8` when the entity type has no recorded data
     public static float height(final Key entity) {
         return HEIGHT.getFloat(entity);
     }
@@ -216,10 +210,8 @@ public final class EntityProperties {
         register(Key.key("zombified_piglin"), 0.6f, 1.95f);
     }
 
-    /**
-     * Fills the lookup tables. Idempotent, and cheap enough to call
-     * from the static initialiser of whatever needs it first.
-     */
+    /// Fills the lookup tables. Idempotent, and cheap enough to call
+    /// from the static initialiser of whatever needs it first.
     public static void bootstrap() {
         registerEntities0();
     }

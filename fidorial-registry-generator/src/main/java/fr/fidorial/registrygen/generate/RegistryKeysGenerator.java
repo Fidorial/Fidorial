@@ -23,29 +23,25 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-/**
- * Generates typed registry-entry key classes such as
- * {@code ItemKeys}, {@code BiomeKeys}, and {@code AttributeKeys}.
- *
- * @since 0.1.0
- */
+/// Generates typed registry-entry key classes such as
+/// `ItemKeys`, `BiomeKeys`, and `AttributeKeys`.
+///
+/// @since 0.1.0
 public final class RegistryKeysGenerator {
 
     private static final ClassName KEY_PATTERN = ClassName.get(KeyPattern.class);
 
-    /**
-     * Generates a typed registry-entry key class.
-     *
-     * @param registryType    configured Java type information
-     * @param registry        parsed Mojang registry definition
-     * @param registryKey        class holding the {@code RegistryKey} constants
-     * @param apiRegistryPackage package of the API's {@code TypedKey}
-     * @param valueType       fully qualified type of the registry values
-     * @param keysPackage     package this class is written to (already resolved, including
-     *                        the registry type's own subpackage if any)
-     * @param outputDirectory generated Java source root
-     * @throws IOException if the source file cannot be written
-     */
+    /// Generates a typed registry-entry key class.
+    ///
+    /// @param registryType    configured Java type information
+    /// @param registry        parsed Mojang registry definition
+    /// @param registryKey        class holding the `RegistryKey` constants
+    /// @param apiRegistryPackage package of the API's `TypedKey`
+    /// @param valueType       fully qualified type of the registry values
+    /// @param keysPackage     package this class is written to (already resolved, including
+    ///                        the registry type's own subpackage if any)
+    /// @param outputDirectory generated Java source root
+    /// @throws IOException if the source file cannot be written
     public void generate(final RegistryTypeDefinition registryType,
                          final RegistryDefinition registry,
                          final ClassName registryKey,
@@ -54,13 +50,13 @@ public final class RegistryKeysGenerator {
                          final String keysPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(registryType, "registryType");
-        Objects.requireNonNull(registry, "registry");
-        Objects.requireNonNull(registryKey, "registryKey");
-        Objects.requireNonNull(apiRegistryPackage, "apiRegistryPackage");
-        Objects.requireNonNull(valueType, "valueType");
-        Objects.requireNonNull(keysPackage, "keysPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(registryType, "The registry type passed to RegistryKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(registry, "The registry passed to RegistryKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(registryKey, "The registry key passed to RegistryKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(apiRegistryPackage, "The API registry package passed to RegistryKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(valueType, "The value type passed to RegistryKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(keysPackage, "The keys package passed to RegistryKeysGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to RegistryKeysGenerator.generate() must not be null");
 
         if (!registryType.identifier().equals(registry.identifier())) {
             throw new IllegalArgumentException("Registry type identifier '" + registryType.identifier() + "' does not match parsed registry identifier '" + registry.identifier() + "'.");
@@ -74,7 +70,7 @@ public final class RegistryKeysGenerator {
         final TypeSpec.Builder keysClass = TypeSpec.classBuilder(registryType.keysClassName())
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
-                .addJavadoc("Typed keys for entries in the " + "{@code $L} registry.\n", registryType.identifier());
+                .addJavadoc("Typed keys for entries in the " + "`$L` registry.\n", registryType.identifier());
 
         final List<String> fieldNames = addEntryFields(keysClass, registry, typedKeyType);
 
@@ -83,11 +79,10 @@ public final class RegistryKeysGenerator {
         keysClass.addMethod(createFactoryMethod(registryType, typedKeyType, registryKey, typedKey));
         keysClass.addMethod(createValuesMethod(typedKeyType));
 
-        JavaFile.builder(keysPackage, keysClass.build())
+        GenerationUtils.write(JavaFile.builder(keysPackage, keysClass.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 
     private static List<String> addEntryFields(final TypeSpec.Builder keysClass,
@@ -111,7 +106,7 @@ public final class RegistryKeysGenerator {
                             Modifier.STATIC,
                             Modifier.FINAL)
                     .initializer("create($S)", keyValue)
-                    .addJavadoc("Key for {@code $L}.\n", entry.identifier())
+                    .addJavadoc("Key for `$L`.\n", entry.identifier())
                     .build());
         }
         return List.copyOf(generatedFieldNames);
@@ -185,22 +180,20 @@ public final class RegistryKeysGenerator {
                 .build();
     }
 
-    /**
-     * Returns the value passed to {@code TypedKey.withRegistry}.
-     *
-     * <p>Minecraft identifiers use only their path:</p>
-     *
-     * <pre>{@code
-     * minecraft:diamond_sword -> diamond_sword
-     * }</pre>
-     *
-     * <p>Identifiers from other namespaces preserve the complete
-     * namespaced value:</p>
-     *
-     * <pre>{@code
-     * fidorial:custom_item -> fidorial:custom_item
-     * }</pre>
-     */
+    /// Returns the value passed to `TypedKey.withRegistry`.
+    ///
+    /// Minecraft identifiers use only their path:
+    ///
+    /// ```java
+    /// minecraft:diamond_sword -> diamond_sword
+    /// ```
+    ///
+    /// Identifiers from other namespaces preserve the complete
+    /// namespaced value:
+    ///
+    /// ```java
+    /// fidorial:custom_item -> fidorial:custom_item
+    /// ```
     private static String keyValue(final String identifier) {
 
         final int separator = identifier.indexOf(':');

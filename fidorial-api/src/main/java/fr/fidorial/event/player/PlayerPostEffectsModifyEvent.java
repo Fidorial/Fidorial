@@ -8,14 +8,12 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.List;
 
-/**
- * Fired right before a player has their post effects modified.
- * <p>
- * Cancelling the event keeps their current post effects.
- *
- * @apiNote the event is not fired whenever the underlying list of post effects hasn't changed
- * @since 0.1.0
- */
+/// Fired right before a player has their post effects modified.
+///
+/// Cancelling the event keeps their current post effects.
+///
+/// @apiNote the event is not fired whenever the underlying list of post effects hasn't changed
+/// @since 0.1.0
 public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancellable {
 
     private final Player player;
@@ -24,15 +22,13 @@ public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancella
     private final Cause cause;
     private boolean cancelled;
 
-    /**
-     * Creates an event.
-     *
-     * @param player the player whose post effects are about to be changed
-     * @param cause what triggered the change in active post effects
-     * @param currentPostEffects the currently active post effects
-     * @param newPostEffects the post effects about to be applied
-     * @since 0.1.0
-     */
+    /// Creates an event.
+    ///
+    /// @param player the player whose post effects are about to be changed
+    /// @param cause what triggered the change in active post effects
+    /// @param currentPostEffects the currently active post effects
+    /// @param newPostEffects the post effects about to be applied
+    /// @since 0.1.0
     @ApiStatus.Internal
     public PlayerPostEffectsModifyEvent(final Player player, final Cause cause, final List<Key> currentPostEffects, final List<Key> newPostEffects) {
         this.player = player;
@@ -46,28 +42,22 @@ public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancella
         return this.player;
     }
 
-    /**
-     * {@return the new post effects}
-     * @since 0.1.0
-     */
+    /// {@return the new post effects}
+    /// @since 0.1.0
     @Unmodifiable
     public List<Key> newPostEffects() {
         return this.newPostEffects;
     }
 
-    /**
-     * {@return the current active post effects}
-     * @since 0.1.0
-     */
+    /// {@return the current active post effects}
+    /// @since 0.1.0
     @Unmodifiable
     public List<Key> currentPostEffects() {
         return this.currentPostEffects;
     }
 
-    /**
-     * {@return what triggered the change in active post effects}
-     * @since 0.1.0
-     */
+    /// {@return what triggered the change in active post effects}
+    /// @since 0.1.0
     public Cause cause() {
         return cause;
     }
@@ -82,20 +72,14 @@ public final class PlayerPostEffectsModifyEvent implements PlayerEvent, Cancella
         this.cancelled = cancelled;
     }
 
-    /**
-     * What triggered the change in the player's active post effects
-     * @since 0.1.0
-     */
+    /// What triggered the change in the player's active post effects
+    /// @since 0.1.0
     public enum Cause {
-        /**
-         * A plugin called a post-effect mutating method on {@link Player}.
-         * @since 0.1.0
-         */
+        /// A plugin called a post-effect mutating method on [Player].
+        /// @since 0.1.0
         API,
-        /**
-         * Someone ran the {@literal /posteffect} command.
-         * @since 0.1.0
-         */
+        /// Someone ran the /posteffect command.
+        /// @since 0.1.0
         COMMAND
     }
 }

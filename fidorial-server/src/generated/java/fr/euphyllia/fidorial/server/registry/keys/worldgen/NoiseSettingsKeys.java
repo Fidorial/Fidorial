@@ -8,44 +8,28 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:worldgen/noise_settings} registry.
- */
+/// Typed keys for entries in the `minecraft:worldgen/noise_settings` registry.
 @MinecraftData
 public final class NoiseSettingsKeys {
-    /**
-     * Key for {@code minecraft:amplified}.
-     */
+    /// Key for `minecraft:amplified`.
     public static final TypedKey<NoiseSettings> AMPLIFIED = create("amplified");
 
-    /**
-     * Key for {@code minecraft:caves}.
-     */
+    /// Key for `minecraft:caves`.
     public static final TypedKey<NoiseSettings> CAVES = create("caves");
 
-    /**
-     * Key for {@code minecraft:end}.
-     */
+    /// Key for `minecraft:end`.
     public static final TypedKey<NoiseSettings> END = create("end");
 
-    /**
-     * Key for {@code minecraft:floating_islands}.
-     */
+    /// Key for `minecraft:floating_islands`.
     public static final TypedKey<NoiseSettings> FLOATING_ISLANDS = create("floating_islands");
 
-    /**
-     * Key for {@code minecraft:large_biomes}.
-     */
+    /// Key for `minecraft:large_biomes`.
     public static final TypedKey<NoiseSettings> LARGE_BIOMES = create("large_biomes");
 
-    /**
-     * Key for {@code minecraft:nether}.
-     */
+    /// Key for `minecraft:nether`.
     public static final TypedKey<NoiseSettings> NETHER = create("nether");
 
-    /**
-     * Key for {@code minecraft:overworld}.
-     */
+    /// Key for `minecraft:overworld`.
     public static final TypedKey<NoiseSettings> OVERWORLD = create("overworld");
 
     private static final List<TypedKey<NoiseSettings>> VALUES = List.of(
@@ -66,11 +50,9 @@ public final class NoiseSettingsKeys {
         return TypedKey.withRegistry(ServerRegistryKey.NOISE_SETTINGS, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<NoiseSettings>> values() {
         return VALUES.stream();
     }

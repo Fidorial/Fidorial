@@ -24,27 +24,21 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
-/**
- * An item identifier, a count, and a patch over that item's default components.
- *
- * @param id         the item identifier, e.g. {@code minecraft:diamond_sword}
- * @param count      how many, at most {@value #MAX_COUNT}; {@code 0} or less means {@linkplain #isEmpty() empty}
- * @param components the patch over the item's defaults
- * @since 0.1.0
- */
+/// An item identifier, a count, and a patch over that item's default components.
+///
+/// @param id         the item identifier, e.g. `minecraft:diamond_sword`
+/// @param count      how many, at most {@value #MAX_COUNT}; `0` or less means [empty][#isEmpty()]
+/// @param components the patch over the item's defaults
+/// @since 0.1.0
 public record ItemStack(TypedKey<Item> id, int count, DataComponentMap components)
         implements DataComponentHolder, Translatable, HoverEventSource<HoverEvent.ShowItem> {
 
-    /**
-     * The absence of an item. Slots hold this rather than {@code null}.
-     */
+    /// The absence of an item. Slots hold this rather than `null`.
     public static final ItemStack EMPTY = new ItemStack(ItemKeys.AIR, 0, DataComponentMap.EMPTY);
 
-    /**
-     * The most items a stack can hold, whatever the maximum stack size of its item.
-     *
-     * @since 0.1.0
-     */
+    /// The most items a stack can hold, whatever the maximum stack size of its item.
+    ///
+    /// @since 0.1.0
     public static final int MAX_COUNT = 99;
 
     public ItemStack {
@@ -53,42 +47,34 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
         Preconditions.checkArgument(components != null, "The components of an item stack must not be null");
     }
 
-    /**
-     * @param id    the item identifier
-     * @param count how many
-     */
+    /// @param id    the item identifier
+    /// @param count how many
     public ItemStack(final TypedKey<Item> id, final int count) {
         this(id, count, DataComponentMap.EMPTY);
     }
 
-    /**
-     * @param key   the item identifier
-     * @param count how many
-     * @return a stack with no components patched
-     */
+    /// @param key   the item identifier
+    /// @param count how many
+    /// @return a stack with no components patched
     public static ItemStack of(final TypedKey<Item> key, final int count) {
         return new ItemStack(key, count);
     }
 
-    /**
-     * @param key the item identifier
-     * @return a stack of one, with no components patched
-     */
+    /// @param key the item identifier
+    /// @return a stack of one, with no components patched
     public static ItemStack of(final TypedKey<Item> key) {
         return new ItemStack(key, 1);
     }
 
-    /**
-     * Creates the stack shown by an item hover event.
-     *
-     * <p>Data component values that are not {@link TypedDataComponentValue}s, such as those read by
-     * MiniMessage, are converted through the {@link DataComponentValueConverterRegistry}.</p>
-     *
-     * @param item the item hover event
-     * @return the stack
-     * @throws IllegalArgumentException if a data component is unknown or cannot be converted
-     * @since 0.1.0
-     */
+    /// Creates the stack shown by an item hover event.
+    ///
+    /// Data component values that are not [TypedDataComponentValue]s, such as those read by
+    /// MiniMessage, are converted through the [DataComponentValueConverterRegistry].
+    ///
+    /// @param item the item hover event
+    /// @return the stack
+    /// @throws IllegalArgumentException if a data component is unknown or cannot be converted
+    /// @since 0.1.0
     public static ItemStack of(final HoverEvent.ShowItem item) {
         Preconditions.checkArgument(item != null, "The item hover event must not be null");
         final DataComponentMap.Builder components = DataComponentMap.builder();
@@ -112,102 +98,82 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
         components.set(type, type.cast(value.value()));
     }
 
-    /**
-     * @param key the item identifier
-     * @return a builder for a stack of one
-     */
+    /// @param key the item identifier
+    /// @return a builder for a stack of one
     public static Builder builder(final TypedKey<Item> key) {
         return new Builder(key, 1, DataComponentEditor.empty());
     }
 
-    /**
-     * @return a builder pre-populated with this stack
-     */
+    /// @return a builder pre-populated with this stack
     public Builder toBuilder() {
         return new Builder(id, count, editor());
     }
 
-    /**
-     * Hands back an editor over this stack's components. Changing it does
-     * <em>not</em> change this stack; feed it back through
-     * {@link #withComponents(DataComponentEditor)} when you are done, or use
-     * {@link #edit(Consumer)} to do both at once.
-     *
-     * @return a fresh editor
-     * @since 0.1.0
-     */
+    /// Hands back an editor over this stack's components. Changing it does
+    /// _not_ change this stack; feed it back through
+    /// [#withComponents(DataComponentEditor)] when you are done, or use
+    /// [#edit(Consumer)] to do both at once.
+    ///
+    /// @return a fresh editor
+    /// @since 0.1.0
     public DataComponentEditor editor() {
         return DataComponentEditor.of(components);
     }
 
-    /**
-     * @param editor the editor whose components to take
-     * @return a new stack carrying those components, or this one when nothing changed
-     * @since 0.1.0
-     */
+    /// @param editor the editor whose components to take
+    /// @return a new stack carrying those components, or this one when nothing changed
+    /// @since 0.1.0
     public ItemStack withComponents(final DataComponentEditor editor) {
         Preconditions.checkArgument(editor != null, "The editor passed to ItemStack.withComponents() must not be null");
         final DataComponentMap patched = editor.components();
         return patched.equals(components) ? this : new ItemStack(id, count, patched);
     }
 
-    /**
-     * Reads an editor, hands it to {@code editor}, and returns the resulting stack.
-     *
-     * @param editor given an editor over this stack's components
-     * @return a new stack, or this one when nothing changed
-     * @since 0.1.0
-     */
+    /// Reads an editor, hands it to `editor`, and returns the resulting stack.
+    ///
+    /// @param editor given an editor over this stack's components
+    /// @return a new stack, or this one when nothing changed
+    /// @since 0.1.0
     public ItemStack edit(final Consumer<DataComponentEditor> editor) {
         final DataComponentEditor components = editor();
         editor.accept(components);
         return withComponents(components);
     }
 
-    /**
-     * @param type  the component to set
-     * @param value the value
-     * @param <T>   the component's value type
-     * @return a new stack
-     */
+    /// @param type  the component to set
+    /// @param value the value
+    /// @param <T>   the component's value type
+    /// @return a new stack
     public <T> ItemStack with(final DataComponentType<T> type, final T value) {
         return new ItemStack(id, count, components.with(type, value));
     }
 
-    /**
-     * Removes the item's default for a component. See
-     * {@link DataComponentMap#without(DataComponentType)} for why this differs from
-     * {@link #reset(DataComponentType)}.
-     *
-     * @param type the component to remove
-     * @return a new stack
-     */
+    /// Removes the item's default for a component. See
+    /// [DataComponentMap#without(DataComponentType)] for why this differs from
+    /// [#reset(DataComponentType)].
+    ///
+    /// @param type the component to remove
+    /// @return a new stack
     public ItemStack without(final DataComponentType<?> type) {
         return new ItemStack(id, count, components.without(type));
     }
 
-    /**
-     * @param type the component to stop patching
-     * @return a new stack
-     */
+    /// @param type the component to stop patching
+    /// @return a new stack
     public ItemStack reset(final DataComponentType<?> type) {
         return new ItemStack(id, count, components.reset(type));
     }
 
-    /**
-     * @return {@code true} when this stack holds nothing
-     */
+    /// @return `true` when this stack holds nothing
     public boolean isEmpty() {
         return count <= 0 || id.equals(ItemKeys.AIR);
     }
 
-    /**
-     * Whether two stacks would merge into one slot — same item, same components,
-     * count ignored.
-     *
-     * @param other the stack to compare against, may be {@code null}
-     * @return {@code true} when the two are stackable together
-     */
+    /// Whether two stacks would merge into one slot — same item, same components,
+    /// count ignored.
+    ///
+    /// @param other the stack to compare against, may be `null`
+    /// @return `true` when the two are stackable together
     public boolean isSimilar(final @Nullable ItemStack other) {
         if (other == null) {
             return false;
@@ -218,30 +184,24 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
         return id.equals(other.id) && components.equals(other.components);
     }
 
-    /**
-     * @param newCount the new count
-     * @return a new stack, or this one when the count is unchanged
-     * @throws IllegalArgumentException if {@code newCount} is above {@link #MAX_COUNT}
-     */
+    /// @param newCount the new count
+    /// @return a new stack, or this one when the count is unchanged
+    /// @throws IllegalArgumentException if `newCount` is above [#MAX_COUNT]
     public ItemStack withCount(final int newCount) {
         return newCount == count ? this : new ItemStack(id, newCount, components);
     }
 
-    /**
-     * @param delta how much to add to the count; may be negative
-     * @return a new stack, clamped at {@code 0}
-     * @throws IllegalArgumentException if the new count is above {@link #MAX_COUNT}
-     */
+    /// @param delta how much to add to the count; may be negative
+    /// @return a new stack, clamped at `0`
+    /// @throws IllegalArgumentException if the new count is above [#MAX_COUNT]
     public ItemStack plus(final int delta) {
         return withCount(Math.max(0, count + delta));
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The components of the stack are held as {@link TypedDataComponentValue}s, and those it removes
-     * as {@linkplain DataComponentValue#removed() removed values}.</p>
-     */
+    /// {@inheritDoc}
+    ///
+    /// The components of the stack are held as [TypedDataComponentValue]s, and those it removes
+    /// as [removed values][DataComponentValue#removed()].
     @Override
     public HoverEvent<HoverEvent.ShowItem> asHoverEvent(final UnaryOperator<HoverEvent.ShowItem> op) {
         return HoverEvent.showItem(op.apply(HoverEvent.ShowItem.showItem(id.key(), count, hoverComponents())));
@@ -277,14 +237,12 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
                 + "}";
     }
 
-    /**
-     * Builds a stack a component at a time.
-     *
-     * <p>The builder is mutable and is not safe to share between threads; the
-     * {@link ItemStack} it produces is.
-     *
-     * @since 0.1.0
-     */
+    /// Builds a stack a component at a time.
+    ///
+    /// The builder is mutable and is not safe to share between threads; the
+    /// [ItemStack] it produces is.
+    ///
+    /// @since 0.1.0
     public static final class Builder {
 
         private final TypedKey<Item> id;
@@ -299,61 +257,49 @@ public record ItemStack(TypedKey<Item> id, int count, DataComponentMap component
             this.components = components;
         }
 
-        /**
-         * @param newCount how many
-         * @return this builder
-         */
+        /// @param newCount how many
+        /// @return this builder
         public Builder count(final int newCount) {
             this.count = newCount;
             return this;
         }
 
-        /**
-         * Everything past the identifier and the count is described here, so there
-         * is one place to learn rather than three that drift apart.
-         *
-         * @param editor given the editor this builder is filling in
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// Everything past the identifier and the count is described here, so there
+        /// is one place to learn rather than three that drift apart.
+        ///
+        /// @param editor given the editor this builder is filling in
+        /// @return this builder
+        /// @since 0.1.0
         public Builder edit(final Consumer<DataComponentEditor> editor) {
             editor.accept(components);
             return this;
         }
 
-        /**
-         * @param type  the component to set
-         * @param value the value
-         * @param <T>   the component's value type
-         * @return this builder
-         */
+        /// @param type  the component to set
+        /// @param value the value
+        /// @param <T>   the component's value type
+        /// @return this builder
         public <T> Builder set(final DataComponentType<T> type, final T value) {
             components.set(type, value);
             return this;
         }
 
-        /**
-         * @param type the component whose default to remove
-         * @return this builder
-         */
+        /// @param type the component whose default to remove
+        /// @return this builder
         public Builder remove(final DataComponentType<?> type) {
             components.remove(type);
             return this;
         }
 
-        /**
-         * @param type the component to stop patching
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param type the component to stop patching
+        /// @return this builder
+        /// @since 0.1.0
         public Builder reset(final DataComponentType<?> type) {
             components.reset(type);
             return this;
         }
 
-        /**
-         * @return the built stack
-         */
+        /// @return the built stack
         public ItemStack build() {
             return new ItemStack(id, count, components.components());
         }

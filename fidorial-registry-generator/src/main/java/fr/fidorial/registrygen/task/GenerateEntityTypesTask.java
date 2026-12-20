@@ -17,13 +17,11 @@ import javax.inject.Inject;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-/**
- * Generates the {@code EntityTypes} class — every entity type of the targeted version,
- * with its network ID and hitbox — from Mojang's entity registry and PrismarineJS's
- * entities report.
- *
- * @since 0.1.0
- */
+/// Generates the `EntityTypes` class — every entity type of the targeted version,
+/// with its network ID and hitbox — from Mojang's entity registry and PrismarineJS's
+/// entities report.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateEntityTypesTask extends DefaultTask {
 

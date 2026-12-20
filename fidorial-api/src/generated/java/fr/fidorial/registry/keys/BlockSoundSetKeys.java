@@ -8,699 +8,421 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:block_sound_set} registry.
- */
+/// Typed keys for entries in the `minecraft:block_sound_set` registry.
 @MinecraftData
 public final class BlockSoundSetKeys {
-    /**
-     * Key for {@code minecraft:amethyst_block}.
-     */
+    /// Key for `minecraft:amethyst_block`.
     public static final TypedKey<BlockSoundSet> AMETHYST_BLOCK = create("amethyst_block");
 
-    /**
-     * Key for {@code minecraft:amethyst_cluster}.
-     */
+    /// Key for `minecraft:amethyst_cluster`.
     public static final TypedKey<BlockSoundSet> AMETHYST_CLUSTER = create("amethyst_cluster");
 
-    /**
-     * Key for {@code minecraft:ancient_debris}.
-     */
+    /// Key for `minecraft:ancient_debris`.
     public static final TypedKey<BlockSoundSet> ANCIENT_DEBRIS = create("ancient_debris");
 
-    /**
-     * Key for {@code minecraft:anvil}.
-     */
+    /// Key for `minecraft:anvil`.
     public static final TypedKey<BlockSoundSet> ANVIL = create("anvil");
 
-    /**
-     * Key for {@code minecraft:azalea}.
-     */
+    /// Key for `minecraft:azalea`.
     public static final TypedKey<BlockSoundSet> AZALEA = create("azalea");
 
-    /**
-     * Key for {@code minecraft:azalea_leaves}.
-     */
+    /// Key for `minecraft:azalea_leaves`.
     public static final TypedKey<BlockSoundSet> AZALEA_LEAVES = create("azalea_leaves");
 
-    /**
-     * Key for {@code minecraft:bamboo}.
-     */
+    /// Key for `minecraft:bamboo`.
     public static final TypedKey<BlockSoundSet> BAMBOO = create("bamboo");
 
-    /**
-     * Key for {@code minecraft:bamboo_sapling}.
-     */
+    /// Key for `minecraft:bamboo_sapling`.
     public static final TypedKey<BlockSoundSet> BAMBOO_SAPLING = create("bamboo_sapling");
 
-    /**
-     * Key for {@code minecraft:bamboo_wood}.
-     */
+    /// Key for `minecraft:bamboo_wood`.
     public static final TypedKey<BlockSoundSet> BAMBOO_WOOD = create("bamboo_wood");
 
-    /**
-     * Key for {@code minecraft:bamboo_wood_hanging_sign}.
-     */
+    /// Key for `minecraft:bamboo_wood_hanging_sign`.
     public static final TypedKey<BlockSoundSet> BAMBOO_WOOD_HANGING_SIGN = create("bamboo_wood_hanging_sign");
 
-    /**
-     * Key for {@code minecraft:basalt}.
-     */
+    /// Key for `minecraft:basalt`.
     public static final TypedKey<BlockSoundSet> BASALT = create("basalt");
 
-    /**
-     * Key for {@code minecraft:big_dripleaf}.
-     */
+    /// Key for `minecraft:big_dripleaf`.
     public static final TypedKey<BlockSoundSet> BIG_DRIPLEAF = create("big_dripleaf");
 
-    /**
-     * Key for {@code minecraft:blue_ice}.
-     */
+    /// Key for `minecraft:blue_ice`.
     public static final TypedKey<BlockSoundSet> BLUE_ICE = create("blue_ice");
 
-    /**
-     * Key for {@code minecraft:bone_block}.
-     */
+    /// Key for `minecraft:bone_block`.
     public static final TypedKey<BlockSoundSet> BONE_BLOCK = create("bone_block");
 
-    /**
-     * Key for {@code minecraft:brittle_ice}.
-     */
+    /// Key for `minecraft:brittle_ice`.
     public static final TypedKey<BlockSoundSet> BRITTLE_ICE = create("brittle_ice");
 
-    /**
-     * Key for {@code minecraft:cactus_flower}.
-     */
+    /// Key for `minecraft:cactus_flower`.
     public static final TypedKey<BlockSoundSet> CACTUS_FLOWER = create("cactus_flower");
 
-    /**
-     * Key for {@code minecraft:calcite}.
-     */
+    /// Key for `minecraft:calcite`.
     public static final TypedKey<BlockSoundSet> CALCITE = create("calcite");
 
-    /**
-     * Key for {@code minecraft:candle}.
-     */
+    /// Key for `minecraft:candle`.
     public static final TypedKey<BlockSoundSet> CANDLE = create("candle");
 
-    /**
-     * Key for {@code minecraft:cave_vines}.
-     */
+    /// Key for `minecraft:cave_vines`.
     public static final TypedKey<BlockSoundSet> CAVE_VINES = create("cave_vines");
 
-    /**
-     * Key for {@code minecraft:chain}.
-     */
+    /// Key for `minecraft:chain`.
     public static final TypedKey<BlockSoundSet> CHAIN = create("chain");
 
-    /**
-     * Key for {@code minecraft:cherry_leaves}.
-     */
+    /// Key for `minecraft:cherry_leaves`.
     public static final TypedKey<BlockSoundSet> CHERRY_LEAVES = create("cherry_leaves");
 
-    /**
-     * Key for {@code minecraft:cherry_sapling}.
-     */
+    /// Key for `minecraft:cherry_sapling`.
     public static final TypedKey<BlockSoundSet> CHERRY_SAPLING = create("cherry_sapling");
 
-    /**
-     * Key for {@code minecraft:cherry_wood}.
-     */
+    /// Key for `minecraft:cherry_wood`.
     public static final TypedKey<BlockSoundSet> CHERRY_WOOD = create("cherry_wood");
 
-    /**
-     * Key for {@code minecraft:cherry_wood_hanging_sign}.
-     */
+    /// Key for `minecraft:cherry_wood_hanging_sign`.
     public static final TypedKey<BlockSoundSet> CHERRY_WOOD_HANGING_SIGN = create("cherry_wood_hanging_sign");
 
-    /**
-     * Key for {@code minecraft:chiseled_bookshelf}.
-     */
+    /// Key for `minecraft:chiseled_bookshelf`.
     public static final TypedKey<BlockSoundSet> CHISELED_BOOKSHELF = create("chiseled_bookshelf");
 
-    /**
-     * Key for {@code minecraft:chiseled_soulshale}.
-     */
+    /// Key for `minecraft:chiseled_soulshale`.
     public static final TypedKey<BlockSoundSet> CHISELED_SOULSHALE = create("chiseled_soulshale");
 
-    /**
-     * Key for {@code minecraft:cinnabar}.
-     */
+    /// Key for `minecraft:cinnabar`.
     public static final TypedKey<BlockSoundSet> CINNABAR = create("cinnabar");
 
-    /**
-     * Key for {@code minecraft:cobweb}.
-     */
+    /// Key for `minecraft:cobweb`.
     public static final TypedKey<BlockSoundSet> COBWEB = create("cobweb");
 
-    /**
-     * Key for {@code minecraft:copper}.
-     */
+    /// Key for `minecraft:copper`.
     public static final TypedKey<BlockSoundSet> COPPER = create("copper");
 
-    /**
-     * Key for {@code minecraft:copper_bulb}.
-     */
+    /// Key for `minecraft:copper_bulb`.
     public static final TypedKey<BlockSoundSet> COPPER_BULB = create("copper_bulb");
 
-    /**
-     * Key for {@code minecraft:copper_golem_statue}.
-     */
+    /// Key for `minecraft:copper_golem_statue`.
     public static final TypedKey<BlockSoundSet> COPPER_GOLEM_STATUE = create("copper_golem_statue");
 
-    /**
-     * Key for {@code minecraft:copper_grate}.
-     */
+    /// Key for `minecraft:copper_grate`.
     public static final TypedKey<BlockSoundSet> COPPER_GRATE = create("copper_grate");
 
-    /**
-     * Key for {@code minecraft:coral_block}.
-     */
+    /// Key for `minecraft:coral_block`.
     public static final TypedKey<BlockSoundSet> CORAL_BLOCK = create("coral_block");
 
-    /**
-     * Key for {@code minecraft:creaking_heart}.
-     */
+    /// Key for `minecraft:creaking_heart`.
     public static final TypedKey<BlockSoundSet> CREAKING_HEART = create("creaking_heart");
 
-    /**
-     * Key for {@code minecraft:crop}.
-     */
+    /// Key for `minecraft:crop`.
     public static final TypedKey<BlockSoundSet> CROP = create("crop");
 
-    /**
-     * Key for {@code minecraft:decorated_pot}.
-     */
+    /// Key for `minecraft:decorated_pot`.
     public static final TypedKey<BlockSoundSet> DECORATED_POT = create("decorated_pot");
 
-    /**
-     * Key for {@code minecraft:decorated_pot_cracked}.
-     */
+    /// Key for `minecraft:decorated_pot_cracked`.
     public static final TypedKey<BlockSoundSet> DECORATED_POT_CRACKED = create("decorated_pot_cracked");
 
-    /**
-     * Key for {@code minecraft:deepslate}.
-     */
+    /// Key for `minecraft:deepslate`.
     public static final TypedKey<BlockSoundSet> DEEPSLATE = create("deepslate");
 
-    /**
-     * Key for {@code minecraft:deepslate_bricks}.
-     */
+    /// Key for `minecraft:deepslate_bricks`.
     public static final TypedKey<BlockSoundSet> DEEPSLATE_BRICKS = create("deepslate_bricks");
 
-    /**
-     * Key for {@code minecraft:deepslate_tiles}.
-     */
+    /// Key for `minecraft:deepslate_tiles`.
     public static final TypedKey<BlockSoundSet> DEEPSLATE_TILES = create("deepslate_tiles");
 
-    /**
-     * Key for {@code minecraft:dried_ghast}.
-     */
+    /// Key for `minecraft:dried_ghast`.
     public static final TypedKey<BlockSoundSet> DRIED_GHAST = create("dried_ghast");
 
-    /**
-     * Key for {@code minecraft:dripstone_block}.
-     */
+    /// Key for `minecraft:dripstone_block`.
     public static final TypedKey<BlockSoundSet> DRIPSTONE_BLOCK = create("dripstone_block");
 
-    /**
-     * Key for {@code minecraft:fire}.
-     */
+    /// Key for `minecraft:fire`.
     public static final TypedKey<BlockSoundSet> FIRE = create("fire");
 
-    /**
-     * Key for {@code minecraft:flowering_azalea}.
-     */
+    /// Key for `minecraft:flowering_azalea`.
     public static final TypedKey<BlockSoundSet> FLOWERING_AZALEA = create("flowering_azalea");
 
-    /**
-     * Key for {@code minecraft:froglight}.
-     */
+    /// Key for `minecraft:froglight`.
     public static final TypedKey<BlockSoundSet> FROGLIGHT = create("froglight");
 
-    /**
-     * Key for {@code minecraft:frogspawn}.
-     */
+    /// Key for `minecraft:frogspawn`.
     public static final TypedKey<BlockSoundSet> FROGSPAWN = create("frogspawn");
 
-    /**
-     * Key for {@code minecraft:frosted_ice}.
-     */
+    /// Key for `minecraft:frosted_ice`.
     public static final TypedKey<BlockSoundSet> FROSTED_ICE = create("frosted_ice");
 
-    /**
-     * Key for {@code minecraft:fungus}.
-     */
+    /// Key for `minecraft:fungus`.
     public static final TypedKey<BlockSoundSet> FUNGUS = create("fungus");
 
-    /**
-     * Key for {@code minecraft:gilded_blackstone}.
-     */
+    /// Key for `minecraft:gilded_blackstone`.
     public static final TypedKey<BlockSoundSet> GILDED_BLACKSTONE = create("gilded_blackstone");
 
-    /**
-     * Key for {@code minecraft:glass}.
-     */
+    /// Key for `minecraft:glass`.
     public static final TypedKey<BlockSoundSet> GLASS = create("glass");
 
-    /**
-     * Key for {@code minecraft:glow_lichen}.
-     */
+    /// Key for `minecraft:glow_lichen`.
     public static final TypedKey<BlockSoundSet> GLOW_LICHEN = create("glow_lichen");
 
-    /**
-     * Key for {@code minecraft:grass}.
-     */
+    /// Key for `minecraft:grass`.
     public static final TypedKey<BlockSoundSet> GRASS = create("grass");
 
-    /**
-     * Key for {@code minecraft:gravel}.
-     */
+    /// Key for `minecraft:gravel`.
     public static final TypedKey<BlockSoundSet> GRAVEL = create("gravel");
 
-    /**
-     * Key for {@code minecraft:hanging_roots}.
-     */
+    /// Key for `minecraft:hanging_roots`.
     public static final TypedKey<BlockSoundSet> HANGING_ROOTS = create("hanging_roots");
 
-    /**
-     * Key for {@code minecraft:hanging_sign}.
-     */
+    /// Key for `minecraft:hanging_sign`.
     public static final TypedKey<BlockSoundSet> HANGING_SIGN = create("hanging_sign");
 
-    /**
-     * Key for {@code minecraft:hard_crop}.
-     */
+    /// Key for `minecraft:hard_crop`.
     public static final TypedKey<BlockSoundSet> HARD_CROP = create("hard_crop");
 
-    /**
-     * Key for {@code minecraft:heavy_core}.
-     */
+    /// Key for `minecraft:heavy_core`.
     public static final TypedKey<BlockSoundSet> HEAVY_CORE = create("heavy_core");
 
-    /**
-     * Key for {@code minecraft:honey_block}.
-     */
+    /// Key for `minecraft:honey_block`.
     public static final TypedKey<BlockSoundSet> HONEY_BLOCK = create("honey_block");
 
-    /**
-     * Key for {@code minecraft:ice}.
-     */
+    /// Key for `minecraft:ice`.
     public static final TypedKey<BlockSoundSet> ICE = create("ice");
 
-    /**
-     * Key for {@code minecraft:ice_crystal}.
-     */
+    /// Key for `minecraft:ice_crystal`.
     public static final TypedKey<BlockSoundSet> ICE_CRYSTAL = create("ice_crystal");
 
-    /**
-     * Key for {@code minecraft:icicle}.
-     */
+    /// Key for `minecraft:icicle`.
     public static final TypedKey<BlockSoundSet> ICICLE = create("icicle");
 
-    /**
-     * Key for {@code minecraft:iron}.
-     */
+    /// Key for `minecraft:iron`.
     public static final TypedKey<BlockSoundSet> IRON = create("iron");
 
-    /**
-     * Key for {@code minecraft:ladder}.
-     */
+    /// Key for `minecraft:ladder`.
     public static final TypedKey<BlockSoundSet> LADDER = create("ladder");
 
-    /**
-     * Key for {@code minecraft:lantern}.
-     */
+    /// Key for `minecraft:lantern`.
     public static final TypedKey<BlockSoundSet> LANTERN = create("lantern");
 
-    /**
-     * Key for {@code minecraft:large_amethyst_bud}.
-     */
+    /// Key for `minecraft:large_amethyst_bud`.
     public static final TypedKey<BlockSoundSet> LARGE_AMETHYST_BUD = create("large_amethyst_bud");
 
-    /**
-     * Key for {@code minecraft:leaf_litter}.
-     */
+    /// Key for `minecraft:leaf_litter`.
     public static final TypedKey<BlockSoundSet> LEAF_LITTER = create("leaf_litter");
 
-    /**
-     * Key for {@code minecraft:lily_pad}.
-     */
+    /// Key for `minecraft:lily_pad`.
     public static final TypedKey<BlockSoundSet> LILY_PAD = create("lily_pad");
 
-    /**
-     * Key for {@code minecraft:lodestone}.
-     */
+    /// Key for `minecraft:lodestone`.
     public static final TypedKey<BlockSoundSet> LODESTONE = create("lodestone");
 
-    /**
-     * Key for {@code minecraft:mangrove_roots}.
-     */
+    /// Key for `minecraft:mangrove_roots`.
     public static final TypedKey<BlockSoundSet> MANGROVE_ROOTS = create("mangrove_roots");
 
-    /**
-     * Key for {@code minecraft:medium_amethyst_bud}.
-     */
+    /// Key for `minecraft:medium_amethyst_bud`.
     public static final TypedKey<BlockSoundSet> MEDIUM_AMETHYST_BUD = create("medium_amethyst_bud");
 
-    /**
-     * Key for {@code minecraft:metal}.
-     */
+    /// Key for `minecraft:metal`.
     public static final TypedKey<BlockSoundSet> METAL = create("metal");
 
-    /**
-     * Key for {@code minecraft:moss}.
-     */
+    /// Key for `minecraft:moss`.
     public static final TypedKey<BlockSoundSet> MOSS = create("moss");
 
-    /**
-     * Key for {@code minecraft:moss_carpet}.
-     */
+    /// Key for `minecraft:moss_carpet`.
     public static final TypedKey<BlockSoundSet> MOSS_CARPET = create("moss_carpet");
 
-    /**
-     * Key for {@code minecraft:mud}.
-     */
+    /// Key for `minecraft:mud`.
     public static final TypedKey<BlockSoundSet> MUD = create("mud");
 
-    /**
-     * Key for {@code minecraft:mud_bricks}.
-     */
+    /// Key for `minecraft:mud_bricks`.
     public static final TypedKey<BlockSoundSet> MUD_BRICKS = create("mud_bricks");
 
-    /**
-     * Key for {@code minecraft:muddy_mangrove_roots}.
-     */
+    /// Key for `minecraft:muddy_mangrove_roots`.
     public static final TypedKey<BlockSoundSet> MUDDY_MANGROVE_ROOTS = create("muddy_mangrove_roots");
 
-    /**
-     * Key for {@code minecraft:nether_bricks}.
-     */
+    /// Key for `minecraft:nether_bricks`.
     public static final TypedKey<BlockSoundSet> NETHER_BRICKS = create("nether_bricks");
 
-    /**
-     * Key for {@code minecraft:nether_gold_ore}.
-     */
+    /// Key for `minecraft:nether_gold_ore`.
     public static final TypedKey<BlockSoundSet> NETHER_GOLD_ORE = create("nether_gold_ore");
 
-    /**
-     * Key for {@code minecraft:nether_ore}.
-     */
+    /// Key for `minecraft:nether_ore`.
     public static final TypedKey<BlockSoundSet> NETHER_ORE = create("nether_ore");
 
-    /**
-     * Key for {@code minecraft:nether_sprouts}.
-     */
+    /// Key for `minecraft:nether_sprouts`.
     public static final TypedKey<BlockSoundSet> NETHER_SPROUTS = create("nether_sprouts");
 
-    /**
-     * Key for {@code minecraft:nether_wart}.
-     */
+    /// Key for `minecraft:nether_wart`.
     public static final TypedKey<BlockSoundSet> NETHER_WART = create("nether_wart");
 
-    /**
-     * Key for {@code minecraft:nether_wood}.
-     */
+    /// Key for `minecraft:nether_wood`.
     public static final TypedKey<BlockSoundSet> NETHER_WOOD = create("nether_wood");
 
-    /**
-     * Key for {@code minecraft:nether_wood_hanging_sign}.
-     */
+    /// Key for `minecraft:nether_wood_hanging_sign`.
     public static final TypedKey<BlockSoundSet> NETHER_WOOD_HANGING_SIGN = create("nether_wood_hanging_sign");
 
-    /**
-     * Key for {@code minecraft:netherite_block}.
-     */
+    /// Key for `minecraft:netherite_block`.
     public static final TypedKey<BlockSoundSet> NETHERITE_BLOCK = create("netherite_block");
 
-    /**
-     * Key for {@code minecraft:netherrack}.
-     */
+    /// Key for `minecraft:netherrack`.
     public static final TypedKey<BlockSoundSet> NETHERRACK = create("netherrack");
 
-    /**
-     * Key for {@code minecraft:nylium}.
-     */
+    /// Key for `minecraft:nylium`.
     public static final TypedKey<BlockSoundSet> NYLIUM = create("nylium");
 
-    /**
-     * Key for {@code minecraft:packed_ice}.
-     */
+    /// Key for `minecraft:packed_ice`.
     public static final TypedKey<BlockSoundSet> PACKED_ICE = create("packed_ice");
 
-    /**
-     * Key for {@code minecraft:packed_mud}.
-     */
+    /// Key for `minecraft:packed_mud`.
     public static final TypedKey<BlockSoundSet> PACKED_MUD = create("packed_mud");
 
-    /**
-     * Key for {@code minecraft:pink_petals}.
-     */
+    /// Key for `minecraft:pink_petals`.
     public static final TypedKey<BlockSoundSet> PINK_PETALS = create("pink_petals");
 
-    /**
-     * Key for {@code minecraft:pointed_dripstone}.
-     */
+    /// Key for `minecraft:pointed_dripstone`.
     public static final TypedKey<BlockSoundSet> POINTED_DRIPSTONE = create("pointed_dripstone");
 
-    /**
-     * Key for {@code minecraft:polished_deepslate}.
-     */
+    /// Key for `minecraft:polished_deepslate`.
     public static final TypedKey<BlockSoundSet> POLISHED_DEEPSLATE = create("polished_deepslate");
 
-    /**
-     * Key for {@code minecraft:polished_tuff}.
-     */
+    /// Key for `minecraft:polished_tuff`.
     public static final TypedKey<BlockSoundSet> POLISHED_TUFF = create("polished_tuff");
 
-    /**
-     * Key for {@code minecraft:poplar_leaves}.
-     */
+    /// Key for `minecraft:poplar_leaves`.
     public static final TypedKey<BlockSoundSet> POPLAR_LEAVES = create("poplar_leaves");
 
-    /**
-     * Key for {@code minecraft:potent_sulfur}.
-     */
+    /// Key for `minecraft:potent_sulfur`.
     public static final TypedKey<BlockSoundSet> POTENT_SULFUR = create("potent_sulfur");
 
-    /**
-     * Key for {@code minecraft:powder_snow}.
-     */
+    /// Key for `minecraft:powder_snow`.
     public static final TypedKey<BlockSoundSet> POWDER_SNOW = create("powder_snow");
 
-    /**
-     * Key for {@code minecraft:red_shrub}.
-     */
+    /// Key for `minecraft:red_shrub`.
     public static final TypedKey<BlockSoundSet> RED_SHRUB = create("red_shrub");
 
-    /**
-     * Key for {@code minecraft:resin}.
-     */
+    /// Key for `minecraft:resin`.
     public static final TypedKey<BlockSoundSet> RESIN = create("resin");
 
-    /**
-     * Key for {@code minecraft:resin_bricks}.
-     */
+    /// Key for `minecraft:resin_bricks`.
     public static final TypedKey<BlockSoundSet> RESIN_BRICKS = create("resin_bricks");
 
-    /**
-     * Key for {@code minecraft:rooted_dirt}.
-     */
+    /// Key for `minecraft:rooted_dirt`.
     public static final TypedKey<BlockSoundSet> ROOTED_DIRT = create("rooted_dirt");
 
-    /**
-     * Key for {@code minecraft:roots}.
-     */
+    /// Key for `minecraft:roots`.
     public static final TypedKey<BlockSoundSet> ROOTS = create("roots");
 
-    /**
-     * Key for {@code minecraft:sand}.
-     */
+    /// Key for `minecraft:sand`.
     public static final TypedKey<BlockSoundSet> SAND = create("sand");
 
-    /**
-     * Key for {@code minecraft:scaffolding}.
-     */
+    /// Key for `minecraft:scaffolding`.
     public static final TypedKey<BlockSoundSet> SCAFFOLDING = create("scaffolding");
 
-    /**
-     * Key for {@code minecraft:sculk}.
-     */
+    /// Key for `minecraft:sculk`.
     public static final TypedKey<BlockSoundSet> SCULK = create("sculk");
 
-    /**
-     * Key for {@code minecraft:sculk_catalyst}.
-     */
+    /// Key for `minecraft:sculk_catalyst`.
     public static final TypedKey<BlockSoundSet> SCULK_CATALYST = create("sculk_catalyst");
 
-    /**
-     * Key for {@code minecraft:sculk_sensor}.
-     */
+    /// Key for `minecraft:sculk_sensor`.
     public static final TypedKey<BlockSoundSet> SCULK_SENSOR = create("sculk_sensor");
 
-    /**
-     * Key for {@code minecraft:sculk_shrieker}.
-     */
+    /// Key for `minecraft:sculk_shrieker`.
     public static final TypedKey<BlockSoundSet> SCULK_SHRIEKER = create("sculk_shrieker");
 
-    /**
-     * Key for {@code minecraft:sculk_vein}.
-     */
+    /// Key for `minecraft:sculk_vein`.
     public static final TypedKey<BlockSoundSet> SCULK_VEIN = create("sculk_vein");
 
-    /**
-     * Key for {@code minecraft:shelf}.
-     */
+    /// Key for `minecraft:shelf`.
     public static final TypedKey<BlockSoundSet> SHELF = create("shelf");
 
-    /**
-     * Key for {@code minecraft:shelf_mushroom}.
-     */
+    /// Key for `minecraft:shelf_mushroom`.
     public static final TypedKey<BlockSoundSet> SHELF_MUSHROOM = create("shelf_mushroom");
 
-    /**
-     * Key for {@code minecraft:shroomlight}.
-     */
+    /// Key for `minecraft:shroomlight`.
     public static final TypedKey<BlockSoundSet> SHROOMLIGHT = create("shroomlight");
 
-    /**
-     * Key for {@code minecraft:slime_block}.
-     */
+    /// Key for `minecraft:slime_block`.
     public static final TypedKey<BlockSoundSet> SLIME_BLOCK = create("slime_block");
 
-    /**
-     * Key for {@code minecraft:small_amethyst_bud}.
-     */
+    /// Key for `minecraft:small_amethyst_bud`.
     public static final TypedKey<BlockSoundSet> SMALL_AMETHYST_BUD = create("small_amethyst_bud");
 
-    /**
-     * Key for {@code minecraft:small_dripleaf}.
-     */
+    /// Key for `minecraft:small_dripleaf`.
     public static final TypedKey<BlockSoundSet> SMALL_DRIPLEAF = create("small_dripleaf");
 
-    /**
-     * Key for {@code minecraft:snow}.
-     */
+    /// Key for `minecraft:snow`.
     public static final TypedKey<BlockSoundSet> SNOW = create("snow");
 
-    /**
-     * Key for {@code minecraft:soul_sand}.
-     */
+    /// Key for `minecraft:soul_sand`.
     public static final TypedKey<BlockSoundSet> SOUL_SAND = create("soul_sand");
 
-    /**
-     * Key for {@code minecraft:soul_soil}.
-     */
+    /// Key for `minecraft:soul_soil`.
     public static final TypedKey<BlockSoundSet> SOUL_SOIL = create("soul_soil");
 
-    /**
-     * Key for {@code minecraft:spawner}.
-     */
+    /// Key for `minecraft:spawner`.
     public static final TypedKey<BlockSoundSet> SPAWNER = create("spawner");
 
-    /**
-     * Key for {@code minecraft:sponge}.
-     */
+    /// Key for `minecraft:sponge`.
     public static final TypedKey<BlockSoundSet> SPONGE = create("sponge");
 
-    /**
-     * Key for {@code minecraft:spore_blossom}.
-     */
+    /// Key for `minecraft:spore_blossom`.
     public static final TypedKey<BlockSoundSet> SPORE_BLOSSOM = create("spore_blossom");
 
-    /**
-     * Key for {@code minecraft:stem}.
-     */
+    /// Key for `minecraft:stem`.
     public static final TypedKey<BlockSoundSet> STEM = create("stem");
 
-    /**
-     * Key for {@code minecraft:stone}.
-     */
+    /// Key for `minecraft:stone`.
     public static final TypedKey<BlockSoundSet> STONE = create("stone");
 
-    /**
-     * Key for {@code minecraft:straw_bed}.
-     */
+    /// Key for `minecraft:straw_bed`.
     public static final TypedKey<BlockSoundSet> STRAW_BED = create("straw_bed");
 
-    /**
-     * Key for {@code minecraft:sulfur}.
-     */
+    /// Key for `minecraft:sulfur`.
     public static final TypedKey<BlockSoundSet> SULFUR = create("sulfur");
 
-    /**
-     * Key for {@code minecraft:sulfur_spike}.
-     */
+    /// Key for `minecraft:sulfur_spike`.
     public static final TypedKey<BlockSoundSet> SULFUR_SPIKE = create("sulfur_spike");
 
-    /**
-     * Key for {@code minecraft:suspicious_gravel}.
-     */
+    /// Key for `minecraft:suspicious_gravel`.
     public static final TypedKey<BlockSoundSet> SUSPICIOUS_GRAVEL = create("suspicious_gravel");
 
-    /**
-     * Key for {@code minecraft:suspicious_sand}.
-     */
+    /// Key for `minecraft:suspicious_sand`.
     public static final TypedKey<BlockSoundSet> SUSPICIOUS_SAND = create("suspicious_sand");
 
-    /**
-     * Key for {@code minecraft:sweet_berry_bush}.
-     */
+    /// Key for `minecraft:sweet_berry_bush`.
     public static final TypedKey<BlockSoundSet> SWEET_BERRY_BUSH = create("sweet_berry_bush");
 
-    /**
-     * Key for {@code minecraft:trial_spawner}.
-     */
+    /// Key for `minecraft:trial_spawner`.
     public static final TypedKey<BlockSoundSet> TRIAL_SPAWNER = create("trial_spawner");
 
-    /**
-     * Key for {@code minecraft:tuff}.
-     */
+    /// Key for `minecraft:tuff`.
     public static final TypedKey<BlockSoundSet> TUFF = create("tuff");
 
-    /**
-     * Key for {@code minecraft:tuff_bricks}.
-     */
+    /// Key for `minecraft:tuff_bricks`.
     public static final TypedKey<BlockSoundSet> TUFF_BRICKS = create("tuff_bricks");
 
-    /**
-     * Key for {@code minecraft:vault}.
-     */
+    /// Key for `minecraft:vault`.
     public static final TypedKey<BlockSoundSet> VAULT = create("vault");
 
-    /**
-     * Key for {@code minecraft:vine}.
-     */
+    /// Key for `minecraft:vine`.
     public static final TypedKey<BlockSoundSet> VINE = create("vine");
 
-    /**
-     * Key for {@code minecraft:wart_block}.
-     */
+    /// Key for `minecraft:wart_block`.
     public static final TypedKey<BlockSoundSet> WART_BLOCK = create("wart_block");
 
-    /**
-     * Key for {@code minecraft:weeping_vines}.
-     */
+    /// Key for `minecraft:weeping_vines`.
     public static final TypedKey<BlockSoundSet> WEEPING_VINES = create("weeping_vines");
 
-    /**
-     * Key for {@code minecraft:wet_grass}.
-     */
+    /// Key for `minecraft:wet_grass`.
     public static final TypedKey<BlockSoundSet> WET_GRASS = create("wet_grass");
 
-    /**
-     * Key for {@code minecraft:wet_sponge}.
-     */
+    /// Key for `minecraft:wet_sponge`.
     public static final TypedKey<BlockSoundSet> WET_SPONGE = create("wet_sponge");
 
-    /**
-     * Key for {@code minecraft:wood}.
-     */
+    /// Key for `minecraft:wood`.
     public static final TypedKey<BlockSoundSet> WOOD = create("wood");
 
-    /**
-     * Key for {@code minecraft:wool}.
-     */
+    /// Key for `minecraft:wool`.
     public static final TypedKey<BlockSoundSet> WOOL = create("wool");
 
     private static final List<TypedKey<BlockSoundSet>> VALUES = List.of(
@@ -852,11 +574,9 @@ public final class BlockSoundSetKeys {
         return TypedKey.withRegistry(RegistryKey.BLOCK_SOUND_SET, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<BlockSoundSet>> values() {
         return VALUES.stream();
     }

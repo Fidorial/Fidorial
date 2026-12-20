@@ -4,13 +4,11 @@ import com.google.common.base.Preconditions;
 import fr.fidorial.annotation.MinecraftData;
 import net.kyori.adventure.key.Key;
 
-/**
- * A wolf variant: the textures of adult and baby wolves.
- *
- * @param assets     the textures of an adult wolf
- * @param babyAssets the textures of a baby wolf
- * @since 0.1.0
- */
+/// A wolf variant: the textures of adult and baby wolves.
+///
+/// @param assets     the textures of an adult wolf
+/// @param babyAssets the textures of a baby wolf
+/// @since 0.1.0
 @MinecraftData
 public record WolfVariantDefinition(Assets assets, Assets babyAssets) {
 
@@ -19,14 +17,12 @@ public record WolfVariantDefinition(Assets assets, Assets babyAssets) {
         Preconditions.checkArgument(babyAssets != null, "The baby assets of a wolf variant must not be null");
     }
 
-    /**
-     * The textures of a wolf, for each of its moods.
-     *
-     * @param wild  the texture of a wolf without an owner
-     * @param tame  the texture of a tamed wolf
-     * @param angry the texture of an angry wolf
-     * @since 0.1.0
-     */
+    /// The textures of a wolf, for each of its moods.
+    ///
+    /// @param wild  the texture of a wolf without an owner
+    /// @param tame  the texture of a tamed wolf
+    /// @param angry the texture of an angry wolf
+    /// @since 0.1.0
     public record Assets(
             Key wild,
             Key tame,

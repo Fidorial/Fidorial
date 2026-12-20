@@ -2,46 +2,45 @@ import fr.fidorial.plugin.Plugin;
 import fr.fidorial.plugin.PluginContext;
 import org.jspecify.annotations.NullMarked;
 
-/**
- * Public API for writing Fidorial plugins.
- *
- * <p>Fidorial has no Forge, no Fabric and no Mixin. A plugin implements
- * {@link Plugin}, receives a
- * {@link PluginContext} on load, then <em>subscribes to
- * events</em> and <em>registers services</em> from there.
- *
- * <h2>Getting started</h2>
- * <ul>
- *   <li>{@link fr.fidorial.plugin} — plugin entry point and context</li>
- *   <li>{@link fr.fidorial.event} — observe and cancel server events</li>
- *   <li>{@link fr.fidorial.service} — replace default server behaviour</li>
- *   <li>{@link fr.fidorial.entity.mob} — bend the built-in mobs, or write new ones</li>
- *   <li>{@link fr.fidorial.scheduler} — hand long work off the region threads</li>
- *   <li>{@link fr.fidorial.dialog} — show modal windows and read what players fill in</li>
- *   <li>{@link fr.fidorial.recipe} — crafting recipes, several items per slot included</li>
- *   <li>{@link fr.fidorial.registry.keys} — generated keys for blocks, items and more</li>
- *   <li>{@link fr.fidorial.world.redstone} — redstone signals, the blocks taking part in them, and the
- *   engine driving them</li>
- *   <li>{@link fr.fidorial.world.farming} — soil, the plants growing on it, and the engine making
- *   them grow</li>
- *   <li>{@link fr.fidorial.world.portal} — portals: their types, read from the data packs or
- *   registered by plugins, their frames, and the engine sending entities from one world to the
- *   other</li>
- * </ul>
- *
- * <h2>Threading</h2>
- * <p>The world is split into independent 32×32-chunk regions, each ticking at
- * 20 TPS on its own thread. Event listeners run on the thread of the region
- * owning the block or entity — never block inside one, hand long work to the
- * {@linkplain fr.fidorial.scheduler scheduler}.
- *
- * <h2>Nullability</h2>
- * <p>This module is {@link NullMarked}: every type is
- * non-null unless explicitly annotated {@code @Nullable}.
- *
- * @see <a href="https://fidorial.euphyllia.moe">Documentation</a>
- * @see <a href="https://github.com/Euphillya/Fidorial">GitHub</a>
- */
+/// Public API for writing Fidorial plugins.
+///
+/// Fidorial has no Forge, no Fabric and no Mixin. A plugin implements
+/// [Plugin], receives a
+/// [PluginContext] on load, then _subscribes to
+/// events_ and _registers services_ from there.
+///
+/// # Getting started
+///
+/// - [fr.fidorial.plugin] — plugin entry point and context
+/// - [fr.fidorial.event] — observe and cancel server events
+/// - [fr.fidorial.service] — replace default server behaviour
+/// - [fr.fidorial.entity.mob] — bend the built-in mobs, or write new ones
+/// - [fr.fidorial.scheduler] — hand long work off the region threads
+/// - [fr.fidorial.dialog] — show modal windows and read what players fill in
+/// - [fr.fidorial.recipe] — crafting recipes, several items per slot included
+/// - [fr.fidorial.registry.keys] — generated keys for blocks, items and more
+/// - [fr.fidorial.world.redstone] — redstone signals, the blocks taking part in them, and the
+///   engine driving them
+/// - [fr.fidorial.world.farming] — soil, the plants growing on it, and the engine making
+///   them grow
+/// - [fr.fidorial.world.portal] — portals: their types, read from the data packs or
+///   registered by plugins, their frames, and the engine sending entities from one world to the
+///   other
+///
+/// # Threading
+///
+/// The world is split into independent 32×32-chunk regions, each ticking at
+/// 20 TPS on its own thread. Event listeners run on the thread of the region
+/// owning the block or entity — never block inside one, hand long work to the
+/// [scheduler][fr.fidorial.scheduler].
+///
+/// # Nullability
+///
+/// This module is [NullMarked]: every type is
+/// non-null unless explicitly annotated `@Nullable`.
+///
+/// @see <a href="https://fidorial.euphyllia.moe">Documentation</a>
+/// @see <a href="https://github.com/Euphillya/Fidorial">GitHub</a>
 @NullMarked
 module fr.fidorial {
     exports fr.fidorial.annotation;

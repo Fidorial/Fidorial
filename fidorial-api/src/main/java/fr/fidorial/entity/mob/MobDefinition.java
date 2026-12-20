@@ -6,23 +6,21 @@ import fr.fidorial.registry.TypedKey;
 import net.kyori.adventure.sound.Sound;
 
 
-/**
- * Everything the server needs to build a mob a plugin invented.
- *
- * @param key           the identifier the mob is summoned and saved under
- * @param networkType   the vanilla entity type the client renders
- * @param maxHealth     the health ceiling in half-hearts
- * @param movementSpeed the walking speed, on the scale of vanilla's {@code movement_speed} attribute:
- *                      {@code 0.2} for a cow, {@code 0.23} for a zombie
- * @param width         the hitbox width in blocks
- * @param height        the hitbox height in blocks
- * @param followRange   the radius in blocks the mob picks targets within, {@code 0} to never target
- * @param attackDamage  the damage one hit deals
- * @param soundSource   the sound category the mob's sounds are played in
- * @param behaviour     builds the brain of each mob of this kind
- * @param persistent    whether the mob is written to the region files
- * @since 0.1.0
- */
+/// Everything the server needs to build a mob a plugin invented.
+///
+/// @param key           the identifier the mob is summoned and saved under
+/// @param networkType   the vanilla entity type the client renders
+/// @param maxHealth     the health ceiling in half-hearts
+/// @param movementSpeed the walking speed, on the scale of vanilla's `movement_speed` attribute:
+///                      `0.2` for a cow, `0.23` for a zombie
+/// @param width         the hitbox width in blocks
+/// @param height        the hitbox height in blocks
+/// @param followRange   the radius in blocks the mob picks targets within, `0` to never target
+/// @param attackDamage  the damage one hit deals
+/// @param soundSource   the sound category the mob's sounds are played in
+/// @param behaviour     builds the brain of each mob of this kind
+/// @param persistent    whether the mob is written to the region files
+/// @since 0.1.0
 public record MobDefinition(
         TypedKey<EntityType> key,
         TypedKey<EntityType> networkType,
@@ -49,21 +47,17 @@ public record MobDefinition(
         }
     }
 
-    /**
-     * @param key         the identifier the mob is summoned and saved under
-     * @param networkType the vanilla entity type the client renders
-     * @return a builder pre-filled with the defaults of a small walking animal
-     * @since 0.1.0
-     */
+    /// @param key         the identifier the mob is summoned and saved under
+    /// @param networkType the vanilla entity type the client renders
+    /// @return a builder pre-filled with the defaults of a small walking animal
+    /// @since 0.1.0
     public static Builder builder(final TypedKey<EntityType> key, final TypedKey<EntityType> networkType) {
         return new Builder(key, networkType);
     }
 
-    /**
-     * Assembles a {@link MobDefinition}.
-     *
-     * @since 0.1.0
-     */
+    /// Assembles a [MobDefinition].
+    ///
+    /// @since 0.1.0
     public static final class Builder {
 
         private final TypedKey<EntityType> key;
@@ -85,93 +79,75 @@ public record MobDefinition(
             this.networkType = networkType;
         }
 
-        /**
-         * @param maxHealth the health ceiling in half-hearts
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param maxHealth the health ceiling in half-hearts
+        /// @return this builder
+        /// @since 0.1.0
         public Builder maxHealth(final float maxHealth) {
             this.maxHealth = maxHealth;
             return this;
         }
 
-        /**
-         * @param movementSpeed the walking speed, on the scale of vanilla's {@code movement_speed}
-         *                   attribute: {@code 0.2} for a cow, {@code 0.23} for a zombie
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param movementSpeed the walking speed, on the scale of vanilla's `movement_speed`
+        ///                   attribute: `0.2` for a cow, `0.23` for a zombie
+        /// @return this builder
+        /// @since 0.1.0
         public Builder movementSpeed(final double movementSpeed) {
             this.movementSpeed = movementSpeed;
             return this;
         }
 
-        /**
-         * @param width  the hitbox width in blocks
-         * @param height the hitbox height in blocks
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param width  the hitbox width in blocks
+        /// @param height the hitbox height in blocks
+        /// @return this builder
+        /// @since 0.1.0
         public Builder size(final double width, final double height) {
             this.width = width;
             this.height = height;
             return this;
         }
 
-        /**
-         * @param followRange the radius in blocks the mob picks targets within
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param followRange the radius in blocks the mob picks targets within
+        /// @return this builder
+        /// @since 0.1.0
         public Builder followRange(final double followRange) {
             this.followRange = followRange;
             return this;
         }
 
-        /**
-         * @param attackDamage the damage one hit deals
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param attackDamage the damage one hit deals
+        /// @return this builder
+        /// @since 0.1.0
         public Builder attackDamage(final float attackDamage) {
             this.attackDamage = attackDamage;
             return this;
         }
 
-        /**
-         * @param soundSource the sound category the mob's sounds are played in
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param soundSource the sound category the mob's sounds are played in
+        /// @return this builder
+        /// @since 0.1.0
         public Builder soundSource(final Sound.Source soundSource) {
             this.soundSource = soundSource;
             return this;
         }
 
-        /**
-         * @param behaviour builds the brain of each mob of this kind
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param behaviour builds the brain of each mob of this kind
+        /// @return this builder
+        /// @since 0.1.0
         public Builder behaviour(final MobBehaviour.Factory behaviour) {
             this.behaviour = behaviour;
             return this;
         }
 
-        /**
-         * @param persistent whether the mob is written to the region files
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// @param persistent whether the mob is written to the region files
+        /// @return this builder
+        /// @since 0.1.0
         public Builder persistent(final boolean persistent) {
             this.persistent = persistent;
             return this;
         }
 
-        /**
-         * @return the assembled definition
-         * @since 0.1.0
-         */
+        /// @return the assembled definition
+        /// @since 0.1.0
         public MobDefinition build() {
             return new MobDefinition(
                     key,

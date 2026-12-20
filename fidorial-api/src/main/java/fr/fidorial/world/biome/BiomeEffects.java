@@ -5,16 +5,14 @@ import fr.fidorial.annotation.MinecraftData;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The client-side tinting a biome applies.
- *
- * @param waterColor         tint applied to water and cauldrons
- * @param foliageColor       leaf and vine tint, or {@code null} to let the client compute it
- * @param grassColor         grass tint, or {@code null} to let the client compute it
- * @param dryFoliageColor    leaf litter tint, or {@code null} for the default
- * @param grassColorModifier post-processing applied on top of the grass color
- * @since 0.1.0
- */
+/// The client-side tinting a biome applies.
+///
+/// @param waterColor         tint applied to water and cauldrons
+/// @param foliageColor       leaf and vine tint, or `null` to let the client compute it
+/// @param grassColor         grass tint, or `null` to let the client compute it
+/// @param dryFoliageColor    leaf litter tint, or `null` for the default
+/// @param grassColorModifier post-processing applied on top of the grass color
+/// @since 0.1.0
 @MinecraftData
 public record BiomeEffects(
         int waterColor,
@@ -24,38 +22,30 @@ public record BiomeEffects(
         GrassColorModifier grassColorModifier
 ) {
 
-    /**
-     * Overworld temperate defaults, matching {@code minecraft:plains}.
-     */
+    /// Overworld temperate defaults, matching `minecraft:plains`.
     public static final BiomeEffects DEFAULT = builder().build();
 
     public BiomeEffects {
         Preconditions.checkArgument(grassColorModifier != null, "The grass color modifier of a biome effects must not be null");
     }
 
-    /**
-     * {@return a new builder pre-filled with vanilla overworld values}
-     */
+    /// {@return a new builder pre-filled with vanilla overworld values}
     @Contract(value = "-> new", pure = true)
     public static Builder builder() {
         return new Builder();
     }
 
-    /**
-     * {@return a new builder pre-filled with the values of {@code effects}}
-     *
-     * @param effects the effects to copy
-     */
+    /// {@return a new builder pre-filled with the values of `effects`}
+    ///
+    /// @param effects the effects to copy
     @Contract(value = "_ -> new", pure = true)
     public static Builder builder(final BiomeEffects effects) {
         return new Builder(effects);
     }
 
-    /**
-     * Mutable builder for {@link BiomeEffects}.
-     *
-     * @since 0.1.0
-     */
+    /// Mutable builder for [BiomeEffects].
+    ///
+    /// @since 0.1.0
     public static final class Builder {
 
         private int waterColor = 0x3F76E4;
@@ -75,50 +65,40 @@ public record BiomeEffects(
             this.grassColorModifier = effects.grassColorModifier;
         }
 
-        /**
-         * @param color packed RGB tint applied to water
-         * @return this builder
-         */
+        /// @param color packed RGB tint applied to water
+        /// @return this builder
         @Contract("_ -> this")
         public Builder waterColor(final int color) {
             this.waterColor = color;
             return this;
         }
 
-        /**
-         * @param color packed RGB leaf tint, or {@code null} to let the client compute it
-         * @return this builder
-         */
+        /// @param color packed RGB leaf tint, or `null` to let the client compute it
+        /// @return this builder
         @Contract("_ -> this")
         public Builder foliageColor(final @Nullable Integer color) {
             this.foliageColor = color;
             return this;
         }
 
-        /**
-         * @param color packed RGB grass tint, or {@code null} to let the client compute it
-         * @return this builder
-         */
+        /// @param color packed RGB grass tint, or `null` to let the client compute it
+        /// @return this builder
         @Contract("_ -> this")
         public Builder grassColor(final @Nullable Integer color) {
             this.grassColor = color;
             return this;
         }
 
-        /**
-         * @param color packed RGB leaf litter tint, or {@code null} for the default
-         * @return this builder
-         */
+        /// @param color packed RGB leaf litter tint, or `null` for the default
+        /// @return this builder
         @Contract("_ -> this")
         public Builder dryFoliageColor(final @Nullable Integer color) {
             this.dryFoliageColor = color;
             return this;
         }
 
-        /**
-         * @param modifier post-processing applied on top of the grass color
-         * @return this builder
-         */
+        /// @param modifier post-processing applied on top of the grass color
+        /// @return this builder
         @Contract("_ -> this")
         public Builder grassColorModifier(final GrassColorModifier modifier) {
             Preconditions.checkArgument(modifier != null, "The modifier passed to BiomeEffects.Builder.grassColorModifier() must not be null");
@@ -126,9 +106,7 @@ public record BiomeEffects(
             return this;
         }
 
-        /**
-         * {@return the immutable effects described by this builder}
-         */
+        /// {@return the immutable effects described by this builder}
         @Contract(value = "-> new", pure = true)
         public BiomeEffects build() {
             return new BiomeEffects(

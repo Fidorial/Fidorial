@@ -22,21 +22,17 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Generates {@code BlockEntityTypeBlocks} — the block &rarr; block entity type association —
- * by joining Mojang's block and block entity type registries against PrismarineJS's block
- * entities report.
- *
- * @since 0.1.0
- */
+/// Generates `BlockEntityTypeBlocks` — the block → block entity type association —
+/// by joining Mojang's block and block entity type registries against PrismarineJS's block
+/// entities report.
+///
+/// @since 0.1.0
 public final class BlockEntityTypeBlocksGenerator {
 
     private static final String CLASS_NAME = "BlockEntityTypeBlocks";
     private static final String BLOCK_ENTITY_TYPE_KEYS_CLASS_NAME = "BlockEntityTypeKeys";
 
-    /**
-     * Registrations per generated method, well under the JVM's 64 KB method limit.
-     */
+    /// Registrations per generated method, well under the JVM's 64 KB method limit.
     private static final int BLOCKS_PER_METHOD = 200;
 
     private static final ClassName OBJECT_2_OBJECT_OPEN_HASH_MAP =
@@ -48,22 +44,20 @@ public final class BlockEntityTypeBlocksGenerator {
     private static final ParameterizedTypeName BLOCK_ENTITY_TYPE_KEY =
             ParameterizedTypeName.get(TYPED_KEY, ClassName.get("fr.fidorial.registry.data", "BlockEntityType"));
 
-    /**
-     * Generates the {@code BlockEntityTypeBlocks} class.
-     *
-     * <p>Pairs whose block or block entity type is missing from Mojang's registries are
-     * skipped, so the generated code only references keys that exist.</p>
-     *
-     * @param blocks                     Mojang's block registry entries
-     * @param blockEntityTypes           Mojang's block entity type registry entries
-     * @param prismarineBlockEntities    Prismarine's block entities report
-     * @param registryDataPackage        package the class is written into
-     * @param blockTypeKeysPackage       package holding the generated {@code BlockTypeKeys} class
-     * @param blockEntityTypeKeysPackage package holding the generated {@code BlockEntityTypeKeys} class
-     * @param outputDirectory            generated Java source root
-     *
-     * @throws IOException if the generated file cannot be written
-     */
+    /// Generates the `BlockEntityTypeBlocks` class.
+    ///
+    /// Pairs whose block or block entity type is missing from Mojang's registries are
+    /// skipped, so the generated code only references keys that exist.
+    ///
+    /// @param blocks                     Mojang's block registry entries
+    /// @param blockEntityTypes           Mojang's block entity type registry entries
+    /// @param prismarineBlockEntities    Prismarine's block entities report
+    /// @param registryDataPackage        package the class is written into
+    /// @param blockTypeKeysPackage       package holding the generated `BlockTypeKeys` class
+    /// @param blockEntityTypeKeysPackage package holding the generated `BlockEntityTypeKeys` class
+    /// @param outputDirectory            generated Java source root
+    ///
+    /// @throws IOException if the generated file cannot be written
     public void generate(final List<RegistryEntryDefinition> blocks,
                          final List<RegistryEntryDefinition> blockEntityTypes,
                          final List<PrismarineBlockEntityDefinition> prismarineBlockEntities,
@@ -72,13 +66,13 @@ public final class BlockEntityTypeBlocksGenerator {
                          final String blockEntityTypeKeysPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(blocks, "blocks");
-        Objects.requireNonNull(blockEntityTypes, "blockEntityTypes");
-        Objects.requireNonNull(prismarineBlockEntities, "prismarineBlockEntities");
-        Objects.requireNonNull(registryDataPackage, "registryDataPackage");
-        Objects.requireNonNull(blockTypeKeysPackage, "blockTypeKeysPackage");
-        Objects.requireNonNull(blockEntityTypeKeysPackage, "blockEntityTypeKeysPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(blocks, "The blocks passed to BlockEntityTypeBlocksGenerator.generate() must not be null");
+        Objects.requireNonNull(blockEntityTypes, "The block entity types passed to BlockEntityTypeBlocksGenerator.generate() must not be null");
+        Objects.requireNonNull(prismarineBlockEntities, "The Prismarine block entities passed to BlockEntityTypeBlocksGenerator.generate() must not be null");
+        Objects.requireNonNull(registryDataPackage, "The registry data package passed to BlockEntityTypeBlocksGenerator.generate() must not be null");
+        Objects.requireNonNull(blockTypeKeysPackage, "The block type keys package passed to BlockEntityTypeBlocksGenerator.generate() must not be null");
+        Objects.requireNonNull(blockEntityTypeKeysPackage, "The block entity type keys package passed to BlockEntityTypeBlocksGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to BlockEntityTypeBlocksGenerator.generate() must not be null");
 
         final ClassName blockTypeKeys = ClassName.get(
                 SupportedRegistries.BLOCK.keysPackage(blockTypeKeysPackage),
@@ -96,7 +90,7 @@ public final class BlockEntityTypeBlocksGenerator {
                         .returns(BLOCK_ENTITY_TYPE_KEY.annotated(AnnotationSpec.builder(NULLABLE).build()))
                         .addParameter(ParameterSpec.builder(BLOCK_KEY, "block", Modifier.FINAL).build())
                         .addJavadoc("@param block the block\n")
-                        .addJavadoc("@return the block entity type it carries, {@code null} when it carries none\n")
+                        .addJavadoc("@return the block entity type it carries, `null` when it carries none\n")
                         .addStatement("return BLOCK_ENTITY_TYPE.get($N)", "block")
                         .build())
                 .addMethod(MethodSpec.constructorBuilder()
@@ -109,17 +103,16 @@ public final class BlockEntityTypeBlocksGenerator {
                 blockTypeKeys, blockEntityTypeKeys
         );
         type.addJavadoc("The block entity type each block carries.\n\n")
-                .addJavadoc("<p>Joined from Mojang's registry report and PrismarineJS's\n")
-                .addJavadoc("{@code minecraft-data} block entities report; do not edit.</p>\n")
+                .addJavadoc("Joined from Mojang's registry report and PrismarineJS's\n")
+                .addJavadoc("`minecraft-data` block entities report; do not edit.\n")
                 .addField(FieldSpec.builder(mapType, "BLOCK_ENTITY_TYPE", Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
                         .initializer("new $T<>($L)", OBJECT_2_OBJECT_OPEN_HASH_MAP, registrationCount)
                         .build());
 
-        JavaFile.builder(registryDataPackage, type.build())
+        GenerationUtils.write(JavaFile.builder(registryDataPackage, type.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 
     private static int addRegistrationMethods(final TypeSpec.Builder type,

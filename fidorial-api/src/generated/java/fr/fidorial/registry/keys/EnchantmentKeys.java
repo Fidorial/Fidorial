@@ -8,224 +8,136 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:enchantment} registry.
- */
+/// Typed keys for entries in the `minecraft:enchantment` registry.
 @MinecraftData
 public final class EnchantmentKeys {
-    /**
-     * Key for {@code minecraft:aqua_affinity}.
-     */
+    /// Key for `minecraft:aqua_affinity`.
     public static final TypedKey<EnchantmentDefinition> AQUA_AFFINITY = create("aqua_affinity");
 
-    /**
-     * Key for {@code minecraft:bane_of_arthropods}.
-     */
+    /// Key for `minecraft:bane_of_arthropods`.
     public static final TypedKey<EnchantmentDefinition> BANE_OF_ARTHROPODS = create("bane_of_arthropods");
 
-    /**
-     * Key for {@code minecraft:binding_curse}.
-     */
+    /// Key for `minecraft:binding_curse`.
     public static final TypedKey<EnchantmentDefinition> BINDING_CURSE = create("binding_curse");
 
-    /**
-     * Key for {@code minecraft:blast_protection}.
-     */
+    /// Key for `minecraft:blast_protection`.
     public static final TypedKey<EnchantmentDefinition> BLAST_PROTECTION = create("blast_protection");
 
-    /**
-     * Key for {@code minecraft:breach}.
-     */
+    /// Key for `minecraft:breach`.
     public static final TypedKey<EnchantmentDefinition> BREACH = create("breach");
 
-    /**
-     * Key for {@code minecraft:channeling}.
-     */
+    /// Key for `minecraft:channeling`.
     public static final TypedKey<EnchantmentDefinition> CHANNELING = create("channeling");
 
-    /**
-     * Key for {@code minecraft:density}.
-     */
+    /// Key for `minecraft:density`.
     public static final TypedKey<EnchantmentDefinition> DENSITY = create("density");
 
-    /**
-     * Key for {@code minecraft:depth_strider}.
-     */
+    /// Key for `minecraft:depth_strider`.
     public static final TypedKey<EnchantmentDefinition> DEPTH_STRIDER = create("depth_strider");
 
-    /**
-     * Key for {@code minecraft:efficiency}.
-     */
+    /// Key for `minecraft:efficiency`.
     public static final TypedKey<EnchantmentDefinition> EFFICIENCY = create("efficiency");
 
-    /**
-     * Key for {@code minecraft:feather_falling}.
-     */
+    /// Key for `minecraft:feather_falling`.
     public static final TypedKey<EnchantmentDefinition> FEATHER_FALLING = create("feather_falling");
 
-    /**
-     * Key for {@code minecraft:fire_aspect}.
-     */
+    /// Key for `minecraft:fire_aspect`.
     public static final TypedKey<EnchantmentDefinition> FIRE_ASPECT = create("fire_aspect");
 
-    /**
-     * Key for {@code minecraft:fire_protection}.
-     */
+    /// Key for `minecraft:fire_protection`.
     public static final TypedKey<EnchantmentDefinition> FIRE_PROTECTION = create("fire_protection");
 
-    /**
-     * Key for {@code minecraft:flame}.
-     */
+    /// Key for `minecraft:flame`.
     public static final TypedKey<EnchantmentDefinition> FLAME = create("flame");
 
-    /**
-     * Key for {@code minecraft:fortune}.
-     */
+    /// Key for `minecraft:fortune`.
     public static final TypedKey<EnchantmentDefinition> FORTUNE = create("fortune");
 
-    /**
-     * Key for {@code minecraft:frost_walker}.
-     */
+    /// Key for `minecraft:frost_walker`.
     public static final TypedKey<EnchantmentDefinition> FROST_WALKER = create("frost_walker");
 
-    /**
-     * Key for {@code minecraft:impaling}.
-     */
+    /// Key for `minecraft:impaling`.
     public static final TypedKey<EnchantmentDefinition> IMPALING = create("impaling");
 
-    /**
-     * Key for {@code minecraft:infinity}.
-     */
+    /// Key for `minecraft:infinity`.
     public static final TypedKey<EnchantmentDefinition> INFINITY = create("infinity");
 
-    /**
-     * Key for {@code minecraft:knockback}.
-     */
+    /// Key for `minecraft:knockback`.
     public static final TypedKey<EnchantmentDefinition> KNOCKBACK = create("knockback");
 
-    /**
-     * Key for {@code minecraft:looting}.
-     */
+    /// Key for `minecraft:looting`.
     public static final TypedKey<EnchantmentDefinition> LOOTING = create("looting");
 
-    /**
-     * Key for {@code minecraft:loyalty}.
-     */
+    /// Key for `minecraft:loyalty`.
     public static final TypedKey<EnchantmentDefinition> LOYALTY = create("loyalty");
 
-    /**
-     * Key for {@code minecraft:luck_of_the_sea}.
-     */
+    /// Key for `minecraft:luck_of_the_sea`.
     public static final TypedKey<EnchantmentDefinition> LUCK_OF_THE_SEA = create("luck_of_the_sea");
 
-    /**
-     * Key for {@code minecraft:lunge}.
-     */
+    /// Key for `minecraft:lunge`.
     public static final TypedKey<EnchantmentDefinition> LUNGE = create("lunge");
 
-    /**
-     * Key for {@code minecraft:lure}.
-     */
+    /// Key for `minecraft:lure`.
     public static final TypedKey<EnchantmentDefinition> LURE = create("lure");
 
-    /**
-     * Key for {@code minecraft:mending}.
-     */
+    /// Key for `minecraft:mending`.
     public static final TypedKey<EnchantmentDefinition> MENDING = create("mending");
 
-    /**
-     * Key for {@code minecraft:multishot}.
-     */
+    /// Key for `minecraft:multishot`.
     public static final TypedKey<EnchantmentDefinition> MULTISHOT = create("multishot");
 
-    /**
-     * Key for {@code minecraft:piercing}.
-     */
+    /// Key for `minecraft:piercing`.
     public static final TypedKey<EnchantmentDefinition> PIERCING = create("piercing");
 
-    /**
-     * Key for {@code minecraft:power}.
-     */
+    /// Key for `minecraft:power`.
     public static final TypedKey<EnchantmentDefinition> POWER = create("power");
 
-    /**
-     * Key for {@code minecraft:projectile_protection}.
-     */
+    /// Key for `minecraft:projectile_protection`.
     public static final TypedKey<EnchantmentDefinition> PROJECTILE_PROTECTION = create("projectile_protection");
 
-    /**
-     * Key for {@code minecraft:protection}.
-     */
+    /// Key for `minecraft:protection`.
     public static final TypedKey<EnchantmentDefinition> PROTECTION = create("protection");
 
-    /**
-     * Key for {@code minecraft:punch}.
-     */
+    /// Key for `minecraft:punch`.
     public static final TypedKey<EnchantmentDefinition> PUNCH = create("punch");
 
-    /**
-     * Key for {@code minecraft:quick_charge}.
-     */
+    /// Key for `minecraft:quick_charge`.
     public static final TypedKey<EnchantmentDefinition> QUICK_CHARGE = create("quick_charge");
 
-    /**
-     * Key for {@code minecraft:respiration}.
-     */
+    /// Key for `minecraft:respiration`.
     public static final TypedKey<EnchantmentDefinition> RESPIRATION = create("respiration");
 
-    /**
-     * Key for {@code minecraft:riptide}.
-     */
+    /// Key for `minecraft:riptide`.
     public static final TypedKey<EnchantmentDefinition> RIPTIDE = create("riptide");
 
-    /**
-     * Key for {@code minecraft:sharpness}.
-     */
+    /// Key for `minecraft:sharpness`.
     public static final TypedKey<EnchantmentDefinition> SHARPNESS = create("sharpness");
 
-    /**
-     * Key for {@code minecraft:silk_touch}.
-     */
+    /// Key for `minecraft:silk_touch`.
     public static final TypedKey<EnchantmentDefinition> SILK_TOUCH = create("silk_touch");
 
-    /**
-     * Key for {@code minecraft:smite}.
-     */
+    /// Key for `minecraft:smite`.
     public static final TypedKey<EnchantmentDefinition> SMITE = create("smite");
 
-    /**
-     * Key for {@code minecraft:soul_speed}.
-     */
+    /// Key for `minecraft:soul_speed`.
     public static final TypedKey<EnchantmentDefinition> SOUL_SPEED = create("soul_speed");
 
-    /**
-     * Key for {@code minecraft:sweeping_edge}.
-     */
+    /// Key for `minecraft:sweeping_edge`.
     public static final TypedKey<EnchantmentDefinition> SWEEPING_EDGE = create("sweeping_edge");
 
-    /**
-     * Key for {@code minecraft:swift_sneak}.
-     */
+    /// Key for `minecraft:swift_sneak`.
     public static final TypedKey<EnchantmentDefinition> SWIFT_SNEAK = create("swift_sneak");
 
-    /**
-     * Key for {@code minecraft:thorns}.
-     */
+    /// Key for `minecraft:thorns`.
     public static final TypedKey<EnchantmentDefinition> THORNS = create("thorns");
 
-    /**
-     * Key for {@code minecraft:unbreaking}.
-     */
+    /// Key for `minecraft:unbreaking`.
     public static final TypedKey<EnchantmentDefinition> UNBREAKING = create("unbreaking");
 
-    /**
-     * Key for {@code minecraft:vanishing_curse}.
-     */
+    /// Key for `minecraft:vanishing_curse`.
     public static final TypedKey<EnchantmentDefinition> VANISHING_CURSE = create("vanishing_curse");
 
-    /**
-     * Key for {@code minecraft:wind_burst}.
-     */
+    /// Key for `minecraft:wind_burst`.
     public static final TypedKey<EnchantmentDefinition> WIND_BURST = create("wind_burst");
 
     private static final List<TypedKey<EnchantmentDefinition>> VALUES = List.of(
@@ -282,11 +194,9 @@ public final class EnchantmentKeys {
         return TypedKey.withRegistry(RegistryKey.ENCHANTMENT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<EnchantmentDefinition>> values() {
         return VALUES.stream();
     }

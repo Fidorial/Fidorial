@@ -8,29 +8,19 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:rule_block_entity_modifier} registry.
- */
+/// Typed keys for entries in the `minecraft:rule_block_entity_modifier` registry.
 @MinecraftData
 public final class RuleBlockEntityModifierTypeKeys {
-    /**
-     * Key for {@code minecraft:append_loot}.
-     */
+    /// Key for `minecraft:append_loot`.
     public static final TypedKey<RuleBlockEntityModifierType> APPEND_LOOT = create("append_loot");
 
-    /**
-     * Key for {@code minecraft:append_static}.
-     */
+    /// Key for `minecraft:append_static`.
     public static final TypedKey<RuleBlockEntityModifierType> APPEND_STATIC = create("append_static");
 
-    /**
-     * Key for {@code minecraft:clear}.
-     */
+    /// Key for `minecraft:clear`.
     public static final TypedKey<RuleBlockEntityModifierType> CLEAR = create("clear");
 
-    /**
-     * Key for {@code minecraft:passthrough}.
-     */
+    /// Key for `minecraft:passthrough`.
     public static final TypedKey<RuleBlockEntityModifierType> PASSTHROUGH = create("passthrough");
 
     private static final List<TypedKey<RuleBlockEntityModifierType>> VALUES = List.of(
@@ -48,11 +38,9 @@ public final class RuleBlockEntityModifierTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.RULE_BLOCK_ENTITY_MODIFIER, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<RuleBlockEntityModifierType>> values() {
         return VALUES.stream();
     }

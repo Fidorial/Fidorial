@@ -8,24 +8,16 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:pig_variant} registry.
- */
+/// Typed keys for entries in the `minecraft:pig_variant` registry.
 @MinecraftData
 public final class PigVariantKeys {
-    /**
-     * Key for {@code minecraft:cold}.
-     */
+    /// Key for `minecraft:cold`.
     public static final TypedKey<PigVariantDefinition> COLD = create("cold");
 
-    /**
-     * Key for {@code minecraft:temperate}.
-     */
+    /// Key for `minecraft:temperate`.
     public static final TypedKey<PigVariantDefinition> TEMPERATE = create("temperate");
 
-    /**
-     * Key for {@code minecraft:warm}.
-     */
+    /// Key for `minecraft:warm`.
     public static final TypedKey<PigVariantDefinition> WARM = create("warm");
 
     private static final List<TypedKey<PigVariantDefinition>> VALUES = List.of(
@@ -42,11 +34,9 @@ public final class PigVariantKeys {
         return TypedKey.withRegistry(RegistryKey.PIG_VARIANT, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<PigVariantDefinition>> values() {
         return VALUES.stream();
     }

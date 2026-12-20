@@ -3,51 +3,43 @@ package fr.fidorial.registrygen.model;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Catalogue of registries generated as raw protocol ID constants.
- *
- * @since 0.1.0
- */
+/// Catalogue of registries generated as raw protocol ID constants.
+///
+/// @since 0.1.0
 public final class ProtocolIdRegistries {
 
     private static final String SERVER_DATA_PACKAGE = "fr.euphyllia.fidorial.server.registry.data";
 
-    /**
-     * {@code minecraft:command_argument_type} &rarr; {@code ArgumentTypeIds}.
-     */
+    /// `minecraft:command_argument_type` → `ArgumentTypeIds`.
     public static final ProtocolIdTarget ARGUMENT_TYPE = new ProtocolIdTarget(
             "minecraft:command_argument_type",
             SERVER_DATA_PACKAGE,
             "ArgumentTypeIds",
             "_ARGUMENT_ID",
             ProtocolIdValueKind.PROTOCOL_ID,
-            "Network IDs for entries in the {@code minecraft:command_argument_type} registry.\n",
+            "Network IDs for entries in the `minecraft:command_argument_type` registry.\n",
             "Generated from Mojang's registry report; do not edit.");
 
-    /**
-     * {@code minecraft:command_suggestion_type} &rarr; {@code SuggestionTypeIds}.
-     *
-     * <p>Used by the {@code commands} packet for an argument node's custom suggestions.</p>
-     */
+    /// `minecraft:command_suggestion_type` → `SuggestionTypeIds`.
+    ///
+    /// Used by the `commands` packet for an argument node's custom suggestions.
     public static final ProtocolIdTarget SUGGESTION_TYPE = new ProtocolIdTarget(
             "minecraft:command_suggestion_type",
             SERVER_DATA_PACKAGE,
             "SuggestionTypeIds",
             "_SUGGESTION_ID",
             ProtocolIdValueKind.PROTOCOL_ID,
-            "Network IDs for entries in the {@code minecraft:command_suggestion_type} registry.\n",
+            "Network IDs for entries in the `minecraft:command_suggestion_type` registry.\n",
             "Generated from Mojang's registry report; do not edit.");
 
-    /**
-     * {@code minecraft:entity_type} &rarr; {@code EntityTypeIds}.
-     */
+    /// `minecraft:entity_type` → `EntityTypeIds`.
     public static final ProtocolIdTarget ENTITY_TYPE = new ProtocolIdTarget(
             "minecraft:entity_type",
             SERVER_DATA_PACKAGE,
             "EntityTypeIds",
             "_ENTITY_ID",
             ProtocolIdValueKind.PROTOCOL_ID,
-            "Network IDs for entries in the {@code minecraft:entity_type} registry.\n",
+            "Network IDs for entries in the `minecraft:entity_type` registry.\n",
             "Generated from Mojang's registry report; do not edit.");
 
     public static final List<ProtocolIdTarget> ALL = List.of(ARGUMENT_TYPE, SUGGESTION_TYPE, ENTITY_TYPE);
@@ -56,12 +48,10 @@ public final class ProtocolIdRegistries {
         throw new UnsupportedOperationException();
     }
 
-    /**
-     * Returns the protocol ID target configured for the given registry, if any.
-     *
-     * @param registryIdentifier namespaced registry identifier
-     * @return the matching target, or {@link Optional#empty()}
-     */
+    /// Returns the protocol ID target configured for the given registry, if any.
+    ///
+    /// @param registryIdentifier namespaced registry identifier
+    /// @return the matching target, or [Optional#empty()]
     public static Optional<ProtocolIdTarget> byIdentifier(final String registryIdentifier) {
 
         return ALL.stream()

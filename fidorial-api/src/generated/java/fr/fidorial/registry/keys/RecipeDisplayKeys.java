@@ -8,34 +8,22 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:recipe_display} registry.
- */
+/// Typed keys for entries in the `minecraft:recipe_display` registry.
 @MinecraftData
 public final class RecipeDisplayKeys {
-    /**
-     * Key for {@code minecraft:crafting_shaped}.
-     */
+    /// Key for `minecraft:crafting_shaped`.
     public static final TypedKey<RecipeDisplay> CRAFTING_SHAPED = create("crafting_shaped");
 
-    /**
-     * Key for {@code minecraft:crafting_shapeless}.
-     */
+    /// Key for `minecraft:crafting_shapeless`.
     public static final TypedKey<RecipeDisplay> CRAFTING_SHAPELESS = create("crafting_shapeless");
 
-    /**
-     * Key for {@code minecraft:furnace}.
-     */
+    /// Key for `minecraft:furnace`.
     public static final TypedKey<RecipeDisplay> FURNACE = create("furnace");
 
-    /**
-     * Key for {@code minecraft:smithing}.
-     */
+    /// Key for `minecraft:smithing`.
     public static final TypedKey<RecipeDisplay> SMITHING = create("smithing");
 
-    /**
-     * Key for {@code minecraft:stonecutter}.
-     */
+    /// Key for `minecraft:stonecutter`.
     public static final TypedKey<RecipeDisplay> STONECUTTER = create("stonecutter");
 
     private static final List<TypedKey<RecipeDisplay>> VALUES = List.of(
@@ -54,11 +42,9 @@ public final class RecipeDisplayKeys {
         return TypedKey.withRegistry(RegistryKey.RECIPE_DISPLAY, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<RecipeDisplay>> values() {
         return VALUES.stream();
     }

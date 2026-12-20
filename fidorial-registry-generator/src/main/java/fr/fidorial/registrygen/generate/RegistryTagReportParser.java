@@ -20,38 +20,34 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
-/**
- * Parses Mojang's vanilla tag files and resolves them into a flat
- * identifier &rarr; member-entries mapping per registry.
- *
- * @since 0.1.0
- */
+/// Parses Mojang's vanilla tag files and resolves them into a flat
+/// identifier → member-entries mapping per registry.
+///
+/// @since 0.1.0
 public final class RegistryTagReportParser {
 
     private static final String TAG_REFERENCE_PREFIX = "#";
     private static final String JSON_EXTENSION = ".json";
 
-    /**
-     * Parses and resolves every tag file for a single registry.
-     *
-     * @param vanillaDataDirectory  root of the extracted vanilla data (the {@code data}
-     *                              directory produced by the {@code --server} data
-     *                              generator flag), or {@code null}/non-existent to skip
-     *                              tag generation entirely for this registry
-     * @param registryPath          the registry's path, e.g. {@code "item"} or {@code "worldgen/biome"}
-     * @param knownEntryIdentifiers every valid namespaced identifier in this registry;
-     *                              used to silently drop optional-and-missing tag
-     *                              entries and to fail loudly on required-and-missing ones
-     * @return resolved tags, sorted by identifier; empty when there is no tag directory
-     * for this registry
-     * @throws IOException if a tag file exists but cannot be read or parsed
-     */
+    /// Parses and resolves every tag file for a single registry.
+    ///
+    /// @param vanillaDataDirectory  root of the extracted vanilla data (the `data`
+    ///                              directory produced by the `--server` data
+    ///                              generator flag), or `null`/non-existent to skip
+    ///                              tag generation entirely for this registry
+    /// @param registryPath          the registry's path, e.g. `"item"` or `"worldgen/biome"`
+    /// @param knownEntryIdentifiers every valid namespaced identifier in this registry;
+    ///                              used to silently drop optional-and-missing tag
+    ///                              entries and to fail loudly on required-and-missing ones
+    /// @return resolved tags, sorted by identifier; empty when there is no tag directory
+    /// for this registry
+    /// @throws IOException if a tag file exists but cannot be read or parsed
     public List<RegistryTagDefinition> parse(final Path vanillaDataDirectory,
                                              final String registryPath,
                                              final Set<String> knownEntryIdentifiers) throws IOException {
 
-        Objects.requireNonNull(registryPath, "registryPath");
-        Objects.requireNonNull(knownEntryIdentifiers, "knownEntryIdentifiers");
+        Objects.requireNonNull(registryPath, "The registry path passed to RegistryTagReportParser.parse() must not be null");
+        Objects.requireNonNull(knownEntryIdentifiers, "The known entry identifiers passed to RegistryTagReportParser.parse() must not be null");
 
         if (vanillaDataDirectory == null || !Files.isDirectory(vanillaDataDirectory)) {
             return List.of();

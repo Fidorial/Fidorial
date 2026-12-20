@@ -18,24 +18,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Parses Mojang's generated {@code reports/registries.json} file.
- *
- * @since 0.1.0
- */
+/// Parses Mojang's generated `reports/registries.json` file.
+///
+/// @since 0.1.0
 public final class RegistryReportParser {
 
-    /**
-     * Parses a Mojang registry report.
-     *
-     * @param registriesJson path to {@code registries.json}
-     * @return parsed registry definitions
-     * @throws IOException if the file cannot be read or contains an
-     *                     unexpected structure
-     */
+    /// Parses a Mojang registry report.
+    ///
+    /// @param registriesJson path to `registries.json`
+    /// @return parsed registry definitions
+    /// @throws IOException if the file cannot be read or contains an
+    ///                     unexpected structure
     public RegistriesHolder parse(final Path registriesJson) throws IOException {
 
-        Objects.requireNonNull(registriesJson, "registriesJson");
+        Objects.requireNonNull(registriesJson, "The registries JSON passed to RegistryReportParser.parse() must not be null");
 
         if (!Files.exists(registriesJson)) {
             throw new IOException("Registry report does not exist: " + registriesJson);

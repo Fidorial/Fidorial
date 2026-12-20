@@ -6,14 +6,10 @@ import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Keys of the vanilla tags of the {@code minecraft:painting_variant} registry.
- */
+/// Keys of the vanilla tags of the `minecraft:painting_variant` registry.
 @MinecraftData
 public final class PaintingVariantTagKeys {
-    /**
-     * Tag {@code #minecraft:placeable}.
-     */
+    /// Tag `#minecraft:placeable`.
     public static final TagKey<PaintingVariantDefinition> PLACEABLE = create("placeable");
 
     private PaintingVariantTagKeys() {

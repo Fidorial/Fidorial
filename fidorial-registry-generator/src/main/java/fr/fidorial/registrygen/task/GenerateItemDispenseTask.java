@@ -18,12 +18,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
-/**
- * Writes the dataset dispensers read: the default {@code minecraft:dispense_behavior} component of
- * every item, from Mojang's item components report.
- *
- * @since 0.1.0
- */
+/// Writes the dataset dispensers read: the default `minecraft:dispense_behavior` component of
+/// every item, from Mojang's item components report.
+///
+/// @since 0.1.0
 @CacheableTask
 public abstract class GenerateItemDispenseTask extends DefaultTask {
 

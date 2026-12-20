@@ -7,18 +7,16 @@ import fr.fidorial.world.environment.EnvironmentAttributes;
 import org.jetbrains.annotations.Contract;
 
 
-/**
- * A complete biome definition, ready to be sent to clients.
- *
- * @param key                 the key of the biome, typed against the {@code minecraft:worldgen/biome} registry
- * @param hasPrecipitation    whether rain or snow may fall
- * @param temperature         biome temperature, driving snow, freezing water and the default colors
- * @param temperatureModifier how the client reinterprets {@code temperature}
- * @param downfall            humidity, within {@code [0, 1]}, driving the default foliage colors
- * @param effects             the client-side tinting
- * @param attributes          the environment attributes this biome sets, possibly empty
- * @since 0.1.0
- */
+/// A complete biome definition, ready to be sent to clients.
+///
+/// @param key                 the key of the biome, typed against the `minecraft:worldgen/biome` registry
+/// @param hasPrecipitation    whether rain or snow may fall
+/// @param temperature         biome temperature, driving snow, freezing water and the default colors
+/// @param temperatureModifier how the client reinterprets `temperature`
+/// @param downfall            humidity, within `[0, 1]`, driving the default foliage colors
+/// @param effects             the client-side tinting
+/// @param attributes          the environment attributes this biome sets, possibly empty
+/// @since 0.1.0
 @MinecraftData
 public record BiomeDefinition(
         TypedKey<BiomeDefinition> key,
@@ -40,21 +38,17 @@ public record BiomeDefinition(
         }
     }
 
-    /**
-     * {@return a new builder for the biome identified by {@code key}}
-     *
-     * @param key the namespaced identifier of the biome
-     */
+    /// {@return a new builder for the biome identified by `key`}
+    ///
+    /// @param key the namespaced identifier of the biome
     @Contract(value = "_ -> new", pure = true)
     public static BiomeBuilder builder(final TypedKey<BiomeDefinition> key) {
         return new BiomeBuilder(key);
     }
 
-    /**
-     * {@return a new builder pre-filled with the values of {@code definition}}
-     *
-     * @param definition the definition to copy
-     */
+    /// {@return a new builder pre-filled with the values of `definition`}
+    ///
+    /// @param definition the definition to copy
     @Contract(value = "_ -> new", pure = true)
     public static BiomeBuilder builder(final BiomeDefinition definition) {
         return new BiomeBuilder(definition);

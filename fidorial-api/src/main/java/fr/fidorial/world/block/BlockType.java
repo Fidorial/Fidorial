@@ -11,15 +11,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A kind of block, such as {@code minecraft:oak_stairs}, with the properties its states combine.
- *
- * <p>Every combination of property values is one {@link BlockData state}, addressed by an ordinal
- * in property order and sent to clients under its network identifier. States are immutable proxies
- * implementing the {@linkplain #traits() traits} detected from the properties.</p>
- *
- * @since 0.1.0
- */
+/// A kind of block, such as `minecraft:oak_stairs`, with the properties its states combine.
+///
+/// Every combination of property values is one [`state`][BlockData], addressed by an ordinal
+/// in property order and sent to clients under its network identifier. States are immutable proxies
+/// implementing the [traits][#traits()] detected from the properties.
+///
+/// @since 0.1.0
 public final class BlockType {
 
     private final TypedKey<BlockType> key;
@@ -73,17 +71,15 @@ public final class BlockType {
         }
     }
 
-    /**
-     * Creates a block type from its network identifiers.
-     *
-     * @param key            the block key
-     * @param properties     the properties, in declaration order
-     * @param stateIds       the network identifier of each state, indexed by ordinal
-     * @param defaultOrdinal the ordinal of the default state
-     * @return the block type
-     * @throws IllegalArgumentException if the identifiers do not match the property combinations
-     * @since 0.1.0
-     */
+    /// Creates a block type from its network identifiers.
+    ///
+    /// @param key            the block key
+    /// @param properties     the properties, in declaration order
+    /// @param stateIds       the network identifier of each state, indexed by ordinal
+    /// @param defaultOrdinal the ordinal of the default state
+    /// @return the block type
+    /// @throws IllegalArgumentException if the identifiers do not match the property combinations
+    /// @since 0.1.0
     public static BlockType of(final TypedKey<BlockType> key, final List<BlockProperty<?>> properties, final int[] stateIds, final int defaultOrdinal) {
         return new BlockType(key, properties, stateIds, defaultOrdinal, BlockTraits.detect(properties));
     }
@@ -117,40 +113,32 @@ public final class BlockType {
         return ids;
     }
 
-    /**
-     * {@return a builder for a block type of the given key}
-     *
-     * @param key the block key
-     * @since 0.1.0
-     */
+    /// {@return a builder for a block type of the given key}
+    ///
+    /// @param key the block key
+    /// @since 0.1.0
     public static Builder builder(final TypedKey<BlockType> key) {
         return new Builder(key);
     }
 
-    /**
-     * {@return the key of this block type}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the key of this block type}
+    ///
+    /// @since 0.1.0
     public TypedKey<BlockType> key() {
         return key;
     }
 
-    /**
-     * {@return the properties of this block, in declaration order}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the properties of this block, in declaration order}
+    ///
+    /// @since 0.1.0
     public List<BlockProperty<?>> properties() {
         return properties;
     }
 
-    /**
-     * {@return the property with the given name, or {@code null} if this block has none}
-     *
-     * @param name the property name
-     * @since 0.1.0
-     */
+    /// {@return the property with the given name, or `null` if this block has none}
+    ///
+    /// @param name the property name
+    /// @since 0.1.0
     public @Nullable BlockProperty<?> property(final String name) {
         for (final BlockProperty<?> property : properties) {
             if (property.name().equals(name)) {
@@ -197,58 +185,46 @@ public final class BlockType {
         return (BlockProperty.Choice<E>) property;
     }
 
-    /**
-     * {@return {@code true} if this block declares a property with the given name}
-     *
-     * @param name the property name
-     * @since 0.1.0
-     */
+    /// {@return `true` if this block declares a property with the given name}
+    ///
+    /// @param name the property name
+    /// @since 0.1.0
     public boolean hasProperty(final String name) {
         return property(name) != null;
     }
 
-    /**
-     * {@return the number of states of this block, one per property combination}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the number of states of this block, one per property combination}
+    ///
+    /// @since 0.1.0
     public int stateCount() {
         return stateIds.length;
     }
 
-    /**
-     * {@return the interfaces every state of this block implements, {@link BlockData} first}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the interfaces every state of this block implements, [BlockData] first}
+    ///
+    /// @since 0.1.0
     public List<Class<?>> traits() {
         return List.of(interfaces);
     }
 
-    /**
-     * {@return the state a block of this type takes when placed without context}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the state a block of this type takes when placed without context}
+    ///
+    /// @since 0.1.0
     public BlockData defaultData() {
         return states[defaultOrdinal];
     }
 
-    /**
-     * {@return the state with the given ordinal}
-     *
-     * @param ordinal the ordinal, from {@code 0} to {@code stateCount() - 1}
-     * @since 0.1.0
-     */
+    /// {@return the state with the given ordinal}
+    ///
+    /// @param ordinal the ordinal, from `0` to `stateCount() - 1`
+    /// @since 0.1.0
     public BlockData stateAt(final int ordinal) {
         return states[ordinal];
     }
 
-    /**
-     * {@return the ordinal of the default state}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the ordinal of the default state}
+    ///
+    /// @since 0.1.0
     public int defaultOrdinal() {
         return defaultOrdinal;
     }
@@ -311,14 +287,12 @@ public final class BlockType {
         return "BlockType[" + key.key().asString() + ", states=" + stateIds.length + "]";
     }
 
-    /**
-     * Builds a {@link BlockType}, typically for a block a plugin adds.
-     *
-     * <p>Network identifiers come from exactly one of {@link #firstStateId(int)},
-     * {@link #stateIds(int[])} or {@link #appearance(int)}.</p>
-     *
-     * @since 0.1.0
-     */
+    /// Builds a [BlockType], typically for a block a plugin adds.
+    ///
+    /// Network identifiers come from exactly one of [#firstStateId(int)],
+    /// [#stateIds(int\[\])] or [#appearance(int)].
+    ///
+    /// @since 0.1.0
     public static final class Builder {
 
         private final TypedKey<BlockType> key;
@@ -333,14 +307,12 @@ public final class BlockType {
             this.key = key;
         }
 
-        /**
-         * Declares a property.
-         *
-         * @param property the property
-         * @return this builder
-         * @throws IllegalArgumentException if a property with the same name is already declared
-         * @since 0.1.0
-         */
+        /// Declares a property.
+        ///
+        /// @param property the property
+        /// @return this builder
+        /// @throws IllegalArgumentException if a property with the same name is already declared
+        /// @since 0.1.0
         public Builder property(final BlockProperty<?> property) {
             Preconditions.checkArgument(property != null, "The property of a block type builder must not be null");
             for (final BlockProperty<?> declared : properties) {
@@ -351,51 +323,43 @@ public final class BlockType {
             return this;
         }
 
-        /**
-         * Numbers the states consecutively from a first network identifier.
-         *
-         * @param firstStateId the network identifier of the state of ordinal {@code 0}
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// Numbers the states consecutively from a first network identifier.
+        ///
+        /// @param firstStateId the network identifier of the state of ordinal `0`
+        /// @return this builder
+        /// @since 0.1.0
         public Builder firstStateId(final int firstStateId) {
             this.firstStateId = firstStateId;
             return this;
         }
 
-        /**
-         * Gives the network identifier of every state explicitly.
-         *
-         * @param stateIds the identifiers, indexed by ordinal
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// Gives the network identifier of every state explicitly.
+        ///
+        /// @param stateIds the identifiers, indexed by ordinal
+        /// @return this builder
+        /// @since 0.1.0
         public Builder stateIds(final int[] stateIds) {
             this.stateIds = stateIds.clone();
             return this;
         }
 
-        /**
-         * Makes every state render client-side as one existing block state.
-         *
-         * @param networkId the network identifier of the vanilla state to render as
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// Makes every state render client-side as one existing block state.
+        ///
+        /// @param networkId the network identifier of the vanilla state to render as
+        /// @return this builder
+        /// @since 0.1.0
         public Builder appearance(final int networkId) {
             this.fixedStateId = networkId;
             return this;
         }
 
-        /**
-         * Sets the value a property takes in the default state.
-         *
-         * @param property the property, declared on this builder
-         * @param value    one of its values
-         * @param <T>      the type of the values
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// Sets the value a property takes in the default state.
+        ///
+        /// @param property the property, declared on this builder
+        /// @param value    one of its values
+        /// @param <T>      the type of the values
+        /// @return this builder
+        /// @since 0.1.0
         public <T> Builder defaultValue(final BlockProperty<T> property, final T value) {
             Preconditions.checkArgument(properties.contains(property),
                     "Property %s is not declared on block '%s'", property, key.key().asString());
@@ -405,24 +369,20 @@ public final class BlockType {
             return this;
         }
 
-        /**
-         * Adds a trait interface the states implement, on top of the detected ones.
-         *
-         * @param trait the trait interface
-         * @return this builder
-         * @since 0.1.0
-         */
+        /// Adds a trait interface the states implement, on top of the detected ones.
+        ///
+        /// @param trait the trait interface
+        /// @return this builder
+        /// @since 0.1.0
         public Builder trait(final Class<? extends BlockData> trait) {
             extraTraits.add(trait);
             return this;
         }
 
-        /**
-         * {@return the block type}
-         *
-         * @throws IllegalStateException if no network identifier source was given
-         * @since 0.1.0
-         */
+        /// {@return the block type}
+        ///
+        /// @throws IllegalStateException if no network identifier source was given
+        /// @since 0.1.0
         public BlockType build() {
             final int count = stateCount(properties);
             final int[] ids;

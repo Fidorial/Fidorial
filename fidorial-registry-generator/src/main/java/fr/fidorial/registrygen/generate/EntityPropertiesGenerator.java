@@ -22,17 +22,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Generates {@code EntityProperties} — per-entity hitbox dimensions — by joining
- * Mojang's entity registry against PrismarineJS's entities report.
- *
- * <p>Mojang's {@code registries.json} lists which entity types exist and what their
- * wire IDs are, but not how big they are; Prismarine supplies the hitbox. Mojang
- * remains the authority on existence: an entity absent from the Prismarine report
- * simply falls back to the default dimensions rather than disappearing.</p>
- *
- * @since 0.1.0
- */
+/// Generates `EntityProperties` — per-entity hitbox dimensions — by joining
+/// Mojang's entity registry against PrismarineJS's entities report.
+///
+/// Mojang's `registries.json` lists which entity types exist and what their
+/// wire IDs are, but not how big they are; Prismarine supplies the hitbox. Mojang
+/// remains the authority on existence: an entity absent from the Prismarine report
+/// simply falls back to the default dimensions rather than disappearing.
+///
+/// @since 0.1.0
 public final class EntityPropertiesGenerator {
 
     private static final String CLASS_NAME = "EntityProperties";
@@ -40,34 +38,30 @@ public final class EntityPropertiesGenerator {
     private static final float DEFAULT_WIDTH = 0.6f;
     private static final float DEFAULT_HEIGHT = 1.8f;
 
-    /**
-     * Registrations per generated method, to stay clear of the JVM's 64 KB
-     * per-method body limit. See {@code ItemPropertiesGenerator}.
-     */
+    /// Registrations per generated method, to stay clear of the JVM's 64 KB
+    /// per-method body limit. See `ItemPropertiesGenerator`.
     private static final int ENTITIES_PER_METHOD = 200;
 
     private static final ClassName OBJECT_2_FLOAT_OPEN_HASH_MAP =
             ClassName.get("it.unimi.dsi.fastutil.objects", "Object2FloatOpenHashMap");
 
-    /**
-     * Generates the {@code EntityProperties} class.
-     *
-     * @param entities            Mojang's entity registry entries, which decide what exists
-     * @param prismarineEntities  Prismarine metadata keyed by plain entity name
-     * @param registryDataPackage package the class is written into
-     * @param outputDirectory     generated Java source root
-     *
-     * @throws IOException if the generated file cannot be written
-     */
+    /// Generates the `EntityProperties` class.
+    ///
+    /// @param entities            Mojang's entity registry entries, which decide what exists
+    /// @param prismarineEntities  Prismarine metadata keyed by plain entity name
+    /// @param registryDataPackage package the class is written into
+    /// @param outputDirectory     generated Java source root
+    ///
+    /// @throws IOException if the generated file cannot be written
     public void generate(final List<RegistryEntryDefinition> entities,
                          final Map<String, PrismarineEntityDefinition> prismarineEntities,
                          final String registryDataPackage,
                          final Path outputDirectory) throws IOException {
 
-        Objects.requireNonNull(entities, "entities");
-        Objects.requireNonNull(prismarineEntities, "prismarineEntities");
-        Objects.requireNonNull(registryDataPackage, "registryDataPackage");
-        Objects.requireNonNull(outputDirectory, "outputDirectory");
+        Objects.requireNonNull(entities, "The entities passed to EntityPropertiesGenerator.generate() must not be null");
+        Objects.requireNonNull(prismarineEntities, "The Prismarine entities passed to EntityPropertiesGenerator.generate() must not be null");
+        Objects.requireNonNull(registryDataPackage, "The registry data package passed to EntityPropertiesGenerator.generate() must not be null");
+        Objects.requireNonNull(outputDirectory, "The output directory passed to EntityPropertiesGenerator.generate() must not be null");
 
         final ParameterizedTypeName floatMapType =
                 ParameterizedTypeName.get(OBJECT_2_FLOAT_OPEN_HASH_MAP, ClassName.get(Key.class));
@@ -76,11 +70,11 @@ public final class EntityPropertiesGenerator {
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .addAnnotation(GenerationUtils.MINECRAFT_DATA)
                 .addJavadoc("Per-entity hitbox dimensions.\n\n")
-                .addJavadoc("<p>Joined from Mojang's entity registry report and PrismarineJS's\n")
-                .addJavadoc("{@code minecraft-data} entities report; do not edit.</p>\n\n")
-                .addJavadoc("<p>These are the type's <em>defaults</em>. An individual entity may\n")
+                .addJavadoc("Joined from Mojang's entity registry report and PrismarineJS's\n")
+                .addJavadoc("`minecraft-data` entities report; do not edit.\n\n")
+                .addJavadoc("These are the type's _defaults_. An individual entity may\n")
                 .addJavadoc("scale them (a baby, a slime's size, a sitting pose), so read the\n")
-                .addJavadoc("entity's own dimensions when you have one in hand.</p>\n")
+                .addJavadoc("entity's own dimensions when you have one in hand.\n")
                 .addField(FieldSpec.builder(floatMapType, "WIDTH", Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
                         .initializer("new $T<>($L)", OBJECT_2_FLOAT_OPEN_HASH_MAP, entities.size())
                         .build())
@@ -98,11 +92,10 @@ public final class EntityPropertiesGenerator {
 
         addRegistrationMethods(type, entities, prismarineEntities);
 
-        JavaFile.builder(registryDataPackage, type.build())
+        GenerationUtils.write(JavaFile.builder(registryDataPackage, type.build())
                 .indent("    ")
                 .skipJavaLangImports(true)
-                .build()
-                .writeTo(outputDirectory);
+                .build(), outputDirectory);
     }
 
     private static MethodSpec privateConstructor() {
@@ -123,8 +116,8 @@ public final class EntityPropertiesGenerator {
                 .returns(TypeName.FLOAT)
                 .addParameter(ParameterSpec.builder(ClassName.get(Key.class), "entity", Modifier.FINAL).build())
                 .addJavadoc("@param entity namespaced entity type identifier\n")
-                .addJavadoc("@return " + description + "; {@code " + defaultValue
-                        + "} when the entity type has no recorded data\n")
+                .addJavadoc("@return " + description + "; `" + defaultValue
+                        + "` when the entity type has no recorded data\n")
                 .addStatement("return $N.getFloat($N)", fieldName, "entity")
                 .build();
     }

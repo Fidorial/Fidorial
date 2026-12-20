@@ -8,44 +8,28 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:chat_type} registry.
- */
+/// Typed keys for entries in the `minecraft:chat_type` registry.
 @MinecraftData
 public final class ChatTypeKeys {
-    /**
-     * Key for {@code minecraft:chat}.
-     */
+    /// Key for `minecraft:chat`.
     public static final TypedKey<ChatTypeDefinition> CHAT = create("chat");
 
-    /**
-     * Key for {@code minecraft:emote_command}.
-     */
+    /// Key for `minecraft:emote_command`.
     public static final TypedKey<ChatTypeDefinition> EMOTE_COMMAND = create("emote_command");
 
-    /**
-     * Key for {@code minecraft:msg_command_incoming}.
-     */
+    /// Key for `minecraft:msg_command_incoming`.
     public static final TypedKey<ChatTypeDefinition> MSG_COMMAND_INCOMING = create("msg_command_incoming");
 
-    /**
-     * Key for {@code minecraft:msg_command_outgoing}.
-     */
+    /// Key for `minecraft:msg_command_outgoing`.
     public static final TypedKey<ChatTypeDefinition> MSG_COMMAND_OUTGOING = create("msg_command_outgoing");
 
-    /**
-     * Key for {@code minecraft:say_command}.
-     */
+    /// Key for `minecraft:say_command`.
     public static final TypedKey<ChatTypeDefinition> SAY_COMMAND = create("say_command");
 
-    /**
-     * Key for {@code minecraft:team_msg_command_incoming}.
-     */
+    /// Key for `minecraft:team_msg_command_incoming`.
     public static final TypedKey<ChatTypeDefinition> TEAM_MSG_COMMAND_INCOMING = create("team_msg_command_incoming");
 
-    /**
-     * Key for {@code minecraft:team_msg_command_outgoing}.
-     */
+    /// Key for `minecraft:team_msg_command_outgoing`.
     public static final TypedKey<ChatTypeDefinition> TEAM_MSG_COMMAND_OUTGOING = create("team_msg_command_outgoing");
 
     private static final List<TypedKey<ChatTypeDefinition>> VALUES = List.of(
@@ -66,11 +50,9 @@ public final class ChatTypeKeys {
         return TypedKey.withRegistry(RegistryKey.CHAT_TYPE, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<ChatTypeDefinition>> values() {
         return VALUES.stream();
     }

@@ -13,38 +13,30 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 
-/**
- * The values a player submitted from a dialog, keyed by input key.
- *
- * @param values the raw payload received from the client
- * @since 0.1.0
- */
+/// The values a player submitted from a dialog, keyed by input key.
+///
+/// @param values the raw payload received from the client
+/// @since 0.1.0
 @SinceMinecraft("1.21.6")
 public record DialogResponse(CompoundBinaryTag values) {
-    /**
-     * A response carrying nothing, as sent by a dialog with no input control.
-     *
-     * @since 0.1.0
-     */
+    /// A response carrying nothing, as sent by a dialog with no input control.
+    ///
+    /// @since 0.1.0
     public static final DialogResponse EMPTY = new DialogResponse(CompoundBinaryTag.empty());
 
-    /**
-     * @param values the raw payload received from the client
-     * @since 0.1.0
-     */
+    /// @param values the raw payload received from the client
+    /// @since 0.1.0
     public DialogResponse {
         Preconditions.checkArgument(values != null, "The values of a dialog response must not be null");
     }
 
-    /**
-     * Reads a value as text.
-     *
-     * <p>Numbers and booleans are rendered as their string form rather than rejected.</p>
-     *
-     * @param key the input key to read
-     * @return the value, or empty when the payload holds nothing under that key
-     * @since 0.1.0
-     */
+    /// Reads a value as text.
+    ///
+    /// Numbers and booleans are rendered as their string form rather than rejected.
+    ///
+    /// @param key the input key to read
+    /// @return the value, or empty when the payload holds nothing under that key
+    /// @since 0.1.0
     @Contract(pure = true)
     public Optional<String> text(final String key) {
         final BinaryTag tag = values.get(key);
@@ -59,17 +51,15 @@ public record DialogResponse(CompoundBinaryTag values) {
         };
     }
 
-    /**
-     * Reads a value as a flag.
-     *
-     * <p>A checkbox arrives as a byte, but a text input configured with
-     * {@link DialogInput.Bool#values(String, String) custom strings} arrives as text, so
-     * {@code "true"} and {@code "1"} are accepted too.</p>
-     *
-     * @param key the input key to read
-     * @return the value, or empty when the payload holds nothing readable under that key
-     * @since 0.1.0
-     */
+    /// Reads a value as a flag.
+    ///
+    /// A checkbox arrives as a byte, but a text input configured with
+    /// [custom strings][DialogInput.Bool#values(String, String)] arrives as text, so
+    /// `"true"` and `"1"` are accepted too.
+    ///
+    /// @param key the input key to read
+    /// @return the value, or empty when the payload holds nothing readable under that key
+    /// @since 0.1.0
     @Contract(pure = true)
     public Optional<Boolean> bool(final String key) {
         final BinaryTag tag = values.get(key);
@@ -90,13 +80,11 @@ public record DialogResponse(CompoundBinaryTag values) {
         };
     }
 
-    /**
-     * Reads a value as a number.
-     *
-     * @param key the input key to read
-     * @return the value, or empty when the payload holds nothing numeric under that key
-     * @since 0.1.0
-     */
+    /// Reads a value as a number.
+    ///
+    /// @param key the input key to read
+    /// @return the value, or empty when the payload holds nothing numeric under that key
+    /// @since 0.1.0
     @Contract(pure = true)
     public OptionalDouble number(final String key) {
         final BinaryTag tag = values.get(key);
@@ -113,32 +101,26 @@ public record DialogResponse(CompoundBinaryTag values) {
         };
     }
 
-    /**
-     * {@return whether the payload holds anything under {@code key}}
-     *
-     * @param key the input key to look up
-     * @since 0.1.0
-     */
+    /// {@return whether the payload holds anything under `key`}
+    ///
+    /// @param key the input key to look up
+    /// @since 0.1.0
     @Contract(pure = true)
     public boolean contains(final String key) {
         return values.get(key) != null;
     }
 
-    /**
-     * {@return every key the payload carries}
-     *
-     * @since 0.1.0
-     */
+    /// {@return every key the payload carries}
+    ///
+    /// @since 0.1.0
     @Contract(pure = true)
     public Set<String> keys() {
         return values.keySet();
     }
 
-    /**
-     * {@return whether the payload is empty}
-     *
-     * @since 0.1.0
-     */
+    /// {@return whether the payload is empty}
+    ///
+    /// @since 0.1.0
     @Contract(pure = true)
     public boolean isEmpty() {
         return values.size() == 0;

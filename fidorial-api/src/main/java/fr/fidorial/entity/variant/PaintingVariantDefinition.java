@@ -8,16 +8,14 @@ import org.jetbrains.annotations.Range;
 
 import java.util.Optional;
 
-/**
- * A painting variant: its size in blocks, its texture, and the title and author shown for it.
- *
- * @param width   how many blocks wide the painting is, from {@code 1} to {@code 16}
- * @param height  how many blocks high the painting is, from {@code 1} to {@code 16}
- * @param assetId the texture of the painting
- * @param title   the title of the painting, empty for none
- * @param author  the author of the painting, empty for none
- * @since 0.1.0
- */
+/// A painting variant: its size in blocks, its texture, and the title and author shown for it.
+///
+/// @param width   how many blocks wide the painting is, from `1` to `16`
+/// @param height  how many blocks high the painting is, from `1` to `16`
+/// @param assetId the texture of the painting
+/// @param title   the title of the painting, empty for none
+/// @param author  the author of the painting, empty for none
+/// @since 0.1.0
 @MinecraftData
 public record PaintingVariantDefinition(
         @Range(from = 1L, to = 16L) int width,

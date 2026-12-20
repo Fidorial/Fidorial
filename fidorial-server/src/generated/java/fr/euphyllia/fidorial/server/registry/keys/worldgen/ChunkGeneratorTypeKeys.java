@@ -8,24 +8,16 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:worldgen/chunk_generator} registry.
- */
+/// Typed keys for entries in the `minecraft:worldgen/chunk_generator` registry.
 @MinecraftData
 public final class ChunkGeneratorTypeKeys {
-    /**
-     * Key for {@code minecraft:debug}.
-     */
+    /// Key for `minecraft:debug`.
     public static final TypedKey<ChunkGeneratorType> DEBUG = create("debug");
 
-    /**
-     * Key for {@code minecraft:flat}.
-     */
+    /// Key for `minecraft:flat`.
     public static final TypedKey<ChunkGeneratorType> FLAT = create("flat");
 
-    /**
-     * Key for {@code minecraft:noise}.
-     */
+    /// Key for `minecraft:noise`.
     public static final TypedKey<ChunkGeneratorType> NOISE = create("noise");
 
     private static final List<TypedKey<ChunkGeneratorType>> VALUES = List.of(
@@ -42,11 +34,9 @@ public final class ChunkGeneratorTypeKeys {
         return TypedKey.withRegistry(ServerRegistryKey.CHUNK_GENERATOR, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<ChunkGeneratorType>> values() {
         return VALUES.stream();
     }

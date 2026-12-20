@@ -8,124 +8,76 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Typed keys for entries in the {@code minecraft:jukebox_song} registry.
- */
+/// Typed keys for entries in the `minecraft:jukebox_song` registry.
 @MinecraftData
 public final class JukeboxSongKeys {
-    /**
-     * Key for {@code minecraft:11}.
-     */
+    /// Key for `minecraft:11`.
     public static final TypedKey<JukeboxSong> _11 = create("11");
 
-    /**
-     * Key for {@code minecraft:13}.
-     */
+    /// Key for `minecraft:13`.
     public static final TypedKey<JukeboxSong> _13 = create("13");
 
-    /**
-     * Key for {@code minecraft:5}.
-     */
+    /// Key for `minecraft:5`.
     public static final TypedKey<JukeboxSong> _5 = create("5");
 
-    /**
-     * Key for {@code minecraft:blocks}.
-     */
+    /// Key for `minecraft:blocks`.
     public static final TypedKey<JukeboxSong> BLOCKS = create("blocks");
 
-    /**
-     * Key for {@code minecraft:bounce}.
-     */
+    /// Key for `minecraft:bounce`.
     public static final TypedKey<JukeboxSong> BOUNCE = create("bounce");
 
-    /**
-     * Key for {@code minecraft:cat}.
-     */
+    /// Key for `minecraft:cat`.
     public static final TypedKey<JukeboxSong> CAT = create("cat");
 
-    /**
-     * Key for {@code minecraft:chirp}.
-     */
+    /// Key for `minecraft:chirp`.
     public static final TypedKey<JukeboxSong> CHIRP = create("chirp");
 
-    /**
-     * Key for {@code minecraft:creator}.
-     */
+    /// Key for `minecraft:creator`.
     public static final TypedKey<JukeboxSong> CREATOR = create("creator");
 
-    /**
-     * Key for {@code minecraft:creator_music_box}.
-     */
+    /// Key for `minecraft:creator_music_box`.
     public static final TypedKey<JukeboxSong> CREATOR_MUSIC_BOX = create("creator_music_box");
 
-    /**
-     * Key for {@code minecraft:far}.
-     */
+    /// Key for `minecraft:far`.
     public static final TypedKey<JukeboxSong> FAR = create("far");
 
-    /**
-     * Key for {@code minecraft:flurry}.
-     */
+    /// Key for `minecraft:flurry`.
     public static final TypedKey<JukeboxSong> FLURRY = create("flurry");
 
-    /**
-     * Key for {@code minecraft:lava_chicken}.
-     */
+    /// Key for `minecraft:lava_chicken`.
     public static final TypedKey<JukeboxSong> LAVA_CHICKEN = create("lava_chicken");
 
-    /**
-     * Key for {@code minecraft:mall}.
-     */
+    /// Key for `minecraft:mall`.
     public static final TypedKey<JukeboxSong> MALL = create("mall");
 
-    /**
-     * Key for {@code minecraft:mellohi}.
-     */
+    /// Key for `minecraft:mellohi`.
     public static final TypedKey<JukeboxSong> MELLOHI = create("mellohi");
 
-    /**
-     * Key for {@code minecraft:otherside}.
-     */
+    /// Key for `minecraft:otherside`.
     public static final TypedKey<JukeboxSong> OTHERSIDE = create("otherside");
 
-    /**
-     * Key for {@code minecraft:pigstep}.
-     */
+    /// Key for `minecraft:pigstep`.
     public static final TypedKey<JukeboxSong> PIGSTEP = create("pigstep");
 
-    /**
-     * Key for {@code minecraft:precipice}.
-     */
+    /// Key for `minecraft:precipice`.
     public static final TypedKey<JukeboxSong> PRECIPICE = create("precipice");
 
-    /**
-     * Key for {@code minecraft:relic}.
-     */
+    /// Key for `minecraft:relic`.
     public static final TypedKey<JukeboxSong> RELIC = create("relic");
 
-    /**
-     * Key for {@code minecraft:stal}.
-     */
+    /// Key for `minecraft:stal`.
     public static final TypedKey<JukeboxSong> STAL = create("stal");
 
-    /**
-     * Key for {@code minecraft:strad}.
-     */
+    /// Key for `minecraft:strad`.
     public static final TypedKey<JukeboxSong> STRAD = create("strad");
 
-    /**
-     * Key for {@code minecraft:tears}.
-     */
+    /// Key for `minecraft:tears`.
     public static final TypedKey<JukeboxSong> TEARS = create("tears");
 
-    /**
-     * Key for {@code minecraft:wait}.
-     */
+    /// Key for `minecraft:wait`.
     public static final TypedKey<JukeboxSong> WAIT = create("wait");
 
-    /**
-     * Key for {@code minecraft:ward}.
-     */
+    /// Key for `minecraft:ward`.
     public static final TypedKey<JukeboxSong> WARD = create("ward");
 
     private static final List<TypedKey<JukeboxSong>> VALUES = List.of(
@@ -162,11 +114,9 @@ public final class JukeboxSongKeys {
         return TypedKey.withRegistry(RegistryKey.JUKEBOX_SONG, value);
     }
 
-    /**
-     * Returns a stream containing all keys declared by this class.
-     *
-     * @return a stream of registry keys
-     */
+    /// Returns a stream containing all keys declared by this class.
+    ///
+    /// @return a stream of registry keys
     public static Stream<TypedKey<JukeboxSong>> values() {
         return VALUES.stream();
     }

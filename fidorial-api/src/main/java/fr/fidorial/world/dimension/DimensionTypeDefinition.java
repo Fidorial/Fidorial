@@ -12,36 +12,34 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * A complete dimension type definition, ready to be sent to clients.
- *
- * @param key                         the key of the dimension type, typed against the
- *                                    {@code minecraft:dimension_type} registry
- * @param coordinateScale             multiplier applied to coordinates when leaving the dimension,
- *                                    within {@code [0.00001, 30000000.0]}
- * @param hasSkylight                 whether the dimension has skylight; disables weather when {@code false}
- * @param hasCeiling                  whether the dimension has a logical bedrock ceiling
- * @param hasEnderDragonFight         whether this dimension can host an ender dragon fight
- * @param ambientLight                how much light the dimension has regardless of the light level
- * @param hasFixedTime                whether this dimension has fixed time
- * @param monsterSpawnBlockLightLimit block light must be at or below this, within {@code [0, 15]},
- *                                    for monsters to spawn
- * @param monsterSpawnLightLevel      the computed light level must be at or below this for monsters
- *                                    to spawn
- * @param logicalHeight               the maximum height chorus fruits and Nether portals bring
- *                                    players to; must not exceed {@code height}
- * @param minY                        lowest buildable height, a multiple of 16 within {@code [-2032, 2031]}
- * @param height                      total buildable height, a multiple of 16 within {@code [16, 4064]};
- *                                    {@code minY + height - 1} must not exceed {@code 2031}
- * @param infiniburn                  the block tag whose blocks burn forever
- * @param skybox                      which skybox the client renders
- * @param cardinalLight               which direction cardinal light comes from
- * @param attributes                  the environment attributes this dimension sets, possibly empty
- * @param defaultClock                the world clock used as default for this dimension, or
- *                                    {@code null} if it has none
- * @param timelines                   the timelines active in this dimension, possibly empty
- * @since 0.1.0
- */
+/// A complete dimension type definition, ready to be sent to clients.
+///
+/// @param key                         the key of the dimension type, typed against the
+///                                    `minecraft:dimension_type` registry
+/// @param coordinateScale             multiplier applied to coordinates when leaving the dimension,
+///                                    within `[0.00001, 30000000.0]`
+/// @param hasSkylight                 whether the dimension has skylight; disables weather when `false`
+/// @param hasCeiling                  whether the dimension has a logical bedrock ceiling
+/// @param hasEnderDragonFight         whether this dimension can host an ender dragon fight
+/// @param ambientLight                how much light the dimension has regardless of the light level
+/// @param hasFixedTime                whether this dimension has fixed time
+/// @param monsterSpawnBlockLightLimit block light must be at or below this, within `[0, 15]`,
+///                                    for monsters to spawn
+/// @param monsterSpawnLightLevel      the computed light level must be at or below this for monsters
+///                                    to spawn
+/// @param logicalHeight               the maximum height chorus fruits and Nether portals bring
+///                                    players to; must not exceed `height`
+/// @param minY                        lowest buildable height, a multiple of 16 within `[-2032, 2031]`
+/// @param height                      total buildable height, a multiple of 16 within `[16, 4064]`;
+///                                    `minY + height - 1` must not exceed `2031`
+/// @param infiniburn                  the block tag whose blocks burn forever
+/// @param skybox                      which skybox the client renders
+/// @param cardinalLight               which direction cardinal light comes from
+/// @param attributes                  the environment attributes this dimension sets, possibly empty
+/// @param defaultClock                the world clock used as default for this dimension, or
+///                                    `null` if it has none
+/// @param timelines                   the timelines active in this dimension, possibly empty
+/// @since 0.1.0
 @MinecraftData
 public record DimensionTypeDefinition(
         TypedKey<DimensionTypeDefinition> key,
@@ -64,18 +62,14 @@ public record DimensionTypeDefinition(
         List<TimelineReference> timelines
 ) {
 
-    /**
-     * The lowest block height of any dimension type.
-     *
-     * @since 0.1.0
-     */
+    /// The lowest block height of any dimension type.
+    ///
+    /// @since 0.1.0
     public static final int LOWEST_Y = -2032;
 
-    /**
-     * The highest block height of any dimension type.
-     *
-     * @since 0.1.0
-     */
+    /// The highest block height of any dimension type.
+    ///
+    /// @since 0.1.0
     public static final int HIGHEST_Y = 2031;
 
     public DimensionTypeDefinition {
@@ -101,21 +95,17 @@ public record DimensionTypeDefinition(
                 "logicalHeight (%s) must not exceed height (%s)", logicalHeight, height);
     }
 
-    /**
-     * {@return a new builder for the dimension type identified by {@code key}}
-     *
-     * @param key the namespaced identifier of the dimension type
-     */
+    /// {@return a new builder for the dimension type identified by `key`}
+    ///
+    /// @param key the namespaced identifier of the dimension type
     @Contract(value = "_ -> new", pure = true)
     public static DimensionTypeBuilder builder(final TypedKey<DimensionTypeDefinition> key) {
         return new DimensionTypeBuilder(key);
     }
 
-    /**
-     * {@return a new builder pre-filled with the values of {@code definition}}
-     *
-     * @param definition the definition to copy
-     */
+    /// {@return a new builder pre-filled with the values of `definition`}
+    ///
+    /// @param definition the definition to copy
     @Contract(value = "_ -> new", pure = true)
     public static DimensionTypeBuilder builder(final DimensionTypeDefinition definition) {
         return new DimensionTypeBuilder(definition);

@@ -16,11 +16,9 @@ import java.nio.file.Path;
 import java.util.Locale;
 import javax.lang.model.element.Modifier;
 
-/**
- * Generates {@code BlockProperties} from Mojang's block report.
- *
- * @since 0.1.0
- */
+/// Generates `BlockProperties` from Mojang's block report.
+///
+/// @since 0.1.0
 public final class BlockPropertiesGenerator {
 
     static final String CLASS_NAME = "BlockProperties";
@@ -43,7 +41,7 @@ public final class BlockPropertiesGenerator {
         }
         type.addType(names(catalog));
 
-        JavaFile.builder(blockPackage, type.build()).indent("    ").skipJavaLangImports(true).build().writeTo(outputDirectory);
+        GenerationUtils.write(JavaFile.builder(blockPackage, type.build()).indent("    ").skipJavaLangImports(true).build(), outputDirectory);
     }
 
     private static TypeSpec names(final BlockPropertyCatalog catalog) {

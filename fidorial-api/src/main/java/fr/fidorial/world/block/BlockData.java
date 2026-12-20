@@ -5,36 +5,28 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 
 import java.util.List;
 
-/**
- * One state of a {@link BlockType}: the block plus a value for each of its properties.
- *
- * <p>States are immutable and shared; {@link #with(BlockProperty, Object)} and the {@code with...} methods
- * of the traits in {@link fr.fidorial.world.block.data} return another state.</p>
- *
- * @since 0.1.0
- */
+/// One state of a [BlockType]: the block plus a value for each of its properties.
+///
+/// States are immutable and shared; [#with(BlockProperty, Object)] and the `with...` methods
+/// of the traits in [fr.fidorial.world.block.data] return another state.
+///
+/// @since 0.1.0
 public interface BlockData {
-    /**
-     * {@return the block type of this state}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the block type of this state}
+    ///
+    /// @since 0.1.0
     BlockType type();
 
-    /**
-     * {@return the key of the block type of this state}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the key of the block type of this state}
+    ///
+    /// @since 0.1.0
     default TypedKey<BlockType> key() {
         return type().key();
     }
 
-    /**
-     * {@return the network identifier of this state}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the network identifier of this state}
+    ///
+    /// @since 0.1.0
     int networkId();
 
     /// {@return the ordinal of this state within its block type}
@@ -81,31 +73,25 @@ public interface BlockData {
     /// @since 0.1.0
     List<PropertyValue<?>> values();
 
-    /**
-     * {@return {@code true} for any kind of air}
-     *
-     * @since 0.1.0
-     */
+    /// {@return `true` for any kind of air}
+    ///
+    /// @since 0.1.0
     default boolean isAir() {
         final TypedKey<BlockType> name = key();
         return name.equals(BlockTypeKeys.AIR) || name.equals(BlockTypeKeys.CAVE_AIR) || name.equals(BlockTypeKeys.VOID_AIR);
     }
 
-    /**
-     * {@return {@code true} for a block of fluid: water or lava, but not a waterlogged block}
-     *
-     * @since 0.1.0
-     */
+    /// {@return `true` for a block of fluid: water or lava, but not a waterlogged block}
+    ///
+    /// @since 0.1.0
     default boolean isFluid() {
         final TypedKey<BlockType> name = key();
         return name.equals(BlockTypeKeys.WATER) || name.equals(BlockTypeKeys.LAVA);
     }
 
-    /**
-     * {@return this state in command syntax, for instance {@code minecraft:oak_stairs[facing=north]}}
-     *
-     * @since 0.1.0
-     */
+    /// {@return this state in command syntax, for instance `minecraft:oak_stairs[facing=north]`}
+    ///
+    /// @since 0.1.0
     default String asString() {
         final String id = key().key().asString();
         if (type().properties().isEmpty()) {

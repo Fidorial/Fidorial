@@ -6,19 +6,13 @@ import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import net.kyori.adventure.key.KeyPattern;
 
-/**
- * Keys of the vanilla tags of the {@code minecraft:dialog} registry.
- */
+/// Keys of the vanilla tags of the `minecraft:dialog` registry.
 @MinecraftData
 public final class DialogTagKeys {
-    /**
-     * Tag {@code #minecraft:pause_screen_additions}.
-     */
+    /// Tag `#minecraft:pause_screen_additions`.
     public static final TagKey<DialogDefinition> PAUSE_SCREEN_ADDITIONS = create("pause_screen_additions");
 
-    /**
-     * Tag {@code #minecraft:quick_actions}.
-     */
+    /// Tag `#minecraft:quick_actions`.
     public static final TagKey<DialogDefinition> QUICK_ACTIONS = create("quick_actions");
 
     private DialogTagKeys() {
