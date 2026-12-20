@@ -46,6 +46,14 @@ public interface BlockRegistry {
      */
     @Nullable BlockData fromNetworkId(int networkId);
 
+    /// {@return a state of a block}: its default one, with some properties taking other values
+    ///
+    /// @param key    the block key
+    /// @param values the values of the properties to change, for instance `BlockProperties.LIT.is(true)`
+    /// @throws IllegalArgumentException if the block is unknown, or does not declare one of the properties
+    /// @since 0.1.0
+    BlockData data(TypedKey<BlockType> key, PropertyValue<?>... values);
+
     /**
      * Registers a block type.
      *

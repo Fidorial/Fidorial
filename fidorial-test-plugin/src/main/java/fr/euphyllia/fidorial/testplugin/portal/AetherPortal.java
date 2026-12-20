@@ -9,11 +9,18 @@ import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.World;
 import fr.fidorial.world.WorldSpec;
 import fr.fidorial.world.block.BlockData;
+import fr.fidorial.world.block.Blocks;
 import fr.fidorial.world.portal.PortalRegistry;
 import fr.fidorial.world.portal.PortalType;
 import net.kyori.adventure.key.Key;
 
-import java.util.Map;
+import static fr.fidorial.world.block.BlockProperties.ATTACHED;
+import static fr.fidorial.world.block.BlockProperties.DISARMED;
+import static fr.fidorial.world.block.BlockProperties.EAST;
+import static fr.fidorial.world.block.BlockProperties.NORTH;
+import static fr.fidorial.world.block.BlockProperties.POWERED;
+import static fr.fidorial.world.block.BlockProperties.SOUTH;
+import static fr.fidorial.world.block.BlockProperties.WEST;
 
 public final class AetherPortal {
 
@@ -27,23 +34,14 @@ public final class AetherPortal {
      */
     public static final Key WORLD = Key.key("testplugin", "aether");
 
-    /**
-     * The properties of the tripwire the portal stands in, whatever way it stands; the resource pack
-     * draws these states as the portal.
-     */
-    public static final Map<String, String> PORTAL_STATE = Map.of("attached", "false", "disarmed", "true", "powered", "true");
+    /// The portal block of a frame standing along X: a disarmed and powered tripwire, which the resource
+    /// pack draws as the portal, stretching from east to west.
+    public static final BlockData ALONG_X = Blocks.data(BlockTypeKeys.TRIPWIRE,
+            DISARMED.is(true), POWERED.is(true), EAST.is(true), WEST.is(true));
 
-    /**
-     * The portal block of a frame standing along X: the tripwire stretching from east to west.
-     */
-    public static final String ALONG_X = "minecraft:tripwire[attached=false,disarmed=true,powered=true,"
-            + "east=true,west=true,north=false,south=false]";
-
-    /**
-     * The portal block of a frame standing along Z: the tripwire stretching from north to south.
-     */
-    public static final String ALONG_Z = "minecraft:tripwire[attached=false,disarmed=true,powered=true,"
-            + "east=false,west=false,north=true,south=true]";
+    /// The portal block of a frame standing along Z: the same tripwire, stretching from north to south.
+    public static final BlockData ALONG_Z = Blocks.data(BlockTypeKeys.TRIPWIRE,
+            DISARMED.is(true), POWERED.is(true), NORTH.is(true), SOUTH.is(true));
 
     /**
      * The seed of the Aether.
@@ -75,15 +73,16 @@ public final class AetherPortal {
      * @return the portal type, not registered yet
      */
     public static PortalType build(final PortalRegistry portals) {
-        final BlockData air = TestPortals.block("minecraft:air");
-        final BlockData glowstone = TestPortals.block("minecraft:glowstone");
-        final BlockData calcite = TestPortals.block("minecraft:calcite");
+        final BlockData air = Blocks.data(BlockTypeKeys.AIR);
+        final BlockData glowstone = Blocks.data(BlockTypeKeys.GLOWSTONE);
+        final BlockData calcite = Blocks.data(BlockTypeKeys.CALCITE);
         return portals.builder(KEY)
-                .portalBlocks(BlockTypeKeys.TRIPWIRE, PORTAL_STATE)
+                // the tripwire in the states the pack draws as the portal, whatever way it stands
+                .portalBlocks(BlockTypeKeys.TRIPWIRE, ATTACHED.is(false), DISARMED.is(true), POWERED.is(true))
                 .closedBlock(air)
                 // a slab four pixels thick across the way the portal stands, as the pack draws it
-                .inside(Map.of("east", "true"), 0.0, 0.0, 6.0 / 16.0, 1.0, 1.0, 10.0 / 16.0)
-                .inside(Map.of("north", "true"), 6.0 / 16.0, 0.0, 0.0, 10.0 / 16.0, 1.0, 1.0)
+                .inside(0.0, 0.0, 6.0 / 16.0, 1.0, 1.0, 10.0 / 16.0, EAST.is(true))
+                .inside(6.0 / 16.0, 0.0, 0.0, 10.0 / 16.0, 1.0, 1.0, NORTH.is(true))
                 .frame(frame -> frame
                         .blocks(BlockTypeKeys.GLOWSTONE)
                         .replaceable(BlockTypeTagKeys.AIR)
@@ -91,7 +90,7 @@ public final class AetherPortal {
                         .replaceable(BlockTypeKeys.WATER)
                         .width(2, 21)
                         .height(3, 21)
-                        .portal(TestPortals.block(ALONG_X), TestPortals.block(ALONG_Z))
+                        .portal(ALONG_X, ALONG_Z)
                         .closesWithFrame(true))
                 .ignition(ignition -> ignition.blocks(BlockTypeKeys.WATER))
                 .link(link -> link.from(WORLD).to(TestPortals.OVERWORLD))

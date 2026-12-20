@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.block;
 
+import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.registry.data.BlockStateIds;
 import fr.euphyllia.fidorial.server.util.ConcurrentInt2ObjectMap;
 import fr.fidorial.registry.TypedKey;
@@ -7,6 +8,7 @@ import fr.fidorial.world.block.BlockBehaviour;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockRegistry;
 import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.block.PropertyValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -54,6 +56,24 @@ public final class FidorialBlockRegistry implements BlockRegistry {
     @Override
     public @Nullable BlockData fromNetworkId(final int networkId) {
         return byNetworkId.get(networkId);
+    }
+
+    @Override
+    public BlockData data(final TypedKey<BlockType> key, final PropertyValue<?>... values) {
+        Preconditions.checkArgument(key != null, "The key of a block must not be null");
+        Preconditions.checkArgument(values != null, "The property values of a block must not be null");
+        final BlockType type = types.get(key);
+        Preconditions.checkArgument(type != null, "No block %s", key.key().asString());
+        BlockData data = type.defaultData();
+        for (final PropertyValue<?> value : values) {
+            Preconditions.checkArgument(value != null, "The property values of %s must not be null", key.key().asString());
+            data = with(data, value);
+        }
+        return data;
+    }
+
+    private static <T> BlockData with(final BlockData data, final PropertyValue<T> value) {
+        return data.with(value.property(), value.value());
     }
 
     @Override

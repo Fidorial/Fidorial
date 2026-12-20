@@ -12,12 +12,13 @@ import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.block.PropertyValue;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -232,7 +233,7 @@ public interface PortalType extends Keyed {
      *         .pattern(pattern -> pattern
      *                 .rows("GGG", "G.G", "GGG")
      *                 .upright(true)
-     *                 .frameCell('G', GATE_FRAMES, Map.of(), Map.of())
+     *                 .frameCell('G', GATE_FRAMES, List.of(), List.of())
      *                 .portalCell('.')
      *                 .portal(gateway))
      *         .ignition(ignition -> ignition.item(GATE_KEYS, null, 1.0f, 1.0f, false))
@@ -249,46 +250,26 @@ public interface PortalType extends Keyed {
     @ApiStatus.NonExtendable
     interface Builder {
 
-        /**
-         * Adds the blocks of a tag to those an entity stands in to travel. At least one tag or block
-         * is required.
-         *
-         * @param tag the blocks
-         * @return this builder
-         * @since 0.1.0
-         */
-        Builder portalBlocks(TagKey<BlockType> tag);
+        /// Adds the blocks of a tag, in their states having some property values, to those an entity
+        /// stands in to travel. At least one tag or block is required. Their other states keep their
+        /// other uses: a block a resource pack draws as a portal in a few of its states only stays what
+        /// it is in all the others.
+        ///
+        /// @param tag        the blocks
+        /// @param properties the values the blocks must have, for instance
+        ///                   `BlockProperties.POWERED.is(true)`; none for any state
+        /// @return this builder
+        /// @since 0.1.0
+        Builder portalBlocks(TagKey<BlockType> tag, PropertyValue<?>... properties);
 
-        /**
-         * Adds a block to those an entity stands in to travel.
-         *
-         * @param block the block
-         * @return this builder
-         * @since 0.1.0
-         */
-        Builder portalBlocks(TypedKey<BlockType> block);
-
-        /**
-         * Adds the states of the blocks of a tag having some properties to those an entity stands in
-         * to travel. Their other states keep their other uses: a block a resource pack draws as a
-         * portal in a few of its states only stays what it is in all the others.
-         *
-         * @param tag        the blocks
-         * @param properties the properties the blocks must have, by name; empty for any state
-         * @return this builder
-         * @since 0.1.0
-         */
-        Builder portalBlocks(TagKey<BlockType> tag, Map<String, String> properties);
-
-        /**
-         * Adds the states of a block having some properties to those an entity stands in to travel.
-         *
-         * @param block      the block
-         * @param properties the properties the block must have, by name; empty for any state
-         * @return this builder
-         * @since 0.1.0
-         */
-        Builder portalBlocks(TypedKey<BlockType> block, Map<String, String> properties);
+        /// Adds a block, in its states having some property values, to those an entity stands in to
+        /// travel.
+        ///
+        /// @param block      the block
+        /// @param properties the values the block must have; none for any state
+        /// @return this builder
+        /// @since 0.1.0
+        Builder portalBlocks(TypedKey<BlockType> block, PropertyValue<?>... properties);
 
         /**
          * Sets the block a portal block leaves behind once its portal closes. Required.
@@ -299,23 +280,22 @@ public interface PortalType extends Keyed {
          */
         Builder closedBlock(BlockData block);
 
-        /**
-         * Adds a part of the portal blocks an entity must touch to stand in the portal, for the blocks
-         * having the properties {@code when}; the first part whose properties a block has applies, and
-         * the whole block when none does. Measured in blocks from the lowest corner of the block,
-         * {@code 0} to {@code 1}.
-         *
-         * @param when the properties the block must have, by name; empty for any block
-         * @param minX the lowest X of the part
-         * @param minY the lowest Y of the part
-         * @param minZ the lowest Z of the part
-         * @param maxX the highest X of the part
-         * @param maxY the highest Y of the part
-         * @param maxZ the highest Z of the part
-         * @return this builder
-         * @since 0.1.0
-         */
-        Builder inside(Map<String, String> when, double minX, double minY, double minZ, double maxX, double maxY, double maxZ);
+        /// Adds a part of the portal blocks an entity must touch to stand in the portal, for the blocks
+        /// having the property values `when`; the first part whose values a block has applies,
+        /// and the whole block when none does. Measured in blocks from the lowest corner of the block,
+        /// `0` to `1`.
+        ///
+        /// @param minX the lowest X of the part
+        /// @param minY the lowest Y of the part
+        /// @param minZ the lowest Z of the part
+        /// @param maxX the highest X of the part
+        /// @param maxY the highest Y of the part
+        /// @param maxZ the highest Z of the part
+        /// @param when the values the block must have, for instance `BlockProperties.EAST.is(true)`;
+        ///             none for any block
+        /// @return this builder
+        /// @since 0.1.0
+        Builder inside(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, PropertyValue<?>... when);
 
         /**
          * Builds the frames as upright rectangles of any size within bounds, standing along X or Z,
@@ -577,29 +557,28 @@ public interface PortalType extends Keyed {
              */
             Pattern rotates(boolean rotates);
 
-            /**
-             * Makes a character stand for a block of the frame.
-             *
-             * @param symbol     the character, not a space
-             * @param tag        the blocks it may be
-             * @param properties what a block must have to belong to the frame, by name
-             * @param complete   what a block must have for the frame to be complete, by name
-             * @return this
-             * @since 0.1.0
-             */
-            Pattern frameCell(char symbol, TagKey<BlockType> tag, Map<String, String> properties, Map<String, String> complete);
+            /// Makes a character stand for a block of the frame.
+            ///
+            /// @param symbol     the character, not a space
+            /// @param tag        the blocks it may be
+            /// @param properties the values a block must have to belong to the frame, for instance
+            ///                   `List.of(BlockProperties.HORIZONTAL_FACING.is(BlockFace.NORTH))`
+            /// @param complete   the values a block must have for the frame to be complete
+            /// @return this
+            /// @since 0.1.0
+            Pattern frameCell(char symbol, TagKey<BlockType> tag, List<? extends PropertyValue<?>> properties,
+                              List<? extends PropertyValue<?>> complete);
 
-            /**
-             * Makes a character stand for a block of the frame, of one kind.
-             *
-             * @param symbol     the character, not a space
-             * @param block      the block it may be
-             * @param properties what the block must have to belong to the frame, by name
-             * @param complete   what the block must have for the frame to be complete, by name
-             * @return this
-             * @since 0.1.0
-             */
-            Pattern frameCell(char symbol, TypedKey<BlockType> block, Map<String, String> properties, Map<String, String> complete);
+            /// Makes a character stand for a block of the frame, of one kind.
+            ///
+            /// @param symbol     the character, not a space
+            /// @param block      the block it may be
+            /// @param properties the values the block must have to belong to the frame
+            /// @param complete   the values the block must have for the frame to be complete
+            /// @return this
+            /// @since 0.1.0
+            Pattern frameCell(char symbol, TypedKey<BlockType> block, List<? extends PropertyValue<?>> properties,
+                              List<? extends PropertyValue<?>> complete);
 
             /**
              * Makes a character stand for a block the portal fills, whatever it holds before.
@@ -741,15 +720,12 @@ public interface PortalType extends Keyed {
              */
             Filling blocks(TypedKey<BlockType> block);
 
-            /**
-             * Adds a property a completed block has. At least one is required.
-             *
-             * @param name  the name of the property
-             * @param value the name of its value
-             * @return this
-             * @since 0.1.0
-             */
-            Filling property(String name, String value);
+            /// Adds a property value a completed block has. At least one is required.
+            ///
+            /// @param value the value, for instance `BlockProperties.EYE.is(true)`
+            /// @return this
+            /// @since 0.1.0
+            Filling property(PropertyValue<?> value);
 
             /**
              * Sets the level event played where a block is completed; none by default.

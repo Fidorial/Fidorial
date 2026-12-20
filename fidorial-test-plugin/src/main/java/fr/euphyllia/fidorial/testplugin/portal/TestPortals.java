@@ -26,7 +26,6 @@ import fr.fidorial.world.portal.PortalType;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
-import java.util.Objects;
 
 /**
  * What the plugin adds to portals, written against the API alone: a portal type of its own, put
@@ -60,7 +59,7 @@ public final class TestPortals {
     public static void register(final PortalRegistry portals, final PluginContext context, final Plugin owner,
                                 final ComponentLogger logger) {
         final EventBus events = context.events();
-        final BlockData air = block("minecraft:air");
+        final BlockData air = Blocks.data(BlockTypeKeys.AIR);
         final PortalType home = portals.builder(HOME)
                 .portalBlocks(BlockTypeKeys.END_GATEWAY)
                 .closedBlock(air)
@@ -69,7 +68,7 @@ public final class TestPortals {
                         .replaceable(BlockTypeTagKeys.AIR)
                         .width(1, 3)
                         .height(2, 3)
-                        .portal(block("minecraft:end_gateway"))
+                        .portal(Blocks.data(BlockTypeKeys.END_GATEWAY))
                         .closesWithFrame(true))
                 .ignition(ignition -> ignition.item(ItemKeys.AMETHYST_SHARD, SoundEventKeys.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.1f, false))
                 .link(link -> link.to(OVERWORLD).exit(PortalType.Builder.Exit::spawn))
@@ -117,12 +116,5 @@ public final class TestPortals {
 
     public static void unregisterAll(final PortalRegistry portals, final Plugin owner) {
         portals.unregisterAll(owner);
-    }
-
-    /**
-     * {@return a block state, in command syntax}
-     */
-    static BlockData block(final String state) {
-        return Objects.requireNonNull(Blocks.data(state), () -> "unknown block " + state);
     }
 }

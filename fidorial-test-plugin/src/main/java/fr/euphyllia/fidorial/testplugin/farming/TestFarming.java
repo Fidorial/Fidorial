@@ -12,7 +12,6 @@ import fr.fidorial.world.block.Blocks;
 import fr.fidorial.world.farming.FarmingRegistry;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
-import java.util.Objects;
 
 /**
  * What the plugin adds to farming: a plant of its own with its seed, a second fertilizer, and a
@@ -38,7 +37,7 @@ public final class TestFarming {
         farming.attach(ChorusSprout.BLOCK, new ChorusSprout(), owner);
         farming.seed(SEED, ChorusSprout.BLOCK, owner);
         farming.fertilizer(FERTILIZER, owner);
-        final BlockData farmland = Objects.requireNonNull(Blocks.data("minecraft:farmland"), "farmland is not registered");
+        final BlockData farmland = Blocks.data(BlockTypeKeys.FARMLAND);
         farming.tillable(BlockTypeKeys.MYCELIUM, () -> farmland, owner);
 
         events.subscribe(HarvestEvent.class, event -> {

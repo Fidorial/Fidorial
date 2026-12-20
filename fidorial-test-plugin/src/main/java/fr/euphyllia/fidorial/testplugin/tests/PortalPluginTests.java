@@ -24,7 +24,6 @@ import fr.fidorial.world.portal.PortalRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -48,14 +47,6 @@ public final class PortalPluginTests {
      */
     private static final int TRAVEL_TICKS = 600;
 
-    private static int stateId(final String block) {
-        return Objects.requireNonNull(Blocks.data(block), () -> "unknown block " + block).networkId();
-    }
-
-    private static BlockData block(final String state) {
-        return Objects.requireNonNull(Blocks.data(state), () -> "unknown block " + state);
-    }
-
     private static boolean isGateway(final World world, final BlockPosition position) {
         return world.blockKeyAt(position).filter(BlockTypeKeys.END_GATEWAY::equals).isPresent();
     }
@@ -75,7 +66,7 @@ public final class PortalPluginTests {
         helper.sequence()
                 .waitUntil(() -> world.entity(player.entityId()).isPresent(), "Expected the player in the world")
                 .execute(() -> {
-                    final int frame = stateId("minecraft:crying_obsidian");
+                    final int frame = Blocks.data(BlockTypeKeys.CRYING_OBSIDIAN).networkId();
                     for (final BlockPosition block : List.of(bottom, Position.block(4, FLOOR + 4, 4),
                             Position.block(3, FLOOR + 2, 4), Position.block(3, FLOOR + 3, 4),
                             Position.block(5, FLOOR + 2, 4), Position.block(5, FLOOR + 3, 4))) {
@@ -124,16 +115,16 @@ public final class PortalPluginTests {
             inside.add(Position.block(12, y, 13));
         }
         final BlockPosition poured = Position.block(12, FLOOR + 2, 12);
-        final int alongZ = stateId(AetherPortal.ALONG_Z);
+        final int alongZ = AetherPortal.ALONG_Z.networkId();
         final List<CompletableFuture<Boolean>> laid = new ArrayList<>();
         final AtomicReference<Entity> item = new AtomicReference<>();
-        final BlockData water = block("minecraft:water");
+        final BlockData water = Blocks.data(BlockTypeKeys.WATER);
         final AtomicReference<CompletableFuture<Boolean>> pouring = new AtomicReference<>();
         final AtomicReference<CompletableFuture<Boolean>> moved = new AtomicReference<>();
         helper.sequence()
                 .waitUntil(() -> world.entity(player.entityId()).isPresent(), "Expected the player in the world")
                 .execute(() -> {
-                    final int frame = stateId("minecraft:glowstone");
+                    final int frame = Blocks.data(BlockTypeKeys.GLOWSTONE).networkId();
                     for (int z = 12; z <= 13; z++) {
                         laid.add(world.setBlockStateId(Position.block(12, FLOOR + 1, z), frame));
                         laid.add(world.setBlockStateId(Position.block(12, FLOOR + 5, z), frame));
@@ -149,9 +140,9 @@ public final class PortalPluginTests {
                     helper.assertTrue(frame != null && frame.type().key().equals(AetherPortal.KEY)
                                     && frame.interior().size() == inside.size() && !frame.isOpen(),
                             "The glowstone should make a closed frame of the Aether portal, got " + frame);
-                    helper.assertTrue(types.typeOf(block("minecraft:tripwire")).isEmpty(),
+                    helper.assertTrue(types.typeOf(Blocks.data(BlockTypeKeys.TRIPWIRE)).isEmpty(),
                             "A tripwire outside the states set aside for the portal should stay a tripwire");
-                    helper.assertTrue(types.typeOf(block(AetherPortal.ALONG_Z)).map(type -> type.key().equals(AetherPortal.KEY))
+                    helper.assertTrue(types.typeOf(AetherPortal.ALONG_Z).map(type -> type.key().equals(AetherPortal.KEY))
                             .orElse(false), "The tripwire set aside for the portal should be one of its blocks");
                     pouring.set(world.setBlockStateId(poured, water.networkId()));
                 })
@@ -159,7 +150,7 @@ public final class PortalPluginTests {
                 .execute(() -> {
                     // a block written through the API tells no engine: the portals are told, as the server
                     // tells them of the water a bucket pours
-                    portals.blockChanged(world, poured, block("minecraft:air"), water);
+                    portals.blockChanged(world, poured, Blocks.data(BlockTypeKeys.AIR), water);
                     helper.assertTrue(inside.stream().allMatch(block -> world.blockStateId(block) == alongZ),
                             "The water should open the frame, its portal blocks standing along Z");
 

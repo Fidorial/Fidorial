@@ -1,6 +1,5 @@
 package fr.euphyllia.fidorial.server.world.portal;
 
-import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.storage.Dimension;
@@ -14,12 +13,19 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.GameRuleKeys;
 import fr.fidorial.registry.keys.SoundEventKeys;
+import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
+import fr.fidorial.world.block.PropertyValue;
+import fr.fidorial.world.block.data.Orientable;
 import fr.fidorial.world.portal.PortalType;
 import net.kyori.adventure.key.Key;
 
-import java.util.Map;
+import java.util.List;
+
+import static fr.fidorial.world.block.BlockProperties.EYE;
+import static fr.fidorial.world.block.BlockProperties.HORIZONTAL_AXIS;
+import static fr.fidorial.world.block.BlockProperties.HORIZONTAL_FACING;
 
 /**
  * The portals the server provides, put together with the {@link PortalType.Builder} as a plugin
@@ -115,13 +121,6 @@ public final class BuiltinPortals {
         return BlockState.defaultOf(key).data();
     }
 
-    /**
-     * {@return a block standing along an axis, as its property {@code axis} tells}
-     */
-    private static BlockData standing(final TypedKey<BlockType> key, final String axis) {
-        return BlockStateCodecs.withNames(block(key), Map.of("axis", axis));
-    }
-
     private static PortalType nether(final PortalType.Builder builder) {
         final BlockData obsidian = block(BlockTypeKeys.OBSIDIAN);
         final BlockData air = block(BlockTypeKeys.AIR);
@@ -129,15 +128,16 @@ public final class BuiltinPortals {
                 .portalBlocks(NETHER_PORTALS)
                 .closedBlock(air)
                 // a slab four pixels thick across the axis the portal spreads along
-                .inside(Map.of("axis", "x"), 0.0, 0.0, 6.0 / 16.0, 1.0, 1.0, 10.0 / 16.0)
-                .inside(Map.of("axis", "z"), 6.0 / 16.0, 0.0, 0.0, 10.0 / 16.0, 1.0, 1.0)
+                .inside(0.0, 0.0, 6.0 / 16.0, 1.0, 1.0, 10.0 / 16.0, HORIZONTAL_AXIS.is(Orientable.Axis.X))
+                .inside(6.0 / 16.0, 0.0, 0.0, 10.0 / 16.0, 1.0, 1.0, HORIZONTAL_AXIS.is(Orientable.Axis.Z))
                 .frame(frame -> frame
                         .blocks(BlockTypeTagKeys.NETHER_PORTAL_FRAME)
                         .replaceable(BlockTypeTagKeys.AIR)
                         .replaceable(BlockTypeTagKeys.FIRE)
                         .width(2, 21)
                         .height(3, 21)
-                        .portal(standing(BlockTypeKeys.NETHER_PORTAL, "x"), standing(BlockTypeKeys.NETHER_PORTAL, "z"))
+                        .portal(block(BlockTypeKeys.NETHER_PORTAL).with(HORIZONTAL_AXIS, Orientable.Axis.X),
+                                block(BlockTypeKeys.NETHER_PORTAL).with(HORIZONTAL_AXIS, Orientable.Axis.Z))
                         .closesWithFrame(true))
                 .ignition(ignition -> ignition
                         .worlds(Dimension.OVERWORLD.id(), Dimension.THE_NETHER.id())
@@ -168,25 +168,25 @@ public final class BuiltinPortals {
     private static PortalType end(final PortalType.Builder builder) {
         final BlockData obsidian = block(BlockTypeKeys.OBSIDIAN);
         final BlockData air = block(BlockTypeKeys.AIR);
-        final Map<String, String> withEye = Map.of("eye", "true");
+        final List<PropertyValue<Boolean>> withEye = List.of(EYE.is(true));
         return builder
                 .portalBlocks(END_PORTALS)
                 .closedBlock(air)
                 // a slab up the middle of the block
-                .inside(Map.of(), 0.0, 6.0 / 16.0, 0.0, 1.0, 12.0 / 16.0, 1.0)
+                .inside(0.0, 6.0 / 16.0, 0.0, 1.0, 12.0 / 16.0, 1.0)
                 .pattern(pattern -> pattern
                         .rows(" NNN ", "W...E", "W...E", "W...E", " SSS ")
                         // every frame faces the middle of the ring
-                        .frameCell('N', END_PORTAL_FRAMES, Map.of("facing", "south"), withEye)
-                        .frameCell('S', END_PORTAL_FRAMES, Map.of("facing", "north"), withEye)
-                        .frameCell('W', END_PORTAL_FRAMES, Map.of("facing", "east"), withEye)
-                        .frameCell('E', END_PORTAL_FRAMES, Map.of("facing", "west"), withEye)
+                        .frameCell('N', END_PORTAL_FRAMES, List.of(HORIZONTAL_FACING.is(BlockFace.SOUTH)), withEye)
+                        .frameCell('S', END_PORTAL_FRAMES, List.of(HORIZONTAL_FACING.is(BlockFace.NORTH)), withEye)
+                        .frameCell('W', END_PORTAL_FRAMES, List.of(HORIZONTAL_FACING.is(BlockFace.EAST)), withEye)
+                        .frameCell('E', END_PORTAL_FRAMES, List.of(HORIZONTAL_FACING.is(BlockFace.WEST)), withEye)
                         .portalCell('.')
                         .portal(block(BlockTypeKeys.END_PORTAL)))
                 .filling(filling -> filling
                         .items(END_PORTAL_FILLERS)
                         .blocks(END_PORTAL_FRAMES)
-                        .property("eye", "true")
+                        .property(EYE.is(true))
                         .effect(END_FRAME_FILLED_EVENT, 0))
                 .link(link -> link.from(Dimension.THE_END.id())
                         .toRespawn()
