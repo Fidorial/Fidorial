@@ -18,6 +18,7 @@ import fr.fidorial.entity.ai.Goal;
 import fr.fidorial.entity.effect.MobEffectInstance;
 import fr.fidorial.entity.mob.monster.CubeMob;
 import fr.fidorial.event.mob.CubeSplitEvent;
+import fr.fidorial.event.mob.MobSpawnEvent;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.Reference;
@@ -395,7 +396,9 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
             if (isPersistenceRequired()) {
                 cube.setPersistenceRequired(true);
             }
-            server().entities().spawn(cube);
+            if (!server().entities().spawn(cube, MobSpawnEvent.Reason.SPLIT)) {
+                continue;
+            }
             for (final MobEffectInstance effect : activeEffects()) {
                 cube.addEffect(effect);
             }
