@@ -8,6 +8,7 @@ import fr.fidorial.entity.mob.Mob;
 import fr.fidorial.entity.mob.MobBehaviour;
 import fr.fidorial.entity.mob.MobDefinition;
 import fr.fidorial.entity.mob.MobRegistry;
+import fr.fidorial.event.mob.MobSpawnEvent;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
@@ -140,7 +141,9 @@ public final class FidorialMobRegistry implements MobRegistry {
         }
         final FidorialServer server = FidorialServer.getInstance();
         final AbstractMob mob = MobFactories.create(type, server.entities().ids().allocate(), location);
-        server.entities().spawn(mob);
+        if (!server.entities().spawn(mob, MobSpawnEvent.Reason.PLUGIN)) {
+            return Optional.empty();
+        }
         return mob instanceof final Mob handle ? Optional.of(handle) : Optional.empty();
     }
 

@@ -1,6 +1,7 @@
 package fr.fidorial.entity.mob;
 
 import fr.fidorial.entity.EntityType;
+import fr.fidorial.event.mob.MobSpawnEvent;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.TypedKey;
 
@@ -93,7 +94,8 @@ public interface MobRegistry {
      *
      * @param mobType  the mob to spawn
      * @param location where to put it
-     * @return the mob, empty when the key is unknown or its implementation exposes no handle
+     * @return the mob, empty when the key is unknown, its implementation exposes no handle, or a
+     *         listener kept it out through a {@link MobSpawnEvent}
      * @since 0.1.0
      */
     Optional<Mob> spawn(TypedKey<EntityType> mobType, Location location);

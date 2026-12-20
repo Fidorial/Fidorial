@@ -11,6 +11,7 @@ import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.command.argument.resolvers.PositionResolver;
 import fr.fidorial.entity.EntityType;
+import fr.fidorial.event.mob.MobSpawnEvent;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.RegistryKey;
 import net.kyori.adventure.text.Component;
@@ -69,7 +70,10 @@ public final class SummonCommand {
         }
         world.scheduler().execute(world.key(), location.chunk(), () -> {
             final AbstractMob mob = MobFactories.create(entity, server.entities().ids().allocate(), location);
-            server.entities().spawn(mob);
+            if (!server.entities().spawn(mob, MobSpawnEvent.Reason.COMMAND)) {
+                source.sendMessage(Component.translatable("command.summon.refused", Component.text(entity.key().key().value())));
+                return;
+            }
 
             source.sendMessage(Component.translatable(
                     "command.summon.done", Component.text(entity.key().key().value()), Component.text(mob.entityId())));

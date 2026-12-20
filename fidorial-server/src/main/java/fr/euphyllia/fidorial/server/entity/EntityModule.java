@@ -9,6 +9,7 @@ import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.player.PlayerList;
 import fr.euphyllia.fidorial.server.entity.player.PlayerModule;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
+import fr.euphyllia.fidorial.server.events.mob.MobSpawnEventImpl;
 import fr.euphyllia.fidorial.server.lifecycle.ServerModule;
 import fr.euphyllia.fidorial.server.lifecycle.ServiceRegistrar;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
@@ -19,6 +20,8 @@ import fr.fidorial.combat.CombatService;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.ExperienceOrb;
 import fr.fidorial.entity.ItemEntity;
+import fr.fidorial.entity.mob.Mob;
+import fr.fidorial.event.mob.MobSpawnEvent;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
 import fr.fidorial.world.ChunkPos;
@@ -71,7 +74,8 @@ public final class EntityModule implements ServerModule {
     }
 
     /**
-     * Adds an entity to its world and starts ticking and tracking it.
+     * Adds an entity to its world and starts ticking and tracking it. A mob coming anew goes through
+     * {@link #spawn(AbstractMob, MobSpawnEvent.Reason)} instead, which asks the plugins first.
      *
      * @param entity the entity, whose world must be loaded
      */
@@ -87,6 +91,23 @@ public final class EntityModule implements ServerModule {
         }
 
         tracker.update(entity, online.players());
+    }
+
+    /**
+     * Brings a mob into its world once the plugins agreed through a {@link MobSpawnEvent}. A mob that
+     * gives plugins no handle comes without asking them.
+     *
+     * @param mob    the mob, not yet in its world, whose world must be loaded
+     * @param reason why it comes
+     * @return {@code false} if a plugin kept it out
+     */
+    public boolean spawn(final AbstractMob mob, final MobSpawnEvent.Reason reason) {
+        if (mob instanceof final Mob handle && server.events().post(new MobSpawnEventImpl(handle, reason)).isCancelled()) {
+            return false;
+        }
+
+        spawn(mob);
+        return true;
     }
 
     /**
