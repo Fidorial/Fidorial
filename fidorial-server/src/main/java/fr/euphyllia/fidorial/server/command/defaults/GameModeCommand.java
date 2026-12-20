@@ -54,15 +54,16 @@ public final class GameModeCommand {
         final Component described = describe(mode);
 
         for (final Player target : targets) {
-            target.setGameMode(mode);
+            target.execute(() -> {
+                target.setGameMode(mode);
 
-            if (source.executor() != target) {
-                target.sendMessage(Component.translatable("command.gamemode.changed.self", described));
-                source.sendMessage(Component.translatable(
-                        "command.gamemode.changed.other", Component.text(target.name()), described));
-            } else {
-                source.sendMessage(Component.translatable("command.gamemode.changed.self", described));
-            }
+                if (source.executor() != target) {
+                    target.sendMessage(Component.translatable("command.gamemode.changed.self", described));
+                    source.sendMessage(Component.translatable("command.gamemode.changed.other", Component.text(target.name()), described));
+                } else {
+                    source.sendMessage(Component.translatable("command.gamemode.changed.self", described));
+                }
+            });
         }
 
         return targets.size();
