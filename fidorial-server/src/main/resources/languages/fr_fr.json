@@ -59,6 +59,7 @@
   "command.plugins.phase.descriptor" : "la lecture de fidorial.json",
   "command.plugins.phase.libraries" : "la résolution des bibliothèques",
   "command.plugins.phase.dependency" : "la résolution des dépendances",
+  "command.plugins.phase.components" : "la création de ses composants",
   "command.plugins.phase.load" : "le chargement",
   "command.plugins.phase.enable" : "l'activation",
 

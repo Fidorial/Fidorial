@@ -136,6 +136,8 @@ module fr.fidorial {
 
     requires com.google.common;
     requires com.google.gson;
+    requires transitive com.google.guice;
+    requires transitive jakarta.inject;
     requires transitive java.desktop;
     requires transitive net.kyori.adventure.api;
     requires transitive net.kyori.adventure.key;

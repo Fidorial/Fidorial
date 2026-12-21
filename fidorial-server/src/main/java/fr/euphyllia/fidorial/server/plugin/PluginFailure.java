@@ -1,9 +1,12 @@
 package fr.euphyllia.fidorial.server.plugin;
 
+import com.google.inject.CreationException;
+import com.google.inject.spi.Message;
 import org.jspecify.annotations.Nullable;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -31,6 +34,24 @@ public record PluginFailure(Phase phase, String summary, List<String> details) {
 
     static PluginFailure of(final Phase phase, final Throwable error) {
         return new PluginFailure(phase, describe(error), stackTrace(error));
+    }
+
+    static PluginFailure ofInjection(final Phase phase, final CreationException error) {
+        final Collection<Message> messages = error.getErrorMessages();
+        final String summary;
+        if (messages.isEmpty()) {
+            summary = firstLine(String.valueOf(error.getMessage()));
+        } else {
+            final Message first = messages.iterator().next();
+            final Throwable cause = first.getCause();
+            final String line = cause != null ? firstLine(describe(cause)) : firstLine(first.getMessage());
+            summary = messages.size() == 1 ? line : messages.size() + " injection errors; first: " + line;
+        }
+        return new PluginFailure(phase, summary, stackTrace(error));
+    }
+
+    private static String firstLine(final String text) {
+        return text.lines().map(String::strip).filter(line -> !line.isEmpty()).findFirst().orElse("");
     }
 
     private static String describe(final Throwable error) {
@@ -67,6 +88,10 @@ public record PluginFailure(Phase phase, String summary, List<String> details) {
          * A dependency is missing, failed itself, or is part of a cycle; or the ID is taken.
          */
         DEPENDENCY,
+        /**
+         * The components are not declared properly, or could not be created.
+         */
+        COMPONENTS,
         /**
          * The main class could not be created, or {@code onLoad} threw.
          */

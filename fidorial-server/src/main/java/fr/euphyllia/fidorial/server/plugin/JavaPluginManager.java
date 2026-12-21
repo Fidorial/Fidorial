@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.plugin;
 import com.google.common.base.Preconditions;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
+import com.google.inject.CreationException;
 import fr.euphyllia.fidorial.bootstrap.Artifact;
 import fr.euphyllia.fidorial.bootstrap.BootstrapException;
 import fr.euphyllia.fidorial.server.events.SimpleEventBus;
@@ -110,14 +111,17 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
         while (it.hasNext()) {
             final Loaded loaded = it.next();
             try {
-                events.withOwner(loaded.plugin, loaded.plugin::onEnable);
+                events.withOwner(loaded.plugin, () -> {
+                    loaded.plugin.onEnable();
+                    loaded.lifecycle.enable();
+                });
                 loaded.enabled = true;
                 LOGGER.info("Plugin enabled: {} v{}", loaded.meta.name(), loaded.meta.version());
             } catch (final Throwable t) {
                 LOGGER.error("Could not enable {}, rolling it back", loaded.meta.id(), t);
                 recordFailure(loaded.meta, PluginFailure.of(PluginFailure.Phase.ENABLE, t));
 
-                teardown(loaded.plugin, loaded.meta.id(), loaded.context);
+                teardown(loaded.plugin, loaded.meta.id(), loaded.lifecycle, loaded.context);
                 it.remove();
                 closeQuietly(loaded.classLoader);
             }
@@ -132,6 +136,7 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
                 continue;
             }
             try {
+                loaded.lifecycle.disable();
                 loaded.plugin.onDisable();
             } catch (final Throwable t) {
                 LOGGER.error("Error during onDisable of {}", loaded.meta.id(), t);
@@ -296,6 +301,7 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
         final PluginMeta meta = candidate.meta;
         SimplePluginContext context = null;
         Plugin plugin = null;
+        ComponentLifecycle lifecycle = null;
         try {
             linkDependencies(candidate);
             final Class<?> mainClass = Class.forName(meta.main(), true, candidate.classLoader);
@@ -306,25 +312,40 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
                 candidate.classLoader.close();
                 return;
             }
+            final List<ComponentType> components = ComponentValidator.validate(meta, candidate.classLoader);
             plugin = (Plugin) mainClass.getDeclaredConstructor().newInstance();
             context = new SimplePluginContext(
                     meta, server, events, services, messaging.scopedTo(plugin),
                     pluginsFolder.resolve(meta.id()), candidate.jarPath());
             registerDescriptorPermissions(meta);
+            lifecycle = new ComponentLifecycle(meta.id(), components);
 
-            final SimplePluginContext finalContext = context;
             final Plugin finalPlugin = plugin;
-            events.withOwner(plugin, () -> finalPlugin.onLoad(finalContext));
+            final SimplePluginContext finalContext = context;
+            final ComponentLifecycle finalLifecycle = lifecycle;
+            events.withOwner(plugin, () -> {
+                finalPlugin.onLoad(finalContext);
+                if (!components.isEmpty()) {
+                    PluginInjectionModule.createObjects(finalPlugin, components, finalContext, finalLifecycle);
+                }
+                finalLifecycle.load();
+            });
 
-            plugins.put(meta.id(), new Loaded(meta, plugin, context, candidate.classLoader));
+            plugins.put(meta.id(), new Loaded(meta, plugin, lifecycle, context, candidate.classLoader));
             return;
+        } catch (final CreationException e) {
+            LOGGER.error("Unable to load {}: failed to create its components", meta.id(), e);
+            recordFailure(meta, PluginFailure.ofInjection(PluginFailure.Phase.COMPONENTS, e));
+        } catch (final ComponentDeclarationException e) {
+            LOGGER.error("Unable to load {}: {}", meta.id(), e.getMessage());
+            recordFailure(meta, PluginFailure.of(PluginFailure.Phase.COMPONENTS, e));
         } catch (final Throwable t) {
             LOGGER.error("Unable to load {}", meta.id(), t);
             recordFailure(meta, PluginFailure.of(PluginFailure.Phase.LOAD, t));
         }
 
         if (plugin != null) {
-            teardown(plugin, meta.id(), context);
+            teardown(plugin, meta.id(), lifecycle, context);
         } else {
             removePluginPermissions(meta.id());
             if (context != null) {
@@ -353,7 +374,19 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
         }
     }
 
-    private void teardown(final Plugin plugin, final String pluginId, final @Nullable SimplePluginContext context) {
+    private void teardown(
+            final Plugin plugin,
+            final String pluginId,
+            final @Nullable ComponentLifecycle lifecycle,
+            final @Nullable SimplePluginContext context
+    ) {
+        if (lifecycle != null) {
+            try {
+                lifecycle.disable();
+            } catch (final Throwable t) {
+                LOGGER.error("Error while disabling components of {}; resources may have leaked", pluginId, t);
+            }
+        }
         try {
             plugin.onDisable();
         } catch (final Throwable t) {
@@ -462,13 +495,21 @@ public final class JavaPluginManager implements PluginManager, AutoCloseable {
     private static final class Loaded {
         final PluginMeta meta;
         final Plugin plugin;
+        final ComponentLifecycle lifecycle;
         final SimplePluginContext context;
         final URLClassLoader classLoader;
         boolean enabled;
 
-        Loaded(final PluginMeta meta, final Plugin plugin, final SimplePluginContext context, final URLClassLoader classLoader) {
+        Loaded(
+                final PluginMeta meta,
+                final Plugin plugin,
+                final ComponentLifecycle lifecycle,
+                final SimplePluginContext context,
+                final URLClassLoader classLoader
+        ) {
             this.meta = meta;
             this.plugin = plugin;
+            this.lifecycle = lifecycle;
             this.context = context;
             this.classLoader = classLoader;
         }

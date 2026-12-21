@@ -13,6 +13,7 @@ dependencies {
     api(libs.bundles.adventure)
     api(libs.gson)
     api(libs.guava)
+    api(libs.guice)
     api(libs.jspecify)
     api(libs.slf4j.api)
     api(libs.fastutil)
