@@ -12,11 +12,14 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicReference;
 
+@SuppressWarnings("UnstableApiUsage") // we are permitted
 final class ScenarioTestMain {
 
     static {
@@ -34,21 +37,27 @@ final class ScenarioTestMain {
         });
 
         if (args.length == 0) {
-            LOGGER.error("Usage: ScenarioTestMain <package.to.scan> [more.packages...]");
+            LOGGER.error("Usage: ScenarioTestMain <package.to.scan> [more.packages...] (recursive)");
             System.exit(2);
             return;
         }
 
-        final FidorialServer server = new FidorialServer(true);
+        final AtomicReference<@Nullable FidorialServer> created = new AtomicReference<>();
         try {
+            final FidorialServer server = new FidorialServer(true);
+            created.set(server);
             server.start();
         } catch (final Throwable failure) {
             LOGGER.error("The server could not start, no scenario test was run", failure);
-            server.shutdown();
+            final FidorialServer server = created.get();
+            if (server != null) {
+                server.shutdown();
+            }
             System.exit(1);
             return;
         }
 
+        final FidorialServer server = created.get();
         final ScenarioTestRunner runner = new ScenarioTestRunner();
         final List<ScenarioTestInstance> tests =
                 ScenarioTestScanner.scanPackages(collectClassLoaders(server), args);
@@ -103,17 +112,20 @@ final class ScenarioTestMain {
         final Throwable cause = error != null ? error.getCause() : null;
         final String suffix = cause != null ? " (last failed assertion: " + cause.getMessage() + ")" : "";
 
-        LOGGER.error(Component.text("FAIL: ", Style.style(TextDecoration.BOLD))
-                .append(Component.text(info.instance().id(), Style.style(TextDecoration.BOLD)))
-                .append(Component.text(" - ", Style.style(TextDecoration.BOLD)))
-                .append(Component.text(message + suffix, Style.style(TextDecoration.BOLD)))
-                .append(groupSuffix(info)));
+        LOGGER.error(Component.text()
+                .content("FAIL: " + info.instance().id() + " - " + message + suffix)
+                .decorate(TextDecoration.BOLD)
+                .append(groupSuffix(info))
+                .build());
     }
 
     private static void logSuccess(final ScenarioTestInfo info) {
-        LOGGER.info(Component.text("PASS: ", Style.style(NamedTextColor.GREEN, TextDecoration.BOLD))
-                .append(Component.text(info.instance().id(), Style.style(NamedTextColor.GRAY, TextDecoration.BOLD)))
-                .append(groupSuffix(info)));
+        LOGGER.info(Component.text()
+                .content("PASS: ")
+                .style(Style.style(NamedTextColor.GREEN, TextDecoration.BOLD))
+                .append(Component.text(info.instance().id(), NamedTextColor.GRAY))
+                .append(groupSuffix(info))
+                .build());
     }
 
     private static Component groupSuffix(final ScenarioTestInfo info) {

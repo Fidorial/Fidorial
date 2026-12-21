@@ -22,6 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+@SuppressWarnings("UnstableApiUsage") // we are permitted
 final class ScenarioTestRunner {
 
     private final List<ScenarioTestInfo> finished = new CopyOnWriteArrayList<>();

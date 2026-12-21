@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+@SuppressWarnings("UnstableApiUsage") // we are permitted
 final class ScenarioTestScanner {
 
     private ScenarioTestScanner() {
