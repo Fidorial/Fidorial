@@ -90,7 +90,7 @@ Nécessite **Java 25** ou plus récent.
 ```bash
 git clone https://github.com/Euphillya/Fidorial.git
 cd Fidorial
-./gradlew :fidorial-server:shadowJar
+./gradlew build
 java -jar fidorial-server/build/libs/Fidorial-*.jar
 ```
 
