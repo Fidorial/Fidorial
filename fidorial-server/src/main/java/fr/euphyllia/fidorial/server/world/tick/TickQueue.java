@@ -12,27 +12,21 @@ import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * The ticks of one kind scheduled in one region, those of blocks or those of fluids.
- *
- * <p>Only the thread ticking the region touches it, but for the copy kept by chunk, which the
- * threads saving chunks read.</p>
- *
- * @param <T> a block type key, or a fluid
- */
+/// The ticks of one kind scheduled in one region, those of blocks or those of fluids.
+///
+/// Only the thread ticking the region touches it, but for the copy kept by chunk, which the
+/// threads saving chunks read.
+///
+/// @param <T> a block type key, or a fluid
 final class TickQueue<T> {
 
     private final PriorityQueue<Scheduled<T>> queue = new PriorityQueue<>(Scheduled.DRAIN_ORDER);
     private final Set<Target<T>> pending = new HashSet<>();
-    /**
-     * The ticks taken to run in the current game tick that have not run yet.
-     */
+    /// The ticks taken to run in the current game tick that have not run yet.
     private final Set<Target<T>> collected = new HashSet<>();
     private final Map<Long, Map<Target<T>, Scheduled<T>>> byChunk = new ConcurrentHashMap<>();
 
-    /**
-     * @return {@code false} if the same tick was already pending
-     */
+    /// @return `false` if the same tick was already pending
     boolean schedule(final BlockPosition position, final T type, final long trigger, final TickPriority priority,
                      final long order) {
         final Target<T> target = new Target<>(position, type);
@@ -45,10 +39,8 @@ final class TickQueue<T> {
         return true;
     }
 
-    /**
-     * Takes the ticks due by a game time, at most {@code max} of them, in the order they run.
-     * Saving still sees them until {@link #ran} is called for each.
-     */
+    /// Takes the ticks due by a game time, at most `max` of them, in the order they run.
+    /// Saving still sees them until [#ran] is called for each.
     List<Scheduled<T>> takeDue(final long now, final int max) {
         final List<Scheduled<T>> due = new ArrayList<>();
         Scheduled<T> next;
@@ -62,17 +54,13 @@ final class TickQueue<T> {
         return due;
     }
 
-    /**
-     * Marks a tick taken by {@link #takeDue} as about to run.
-     */
+    /// Marks a tick taken by [#takeDue] as about to run.
     void running(final Scheduled<T> tick) {
         collected.remove(tick.target());
     }
 
-    /**
-     * Marks a tick taken by {@link #takeDue} as run: saving no longer sees it, unless the same
-     * tick was scheduled again meanwhile.
-     */
+    /// Marks a tick taken by [#takeDue] as run: saving no longer sees it, unless the same
+    /// tick was scheduled again meanwhile.
     void ran(final Scheduled<T> tick) {
         byChunk.computeIfPresent(tick.position().chunk().key(), (_, inChunk) -> {
             inChunk.remove(tick.target(), tick);
@@ -80,9 +68,7 @@ final class TickQueue<T> {
         });
     }
 
-    /**
-     * Ends the run of the current game tick.
-     */
+    /// Ends the run of the current game tick.
     void ranAll() {
         collected.clear();
     }
@@ -95,10 +81,8 @@ final class TickQueue<T> {
         return collected.contains(new Target<>(position, type));
     }
 
-    /**
-     * {@return the ticks pending in a chunk, in the order they were scheduled, each due as many game
-     * ticks later as it is now}. Safe from any thread.
-     */
+    /// {@return the ticks pending in a chunk, in the order they were scheduled, each due as many game
+    /// ticks later as it is now}. Safe from any thread.
     List<PendingTick<T>> pendingIn(final long chunk, final long now) {
         final Map<Target<T>, Scheduled<T>> inChunk = byChunk.get(chunk);
         if (inChunk == null || inChunk.isEmpty()) {
@@ -128,12 +112,10 @@ final class TickQueue<T> {
     private record Target<T>(BlockPosition position, T type) {
     }
 
-    /**
-     * A tick waiting in the queue.
-     *
-     * @param trigger the game time it is due at
-     * @param order   the order it was scheduled in, among the ticks of its region
-     */
+    /// A tick waiting in the queue.
+    ///
+    /// @param trigger the game time it is due at
+    /// @param order   the order it was scheduled in, among the ticks of its region
     record Scheduled<T>(BlockPosition position, T type, long trigger, TickPriority priority, long order) {
 
         static final Comparator<Scheduled<?>> DRAIN_ORDER = Comparator

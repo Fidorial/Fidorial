@@ -20,18 +20,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * The ticks blocks and fluids schedule, in every world, kept by region.
- *
- * <p>On every game tick of a region, its block ticks due run, then its fluid ticks due. The ticks of
- * a chunk are saved with it and scheduled again once it is loaded: {@link #pendingIn} gives them to
- * the threads saving chunks, {@link #resume} takes back those a chunk was read or generated with.</p>
- */
+/// The ticks blocks and fluids schedule, in every world, kept by region.
+///
+/// On every game tick of a region, its block ticks due run, then its fluid ticks due. The ticks of
+/// a chunk are saved with it and scheduled again once it is loaded: [#pendingIn] gives them to
+/// the threads saving chunks, [#resume] takes back those a chunk was read or generated with.
 public final class ScheduledTickEngine implements RegionTickHandler {
 
-    /**
-     * The most ticks of one kind run in one game tick of a region.
-     */
+    /// The most ticks of one kind run in one game tick of a region.
     private static final int MAX_TICKS_PER_TICK = 65536;
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ScheduledTickEngine.class);
@@ -47,20 +43,16 @@ public final class ScheduledTickEngine implements RegionTickHandler {
         this.regionizer = regionizer;
     }
 
-    /**
-     * Sets what a due block tick runs: the behaviours of the block.
-     *
-     * @param runner called on the thread owning the block
-     */
+    /// Sets what a due block tick runs: the behaviours of the block.
+    ///
+    /// @param runner called on the thread owning the block
     public void setBlockRunner(final Runner<TypedKey<BlockType>> runner) {
         this.blockRunner = runner;
     }
 
-    /**
-     * Sets what a due fluid tick runs: the simulation of the fluid.
-     *
-     * @param runner called on the thread owning the block
-     */
+    /// Sets what a due fluid tick runs: the simulation of the fluid.
+    ///
+    /// @param runner called on the thread owning the block
     public void setFluidRunner(final Runner<FluidType> runner) {
         this.fluidRunner = runner;
     }
@@ -88,17 +80,13 @@ public final class ScheduledTickEngine implements RegionTickHandler {
         }
     }
 
-    /**
-     * Schedules a block tick, on the thread owning the block.
-     */
+    /// Schedules a block tick, on the thread owning the block.
     public void scheduleBlockTick(final ServerWorld world, final BlockPosition position, final TypedKey<BlockType> block,
                                   final int delay, final TickPriority priority) {
         schedule(world, position, delay, ticks -> ticks.scheduleBlock(position, block, delay, priority));
     }
 
-    /**
-     * Schedules a fluid tick, on the thread owning the block.
-     */
+    /// Schedules a fluid tick, on the thread owning the block.
     public void scheduleFluidTick(final ServerWorld world, final BlockPosition position, final FluidType fluid, final int delay) {
         schedule(world, position, delay, ticks -> ticks.scheduleFluid(position, fluid, delay));
     }
@@ -138,14 +126,12 @@ public final class ScheduledTickEngine implements RegionTickHandler {
         return regions.get(RegionKey.of(world.key(), chunk));
     }
 
-    /**
-     * {@return the ticks pending for the blocks and fluids of a chunk}, to save with it. Safe to
-     * call from any thread.
-     *
-     * @param world  the world of the chunk
-     * @param chunkX the chunk coordinate on the x axis
-     * @param chunkZ the chunk coordinate on the z axis
-     */
+    /// {@return the ticks pending for the blocks and fluids of a chunk}, to save with it. Safe to
+    /// call from any thread.
+    ///
+    /// @param world  the world of the chunk
+    /// @param chunkX the chunk coordinate on the x axis
+    /// @param chunkZ the chunk coordinate on the z axis
     public ChunkTicks pendingIn(final ServerWorld world, final int chunkX, final int chunkZ) {
         final ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
         final RegionTicks ticks = regions.get(RegionKey.of(world.key(), chunk));
@@ -156,14 +142,12 @@ public final class ScheduledTickEngine implements RegionTickHandler {
         return new ChunkTicks(ticks.blocks.pendingIn(chunk.key(), now), ticks.fluids.pendingIn(chunk.key(), now));
     }
 
-    /**
-     * Schedules, on the thread of its region, the ticks a chunk was loaded with: those it was saved
-     * with, due as many game ticks after it was loaded as they were still due in when it was saved,
-     * or those its generation gave it.
-     *
-     * @param world  the world of the chunk
-     * @param column the chunk just loaded
-     */
+    /// Schedules, on the thread of its region, the ticks a chunk was loaded with: those it was saved
+    /// with, due as many game ticks after it was loaded as they were still due in when it was saved,
+    /// or those its generation gave it.
+    ///
+    /// @param world  the world of the chunk
+    /// @param column the chunk just loaded
     public void resume(final ServerWorld world, final ChunkColumn column) {
         if (column.pendingTicks().isEmpty()) {
             return;
@@ -179,11 +163,18 @@ public final class ScheduledTickEngine implements RegionTickHandler {
         });
     }
 
-    /**
-     * Runs a due tick.
-     *
-     * @param <T> a block type key, or a fluid
-     */
+    /// Forgets the ticks of a world the server unloaded, once it is saved. Its regions stopped, and the
+    /// tickets the ticks held went with them: given back later, they would be those of others in the
+    /// world loaded again under the same key.
+    ///
+    /// @param world the key of the world
+    public void forget(final Key world) {
+        regions.keySet().removeIf(region -> region.dimension().equals(world));
+    }
+
+    /// Runs a due tick.
+    ///
+    /// @param <T> a block type key, or a fluid
     @FunctionalInterface
     public interface Runner<T> {
         void run(ServerWorld world, BlockPosition position, T type);
@@ -202,18 +193,14 @@ public final class ScheduledTickEngine implements RegionTickHandler {
         }
     }
 
-    /**
-     * The ticks of one region, only ever touched by the thread ticking it, but for what saving
-     * chunks reads.
-     */
+    /// The ticks of one region, only ever touched by the thread ticking it, but for what saving
+    /// chunks reads.
     private final class RegionTicks {
 
         private final RegionKey key;
         private final TickQueue<TypedKey<BlockType>> blocks = new TickQueue<>();
         private final TickQueue<FluidType> fluids = new TickQueue<>();
-        /**
-         * The game time of the region, read as well by the threads saving chunks.
-         */
+        /// The game time of the region, read as well by the threads saving chunks.
         private final AtomicLong time = new AtomicLong();
         private long order;
         private @Nullable ChunkPos ticket;
@@ -231,10 +218,8 @@ public final class ScheduledTickEngine implements RegionTickHandler {
             return added(fluids.schedule(position, fluid, trigger(delay), TickPriority.NORMAL, order++), position);
         }
 
-        /**
-         * {@return the game time a tick is due at}: as many game ticks after the last run, the
-         * current game time; one due right away while ticks run waits for the next run
-         */
+        /// {@return the game time a tick is due at}: as many game ticks after the last run, the
+        /// current game time; one due right away while ticks run waits for the next run
         private long trigger(final int delay) {
             return time.get() + Math.max(0, delay);
         }

@@ -7,17 +7,13 @@ import fr.fidorial.world.block.BlockType;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The ticks pending for the blocks and the fluids of a chunk, in the order they were scheduled.
- *
- * @param blocks the block ticks
- * @param fluids the fluid ticks
- */
+/// The ticks pending for the blocks and the fluids of a chunk, in the order they were scheduled.
+///
+/// @param blocks the block ticks
+/// @param fluids the fluid ticks
 public record ChunkTicks(List<PendingTick<TypedKey<BlockType>>> blocks, List<PendingTick<FluidType>> fluids) {
 
-    /**
-     * No tick at all.
-     */
+    /// No tick at all.
     public static final ChunkTicks NONE = new ChunkTicks(List.of(), List.of());
 
     public ChunkTicks {
@@ -25,18 +21,14 @@ public record ChunkTicks(List<PendingTick<TypedKey<BlockType>>> blocks, List<Pen
         fluids = List.copyOf(fluids);
     }
 
-    /**
-     * {@return {@code true} if no tick is pending}
-     */
+    /// {@return {@code true} if no tick is pending}
     public boolean isEmpty() {
         return blocks.isEmpty() && fluids.isEmpty();
     }
 
-    /**
-     * {@return these ticks, then those of another list}
-     *
-     * @param more the ticks scheduled after these
-     */
+    /// {@return these ticks, then those of another list}
+    ///
+    /// @param more the ticks scheduled after these
     public ChunkTicks and(final ChunkTicks more) {
         if (more.isEmpty()) {
             return this;

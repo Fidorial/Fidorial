@@ -10,12 +10,10 @@ import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.redstone.TickPriority;
 import fr.fidorial.world.tick.ScheduledTicks;
 
-/**
- * The scheduled ticks of one world.
- *
- * @param world the world
- * @param ticks the ticks of every world
- */
+/// The scheduled ticks of one world.
+///
+/// @param world the world
+/// @param ticks the ticks of every world
 public record WorldScheduledTicks(ServerWorld world, ScheduledTickEngine ticks) implements ScheduledTicks {
 
     @Override

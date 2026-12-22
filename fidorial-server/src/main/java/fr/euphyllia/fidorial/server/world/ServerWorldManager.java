@@ -203,34 +203,28 @@ public final class ServerWorldManager implements AutoCloseable {
         return configurations;
     }
 
-    /**
-     * Sets the key of the world preferred as the server's default.
-     *
-     * <p>This preference is remembered even while the world it names is unloaded, so that
-     * reloading it later automatically restores it as the active default. Pass {@code null}
-     * to clear the preference.</p>
-     *
-     * @param key the preferred default world's key, or {@code null} to clear it
-     * @since 0.1.0
-     */
+    /// Sets the key of the world preferred as the server's default.
+    ///
+    /// This preference is remembered even while the world it names is unloaded, so that
+    /// reloading it later automatically restores it as the active default. Pass `null`
+    /// to clear the preference.
+    ///
+    /// @param key the preferred default world's key, or `null` to clear it
+    /// @since 0.1.0
     public void setDefaultWorld(final @Nullable Key key) {
         this.preferredDefaultKey = key;
         reassignDefaultWorld();
     }
 
-    /**
-     * {@return the configured default world key set via {@link #setDefaultWorld}, or {@linkplain Optional#empty()}
-     * if none is set, independent of whether that world is currently loaded}
-     */
+    /// {@return the configured default world key set via {@link #setDefaultWorld}, or {@linkplain Optional#empty()}
+    /// if none is set, independent of whether that world is currently loaded}
     public Optional<Key> defaultWorldKey() {
         return Optional.ofNullable(preferredDefaultKey);
     }
 
-    /**
-     * {@return the currently active default world, or {@link Optional#empty()} if no world is loaded}
-     *
-     * @since 0.1.0
-     */
+    /// {@return the currently active default world, or {@link Optional#empty()} if no world is loaded}
+    ///
+    /// @since 0.1.0
     public Optional<ServerWorld> defaultWorld() {
         final Key key = defaultWorldKey;
         return key == null ? Optional.empty() : Optional.ofNullable(world(key));
@@ -362,11 +356,9 @@ public final class ServerWorldManager implements AutoCloseable {
         }
     }
 
-    /**
-     * Sets where the worlds read which portal blocks they record, and under which name.
-     *
-     * @param pois the points of interest the portal types in effect record
-     */
+    /// Sets where the worlds read which portal blocks they record, and under which name.
+    ///
+    /// @param pois the points of interest the portal types in effect record
     public void setPortalPois(final Supplier<PortalPois> pois) {
         this.portalPois = pois;
     }
@@ -389,11 +381,9 @@ public final class ServerWorldManager implements AutoCloseable {
         }
     }
 
-    /**
-     * Sets the scheduled ticks of every world.
-     *
-     * @param worldTicks the scheduled ticks
-     */
+    /// Sets the scheduled ticks of every world.
+    ///
+    /// @param worldTicks the scheduled ticks
     public void setTicks(final ScheduledTickEngine worldTicks) {
         this.ticks = worldTicks;
         for (final ServerWorld world : worlds.values()) {
@@ -420,20 +410,16 @@ public final class ServerWorldManager implements AutoCloseable {
         return registerDimension(Dimension.OVERWORLD, generator);
     }
 
-    /**
-     * Registers the nether of this save, generated from the same seed as the overworld.
-     *
-     * @param generator what generates its chunks
-     */
+    /// Registers the nether of this save, generated from the same seed as the overworld.
+    ///
+    /// @param generator what generates its chunks
     public ServerWorld theNether(final ChunkGenerator generator) {
         return registerDimension(Dimension.THE_NETHER, generator);
     }
 
-    /**
-     * Registers the End of this save, generated from the same seed as the overworld.
-     *
-     * @param generator what generates its chunks
-     */
+    /// Registers the End of this save, generated from the same seed as the overworld.
+    ///
+    /// @param generator what generates its chunks
     public ServerWorld theEnd(final ChunkGenerator generator) {
         return registerDimension(Dimension.THE_END, generator);
     }
@@ -492,13 +478,11 @@ public final class ServerWorldManager implements AutoCloseable {
     }
 
     // FIXME: a teleport already on its way when the world starts unloading may still arrive in it, or be dropped with its regions
-    /**
-     * Unloads a world. Its regions stop first, so that nothing changes it while it is saved: what it
-     * holds is then saved as it is, and let go of.
-     *
-     * @return whether the world was unloaded, once it is: {@code false} at once, without anything
-     *         done, when there is no such world, it is the last one, or players are in it
-     */
+    /// Unloads a world. Its regions stop first, so that nothing changes it while it is saved: what it
+    /// holds is then saved as it is, and let go of.
+    ///
+    /// @return whether the world was unloaded, once it is: `false` at once, without anything
+    ///         done, when there is no such world, it is the last one, or players are in it
     @NeedsToBeRevisited("Is prone to a race")
     public CompletableFuture<Boolean> unloadWorld(final Key key, final boolean save) {
         final ServerWorld world = world(key);
@@ -532,14 +516,17 @@ public final class ServerWorldManager implements AutoCloseable {
                 }, UNLOADS);
     }
 
-    /**
-     * Lets go of a world whose regions stopped: no thread owns its entities any longer.
-     */
+    /// Lets go of a world whose regions stopped: no thread owns its entities any longer.
     private void forget(final ServerWorld world) {
         final Key key = world.key();
         for (final AbstractEntity entity : world.entityManager().all()) {
             entity.remove();
             FidorialServer.getInstance().entities().tracker().untrack(entity);
+        }
+        // before the key is free: a world loaded again under it has ticks of its own
+        final ScheduledTickEngine worldTicks = ticks;
+        if (worldTicks != null) {
+            worldTicks.forget(key);
         }
         worlds.remove(key);
         configurations.unloadWorld(key);
@@ -553,16 +540,13 @@ public final class ServerWorldManager implements AutoCloseable {
         FidorialServer.getInstance().players().online().forEach(ServerPlayer::enterConfigurationPhase);
     }
 
-    /**
-     * Re-resolves the currently active default world.
-     *
-     * <p>Resolution order:</p>
-     * <ol>
-     *   <li>the {@linkplain #setDefaultWorld preferred default world}, if currently loaded;</li>
-     *   <li>the overworld, if loaded;</li>
-     *   <li>otherwise, the loaded world with the most players currently in it.</li>
-     * </ol>
-     */
+    /// Re-resolves the currently active default world.
+    ///
+    /// Resolution order:
+    ///
+    ///   1. the [preferred default world][#setDefaultWorld], if currently loaded;
+    ///   2. the overworld, if loaded;
+    ///   3. otherwise, the loaded world with the most players currently in it.
     private void reassignDefaultWorld() {
         final Key preferred = preferredDefaultKey;
         final ServerWorld preferredWorld = preferred != null ? worlds.get(preferred) : null;
@@ -612,11 +596,9 @@ public final class ServerWorldManager implements AutoCloseable {
         LOGGER.info("World saved ({} dimension(s))", worlds.size());
     }
 
-    /**
-     * Saves a world on its own, with its time in the level data.
-     *
-     * @return when its chunks and entities are saved, or failed to be
-     */
+    /// Saves a world on its own, with its time in the level data.
+    ///
+    /// @return when its chunks and entities are saved, or failed to be
     private CompletableFuture<@Nullable Void> saveWorld(final ServerWorld world) {
         final WorldTimeEngine cycle = world.dayNightCycle();
         levelData.setWorldTime(world.dimension().id(), cycle.worldAge(), cycle.time(), cycle.doDaylightCycle());
@@ -628,12 +610,10 @@ public final class ServerWorldManager implements AutoCloseable {
         }
     }
 
-    /**
-     * Saves what belongs to a world: its chunks and entities, its portals, forced chunks, rules,
-     * weather and border.
-     *
-     * @return when its chunks and entities are saved
-     */
+    /// Saves what belongs to a world: its chunks and entities, its portals, forced chunks, rules,
+    /// weather and border.
+    ///
+    /// @return when its chunks and entities are saved
     private CompletableFuture<@Nullable Void> saveFiles(final ServerWorld world) throws IOException {
         final CompletableFuture<@Nullable Void> chunks = world.saveAll();
         world.savePortals();
@@ -644,11 +624,9 @@ public final class ServerWorldManager implements AutoCloseable {
         return chunks;
     }
 
-    /**
-     * Forgets, in every world, what generation keeps for chunks no player is near and none asked for since a time.
-     *
-     * @param unusedSince a {@link System#nanoTime()} value
-     */
+    /// Forgets, in every world, what generation keeps for chunks no player is near and none asked for since a time.
+    ///
+    /// @param unusedSince a [System#nanoTime()] value
     public void expireGenerationCaches(final long unusedSince) {
         for (final ServerWorld w : worlds.values()) {
             w.expireGenerationCaches(unusedSince);
