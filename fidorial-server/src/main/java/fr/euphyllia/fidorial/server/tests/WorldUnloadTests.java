@@ -6,21 +6,28 @@ import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.mob.MobFactories;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.tick.ScheduledTickEngine;
+import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
+import fr.fidorial.math.Position;
+import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.WorldSpec;
+import fr.fidorial.world.redstone.TickPriority;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /// Worlds the server unloads.
 @SuppressWarnings("unused")
@@ -66,6 +73,45 @@ public final class WorldUnloadTests {
                         })))
                 .waitUntil(() -> reloaded.get() != null, "The pig should be saved with the world, and be back once it is loaded")
                 .waitUntil(() -> ticksOnceReloaded.get() > 0, "The pig should tick again in the world loaded back")
+                .execute(() -> unloaded.set(server.worlds().unload(key, false)))
+                .waitUntil(() -> unloaded.get().isDone(), "The world should be unloaded again")
+                .build();
+    }
+
+    /// The ticks scheduled in a world go with it: once loaded back it has those it was saved with, and
+    /// no other. One left from the first world would give back a ticket it no longer holds, and so
+    /// take the one of a mob or a player.
+    @ScenarioTest(timeoutTicks = 400)
+    public static void anUnloadedWorldTakesItsScheduledTicksWithIt(final ScenarioTestHelper helper) {
+        final FidorialServer server = FidorialServer.getInstance();
+        final ScheduledTickEngine ticks = server.worlds().ticks();
+        final Key key = Key.key("scenario_test", "unloaded_" + UUID.randomUUID());
+        final BlockPosition saved = Position.block(4, -59, 4);
+        final BlockPosition unsaved = Position.block(12, -59, 12);
+        final AtomicInteger scheduled = new AtomicInteger();
+        final AtomicReference<@Nullable List<BlockPosition>> pending = new AtomicReference<>();
+        final AtomicReference<CompletableFuture<Boolean>> unloaded = new AtomicReference<>(new CompletableFuture<>());
+        helper.sequence()
+                .execute(() -> onChunk(load(server, key), world -> {
+                    ticks.scheduleBlockTick(world, saved, BlockTypeKeys.STONE, 1000, TickPriority.NORMAL);
+                    scheduled.incrementAndGet();
+                }))
+                .waitUntil(() -> scheduled.get() == 1, "A tick should be scheduled in the world to unload")
+                .execute(() -> unloaded.set(server.worlds().unload(key, true)))
+                .waitUntil(() -> unloaded.get().isDone(), "The world should be unloaded")
+                .execute(() -> onChunk(load(server, key), world -> {
+                    ticks.scheduleBlockTick(world, unsaved, BlockTypeKeys.STONE, 1000, TickPriority.NORMAL);
+                    scheduled.incrementAndGet();
+                }))
+                .waitUntil(() -> scheduled.get() == 2, "A tick should be scheduled in the world loaded back")
+                .execute(() -> unloaded.set(server.worlds().unload(key, false)))
+                .waitUntil(() -> unloaded.get().isDone(), "The world should be unloaded without being saved")
+                // the ticks a chunk was saved with are scheduled right after it is loaded
+                .execute(() -> onChunk(load(server, key), loaded -> onChunk(loaded, world -> pending.set(Stream.of(saved, unsaved)
+                        .filter(position -> ticks.hasBlockTick(world, position, BlockTypeKeys.STONE)).toList()))))
+                .waitUntil(() -> pending.get() != null, "The world should be loaded back again")
+                .execute(() -> helper.assertTrue(List.of(saved).equals(pending.get()),
+                        "Only the tick the world was saved with should be there, at " + saved + ", not those at " + pending.get()))
                 .execute(() -> unloaded.set(server.worlds().unload(key, false)))
                 .waitUntil(() -> unloaded.get().isDone(), "The world should be unloaded again")
                 .build();
