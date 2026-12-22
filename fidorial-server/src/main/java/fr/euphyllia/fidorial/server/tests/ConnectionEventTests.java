@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.tests;
 
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.entity.player.PlayerSlots;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.LoginClientboundPacketIds;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
@@ -98,8 +99,9 @@ public final class ConnectionEventTests {
         return ids;
     }
 
+    // one at a time with the test filling the server, which would refuse this login
     @ScenarioTest
-    public static void aDelayedHandshakeHoldsTheLoginAndAppliesWhatChangedMeanwhile(final ScenarioTestHelper helper) {
+    public static synchronized void aDelayedHandshakeHoldsTheLoginAndAppliesWhatChangedMeanwhile(final ScenarioTestHelper helper) {
         final CompletableFuture<Void> check = new CompletableFuture<>();
         final AtomicReference<InetSocketAddress> preLoginAddress = new AtomicReference<>();
         final AtomicReference<String> attemptHost = new AtomicReference<>();
@@ -193,6 +195,64 @@ public final class ConnectionEventTests {
             handshakes.unsubscribe();
             preLogins.unsubscribe();
             closes.unsubscribe();
+            channel.finishAndReleaseAll();
+        }
+    }
+
+    @ScenarioTest
+    public static synchronized void aFullServerOnlyLetsInThoseAListenerAllows(final ScenarioTestHelper helper) {
+        final PlayerSlots slots = server().players().slots();
+        final List<UUID> others = new ArrayList<>();
+        // bans look at the address of a player, which a connection without a network has not
+        final Subscription handshakes = server().events().subscribe(ConnectionHandshakeEvent.class, event -> {
+            if (event.hostname().equals("full.test")) {
+                event.setAddress(new InetSocketAddress("203.0.113.20", 4242));
+            }
+        });
+        final Subscription preLogins = server().events().subscribe(ConnectionPreLoginEvent.class, event -> {
+            if (event.username().equals("OneTooMany") || event.username().equals("StaffOfFull")) {
+                event.authenticate(new PlayerProfile(UUID.randomUUID(), event.username()));
+            }
+        });
+        final Subscription attempts = server().events().subscribe(ConnectionLoginAttemptEvent.class, event -> {
+            if (event.profile().name().equals("StaffOfFull")) {
+                event.setCancelled(false);
+            }
+        });
+        try {
+            for (UUID other = UUID.randomUUID(); slots.take(other, false) == PlayerSlots.Result.HELD; other = UUID.randomUUID()) {
+                others.add(other);
+            }
+            final List<Integer> refused = logIn("OneTooMany");
+            helper.assertTrue(refused.contains(LoginClientboundPacketIds.LOGIN_DISCONNECT_ID)
+                            && !refused.contains(LoginClientboundPacketIds.LOGIN_FINISHED_ID),
+                    "A player should be turned away from a full server, which sent " + refused);
+            final List<Integer> allowed = logIn("StaffOfFull");
+            helper.assertTrue(allowed.contains(LoginClientboundPacketIds.LOGIN_FINISHED_ID),
+                    "A player a listener allows should enter a full server, which sent " + allowed);
+
+            slots.release(others.removeLast());
+            final List<Integer> accepted = logIn("OneTooMany");
+            helper.assertTrue(accepted.contains(LoginClientboundPacketIds.LOGIN_FINISHED_ID),
+                    "A player should enter once someone left, the server sent " + accepted);
+        } finally {
+            handshakes.unsubscribe();
+            preLogins.unsubscribe();
+            attempts.unsubscribe();
+            others.forEach(slots::release);
+        }
+    }
+
+    /// Logs a client in, then closes its connection.
+    ///
+    /// @return the identifiers of the packets the server sent
+    private static List<Integer> logIn(final String username) {
+        final EmbeddedChannel channel = connect();
+        try {
+            channel.writeInbound(handshake("full.test"), hello(username));
+            settle(channel);
+            return sentPacketIds(channel);
+        } finally {
             channel.finishAndReleaseAll();
         }
     }

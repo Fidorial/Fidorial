@@ -18,6 +18,10 @@ import java.util.function.Consumer;
 /// stored by the server that transferred the player here, use [#retrieveCookie(Key, Consumer)]: the
 /// login waits for the client's answer.
 ///
+/// A player the server turns away by itself, as it is banned, off the whitelist or one too many for a
+/// full server, is already [refused][#refusal()] when this event is called. A listener may let it in all
+/// the same with [#setCancelled(boolean)], for example to keep a way into a full server for the staff.
+///
 /// @since 0.1.0
 public interface ConnectionLoginAttemptEvent extends Event, Cancellable {
 

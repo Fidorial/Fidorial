@@ -29,9 +29,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /// Players: who is online, known profiles, who may join and where their data is stored.
 ///
@@ -46,7 +43,7 @@ public final class PlayerModule implements ServerModule, PlayerManager {
     private final ServiceRegistry services;
     private final ModerationModule moderation;
     private final PlayerList connections = new PlayerList();
-    private final Set<UUID> reservedUuids = ConcurrentHashMap.newKeySet();
+    private final PlayerSlots slots;
     private final BlockViewerTracker blockViewers = new BlockViewerTracker();
     private final NbtPlayerInventoryStorage defaultInventoryStorage;
     private final NbtPlayerDataStorage defaultDataStorage;
@@ -59,6 +56,7 @@ public final class PlayerModule implements ServerModule, PlayerManager {
         this.config = config;
         this.services = services;
         this.moderation = moderation;
+        this.slots = new PlayerSlots(config.status().maxPlayers());
         final Path folder = config.worlds().path().resolve("players");
         this.defaultInventoryStorage = new NbtPlayerInventoryStorage(folder, false);
         this.defaultDataStorage = new NbtPlayerDataStorage(folder, false);
@@ -125,19 +123,9 @@ public final class PlayerModule implements ServerModule, PlayerManager {
         return connections;
     }
 
-    /// Reserves a UUID for a connection that has just logged in, atomically: the first caller wins.
-    ///
-    /// @param uuid the UUID of the authenticated profile
-    /// @return `true` if it was free and is now held, `false` if a session already holds it
-    public boolean reserveUuid(final UUID uuid) {
-        return reservedUuids.add(uuid);
-    }
-
-    /// Releases a UUID held by [#reserveUuid]; called when the holding connection closes.
-    ///
-    /// @param uuid the UUID to release
-    public void releaseUuid(final UUID uuid) {
-        reservedUuids.remove(uuid);
+    /// {@return the places of the server, one for each player logged in}
+    public PlayerSlots slots() {
+        return slots;
     }
 
     /// Called by the network layer when a connection gets a player.

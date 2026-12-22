@@ -7,6 +7,7 @@ import fr.euphyllia.fidorial.auth.SessionKeys;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.VersionConstants;
 import fr.euphyllia.fidorial.server.configuration.ServerConfiguration.ProxyForwarding;
+import fr.euphyllia.fidorial.server.entity.player.PlayerSlots;
 import fr.euphyllia.fidorial.server.events.connection.ConnectionLoginAttemptEventImpl;
 import fr.euphyllia.fidorial.server.events.connection.ConnectionPreLoginEventImpl;
 import fr.euphyllia.fidorial.server.events.connection.EventDelays;
@@ -50,6 +51,7 @@ import java.util.function.Consumer;
 public final class LoginPacketHandler implements LoginPacketListener {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(LoginPacketHandler.class);
+    private static final Component SERVER_FULL = Component.text("This server is full");
 
     private final ClientConnection connection;
     private final FidorialServer server;
@@ -346,7 +348,10 @@ public final class LoginPacketHandler implements LoginPacketListener {
         final ConnectionLoginAttemptEvent attempt = new ConnectionLoginAttemptEventImpl(
                 connection, playerProfile, address, authenticated, connection.transferred(), this::requestLoginCookie);
 
-        loginRefusal(playerProfile, connection.remoteInetAddress()).ifPresent(attempt::refuse);
+        final boolean full = server.players().slots().isFullFor(playerProfile.uuid());
+        loginRefusal(playerProfile, connection.remoteInetAddress())
+                .or(() -> full ? Optional.of(SERVER_FULL) : Optional.empty())
+                .ifPresent(attempt::refuse);
 
         final ConnectionLoginAttemptEvent event;
         try {
@@ -356,10 +361,11 @@ public final class LoginPacketHandler implements LoginPacketListener {
             connection.execute(() -> disconnect(Component.translatable("multiplayer.disconnect.generic")));
             return;
         }
-        connection.execute(() -> afterCookieChecks(() -> decideLogin(event, profile, playerProfile)));
+        connection.execute(() -> afterCookieChecks(() -> decideLogin(event, profile, playerProfile, full)));
     }
 
-    private void decideLogin(final ConnectionLoginAttemptEvent event, final GameProfile profile, final PlayerProfile playerProfile) {
+    private void decideLogin(final ConnectionLoginAttemptEvent event, final GameProfile profile, final PlayerProfile playerProfile,
+                             final boolean full) {
         if (!connection.isActive()) {
             return;
         }
@@ -373,7 +379,8 @@ public final class LoginPacketHandler implements LoginPacketListener {
             disconnect(event.refusal().orElseGet(() -> Component.translatable("multiplayer.disconnect.generic")));
             return;
         }
-        completeLogin(profile, playerProfile);
+        // refused as the server was full, and yet not any longer: a listener let the player in
+        completeLogin(profile, playerProfile, full);
     }
 
     /// Asks the client for a cookie on behalf of a listener of the login attempt event. The decision on the
@@ -422,13 +429,20 @@ public final class LoginPacketHandler implements LoginPacketListener {
                         : Optional.of(Component.translatable("multiplayer.disconnect.not_whitelisted")));
     }
 
-    private void completeLogin(final GameProfile profile, final PlayerProfile playerProfile) {
-        if (!server.players().reserveUuid(playerProfile.uuid())) {
+    private void completeLogin(final GameProfile profile, final PlayerProfile playerProfile, final boolean beyondLimit) {
+        // The place is held until this connection closes (ClientConnection.handlerRemoved).
+        final PlayerSlots.Result slot = server.players().slots().take(playerProfile.uuid(), beyondLimit);
+        if (slot == PlayerSlots.Result.ALREADY_HELD) {
             // Two sessions with the same UUID would share one player-data file and overwrite each
             // other's inventory on save (item loss or duplication), and collide in the UUID entity map.
-            // The reservation is held until this connection closes (ClientConnection.handlerRemoved).
             LOGGER.info("Login refused for {} ({}): already connected", playerProfile.name(), playerProfile.uuid());
             disconnect(Component.translatable("multiplayer.disconnect.duplicate_login"));
+            return;
+        }
+        if (slot == PlayerSlots.Result.FULL) {
+            // the last place was taken while the listeners decided
+            LOGGER.info("Login refused for {} ({}): the server is full", playerProfile.name(), playerProfile.uuid());
+            disconnect(SERVER_FULL);
             return;
         }
         connection.markUuidReserved(playerProfile.uuid());

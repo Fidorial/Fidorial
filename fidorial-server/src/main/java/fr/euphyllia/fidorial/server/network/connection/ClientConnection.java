@@ -892,7 +892,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         final UUID held = this.reservedUuid;
         if (held != null) {
             this.reservedUuid = null;
-            server.players().releaseUuid(held);
+            server.players().slots().release(held);
         }
     }
 
