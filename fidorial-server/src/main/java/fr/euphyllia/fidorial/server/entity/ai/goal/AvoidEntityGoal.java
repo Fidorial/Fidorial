@@ -15,12 +15,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Makes a mob keep away from a kind of entity: when one it sees comes within a distance, the mob
- * walks to a spot up to 16 blocks further from it, and runs while the entity is within 7 blocks.
- *
- * @param <T> the kind of entity the mob keeps away from
- */
+/// Makes a mob keep away from a kind of entity: when one it sees comes within a distance, the mob
+/// walks to a spot up to 16 blocks further from it, and runs while the entity is within 7 blocks.
+///
+/// @param <T> the kind of entity the mob keeps away from
 public final class AvoidEntityGoal<T extends AbstractLivingEntity> implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of(Flag.MOVE);
@@ -39,11 +37,9 @@ public final class AvoidEntityGoal<T extends AbstractLivingEntity> implements Go
     private @Nullable AbstractLivingEntity toAvoid;
     private @Nullable BlockPosition refuge;
 
-    /**
-     * @param maxDistance       how close the entity has to come for the mob to move away, in blocks
-     * @param walkSpeedModifier what the movement speed of the mob is multiplied by on its way
-     * @param runSpeedModifier  the same, while the entity is within 7 blocks
-     */
+    /// @param maxDistance       how close the entity has to come for the mob to move away, in blocks
+    /// @param walkSpeedModifier what the movement speed of the mob is multiplied by on its way
+    /// @param runSpeedModifier  the same, while the entity is within 7 blocks
     public AvoidEntityGoal(final AbstractPathfinderMob mob, final int priority, final Class<T> avoided,
                            final double maxDistance, final double walkSpeedModifier, final double runSpeedModifier) {
         this.mob = mob;
@@ -113,10 +109,8 @@ public final class AvoidEntityGoal<T extends AbstractLivingEntity> implements Go
         mob.navigation().setSpeed(mob.movementSpeed() * modifier);
     }
 
-    /**
-     * The nearest entity of the kind within the distance, in sight, and neither a creative nor a
-     * spectator player.
-     */
+    /// The nearest entity of the kind within the distance, in sight, and neither a creative nor a
+    /// spectator player.
     private @Nullable AbstractLivingEntity findNearest() {
         final Location self = mob.location();
         final double side = mob.width() / 2.0 + maxDistance;

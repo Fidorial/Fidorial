@@ -52,14 +52,12 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The zombie, it goes after the players it sees, the villagers and the iron golems,
- * fights back with those of its kind when hurt, burns in the sun, turns into a drowned under water
- * and into a frostbite in powder snow, and on hard difficulty breaks doors and calls for
- * reinforcements. One in twenty is a baby, half as tall and half as fast again.
- *
- * <p>The husk, the drowned and the frostbite are zombies too; they change the hooks of this class.</p>
- */
+/// The zombie, it goes after the players it sees, the villagers and the iron golems,
+/// fights back with those of its kind when hurt, burns in the sun, turns into a drowned under water
+/// and into a frostbite in powder snow, and on hard difficulty breaks doors and calls for
+/// reinforcements. One in twenty is a baby, half as tall and half as fast again.
+///
+/// The husk, the drowned and the frostbite are zombies too; they change the hooks of this class.
 public class ZombieEntity extends AbstractMonster implements Zombie {
 
     public static final float MAX_HEALTH = 20f;
@@ -128,18 +126,14 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
     private boolean sentDrowning;
     private boolean sentFreezing;
 
-    /**
-     * Creates a zombie as one that spawns: a baby one time out of twenty, and, the harder the game
-     * is where it stands, the more likely one that breaks doors or leads the others.
-     */
+    /// Creates a zombie as one that spawns: a baby one time out of twenty, and, the harder the game
+    /// is where it stands, the more likely one that breaks doors or leads the others.
     public ZombieEntity(final int entityId, final Location location) {
         this(entityId, EntityTypes.ZOMBIE, location, true);
     }
 
-    /**
-     * @param spawned {@code true} for a zombie that spawns, with the random traits of one;
-     *                {@code false} for a plain adult, as the one another mob turns into
-     */
+    /// @param spawned`true` for a zombie that spawns, with the random traits of one;
+    ///                `false` for a plain adult, as the one another mob turns into
     public ZombieEntity(final int entityId, final Location location, final boolean spawned) {
         this(entityId, EntityTypes.ZOMBIE, location, spawned);
     }
@@ -148,11 +142,9 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         this(entityId, type, location, spawned, true);
     }
 
-    /**
-     * @param behaves {@code true} for a zombie that moves, attacks and picks its targets as the
-     *                plain zombie does; {@code false} for a kind that adds goals of its own for
-     *                that, and only shares with the others the way they look around
-     */
+    /// @param behaves`true` for a zombie that moves, attacks and picks its targets as the
+    ///                plain zombie does; `false` for a kind that adds goals of its own for
+    ///                that, and only shares with the others the way they look around
     protected ZombieEntity(final int entityId, final EntityType type, final Location location, final boolean spawned,
                            final boolean behaves) {
         super(entityId, UUID.randomUUID(), type, location, MAX_HEALTH);
@@ -175,9 +167,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         }
     }
 
-    /**
-     * Gives this zombie the random traits of one that spawns.
-     */
+    /// Gives this zombie the random traits of one that spawns.
     private void finalizeSpawn() {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final float special = localDifficulty().specialMultiplier();
@@ -193,15 +183,13 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         rollAttributes(special, true);
     }
 
-    /**
-     * Rolls the attributes of this zombie: how likely it calls for reinforcements, how it
-     * resists knockback, from how far it notices its targets on the harder difficulties,
-     * and whether it is a leader, with up to five times the health.
-     *
-     * @param special the {@linkplain LocalDifficulty#specialMultiplier() share of special traits}
-     *                at the difficulty where the zombie stands
-     * @param heals   {@code true} to give a leader its full health, which a converted mob does not get
-     */
+    /// Rolls the attributes of this zombie: how likely it calls for reinforcements, how it
+    /// resists knockback, from how far it notices its targets on the harder difficulties,
+    /// and whether it is a leader, with up to five times the health.
+    ///
+    /// @param special the [share of special traits][LocalDifficulty#specialMultiplier()]
+    ///                at the difficulty where the zombie stands
+    /// @param heals`true` to give a leader its full health, which a converted mob does not get
     protected final void rollAttributes(final float special, final boolean heals) {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         reinforcementsAttribute.setBase(random.nextDouble() * MAX_REINFORCEMENT_CHANCE);
@@ -224,10 +212,8 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         }
     }
 
-    /**
-     * {@return {@code true} if zombies may spawn on a block}: as any monster, on solid ground in the
-     * dark
-     */
+    /// {@return {@code true} if zombies may spawn on a block}: as any monster, on solid ground in the
+    /// dark
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkMonsterSpawnRules(world, x, y, z);
     }
@@ -237,9 +223,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         return baby;
     }
 
-    /**
-     * Makes this zombie a baby, or an adult again.
-     */
+    /// Makes this zombie a baby, or an adult again.
     @Override
     public final void setBaby(final boolean baby) {
         ThreadContexts.checkEntityChange(this, "changing the age of a zombie");
@@ -251,10 +235,8 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
                 ClientboundSetEntityMetadataPacket.Entry.ofBoolean(MD_BABY, baby)));
     }
 
-    /**
-     * {@return {@code true} if this zombie leads the others}: it has more health, calls for
-     * reinforcements far more often and breaks doors
-     */
+    /// {@return {@code true} if this zombie leads the others}: it has more health, calls for
+    /// reinforcements far more often and breaks doors
     @Override
     public final boolean isLeader() {
         return maxHealthAttribute.has(LEADER_ZOMBIE_BONUS);
@@ -265,9 +247,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         return canBreakDoors;
     }
 
-    /**
-     * Lets this zombie break the wooden doors in its way, which it only does on hard difficulty.
-     */
+    /// Lets this zombie break the wooden doors in its way, which it only does on hard difficulty.
     @Override
     public final void setCanBreakDoors(final boolean canBreakDoors) {
         ThreadContexts.checkEntityChange(this, "letting a zombie break doors");
@@ -282,18 +262,14 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         }
     }
 
-    /**
-     * {@return the chance, between {@code 0} and {@code 1}, that this zombie calls a reinforcement
-     * when it is hurt on hard difficulty}
-     */
+    /// {@return the chance, between {@code 0} and {@code 1}, that this zombie calls a reinforcement
+    /// when it is hurt on hard difficulty}
     @Override
     public final double reinforcementChance() {
         return reinforcementsAttribute.value();
     }
 
-    /**
-     * Sets how likely this zombie calls for reinforcements, whatever was rolled for it.
-     */
+    /// Sets how likely this zombie calls for reinforcements, whatever was rolled for it.
     @Override
     public final void setReinforcementChance(final double chance) {
         ThreadContexts.checkEntityChange(this, "setting the reinforcement chance of a zombie");
@@ -323,19 +299,15 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         return baby ? baseMovementSpeed() * (1.0 + BABY_SPEED_BONUS) : baseMovementSpeed();
     }
 
-    /**
-     * {@return the movement speed of an adult of this kind of zombie}
-     */
+    /// {@return the movement speed of an adult of this kind of zombie}
     protected double baseMovementSpeed() {
         return MOVEMENT_SPEED;
     }
 
-    /**
-     * Gives this kind of zombie another health than that of the plain zombie; a leader keeps its
-     * share on top of it. The zombie is left at full health.
-     *
-     * @param health the health of this kind of zombie, without any bonus
-     */
+    /// Gives this kind of zombie another health than that of the plain zombie; a leader keeps its
+    /// share on top of it. The zombie is left at full health.
+    ///
+    /// @param health the health of this kind of zombie, without any bonus
     protected final void setBaseMaxHealth(final float health) {
         maxHealthAttribute.setBase(health);
         setMaxHealth((float) maxHealthAttribute.value());
@@ -397,78 +369,58 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         playSound(stepSound(), STEP_VOLUME, 1.0f);
     }
 
-    /**
-     * {@return {@code true} if staying under water turns this zombie into another}
-     */
+    /// {@return {@code true} if staying under water turns this zombie into another}
     protected boolean convertsInWater() {
         return true;
     }
 
-    /**
-     * {@return the zombie this one turns into after a while under water, not yet in the world}
-     */
+    /// {@return the zombie this one turns into after a while under water, not yet in the world}
     protected ZombieEntity drownedForm(final int entityId, final Location location) {
         return new DrownedEntity(entityId, location, false);
     }
 
-    /**
-     * {@return the sound of this zombie turning into its {@linkplain #drownedForm drowned form}}
-     */
+    /// {@return the sound of this zombie turning into its {@linkplain #drownedForm drowned form}}
     protected Reference<SoundEventDefinition> drownedSound() {
         return SoundEventKeys.ENTITY_ZOMBIE_CONVERTED_TO_DROWNED;
     }
 
-    /**
-     * {@return {@code true} if staying in powder snow turns this zombie into another}
-     */
+    /// {@return {@code true} if staying in powder snow turns this zombie into another}
     protected boolean convertsWhenFreezing() {
         return true;
     }
 
-    /**
-     * {@return the zombie this one turns into after a while in powder snow, not yet in the world}
-     */
+    /// {@return the zombie this one turns into after a while in powder snow, not yet in the world}
     protected ZombieEntity frozenForm(final int entityId, final Location location) {
         return new FrostbiteEntity(entityId, location, false);
     }
 
-    /**
-     * {@return the sound of this zombie turning into its {@linkplain #frozenForm frozen form}}
-     */
+    /// {@return the sound of this zombie turning into its {@linkplain #frozenForm frozen form}}
     protected Reference<SoundEventDefinition> frozenSound() {
         return SoundEventKeys.ENTITY_ZOMBIE_CONVERTED_TO_FROSTBITE;
     }
 
-    /**
-     * {@return {@code true} while this zombie shakes under water, about to turn into another}
-     */
+    /// {@return {@code true} while this zombie shakes under water, about to turn into another}
     @Override
     public final boolean isUnderWaterConverting() {
         return drowning.isConverting();
     }
 
-    /**
-     * {@return {@code true} while this zombie shakes in powder snow, about to turn into another}
-     */
+    /// {@return {@code true} while this zombie shakes in powder snow, about to turn into another}
     @Override
     public final boolean isFreezeConverting() {
         return freezing.isConverting();
     }
 
-    /**
-     * Sets for how many ticks this zombie has had its eyes under water; it starts to turn into its
-     * drowned form at 600.
-     */
+    /// Sets for how many ticks this zombie has had its eyes under water; it starts to turn into its
+    /// drowned form at 600.
     @Override
     public final void setInWaterTime(final int ticks) {
         ThreadContexts.checkEntityChange(this, "setting how long a zombie was under water");
         drowning.setAfflictionTime(ticks);
     }
 
-    /**
-     * Sets for how many ticks this zombie has been in powder snow; it starts to turn into its frozen
-     * form at 140.
-     */
+    /// Sets for how many ticks this zombie has been in powder snow; it starts to turn into its frozen
+    /// form at 140.
     @Override
     public final void setFreezingTime(final int ticks) {
         ThreadContexts.checkEntityChange(this, "setting how long a zombie froze");
@@ -531,12 +483,10 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         }
     }
 
-    /**
-     * Turns this zombie into another: the new one is a baby if this one is, breaks doors if this one
-     * does, and gets attributes of its own.
-     *
-     * @return {@code false} if a plugin kept this zombie as it is
-     */
+    /// Turns this zombie into another: the new one is a baby if this one is, breaks doors if this one
+    /// does, and gets attributes of its own.
+    ///
+    /// @return `false` if a plugin kept this zombie as it is
     private boolean convertInto(final ZombieEntity converted, final Reference<SoundEventDefinition> sound) {
         converted.setBaby(baby);
         if (canBreakDoors) {
@@ -567,9 +517,7 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         return true;
     }
 
-    /**
-     * Called when a blow of this zombie hurt its target.
-     */
+    /// Called when a blow of this zombie hurt its target.
     protected void onAttackLanded(final AbstractLivingEntity target) {
     }
 
@@ -587,13 +535,11 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         }
     }
 
-    /**
-     * Makes another zombie of the same kind spawn nearby and go after an enemy: 50 tries at a
-     * place 7 to 40 blocks away along each axis, dark enough for a monster, free, and with no
-     * player within 7 blocks. This zombie and the new one then call less often.
-     *
-     * @return {@code true} if a reinforcement came
-     */
+    /// Makes another zombie of the same kind spawn nearby and go after an enemy: 50 tries at a
+    /// place 7 to 40 blocks away along each axis, dark enough for a monster, free, and with no
+    /// player within 7 blocks. This zombie and the new one then call less often.
+    ///
+    /// @return `true` if a reinforcement came
     public final boolean callReinforcement(final AbstractLivingEntity enemy) {
         final ServerWorld world = serverWorld();
         final Location self = location();
@@ -638,10 +584,8 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         return random.nextInt(REINFORCEMENT_MIN_OFFSET, REINFORCEMENT_MAX_OFFSET + 1) * random.nextInt(-1, 2);
     }
 
-    /**
-     * {@return {@code true} if a reinforcement of this kind of zombie may spawn with its feet in a
-     * block}: on solid ground, in the dark, with room for it and no water
-     */
+    /// {@return {@code true} if a reinforcement of this kind of zombie may spawn with its feet in a
+    /// block}: on solid ground, in the dark, with room for it and no water
     protected boolean canReinforcementSpawnAt(final ServerWorld world, final int x, final int y, final int z) {
         if (!BlockView.isSolidGround(world, x, y - 1, z) || !isDarkEnoughToSpawn(world, x, y, z)) {
             return false;
@@ -674,10 +618,8 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         return true;
     }
 
-    /**
-     * A villager killed by a zombie comes back as a zombie villager: always on hard difficulty, one
-     * time out of two on normal, never on easy.
-     */
+    /// A villager killed by a zombie comes back as a zombie villager: always on hard difficulty, one
+    /// time out of two on normal, never on easy.
     @Override
     public void onKilledEntity(final AbstractLivingEntity victim) {
         if (!(victim instanceof final Villager villager)) {
@@ -710,18 +652,14 @@ public class ZombieEntity extends AbstractMonster implements Zombie {
         }
     }
 
-    /**
-     * {@return the chance, between {@code 0} and {@code 1}, that this zombie leaves its
-     * {@linkplain #rareLoot() rare loot} when a player kills it}
-     */
+    /// {@return the chance, between {@code 0} and {@code 1}, that this zombie leaves its
+    /// {@linkplain #rareLoot() rare loot} when a player kills it}
     protected float rareLootChance() {
         return RARE_LOOT_CHANCE;
     }
 
-    /**
-     * {@return the item this zombie leaves now and then when a player kills it}: an iron ingot, a
-     * carrot or a potato, baked if the zombie burns
-     */
+    /// {@return the item this zombie leaves now and then when a player kills it}: an iron ingot, a
+    /// carrot or a potato, baked if the zombie burns
     protected TypedKey<Item> rareLoot() {
         return switch (ThreadLocalRandom.current().nextInt(3)) {
             case 0 -> ItemKeys.IRON_INGOT;

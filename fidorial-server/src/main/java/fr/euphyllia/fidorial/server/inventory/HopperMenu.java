@@ -14,20 +14,16 @@ import net.kyori.adventure.text.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The window of a hopper: its five slots, then the player inventory.
- *
- * <p>The slots are read from and written to the block entity of the hopper, which players looking
- * into it share, and which the hopper keeps filling and emptying while the window is open.</p>
- */
+/// The window of a hopper: its five slots, then the player inventory.
+///
+/// The slots are read from and written to the block entity of the hopper, which players looking
+/// into it share, and which the hopper keeps filling and emptying while the window is open.
 public final class HopperMenu extends ContainerMenu {
 
     private final BlockHopperInventory hopper;
     private final Component title;
 
-    /**
-     * @param hopper the slots of the hopper at {@code position}
-     */
+    /// @param hopper the slots of the hopper at `position`
     public HopperMenu(final ServerPlayer player, final int windowId, final ServerWorld world, final BlockPosition position,
                       final BlockHopperInventory hopper) {
         super(player, windowId, position, HopperBlock.KEY);
@@ -38,9 +34,7 @@ public final class HopperMenu extends ContainerMenu {
         this.title = hopper.customName().orElseGet(() -> Component.translatable("container.hopper"));
     }
 
-    /**
-     * {@return the window of the hopper}
-     */
+    /// {@return the window of the hopper}
     public static HopperMenu of(final ServerPlayer player, final BlockHopperInventory hopper) {
         return new HopperMenu(player, player.allocateWindowId(), hopper.world(), hopper.position(), hopper);
     }

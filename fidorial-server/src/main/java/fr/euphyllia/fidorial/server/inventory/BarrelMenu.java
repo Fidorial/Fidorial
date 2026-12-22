@@ -25,15 +25,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The window of a barrel: the rows of slots it shows, from one to six, then the player inventory.
- *
- * <p>The slots are read from and written to the block entity of the barrel, which players looking
- * into it share. The rows the barrel no longer shows are not in the window: when the configuration
- * says so, they are emptied as the window opens, what they held being logged; otherwise they keep
- * it out of reach. The barrel shows {@code open=true} while anyone looks inside, and creaks when the
- * first player opens it and when the last one closes it.</p>
- */
+/// The window of a barrel: the rows of slots it shows, from one to six, then the player inventory.
+///
+/// The slots are read from and written to the block entity of the barrel, which players looking
+/// into it share. The rows the barrel no longer shows are not in the window: when the configuration
+/// says so, they are emptied as the window opens, what they held being logged; otherwise they keep
+/// it out of reach. The barrel shows `open=true` while anyone looks inside, and creaks when the
+/// first player opens it and when the last one closes it.
 public final class BarrelMenu extends ContainerMenu {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(BarrelMenu.class);
@@ -45,10 +43,8 @@ public final class BarrelMenu extends ContainerMenu {
     private final HiddenRows hiddenRows;
     private final Component title;
 
-    /**
-     * @param barrel     the slots of the barrel at {@code position}, showing the rows of the window
-     * @param hiddenRows what becomes of the rows the barrel no longer shows
-     */
+    /// @param barrel     the slots of the barrel at `position`, showing the rows of the window
+    /// @param hiddenRows what becomes of the rows the barrel no longer shows
     public BarrelMenu(final ServerPlayer player, final int windowId, final ServerWorld world, final BlockPosition position,
                       final BlockBarrelInventory barrel, final HiddenRows hiddenRows) {
         super(player, windowId, position, BarrelBlock.KEY);
@@ -64,18 +60,14 @@ public final class BarrelMenu extends ContainerMenu {
         this.title = barrel.customName().orElseGet(() -> Component.translatable("container.barrel"));
     }
 
-    /**
-     * {@return the window of the barrel, showing its rows, the rows beyond following the
-     * configuration of its world}
-     */
+    /// {@return the window of the barrel, showing its rows, the rows beyond following the
+    /// configuration of its world}
     public static BarrelMenu of(final ServerPlayer player, final BlockBarrelInventory barrel) {
         return new BarrelMenu(player, player.allocateWindowId(), barrel.world(), barrel.position(), barrel,
                 barrel.world().configuration().blocks().barrel().hiddenRows());
     }
 
-    /**
-     * {@return the rows of the barrel the window shows}
-     */
+    /// {@return the rows of the barrel the window shows}
     public int rows() {
         return barrel.rows();
     }
@@ -133,9 +125,7 @@ public final class BarrelMenu extends ContainerMenu {
         return player.connection().server();
     }
 
-    /**
-     * Plays a sound at the opening of the barrel, to the players near it.
-     */
+    /// Plays a sound at the opening of the barrel, to the players near it.
     private void sound(final TypedKey<SoundEventDefinition> sound) {
         final BlockFace facing = ContainerBlocks.stateAt(world, position) instanceof final Directional directional
                 ? directional.getFacing()

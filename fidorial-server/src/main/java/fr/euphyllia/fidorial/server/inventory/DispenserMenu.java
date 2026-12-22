@@ -14,21 +14,17 @@ import net.kyori.adventure.text.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The window of a dispenser or a dropper: its nine slots in a 3×3 grid, then the player inventory.
- *
- * <p>The slots are read from and written to the block entity of the block, which players looking
- * into it share, and which the block keeps emptying while the window is open.</p>
- */
+/// The window of a dispenser or a dropper: its nine slots in a 3×3 grid, then the player inventory.
+///
+/// The slots are read from and written to the block entity of the block, which players looking
+/// into it share, and which the block keeps emptying while the window is open.
 public final class DispenserMenu extends ContainerMenu {
 
     private final BlockDispenserInventory dispenser;
     private final Component title;
 
-    /**
-     * @param block     the dispenser or the dropper at {@code position}
-     * @param dispenser the slots of that block
-     */
+    /// @param block     the dispenser or the dropper at `position`
+    /// @param dispenser the slots of that block
     public DispenserMenu(final ServerPlayer player, final int windowId, final ServerWorld world, final BlockPosition position,
                          final DispenserBlock block, final BlockDispenserInventory dispenser) {
         super(player, windowId, position, block.key());
@@ -41,9 +37,7 @@ public final class DispenserMenu extends ContainerMenu {
         this.title = dispenser.customName().orElseGet(() -> Component.translatable(block.titleKey()));
     }
 
-    /**
-     * {@return the window of the dispenser or the dropper}
-     */
+    /// {@return the window of the dispenser or the dropper}
     public static DispenserMenu of(final ServerPlayer player, final BlockDispenserInventory dispenser) {
         return new DispenserMenu(player, player.allocateWindowId(), dispenser.world(), dispenser.position(),
                 dispenser.isDropper() ? DispenserBlock.DROPPER : DispenserBlock.DISPENSER, dispenser);

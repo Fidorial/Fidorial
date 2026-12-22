@@ -9,11 +9,9 @@ import fr.fidorial.registry.keys.GameRuleKeys;
 
 import java.util.Set;
 
-/**
- * Makes a mob go after whoever hurt it; it then keeps after its attacker for 15 seconds without
- * seeing it. With {@link #alertOthers(Class[])} the mobs of its
- * kind around it that have no target join in.
- */
+/// Makes a mob go after whoever hurt it; it then keeps after its attacker for 15 seconds without
+/// seeing it. With [#alertOthers(Class\[\])] the mobs of its
+/// kind around it that have no target join in.
 public final class HurtByTargetGoal extends TargetGoal {
 
     private static final double ALERT_RANGE_Y = 10.0;
@@ -29,26 +27,22 @@ public final class HurtByTargetGoal extends TargetGoal {
         this.answeredStamp = mob.lastHurtByMobStamp();
     }
 
-    /**
-     * Makes the mob call those of its kind for help: every mob of its class, or of a class that
-     * extends it, within its follow range and 10 blocks above or below.
-     *
-     * @param except the classes of the mobs that do not answer the call
-     * @return this goal
-     */
+    /// Makes the mob call those of its kind for help: every mob of its class, or of a class that
+    /// extends it, within its follow range and 10 blocks above or below.
+    ///
+    /// @param except the classes of the mobs that do not answer the call
+    /// @return this goal
     public HurtByTargetGoal alertOthers(final Class<?>... except) {
         this.alertsOthers = true;
         this.notAlerted = Set.of(except);
         return this;
     }
 
-    /**
-     * Makes the mob put up with the blows of some mobs: it does not go after an attacker of one of
-     * these classes, or of a class that extends one of them.
-     *
-     * @param forgiven the classes of the attackers the mob leaves alone
-     * @return this goal
-     */
+    /// Makes the mob put up with the blows of some mobs: it does not go after an attacker of one of
+    /// these classes, or of a class that extends one of them.
+    ///
+    /// @param forgiven the classes of the attackers the mob leaves alone
+    /// @return this goal
     public HurtByTargetGoal ignoringDamageFrom(final Class<?>... forgiven) {
         this.forgiven = Set.of(forgiven);
         return this;

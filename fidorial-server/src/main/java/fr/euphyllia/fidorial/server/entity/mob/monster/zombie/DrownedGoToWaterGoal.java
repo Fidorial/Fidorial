@@ -12,10 +12,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Sends a drowned back to the water by day: out of it, it looks around for a block of water, ten
- * tries up to 10 blocks away and from 5 below to 2 above, and walks there.
- */
+/// Sends a drowned back to the water by day: out of it, it looks around for a block of water, ten
+/// tries up to 10 blocks away and from 5 below to 2 above, and walks there.
 final class DrownedGoToWaterGoal implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of(Flag.MOVE);

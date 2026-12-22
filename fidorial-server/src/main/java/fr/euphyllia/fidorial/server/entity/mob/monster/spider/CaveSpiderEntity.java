@@ -6,10 +6,8 @@ import fr.euphyllia.fidorial.server.entity.mob.monster.LocalDifficulty;
 import fr.fidorial.math.Location;
 import fr.fidorial.registry.keys.MobEffectKeys;
 
-/**
- * The cave spider: a smaller spider with 12 health, whose bite poisons for 7 seconds on normal
- * difficulty and 15 on hard. It spawns without any of the random traits of a spider.
- */
+/// The cave spider: a smaller spider with 12 health, whose bite poisons for 7 seconds on normal
+/// difficulty and 15 on hard. It spawns without any of the random traits of a spider.
 public final class CaveSpiderEntity extends SpiderEntity {
 
     public static final float MAX_HEALTH = 12f;

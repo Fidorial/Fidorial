@@ -26,11 +26,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The endermite: a tiny monster that goes after the players it sees and calls the endermites
- * around when it is hurt. Unless it is persistent, it lives two minutes and then vanishes. Its
- * steps make no sound.
- */
+/// The endermite: a tiny monster that goes after the players it sees and calls the endermites
+/// around when it is hurt. Unless it is persistent, it lives two minutes and then vanishes. Its
+/// steps make no sound.
 public final class EndermiteEntity extends AbstractMonster implements Endermite {
 
     public static final float MAX_HEALTH = 8f;
@@ -46,10 +44,8 @@ public final class EndermiteEntity extends AbstractMonster implements Endermite 
     private static final double EYE_HEIGHT = 0.13;
 
     private static final double LOOK_DISTANCE = 8.0;
-    /**
-     * An endermite does not spawn by itself within this distance of a player in survival or
-     * adventure.
-     */
+    /// An endermite does not spawn by itself within this distance of a player in survival or
+    /// adventure.
     private static final double PLAYER_NEARBY_DISTANCE = 5.0;
 
     private static final Key RANDOM_SPAWN_BONUS = Key.key("random_spawn_bonus");
@@ -57,9 +53,7 @@ public final class EndermiteEntity extends AbstractMonster implements Endermite 
     private final MobAttribute followRangeAttribute = new MobAttribute(Key.key("follow_range"), FOLLOW_RANGE);
     private int life;
 
-    /**
-     * Creates an endermite as one that spawns, with the random traits of one.
-     */
+    /// Creates an endermite as one that spawns, with the random traits of one.
     public EndermiteEntity(final int entityId, final Location location) {
         super(entityId, UUID.randomUUID(), EntityTypes.ENDERMITE, location, MAX_HEALTH);
         goals.add(new FloatGoal(this, 1));
@@ -78,10 +72,8 @@ public final class EndermiteEntity extends AbstractMonster implements Endermite 
                 MobAttribute.Operation.ADD_MULTIPLIED_BASE);
     }
 
-    /**
-     * {@return {@code true} if an endermite may spawn on a block}: on solid ground in any light,
-     * unless the world is peaceful, and away from the players in survival or adventure
-     */
+    /// {@return {@code true} if an endermite may spawn on a block}: on solid ground in any light,
+    /// unless the world is peaceful, and away from the players in survival or adventure
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkAnyLightMonsterSpawnRules(world, x, y, z)
                 && isAwayFromPlayers(world, x, y, z, PLAYER_NEARBY_DISTANCE);
@@ -101,9 +93,7 @@ public final class EndermiteEntity extends AbstractMonster implements Endermite 
         }
     }
 
-    /**
-     * {@return how many ticks this endermite has lived, its time as a persistent one left out}
-     */
+    /// {@return how many ticks this endermite has lived, its time as a persistent one left out}
     @Override
     public int life() {
         return life;

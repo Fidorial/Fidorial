@@ -19,9 +19,7 @@ public sealed interface ClientboundBossEventPacket extends ClientboundPacket<Cli
     NetworkEncoder<PacketBuffer, BossBar.Color> COLOR = PrimitiveCodecs.enumByOrdinal(BossBar.Color.class);
     NetworkEncoder<PacketBuffer, BossBar.Overlay> OVERLAY = PrimitiveCodecs.enumByOrdinal(BossBar.Overlay.class);
 
-    /**
-     * The id, then the operation's own encoder, which starts with the operation id.
-     */
+    /// The id, then the operation's own encoder, which starts with the operation id.
     @SuppressWarnings("ClassInitializationDeadlock") // the subtypes' codecs are only read when writing, not on init
     NetworkEncoder<CodecAwarePacketBuffer, ClientboundBossEventPacket> CODEC = NetworkEncoder
             .field(PrimitiveCodecs.UUID, ClientboundBossEventPacket::id)

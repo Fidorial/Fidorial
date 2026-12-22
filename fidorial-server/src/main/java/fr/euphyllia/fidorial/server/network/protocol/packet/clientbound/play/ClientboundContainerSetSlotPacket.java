@@ -9,20 +9,18 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import fr.fidorial.item.ItemStack;
 import net.kyori.adventure.key.Key;
 
-/**
- * Updates a single slot of a window.
- *
- * <p>Format:
- *
- * <pre>
- *   Window ID   VarInt
- *   State ID    VarInt
- *   Slot        Short
- *   Slot Data   Slot
- * </pre>
- *
- * <p>https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Container_Slot
- */
+/// Updates a single slot of a window.
+///
+/// Format:
+///
+/// <pre>
+///   Window ID   VarInt
+///   State ID    VarInt
+///   Slot        Short
+///   Slot Data   Slot
+/// </pre>
+///
+/// https://minecraft.wiki/w/Java\_Edition\_protocol/Packets#Set\_Container\_Slot
 public record ClientboundContainerSetSlotPacket(
         int windowId, int stateId, int slot, ItemStack stack)
         implements ClientboundPacket<ClientboundContainerSetSlotPacket> {

@@ -7,9 +7,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Moves the centre of the border the client sees.
- */
+/// Moves the centre of the border the client sees.
 public record ClientboundSetBorderCenterPacket(double centerX, double centerZ) implements ClientboundPacket<ClientboundSetBorderCenterPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetBorderCenterPacket> CODEC = NetworkEncoder

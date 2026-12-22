@@ -20,12 +20,10 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * /tick query
- * /tick rate &lt;rate&gt;
- * /tick freeze|unfreeze
- * /tick step [&lt;time&gt;]|stop
- */
+/// /tick query
+/// /tick rate <rate>
+/// /tick freeze|unfreeze
+/// /tick step [<time>]|stop
 public final class TickCommand {
 
     private static final String PERMISSION = "fidorial.command.tick";

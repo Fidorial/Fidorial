@@ -11,14 +11,12 @@ import org.jspecify.annotations.Nullable;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Makes a mob walk up to its target and hit it: it heads for where it last saw the target, looks
- * for a new path every 4 to 10 ticks once the target has moved a block (less often from afar),
- * and strikes at most once per attack interval, when the target is
- * {@linkplain AbstractPathfinderMob#isWithinMeleeRange within reach} and in sight.
- *
- * <p>Vanilla checks whether to start only once a second; so does this goal.</p>
- */
+/// Makes a mob walk up to its target and hit it: it heads for where it last saw the target, looks
+/// for a new path every 4 to 10 ticks once the target has moved a block (less often from afar),
+/// and strikes at most once per attack interval, when the target is
+/// [within reach][AbstractPathfinderMob#isWithinMeleeRange] and in sight.
+///
+/// Vanilla checks whether to start only once a second; so does this goal.
 public class MeleeAttackGoal implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of(Flag.MOVE, Flag.LOOK);
@@ -42,11 +40,8 @@ public class MeleeAttackGoal implements Goal {
     private int ticksUntilNextAttack;
     private int ticksUntilStartCheck;
 
-    /**
-     * @param speedModifier       what the {@linkplain AbstractPathfinderMob#movementSpeed() movement
-     *                            speed} of the mob is multiplied by while it attacks
-     * @param followsUnseenTarget {@code true} if the mob keeps heading for a target it does not see
-     */
+    /// @param speedModifier       what the [movement                            speed][AbstractPathfinderMob#movementSpeed()] of the mob is multiplied by while it attacks
+    /// @param followsUnseenTarget`true` if the mob keeps heading for a target it does not see
     public MeleeAttackGoal(final AbstractPathfinderMob mob, final int priority, final double speedModifier,
                            final boolean followsUnseenTarget) {
         this(mob, priority, speedModifier, followsUnseenTarget, DEFAULT_ATTACK_INTERVAL);
@@ -154,9 +149,7 @@ public class MeleeAttackGoal implements Goal {
         }
     }
 
-    /**
-     * @return {@code false} if the mob has no way to its target for now
-     */
+    /// @return `false` if the mob has no way to its target for now
     private boolean walkTo(final AbstractLivingEntity target) {
         final Location to = target.location();
         pathedX = to.x();
@@ -189,16 +182,12 @@ public class MeleeAttackGoal implements Goal {
                 && (player.gameMode() == GameMode.CREATIVE || player.gameMode() == GameMode.SPECTATOR);
     }
 
-    /**
-     * {@return in how many ticks the mob may strike again}
-     */
+    /// {@return in how many ticks the mob may strike again}
     protected final int ticksUntilNextAttack() {
         return ticksUntilNextAttack;
     }
 
-    /**
-     * {@return how many ticks the mob waits between two blows}
-     */
+    /// {@return how many ticks the mob waits between two blows}
     protected final int attackInterval() {
         return attackInterval;
     }

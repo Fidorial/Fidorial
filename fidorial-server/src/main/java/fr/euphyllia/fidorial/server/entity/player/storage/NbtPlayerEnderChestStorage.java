@@ -16,9 +16,7 @@ import java.util.UUID;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-/**
- * {@link PlayerEnderChestStorage}, stored as {@code EnderItems} in {@code <world>/players/data/<uuid>.dat}.
- */
+/// [PlayerEnderChestStorage], stored as `EnderItems` in `<world>/players/data/<uuid>.dat`.
 public class NbtPlayerEnderChestStorage implements PlayerEnderChestStorage {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(NbtPlayerEnderChestStorage.class);

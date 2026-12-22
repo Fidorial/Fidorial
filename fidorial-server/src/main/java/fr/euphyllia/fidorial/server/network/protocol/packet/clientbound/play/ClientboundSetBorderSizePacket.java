@@ -7,9 +7,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Gives the border the client sees a new size at once.
- */
+/// Gives the border the client sees a new size at once.
 public record ClientboundSetBorderSizePacket(double size) implements ClientboundPacket<ClientboundSetBorderSizePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetBorderSizePacket> CODEC = NetworkEncoder

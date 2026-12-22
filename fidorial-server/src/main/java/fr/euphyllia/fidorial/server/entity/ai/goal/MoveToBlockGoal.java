@@ -11,12 +11,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The base of the goals that send a mob onto a block it looks for around itself: every 10 to 20
- * seconds it searches the nearest block that fits, level by level and ring by ring, walks onto it,
- * and stays there for a minute or more. It gives up after a minute without reaching it, or as soon
- * as the block does not fit any more.
- */
+/// The base of the goals that send a mob onto a block it looks for around itself: every 10 to 20
+/// seconds it searches the nearest block that fits, level by level and ring by ring, walks onto it,
+/// and stays there for a minute or more. It gives up after a minute without reaching it, or as soon
+/// as the block does not fit any more.
 public abstract class MoveToBlockGoal implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of(Flag.MOVE, Flag.JUMP);
@@ -32,20 +30,16 @@ public abstract class MoveToBlockGoal implements Goal {
     private final int searchRange;
     private final int verticalSearchRange;
 
-    /**
-     * The block the mob goes onto.
-     */
+    /// The block the mob goes onto.
     protected @Nullable BlockPosition target;
     private int nextStartTicks;
     private int tryTicks;
     private int maxStayTicks;
     private boolean reachedTarget;
 
-    /**
-     * @param speedModifier       what the movement speed of the mob is multiplied by on its way
-     * @param searchRange         how far the block may be along each horizontal axis
-     * @param verticalSearchRange how far the block under the feet of the mob may be above or below
-     */
+    /// @param speedModifier       what the movement speed of the mob is multiplied by on its way
+    /// @param searchRange         how far the block may be along each horizontal axis
+    /// @param verticalSearchRange how far the block under the feet of the mob may be above or below
     protected MoveToBlockGoal(final AbstractPathfinderMob mob, final int priority, final double speedModifier,
                               final int searchRange, final int verticalSearchRange) {
         this.mob = mob;
@@ -55,9 +49,7 @@ public abstract class MoveToBlockGoal implements Goal {
         this.verticalSearchRange = verticalSearchRange;
     }
 
-    /**
-     * {@return {@code true} if the mob may go onto a block}
-     */
+    /// {@return {@code true} if the mob may go onto a block}
     protected abstract boolean isValidTarget(ServerWorld world, int x, int y, int z);
 
     @Override
@@ -123,9 +115,7 @@ public abstract class MoveToBlockGoal implements Goal {
         }
     }
 
-    /**
-     * {@return {@code true} while the mob stands on the block it went to}
-     */
+    /// {@return {@code true} while the mob stands on the block it went to}
     protected final boolean isReachedTarget() {
         return reachedTarget;
     }
@@ -138,10 +128,8 @@ public abstract class MoveToBlockGoal implements Goal {
         }
     }
 
-    /**
-     * Looks for the nearest block that fits: the level of the ground under the mob first, then one
-     * level up, one down, and so on; on each level, the block under the mob then the rings around it.
-     */
+    /// Looks for the nearest block that fits: the level of the ground under the mob first, then one
+    /// level up, one down, and so on; on each level, the block under the mob then the rings around it.
     private boolean findNearestBlock() {
         final ServerWorld world = mob.serverWorld();
         final Location at = mob.location();

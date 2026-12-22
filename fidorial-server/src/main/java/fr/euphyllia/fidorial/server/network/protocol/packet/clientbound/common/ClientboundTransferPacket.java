@@ -11,23 +11,19 @@ import net.kyori.adventure.key.Key;
 
 import java.util.Map;
 
-/**
- * Tells the client to leave this server and connect to {@code host}:{@code port}, announcing a transfer
- * (intention {@code 3}) in its handshake. The target server must accept transfers.
- *
- * @param host       the hostname or IP address of the target server
- * @param port       the port of the target server
- * @param properties string pairs handed to the client along with the target, which this server has no
- *                   use for: it sends none
- * @param name       the packet identifier for the current connection phase
- * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Transfer_(configuration)">Transfer</a>
- */
+/// Tells the client to leave this server and connect to `host`:`port`, announcing a transfer
+/// (intention `3`) in its handshake. The target server must accept transfers.
+///
+/// @param host       the hostname or IP address of the target server
+/// @param port       the port of the target server
+/// @param properties string pairs handed to the client along with the target, which this server has no
+///                   use for: it sends none
+/// @param name       the packet identifier for the current connection phase
+/// @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Transfer_(configuration)">Transfer</a>
 public record ClientboundTransferPacket(String host, int port, Map<String, String> properties, Key name)
         implements ClientboundPacket<ClientboundTransferPacket> {
 
-    /**
-     * A VarInt count, then each name followed by its value.
-     */
+    /// A VarInt count, then each name followed by its value.
     private static final NetworkEncoder<PacketBuffer, Map<String, String>> PROPERTIES = (buf, properties) -> {
         buf.writeVarInt(properties.size());
         properties.forEach((property, value) -> {

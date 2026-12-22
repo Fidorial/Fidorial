@@ -10,11 +10,9 @@ import fr.fidorial.math.Position;
 
 import java.util.Set;
 
-/**
- * Makes a drowned come up at night: deep in the water, it swims from one random spot to the next
- * while it drifts up, until it is 2 blocks under the surface of the sea. It holds no flag, so the
- * other goals keep running beside it.
- */
+/// Makes a drowned come up at night: deep in the water, it swims from one random spot to the next
+/// while it drifts up, until it is 2 blocks under the surface of the sea. It holds no flag, so the
+/// other goals keep running beside it.
 final class DrownedSwimUpGoal implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of();

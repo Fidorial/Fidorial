@@ -18,12 +18,10 @@ import fr.fidorial.sound.SoundEventDefinition;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The magma cube: the cube of the Nether. It goes after players and iron golems as the slime does,
- * but hops four times less often and higher the bigger it is, bounces up out of lava, never burns,
- * wears three points of armor per size, and hurts what it touches even when tiny, two points harder
- * than a slime.
- */
+/// The magma cube: the cube of the Nether. It goes after players and iron golems as the slime does,
+/// but hops four times less often and higher the bigger it is, bounces up out of lava, never burns,
+/// wears three points of armor per size, and hurts what it touches even when tiny, two points harder
+/// than a slime.
 public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube {
 
     private static final double BASE_EYE_HEIGHT = 0.325;
@@ -31,13 +29,9 @@ public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube 
     private static final int TARGET_INTERVAL = 10;
 
     private static final int JUMP_DELAY_FACTOR = 4;
-    /**
-     * How much higher a magma cube jumps off the ground for each size.
-     */
+    /// How much higher a magma cube jumps off the ground for each size.
     private static final float JUMP_BOOST_PER_SIZE = 0.1f;
-    /**
-     * How fast a magma cube jumps up in lava: this much, and more for each size.
-     */
+    /// How fast a magma cube jumps up in lava: this much, and more for each size.
     private static final float LAVA_JUMP_VELOCITY = 0.22f;
     private static final float LAVA_JUMP_PER_SIZE = 0.05f;
 
@@ -45,15 +39,11 @@ public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube 
     private static final int MAX_ARMOR = 30;
     private static final float EXTRA_DAMAGE = 2.0f;
 
-    /**
-     * The size last asked for, before it was kept between 1 and 127: the armor follows it. Assigned
-     * by {@link #setSize} while the parent class is built, so it has no initializer.
-     */
+    /// The size last asked for, before it was kept between 1 and 127: the armor follows it. Assigned
+    /// by [#setSize] while the parent class is built, so it has no initializer.
     private int requestedSize;
 
-    /**
-     * Creates a magma cube as one that spawns, with the random traits of one and a random size.
-     */
+    /// Creates a magma cube as one that spawns, with the random traits of one and a random size.
     public MagmaCubeEntity(final int entityId, final Location location) {
         this(entityId, location, true);
     }
@@ -71,10 +61,8 @@ public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube 
         return new MagmaCubeEntity(entityId, location, false);
     }
 
-    /**
-     * {@return {@code true} if a magma cube may spawn on a block}: on solid ground, in any light,
-     * unless the world is peaceful
-     */
+    /// {@return {@code true} if a magma cube may spawn on a block}: on solid ground, in any light,
+    /// unless the world is peaceful
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return AbstractMonster.checkAnyLightMonsterSpawnRules(world, x, y, z);
     }
@@ -86,9 +74,7 @@ public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube 
         super.setSize(size, healed);
     }
 
-    /**
-     * {@return three points of armor per size asked for, 30 at most}
-     */
+    /// {@return three points of armor per size asked for, 30 at most}
     @Override
     public double armor() {
         return Math.clamp((long) requestedSize * ARMOR_PER_SIZE, 0, MAX_ARMOR);
@@ -114,9 +100,7 @@ public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube 
         return true;
     }
 
-    /**
-     * {@return {@code true}}: a magma cube hurts what it touches, however small
-     */
+    /// {@return {@code true}}: a magma cube hurts what it touches, however small
     @Override
     protected boolean canDealDamage() {
         return true;
@@ -132,19 +116,15 @@ public final class MagmaCubeEntity extends AbstractCubeMob implements MagmaCube 
         return super.jumpVelocity() + size() * JUMP_BOOST_PER_SIZE;
     }
 
-    /**
-     * {@return in lava, a bounce that does not add up and grows with the size}; in water, the jump
-     * of any mob
-     */
+    /// {@return in lava, a bounce that does not add up and grows with the size}; in water, the jump
+    /// of any mob
     @Override
     protected double swimUpVelocity(final double velocityY, final boolean inLava) {
         return inLava ? LAVA_JUMP_VELOCITY + size() * LAVA_JUMP_PER_SIZE : super.swimUpVelocity(velocityY, false);
     }
 
-    /**
-     * Drops what a magma cube leaves: a cube bigger than a tiny one leaves a magma cream one time in
-     * four.
-     */
+    /// Drops what a magma cube leaves: a cube bigger than a tiny one leaves a magma cream one time in
+    /// four.
     @Override
     protected void dropLoot() {
         if (isTiny()) {

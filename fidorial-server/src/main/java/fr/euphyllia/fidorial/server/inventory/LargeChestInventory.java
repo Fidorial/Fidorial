@@ -7,13 +7,11 @@ import fr.fidorial.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 
-/**
- * A large chest: the slots of its {@linkplain #first() first} half, then those of its
- * {@linkplain #second() second}, each read from and written to the chest holding it.
- *
- * @param first  the half on the left of a player facing the front, {@code type=right}
- * @param second the half on the right of a player facing the front, {@code type=left}
- */
+/// A large chest: the slots of its [first][#first()] half, then those of its
+/// [second][#second()], each read from and written to the chest holding it.
+///
+/// @param first  the half on the left of a player facing the front, `type=right`
+/// @param second the half on the right of a player facing the front, `type=left`
 public record LargeChestInventory(ChestInventory first, ChestInventory second) implements DoubleChestInventory {
 
     public LargeChestInventory {
@@ -67,12 +65,10 @@ public record LargeChestInventory(ChestInventory first, ChestInventory second) i
         return contents;
     }
 
-    /**
-     * Replaces every slot of both chests, once {@code contents} is known to be there.
-     *
-     * @throws IllegalArgumentException if {@code contents} is {@code null}, the slots left as they
-     *                                  are
-     */
+    /// Replaces every slot of both chests, once `contents` is known to be there.
+    ///
+    /// @throws IllegalArgumentException if `contents` is `null`, the slots left as they
+    ///                                  are
     @Override
     public void setContents(final @Nullable ItemStack[] contents) {
         Preconditions.checkArgument(contents != null, "The new contents must not be null, but an empty array");

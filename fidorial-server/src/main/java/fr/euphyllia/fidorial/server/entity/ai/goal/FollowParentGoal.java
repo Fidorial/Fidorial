@@ -1,19 +1,20 @@
 package fr.euphyllia.fidorial.server.entity.ai.goal;
 
+import com.google.common.util.concurrent.AtomicDouble;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractAgeableMob;
+import fr.euphyllia.fidorial.server.entity.mob.AbstractAnimal;
 import fr.fidorial.entity.ai.Goal;
 import fr.fidorial.math.Location;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Makes a baby follow the closest adult of its kind, as vanilla's {@code FollowParentGoal}: an adult
- * within 8 blocks around and 4 above or below, followed while it is between 3 and 16 blocks away.
- *
- * <p>As in Vanilla it needs no control, so it runs along the other goals of the baby.</p>
- */
+/// Makes a baby follow the closest adult of its kind: an adult within 8 blocks around and 4 above or
+/// below, followed while it is between 3 and 16 blocks away.
+///
+/// As in Vanilla it needs no control, so it runs along the other goals of the baby.
 public final class FollowParentGoal implements Goal {
 
     private static final double HORIZONTAL_SCAN_RANGE = 8.0;
@@ -29,9 +30,7 @@ public final class FollowParentGoal implements Goal {
     private @Nullable AbstractAgeableMob parent;
     private int timeToRecalcPath;
 
-    /**
-     * @param speed the movement speed of the mob times vanilla's speed modifier
-     */
+    /// @param speed the movement speed of the mob times vanilla's speed modifier
     public FollowParentGoal(final AbstractAgeableMob mob, final int priority, final double speed) {
         this.mob = mob;
         this.priority = priority;
@@ -96,8 +95,8 @@ public final class FollowParentGoal implements Goal {
     private @Nullable AbstractAgeableMob findNearestAdult() {
         final Location self = mob.location();
         final double reach = HORIZONTAL_SCAN_RANGE + mob.width() * 0.5;
-        final AbstractAgeableMob[] best = new AbstractAgeableMob[1];
-        final double[] bestDistSq = {Double.MAX_VALUE};
+        final AtomicReference<@Nullable AbstractAgeableMob> best = new AtomicReference<>();
+        final AtomicDouble bestDistSq = new AtomicDouble(Double.MAX_VALUE);
 
         mob.serverWorld().entityManager().forEachNear(self.chunk(), reach, (final AbstractEntity entity) -> {
             if (!(entity instanceof final AbstractAgeableMob other)
@@ -117,12 +116,12 @@ public final class FollowParentGoal implements Goal {
                 return;
             }
             final double distSq = mob.distanceSqTo(other);
-            if (distSq <= bestDistSq[0]) {
-                bestDistSq[0] = distSq;
-                best[0] = other;
+            if (distSq <= bestDistSq.get()) {
+                bestDistSq.set(distSq);
+                best.set(other);
             }
         });
 
-        return best[0];
+        return best.get();
     }
 }

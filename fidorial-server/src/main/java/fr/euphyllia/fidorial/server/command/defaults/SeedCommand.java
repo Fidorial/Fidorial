@@ -17,12 +17,10 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * {@code /seed [world]}: the seed of the world of the sender, or of the given world.
- *
- * <p>As in vanilla, the seed is shown between brackets, in green, and is copied to the
- * clipboard when clicked.</p>
- */
+/// `/seed [world]`: the seed of the world of the sender, or of the given world.
+///
+/// As in vanilla, the seed is shown between brackets, in green, and is copied to the
+/// clipboard when clicked.
 public final class SeedCommand {
 
     private static final String PERMISSION = "fidorial.command.seed";
@@ -59,10 +57,7 @@ public final class SeedCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    /**
-     * {@return the text between brackets, green and copied to the clipboard on click}, like the
-     * {@code ComponentUtils.copyOnClickText} of vanilla
-     */
+    /// {@return the text between brackets, green and copied to the clipboard on click}
     private static Component copyOnClick(final String text) {
         return Component.text()
                 .append(Component.text("["))

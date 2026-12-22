@@ -11,13 +11,11 @@ import fr.fidorial.protocol.ServerboundPacket;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The answer of the client to a cookie request, in the login, configuration or play phase.
- *
- * @param key     the identifier of the requested cookie
- * @param payload the content of the cookie, or {@code null} if the client has no such cookie
- * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Cookie_Response_(login)">Cookie Response</a>
- */
+/// The answer of the client to a cookie request, in the login, configuration or play phase.
+///
+/// @param key     the identifier of the requested cookie
+/// @param payload the content of the cookie, or `null` if the client has no such cookie
+/// @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Cookie_Response_(login)">Cookie Response</a>
 public record ServerboundCookieResponsePacket(Key key, byte @Nullable [] payload) implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundCookieResponsePacket> DECODER =

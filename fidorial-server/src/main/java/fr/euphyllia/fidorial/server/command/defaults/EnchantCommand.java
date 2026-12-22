@@ -31,17 +31,14 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * The vanilla {@code /enchant} command, for the vanilla enchantments and those of plugins alike.
- *
- * <pre>
- * /enchant &lt;targets&gt; &lt;enchantment&gt; [&lt;level&gt;]
- * </pre>
- *
- * <p>Like vanilla, the item in the main hand of each target is enchanted when the enchantment supports
- * it and is compatible with the enchantments already there, up to the maximum level of the enchantment.
- * Each target is changed on the thread of the region owning it.</p>
- */
+/// The vanilla `/enchant` command, for the vanilla enchantments and those of plugins alike.
+/// <pre>
+/// /enchant &lt;targets&gt; &lt;enchantment&gt; [&lt;level&gt;]
+/// </pre>
+///
+/// Like vanilla, the item in the main hand of each target is enchanted when the enchantment supports
+/// it and is compatible with the enchantments already there, up to the maximum level of the enchantment.
+/// Each target is changed on the thread of the region owning it.
 public final class EnchantCommand {
 
     private static final String PERMISSION = "fidorial.command.enchant";
@@ -140,9 +137,7 @@ public final class EnchantCommand {
         return count;
     }
 
-    /**
-     * Like vanilla, a single target gets a precise reason, several targets the generic one.
-     */
+    /// Like vanilla, a single target gets a precise reason, several targets the generic one.
     private static CommandSyntaxException failure(final List<Entity> targets, final List<CompletableFuture<Outcome>> outcomes) {
         if (targets.size() != 1) {
             return FAILED.create();

@@ -7,20 +7,18 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Forcibly closes a window on the client (chest broken while open, player teleported, plugin taking
- * over, ...).
- *
- * <p>Format:
- *
- * <pre>
- *   Window ID   VarInt
- * </pre>
- *
- * <p>The vanilla client ignores the given ID and closes the active window.
- *
- * <p>https://minecraft.wiki/w/Java_Edition_protocol/Packets#Close_Container
- */
+/// Forcibly closes a window on the client (chest broken while open, player teleported, plugin taking
+/// over, ...).
+///
+/// Format:
+///
+/// <pre>
+///   Window ID   VarInt
+/// </pre>
+///
+/// The vanilla client ignores the given ID and closes the active window.
+///
+/// https://minecraft.wiki/w/Java\_Edition\_protocol/Packets#Close\_Container
 public record ClientboundContainerClosePacket(int windowId) implements ClientboundPacket<ClientboundContainerClosePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundContainerClosePacket> CODEC =

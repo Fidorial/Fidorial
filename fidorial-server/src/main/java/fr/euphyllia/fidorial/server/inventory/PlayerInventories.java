@@ -4,33 +4,27 @@ import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
 
-/**
- * Puts items into a player inventory the way picked up items go, vanilla's order: the selected
- * hotbar slot and the off hand first when they hold the same item, then similar stacks of the
- * hotbar and main inventory, then their empty slots, the hotbar first.
- */
+/// Puts items into a player inventory the way picked up items go, vanilla's order: the selected
+/// hotbar slot and the off hand first when they hold the same item, then similar stacks of the
+/// hotbar and main inventory, then their empty slots, the hotbar first.
 public final class PlayerInventories {
 
     private PlayerInventories() {
     }
 
-    /**
-     * Takes one item out of the stack in a slot, leaving the slot empty when it held the last one.
-     *
-     * @param inventory the inventory
-     * @param slot      the slot
-     */
+    /// Takes one item out of the stack in a slot, leaving the slot empty when it held the last one.
+    ///
+    /// @param inventory the inventory
+    /// @param slot      the slot
     public static void takeOne(final PlayerInventory inventory, final int slot) {
         final ItemStack stack = inventory.get(slot);
         inventory.set(slot, stack.count() <= 1 ? ItemStack.EMPTY : stack.withCount(stack.count() - 1));
     }
 
-    /**
-     * {@return how many of {@code stack} the inventory still has room for, at most its count}
-     *
-     * @param inventory the inventory
-     * @param stack     the stack to fit
-     */
+    /// {@return how many of {@code stack} the inventory still has room for, at most its count}
+    ///
+    /// @param inventory the inventory
+    /// @param stack     the stack to fit
     public static int roomFor(final PlayerInventory inventory, final ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
@@ -45,14 +39,12 @@ public final class PlayerInventories {
         return Math.min(room, stack.count());
     }
 
-    /**
-     * Puts as much of {@code stack} as fits into the inventory.
-     *
-     * @param inventory    the inventory
-     * @param selectedSlot the selected hotbar slot, filled first when it holds the same item
-     * @param stack        the stack to add
-     * @return what did not fit, {@link ItemStack#EMPTY} when everything did
-     */
+    /// Puts as much of `stack` as fits into the inventory.
+    ///
+    /// @param inventory    the inventory
+    /// @param selectedSlot the selected hotbar slot, filled first when it holds the same item
+    /// @param stack        the stack to add
+    /// @return what did not fit, [ItemStack#EMPTY] when everything did
     public static ItemStack add(final PlayerInventory inventory, final int selectedSlot, final ItemStack stack) {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;

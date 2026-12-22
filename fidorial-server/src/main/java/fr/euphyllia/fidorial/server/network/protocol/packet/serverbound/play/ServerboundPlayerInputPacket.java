@@ -7,11 +7,9 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * The full keyboard state of the player, sent whenever it changes.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Player_Input">Player Input</a></p>
- */
+/// The full keyboard state of the player, sent whenever it changes.
+///
+/// [Player Input](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Player_Input)
 public record ServerboundPlayerInputPacket(int flags) implements ServerboundPacket {
 
     private static final int FORWARD = 0x01;

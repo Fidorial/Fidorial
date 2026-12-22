@@ -45,12 +45,10 @@ public final class EntityManager {
         addTo(bySection, sectionKey(chunk), entity);
     }
 
-    /**
-     * Adds an entity to the set of a key, within the lock the table holds on that key. Added once
-     * {@code computeIfAbsent} has returned, it could land in a set that another thread, the one
-     * owning the region an entity crossing a border enters, emptied and dropped in between: the
-     * entity would then be in no set, and never ticked.
-     */
+    /// Adds an entity to the set of a key, within the lock the table holds on that key. Added once
+    /// `computeIfAbsent` has returned, it could land in a set that another thread, the one
+    /// owning the region an entity crossing a border enters, emptied and dropped in between: the
+    /// entity would then be in no set, and never ticked.
     private static void addTo(final ConcurrentChainedLong2ReferenceHashTable<Set<AbstractEntity>> table,
                               final long key, final AbstractEntity entity) {
         table.compute(key, (_, set) -> {

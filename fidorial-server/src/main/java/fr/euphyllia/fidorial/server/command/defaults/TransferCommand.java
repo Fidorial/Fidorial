@@ -18,16 +18,13 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * The {@code /transfer} command, sending players to another server.
- *
- * <pre>
- * /transfer &lt;hostname&gt; [&lt;port&gt;] [&lt;players&gt;]
- * </pre>
- *
- * <p>The port defaults to {@code 25565} and the players to the one running the command. The target server
- * must accept transfers, as this one does with {@code network.accepts-transfers}.</p>
- */
+/// The `/transfer` command, sending players to another server.
+/// <pre>
+/// /transfer &lt;hostname&gt; [&lt;port&gt;] [&lt;players&gt;]
+/// </pre>
+///
+/// The port defaults to `25565` and the players to the one running the command. The target server
+/// must accept transfers, as this one does with `network.accepts-transfers`.
 public final class TransferCommand {
 
     private static final String PERMISSION = "fidorial.command.transfer";

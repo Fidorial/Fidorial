@@ -13,13 +13,11 @@ import fr.fidorial.registry.data.GameRule;
 
 import java.util.List;
 
-/**
- * The game rules a player changes in the game rules screen. Since 26.4.1 each rule is sent by its network id in the
- * {@code minecraft:game_rule} registry, an id the server does not know failing the packet as in vanilla, and the
- * packet holds at most 256 rules with values of at most 64 characters.
- *
- * @param entries the rules and their new values, as typed
- */
+/// The game rules a player changes in the game rules screen. Since 26.4.1 each rule is sent by its network id in the
+/// `minecraft:game_rule` registry, an id the server does not know failing the packet as in vanilla, and the
+/// packet holds at most 256 rules with values of at most 64 characters.
+///
+/// @param entries the rules and their new values, as typed
 public record ServerboundSetGameRulePacket(List<Entry> entries) implements ServerboundPacket {
 
     private static final int MAX_ENTRIES = 256;
@@ -38,10 +36,8 @@ public record ServerboundSetGameRulePacket(List<Entry> entries) implements Serve
         ((PlayPacketListener) listener).handleSetGameRule(this);
     }
 
-    /**
-     * @param rule  the game rule
-     * @param value its new value, as typed
-     */
+    /// @param rule  the game rule
+    /// @param value its new value, as typed
     public record Entry(TypedKey<GameRule> rule, String value) {
 
         public static final NetworkDecoder<CodecAwarePacketBuffer, Entry> DECODER = NetworkDecoder.composite(

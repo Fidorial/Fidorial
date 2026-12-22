@@ -11,19 +11,15 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
-/**
- * Makes a mob go after the nearest living entity of a kind within its
- * {@linkplain AbstractPathfinderMob#followRange() follow range}. The mob
- * looks around once in a while rather than every tick, and notices from
- * closer an entity that {@linkplain Targeting#visibility hides}.
- *
- * @param <T> the kind of entity the mob goes after
- */
+/// Makes a mob go after the nearest living entity of a kind within its
+/// [follow range][AbstractPathfinderMob#followRange()]. The mob
+/// looks around once in a while rather than every tick, and notices from
+/// closer an entity that [hides][Targeting#visibility].
+///
+/// @param <T> the kind of entity the mob goes after
 public final class NearestAttackableTargetGoal<T extends AbstractLivingEntity> extends TargetGoal {
 
-    /**
-     * Vanilla looks for a target one time out of five, every other tick.
-     */
+    /// Vanilla looks for a target one time out of five, every other tick.
     private static final int DEFAULT_INTERVAL = 10;
 
     private final Class<T> targetType;
@@ -33,19 +29,15 @@ public final class NearestAttackableTargetGoal<T extends AbstractLivingEntity> e
     private BooleanSupplier condition = () -> true;
     private @Nullable AbstractLivingEntity found;
 
-    /**
-     * @param mustSee {@code true} if the mob only goes after what it sees
-     */
+    /// @param mustSee`true` if the mob only goes after what it sees
     public NearestAttackableTargetGoal(final AbstractPathfinderMob mob, final int priority,
                                        final Class<T> targetType, final boolean mustSee) {
         this(mob, priority, targetType, DEFAULT_INTERVAL, mustSee, null);
     }
 
-    /**
-     * @param interval the mob looks for a target one tick out of this many, on average
-     * @param mustSee  {@code true} if the mob only goes after what it sees
-     * @param selector what else an entity has to be for the mob to go after it, or {@code null}
-     */
+    /// @param interval the mob looks for a target one tick out of this many, on average
+    /// @param mustSee`true` if the mob only goes after what it sees
+    /// @param selector what else an entity has to be for the mob to go after it, or `null`
     public NearestAttackableTargetGoal(final AbstractPathfinderMob mob, final int priority,
                                        final Class<T> targetType, final int interval, final boolean mustSee,
                                        final @Nullable Predicate<T> selector) {
@@ -56,12 +48,10 @@ public final class NearestAttackableTargetGoal<T extends AbstractLivingEntity> e
         this.selector = selector;
     }
 
-    /**
-     * Makes the mob look for a target only while a condition holds, such as a spider in the dark;
-     * a target it already has is kept whatever the condition.
-     *
-     * @return this goal
-     */
+    /// Makes the mob look for a target only while a condition holds, such as a spider in the dark;
+    /// a target it already has is kept whatever the condition.
+    ///
+    /// @return this goal
     public NearestAttackableTargetGoal<T> onlyWhen(final BooleanSupplier condition) {
         this.condition = condition;
         return this;
@@ -127,10 +117,8 @@ public final class NearestAttackableTargetGoal<T extends AbstractLivingEntity> e
         }
     }
 
-    /**
-     * Vanilla only looks at the entities in the box of the mob grown by its follow range; players
-     * are the exception, any of them in the world may be picked.
-     */
+    /// Vanilla only looks at the entities in the box of the mob grown by its follow range; players
+    /// are the exception, any of them in the world may be picked.
     private boolean withinSearchBox(final AbstractLivingEntity entity, final double range) {
         if (entity instanceof ServerPlayer) {
             return true;

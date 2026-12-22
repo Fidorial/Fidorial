@@ -25,12 +25,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The projectile thrown by a frostbite: it deals damage scaling with its speed,
- * and shatters on the first block or entity it meets.
- *
- * <p>It is never saved with the chunk: an ice ball only lives for a few seconds.</p>
- */
+/// The projectile thrown by a frostbite: it deals damage scaling with its speed,
+/// and shatters on the first block or entity it meets.
+///
+/// It is never saved with the chunk: an ice ball only lives for a few seconds.
 public final class IceBallEntity extends AbstractEntity implements IceBall {
 
     private static final double DAMAGE_PER_SPEED = 1.3;
@@ -44,15 +42,11 @@ public final class IceBallEntity extends AbstractEntity implements IceBall {
     private static final double HIT_MARGIN = 0.125;
     private static final int MAX_LIFETIME_TICKS = 200;
 
-    /**
-     * How far off its aim a thrown item may fly, per unit of inaccuracy, along each axis.
-     */
+    /// How far off its aim a thrown item may fly, per unit of inaccuracy, along each axis.
     private static final double INACCURACY_UNIT = 0.0172275;
 
 
-    /**
-     * Entity event of a thrown item breaking: the client plays the break particles.
-     */
+    /// Entity event of a thrown item breaking: the client plays the break particles.
     private static final byte ENTITY_EVENT_BREAK = 3;
 
     private final @Nullable AbstractLivingEntity owner;
@@ -99,16 +93,14 @@ public final class IceBallEntity extends AbstractEntity implements IceBall {
         this.velocityZ = z;
     }
 
-    /**
-     * Throws the ice ball along a direction, as any thrown item: at {@code speed} blocks per tick,
-     * off its aim by up to {@value #INACCURACY_UNIT} times {@code inaccuracy} along each axis.
-     *
-     * @param x          the direction along the x axis
-     * @param y          the direction along the y axis
-     * @param z          the direction along the z axis
-     * @param speed      the speed, in blocks per tick
-     * @param inaccuracy how far off its aim it may fly, {@code 0} to fly straight
-     */
+    /// Throws the ice ball along a direction, as any thrown item: at `speed` blocks per tick,
+    /// off its aim by up to {@value #INACCURACY\_UNIT} times `inaccuracy` along each axis.
+    ///
+    /// @param x          the direction along the x axis
+    /// @param y          the direction along the y axis
+    /// @param z          the direction along the z axis
+    /// @param speed      the speed, in blocks per tick
+    /// @param inaccuracy how far off its aim it may fly, `0` to fly straight
     public void launch(final double x, final double y, final double z, final double speed, final double inaccuracy) {
         final double length = Math.sqrt(x * x + y * y + z * z);
         if (length < 1.0E-7) {
@@ -187,9 +179,7 @@ public final class IceBallEntity extends AbstractEntity implements IceBall {
         moveTo(world, from, x, y, z);
     }
 
-    /**
-     * {@return the damage of a hit right now, rounded up from its speed}
-     */
+    /// {@return the damage of a hit right now, rounded up from its speed}
     @Override
     public float damage() {
         return (float) Math.ceil(speed() * DAMAGE_PER_SPEED);

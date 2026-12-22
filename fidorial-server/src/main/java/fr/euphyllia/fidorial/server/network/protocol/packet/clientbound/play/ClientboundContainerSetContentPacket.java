@@ -12,23 +12,21 @@ import net.kyori.adventure.key.Key;
 
 import java.util.List;
 
-/**
- * Fully replaces the contents of a window.
- *
- * <p>Format:
- *
- * <pre>
- *   Window ID     VarInt
- *   State ID      VarInt
- *   Slots         Prefixed Array of Slot
- *   Carried item  Slot
- * </pre>
- *
- * <p>Also resent to resynchronize the client after each click, mirroring what the vanilla server
- * does when a State ID does not match.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Container_Content">Packets#Set_Container_Content</a>
- */
+/// Fully replaces the contents of a window.
+///
+/// Format:
+///
+/// <pre>
+///   Window ID     VarInt
+///   State ID      VarInt
+///   Slots         Prefixed Array of Slot
+///   Carried item  Slot
+/// </pre>
+///
+/// Also resent to resynchronize the client after each click, mirroring what the vanilla server
+/// does when a State ID does not match.
+///
+/// [Packets#Set\_Container\_Content](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Container_Content)
 public record ClientboundContainerSetContentPacket(
         int windowId, int stateId, List<ItemStack> slots, ItemStack carried)
         implements ClientboundPacket<ClientboundContainerSetContentPacket> {

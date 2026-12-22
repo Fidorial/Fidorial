@@ -33,16 +33,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * An orb of experience ({@code minecraft:experience_orb}), as in Vanilla: it falls and bounces,
- * flies to the closest player within 8 blocks, merges with orbs of the same value and gives its
- * value to the player who touches it, once every other tick.
- */
+/// An orb of experience (`minecraft:experience_orb`), as in Vanilla: it falls and bounces,
+/// flies to the closest player within 8 blocks, merges with orbs of the same value and gives its
+/// value to the player who touches it, once every other tick.
 public final class ServerExperienceOrb extends AbstractEntity implements ExperienceOrb {
 
-    /**
-     * Orb entity data: its value, after the 8 entries every entity has.
-     */
+    /// Orb entity data: its value, after the 8 entries every entity has.
     private static final int METADATA_VALUE = 8;
 
     private static final double HALF_WIDTH = 0.25;
@@ -61,9 +57,7 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
     private static final double FOLLOW_RANGE_SQ = (double) FOLLOW_RANGE * FOLLOW_RANGE;
     private static final double FOLLOW_ACCELERATION = 0.1;
 
-    /**
-     * Vanilla only lets an orb merge with one orb in 40, so that a big pile keeps several orbs.
-     */
+    /// Vanilla only lets an orb merge with one orb in 40, so that a big pile keeps several orbs.
     public static final int ORB_GROUPS_PER_AREA = 40;
     private static final double MERGE_DISTANCE = 0.5;
     private static final int MERGE_INTERVAL = 20;
@@ -72,26 +66,18 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
     private static final int LAVA_DAMAGE = 4;
     private static final int FIRE_DAMAGE = 1;
 
-    /**
-     * A player takes an orb from this far around their hitbox, sideways then up and down.
-     */
+    /// A player takes an orb from this far around their hitbox, sideways then up and down.
     private static final double PICKUP_REACH_SIDE = 1.0;
     private static final double PICKUP_REACH_VERTICAL = 0.5;
     private static final double PLAYER_HALF_WIDTH = 0.3;
     private static final double PLAYER_HEIGHT = 1.8;
 
-    /**
-     * How far below the bottom of the world an orb falls before it is gone.
-     */
+    /// How far below the bottom of the world an orb falls before it is gone.
     private static final int VOID_DEPTH = 64;
 
-    /**
-     * The longest the client goes without a full position.
-     */
+    /// The longest the client goes without a full position.
     private static final int POSITION_SYNC_INTERVAL = 60;
-    /**
-     * How much the speed of an orb must change for the client to be told.
-     */
+    /// How much the speed of an orb must change for the client to be told.
     private static final double VELOCITY_SYNC_THRESHOLD = 0.05;
 
     private final int value;
@@ -130,9 +116,7 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
         this(entityId, UUID.randomUUID(), location, value);
     }
 
-    /**
-     * Throws this orb a little way in a random direction, as vanilla does with a new orb.
-     */
+    /// Throws this orb a little way in a random direction, as vanilla does with a new orb.
     public void scatter() {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         setVelocity(
@@ -166,11 +150,9 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
         this.age = Math.max(0, ticks);
     }
 
-    /**
-     * Takes damage, from fire, lava or an explosion: the orb vanishes once its health is gone.
-     *
-     * @return {@code true} if it vanished
-     */
+    /// Takes damage, from fire, lava or an explosion: the orb vanishes once its health is gone.
+    ///
+    /// @return `true` if it vanished
     @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     public boolean hurt(final float damage) {
         health = (int) (health - damage);
@@ -230,18 +212,14 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
         return Sound.Source.AMBIENT;
     }
 
-    /**
-     * {@return {@code true} if this orb may take experience of a value in}: as in Vanilla, an orb of
-     * that value, one in {@value #ORB_GROUPS_PER_AREA} picked by {@code group}
-     */
+    /// {@return {@code true} if this orb may take experience of a value in}: as in Vanilla, an orb of
+    /// that value, one in {@value #ORB\_GROUPS\_PER\_AREA} picked by `group`
     public boolean canMerge(final int group, final int otherValue) {
         return !isRemoved() && (entityId() - group) % ORB_GROUPS_PER_AREA == 0 && value == otherValue;
     }
 
-    /**
-     * {@return {@code true} if this orb touches the cube of one block around a point}, where vanilla
-     * looks for an orb to take new experience in
-     */
+    /// {@return {@code true} if this orb touches the cube of one block around a point}, where vanilla
+    /// looks for an orb to take new experience in
     public boolean touchesBoxAround(final double x, final double y, final double z) {
         final Location self = location();
         return Math.abs(self.x() - x) < 0.5 + HALF_WIDTH
@@ -249,9 +227,7 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
                 && self.y() < y + 0.5 && self.y() + HEIGHT > y - 0.5;
     }
 
-    /**
-     * Makes this orb give its value once more, and stay as long as a new orb would.
-     */
+    /// Makes this orb give its value once more, and stay as long as a new orb would.
     @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     public void absorbOne() {
         count++;
@@ -316,10 +292,8 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
         }
     }
 
-    /**
-     * Pulls this orb towards the closest player within {@value #FOLLOW_RANGE} blocks, the harder the
-     * closer they are; it keeps the player it follows until they are out of range.
-     */
+    /// Pulls this orb towards the closest player within {@value #FOLLOW\_RANGE} blocks, the harder the
+    /// closer they are; it keeps the player it follows until they are out of range.
     @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     private void followNearbyPlayer(final Location self) {
         ServerPlayer player = followingPlayer;
@@ -500,9 +474,7 @@ public final class ServerExperienceOrb extends AbstractEntity implements Experie
                 && self.y() < feet.y() + PLAYER_HEIGHT + PICKUP_REACH_VERTICAL;
     }
 
-    /**
-     * Gives the value of this orb to a player once, unless they took an orb a tick ago.
-     */
+    /// Gives the value of this orb to a player once, unless they took an orb a tick ago.
     @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     private void giveTo(final ServerPlayer player) {
         if (!player.startTakingExperience()) {

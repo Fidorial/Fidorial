@@ -16,11 +16,9 @@ import fr.fidorial.registry.data.DamageType;
 import javax.annotation.Nullable;
 import java.util.Set;
 
-/**
- * Makes a mob run away from what just hurt it, as vanilla's {@code PanicGoal}: it runs to a random
- * spot nearby, or to water if it burns, and calms down once it got there. It starts again as long
- * as the mob remembers the damage, a couple of seconds.
- */
+/// Makes a mob run away from what just hurt it: it runs to a random spot nearby, or to water if it
+/// burns, and calms down once it got there. It starts again as long as the mob remembers the damage,
+/// a couple of seconds.
 public final class PanicGoal implements Goal {
 
     private static final int FLEE_HORIZONTAL = 5;
@@ -37,10 +35,8 @@ public final class PanicGoal implements Goal {
     private @Nullable Position destination;
     private boolean running;
 
-    /**
-     * @param speed       the movement speed of the mob times vanilla's speed modifier
-     * @param panicCauses the damage types the mob runs away from
-     */
+    /// @param speed       the movement speed of the mob times vanilla's speed modifier
+    /// @param panicCauses the damage types the mob runs away from
     public PanicGoal(final AbstractPathfinderMob mob, final int priority, final double speed,
                      final TagKey<DamageType> panicCauses) {
         this.mob = mob;
@@ -108,10 +104,8 @@ public final class PanicGoal implements Goal {
         destination = null;
     }
 
-    /**
-     * {@return the closest water a burning mob can run to, {@code null} if there is none around or if
-     * the mob is stuck in a block}
-     */
+    /// {@return the closest water a burning mob can run to, {@code null} if there is none around or if
+    /// the mob is stuck in a block}
     private @Nullable Position nearestWater() {
         final ServerWorld world = mob.serverWorld();
         final Location from = mob.location();

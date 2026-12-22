@@ -8,9 +8,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Entity_Velocity
- */
+/// https://minecraft.wiki/w/Java\_Edition\_protocol/Packets#Set\_Entity\_Velocity
 public record ClientboundSetEntityMotionPacket(int entityId, PositionData.VelocityVec3D velocity)
         implements ClientboundPacket<ClientboundSetEntityMotionPacket> {
 

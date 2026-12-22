@@ -21,28 +21,22 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The cow : what every {@linkplain AbstractCow cow} does, in the colour of the biome
- * it spawned in, with a classic or a moody voice.
- */
+/// The cow : what every [cow][AbstractCow] does, in the colour of the biome
+/// it spawned in, with a classic or a moody voice.
 public final class CowEntity extends AbstractCow implements Category.Neutral, Cow {
 
 
     private static final int MD_VARIANT = 18;
     private static final int MD_SOUND_VARIANT = 19;
-    /**
-     * The ids of the {@code cow_variant} and {@code cow_sound_variant} entity data serializers.
-     */
+    /// The ids of the `cow_variant` and `cow_sound_variant` entity data serializers.
     private static final int MD_TYPE_COW_VARIANT = 23;
     private static final int MD_TYPE_COW_SOUND_VARIANT = 24;
 
     private TypedKey<CowVariantDefinition> variant = CowVariantKeys.TEMPERATE;
     private TypedKey<CowSoundVariantDefinition> soundVariant = CowSoundVariantKeys.CLASSIC;
 
-    /**
-     * Spawns a cow as vanilla does out of nowhere, with a spawn egg or {@code /summon}: an adult, of
-     * the variant of the biome, with a random voice.
-     */
+    /// Spawns a cow as vanilla does out of nowhere, with a spawn egg or `/summon`: an adult, of
+    /// the variant of the biome, with a random voice.
     public CowEntity(final int entityId, final Location location) {
         this(entityId, location, false);
         this.variant = FarmAnimalVariants.forBiome(serverWorld(), location,
@@ -50,17 +44,13 @@ public final class CowEntity extends AbstractCow implements Category.Neutral, Co
         this.soundVariant = FarmAnimalVariants.random(RegistryKey.COW_SOUND_VARIANT, CowSoundVariantKeys.CLASSIC);
     }
 
-    /**
-     * Creates a temperate cow with the classic voice, as vanilla does before it sets up a cow: a
-     * newborn keeps that voice.
-     */
+    /// Creates a temperate cow with the classic voice, as vanilla does before it sets up a cow: a
+    /// newborn keeps that voice.
     public CowEntity(final int entityId, final Location location, final boolean baby) {
         super(entityId, EntityTypes.COW, location, baby);
     }
 
-    /**
-     * {@return {@code true} if cows may spawn on a block}: as any animal, on grass in the light
-     */
+    /// {@return {@code true} if cows may spawn on a block}: as any animal, on grass in the light
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkAnimalSpawnRules(world, x, y, z);
     }

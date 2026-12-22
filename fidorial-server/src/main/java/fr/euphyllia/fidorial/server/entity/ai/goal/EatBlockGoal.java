@@ -19,22 +19,16 @@ import fr.fidorial.world.block.BlockType;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Makes a mob graze: now and then, standing in grass or on a grass block,
- * it lowers its head for two seconds and eats: the grass is gone, or the grass block
- * turns to dirt, unless the {@code mob_griefing} game rule is off. Either way the mob
- * {@linkplain AbstractPathfinderMob#ate() has eaten}.
- */
+/// Makes a mob graze: now and then, standing in grass or on a grass block,
+/// it lowers its head for two seconds and eats: the grass is gone, or the grass block
+/// turns to dirt, unless the `mob_griefing` game rule is off. Either way the mob
+/// [has eaten][AbstractPathfinderMob#ate()].
 public final class EatBlockGoal implements Goal {
 
     private static final int EAT_ANIMATION_TICKS = 40;
-    /**
-     * The mob eats this many ticks before it raises its head again.
-     */
+    /// The mob eats this many ticks before it raises its head again.
     private static final int EAT_AT_TICKS_LEFT = 4;
-    /**
-     * Vanilla rolls one in 500, one in 25 for a baby, every other tick.
-     */
+    /// Vanilla rolls one in 500, one in 25 for a baby, every other tick.
     private static final int ADULT_CHANCE = 1000;
     private static final int BABY_CHANCE = 50;
     private static final byte ENTITY_EVENT_EAT_GRASS = 10;
@@ -61,9 +55,7 @@ public final class EatBlockGoal implements Goal {
         return canEatHere();
     }
 
-    /**
-     * {@return {@code true} if the mob stands in grass it can eat, or on a grass block}
-     */
+    /// {@return {@code true} if the mob stands in grass it can eat, or on a grass block}
     public boolean canEatHere() {
         final ServerWorld world = mob.serverWorld();
         final BlockPosition feet = feet();
@@ -88,9 +80,7 @@ public final class EatBlockGoal implements Goal {
         eatAnimationTick = 0;
     }
 
-    /**
-     * {@return for how many more ticks the mob keeps its head down}
-     */
+    /// {@return for how many more ticks the mob keeps its head down}
     public int eatAnimationTick() {
         return eatAnimationTick;
     }
@@ -135,9 +125,7 @@ public final class EatBlockGoal implements Goal {
         return state != null && state.name().equals(BlockTypeKeys.GRASS_BLOCK);
     }
 
-    /**
-     * Replaces a block the mob ate, with the particles and the sound of a broken block.
-     */
+    /// Replaces a block the mob ate, with the particles and the sound of a broken block.
     private void replace(final ServerWorld world, final BlockPosition pos, final BlockState eaten,
                          final TypedKey<BlockType> replacement) {
         final BlockState after = BlockState.defaultOf(replacement);

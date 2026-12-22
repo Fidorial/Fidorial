@@ -19,10 +19,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The window of a crafter: its nine slots in 0 to 8, the player inventory, then in 45 what the
- * grid would make, shown but never taken.
- */
+/// The window of a crafter: its nine slots in 0 to 8, the player inventory, then in 45 what the
+/// grid would make, shown but never taken.
 public final class CrafterMenu extends ContainerMenu {
 
     public static final int RESULT_SLOT = 45;
@@ -53,12 +51,10 @@ public final class CrafterMenu extends ContainerMenu {
         return crafter;
     }
 
-    /**
-     * {@return what the grid would make, shown in the result slot}
-     *
-     * <p>Like vanilla's slot listener, it follows the grid whoever changed it, so that every player
-     * looking at the crafter sees the same result.</p>
-     */
+    /// {@return what the grid would make, shown in the result slot}
+    ///
+    /// It follows the grid whoever changed it, so that every player looking at the crafter sees
+    /// the same result.
     public ItemStack preview() {
         refreshPreview();
         return preview;
@@ -98,11 +94,9 @@ public final class CrafterMenu extends ContainerMenu {
         return crafter.isSlotDisabled(property) ? 1 : 0;
     }
 
-    /**
-     * Enables or disables one of the nine slots, as the client asks when its empty slot is clicked.
-     *
-     * @return {@code true} when the slot changed
-     */
+    /// Enables or disables one of the nine slots, as the client asks when its empty slot is clicked.
+    ///
+    /// @return `true` when the slot changed
     public boolean setSlotState(final int slot, final boolean enabled) {
         if (!crafter.setSlotDisabled(slot, !enabled)) {
             return false;
@@ -127,10 +121,8 @@ public final class CrafterMenu extends ContainerMenu {
         persist();
     }
 
-    /**
-     * Like vanilla: the crafter's slots go to the inventory, the inventory goes to the crafter
-     * first, then between the main inventory and the hotbar.
-     */
+    /// Like vanilla: the crafter's slots go to the inventory, the inventory goes to the crafter
+    /// first, then between the main inventory and the hotbar.
     @Override
     protected void quickMove(final int index) {
         final Slot source = slot(index);
@@ -172,9 +164,7 @@ public final class CrafterMenu extends ContainerMenu {
         }
     }
 
-    /**
-     * One of the nine slots: holds nothing while disabled.
-     */
+    /// One of the nine slots: holds nothing while disabled.
     private static final class CrafterSlot extends Slot {
 
         private final CrafterContainer crafter;
@@ -192,9 +182,7 @@ public final class CrafterMenu extends ContainerMenu {
         }
     }
 
-    /**
-     * The result slot: shows what the grid would make, takes and gives nothing.
-     */
+    /// The result slot: shows what the grid would make, takes and gives nothing.
     private final class PreviewSlot extends Slot {
 
         private PreviewSlot() {

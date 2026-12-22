@@ -44,18 +44,12 @@ public abstract class AbstractMob extends AbstractLivingEntity {
     private static final byte ENTITY_EVENT_DEATH = 3;
     private static final byte ENTITY_EVENT_SPAWN_ANIMATION = 20;
 
-    /**
-     * For how long a mob remembers what hurt it.
-     */
+    /// For how long a mob remembers what hurt it.
     private static final int DAMAGE_MEMORY_TICKS = 40;
-    /**
-     * For how long a mob counts as killed by the player who hit it.
-     */
+    /// For how long a mob counts as killed by the player who hit it.
     private static final int HURT_BY_PLAYER_MEMORY_TICKS = 100;
 
-    /**
-     * How long a mob remembers who hurt it.
-     */
+    /// How long a mob remembers who hurt it.
     private static final int HURT_BY_MOB_MEMORY_TICKS = 100;
 
     private @Nullable DamageSource lastDamageSource;
@@ -91,18 +85,14 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         dispatch(MobBehaviour::onDeath, "onDeath");
     }
 
-    /**
-     * Shows the puff of smoke of a mob that appears or vanishes on the spot.
-     */
+    /// Shows the puff of smoke of a mob that appears or vanishes on the spot.
     public final void spawnAnimation() {
         sendToTrackers(new ClientboundEntityEventPacket(entityId(), ENTITY_EVENT_SPAWN_ANIMATION));
     }
 
-    /**
-     * Leaves the experience of this mob where it died, as vanilla does: only if a player hit it
-     * within the last five seconds, never for a baby, and not while the {@code mob_drops} game rule
-     * is off.
-     */
+    /// Leaves the experience of this mob where it died, as vanilla does: only if a player hit it
+    /// within the last five seconds, never for a baby, and not while the `mob_drops` game rule
+    /// is off.
     private void dropExperience() {
         if (hurtByPlayerTicks <= 0 || !shouldDropExperience()
                 || !(world() instanceof final ServerWorld serverWorld)
@@ -113,49 +103,37 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         server().entities().awardExperience(serverWorld, at.x(), at.y(), at.z(), experienceReward());
     }
 
-    /**
-     * {@return {@code true} if this mob leaves experience when a player kills it}: as in Vanilla, a
-     * baby leaves none
-     */
+    /// {@return {@code true} if this mob leaves experience when a player kills it}: as in Vanilla, a
+    /// baby leaves none
     protected boolean shouldDropExperience() {
         return !isBaby();
     }
 
-    /**
-     * {@return how much experience this mob leaves when a player kills it}
-     */
+    /// {@return how much experience this mob leaves when a player kills it}
     protected int experienceReward() {
         return 0;
     }
 
-    /**
-     * {@return {@code true} if a player hit this mob within the last five seconds}: it then counts
-     * as killed by a player
-     */
+    /// {@return {@code true} if a player hit this mob within the last five seconds}: it then counts
+    /// as killed by a player
     public final boolean wasRecentlyHurtByPlayer() {
         return hurtByPlayerTicks > 0;
     }
 
-    /**
-     * {@return {@code true} if this mob leaves its loot when it dies}: as in Vanilla, babies leave
-     * nothing, and nothing drops while the {@code mob_drops} game rule is off
-     */
+    /// {@return {@code true} if this mob leaves its loot when it dies}: as in Vanilla, babies leave
+    /// nothing, and nothing drops while the `mob_drops` game rule is off
     protected boolean shouldDropLoot() {
         return !isBaby()
                 && world() instanceof final ServerWorld serverWorld
                 && serverWorld.gameRuleValues().getBoolean(GameRuleKeys.MOB_DROPS);
     }
 
-    /**
-     * Drops what this mob leaves when it dies.
-     */
+    /// Drops what this mob leaves when it dies.
     protected void dropLoot() {
     }
 
-    /**
-     * Drops a stack where this mob stands, as vanilla drops what a mob leaves, its loot or an egg:
-     * thrown up a little, in a random direction.
-     */
+    /// Drops a stack where this mob stands, as vanilla drops what a mob leaves, its loot or an egg:
+    /// thrown up a little, in a random direction.
     protected final void dropLootItem(final ItemStack stack) {
         if (stack.isEmpty() || !(world() instanceof final ServerWorld serverWorld)) {
             return;
@@ -167,24 +145,18 @@ public abstract class AbstractMob extends AbstractLivingEntity {
                 ItemEntity.DEFAULT_PICKUP_DELAY, null);
     }
 
-    /**
-     * {@return {@code true} if this mob is a baby}
-     */
+    /// {@return {@code true} if this mob is a baby}
     public boolean isBaby() {
         return false;
     }
 
-    /**
-     * {@return what last hurt this mob, {@code null} once {@value #DAMAGE_MEMORY_TICKS} ticks have
-     * passed}
-     */
+    /// {@return what last hurt this mob, {@code null} once {@value #DAMAGE\_MEMORY\_TICKS} ticks have
+    /// passed}
     public final @Nullable DamageSource lastDamageSource() {
         return damageMemoryTicks > 0 ? lastDamageSource : null;
     }
 
-    /**
-     * Remembers what just hurt this mob.
-     */
+    /// Remembers what just hurt this mob.
     public final void rememberDamage(final DamageSource source) {
         this.lastDamageSource = source;
         this.damageMemoryTicks = DAMAGE_MEMORY_TICKS;
@@ -198,50 +170,38 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         }
     }
 
-    /**
-     * {@return the living entity that last hurt this mob, {@code null} once it died or
-     * {@value #HURT_BY_MOB_MEMORY_TICKS} ticks have passed}; as in Vanilla, this is who a mob that
-     * fights back goes after
-     */
+    /// {@return the living entity that last hurt this mob, {@code null} once it died or
+    /// {@value #HURT\_BY\_MOB\_MEMORY\_TICKS} ticks have passed}; as in Vanilla, this is who a mob that
+    /// fights back goes after
     public final @Nullable AbstractLivingEntity lastHurtByMob() {
         return lastHurtByMob;
     }
 
-    /**
-     * Forgets the living entity that last hurt this mob: a mob that stops being angry no longer
-     * fights back.
-     */
+    /// Forgets the living entity that last hurt this mob: a mob that stops being angry no longer
+    /// fights back.
     public final void forgetLastHurtByMob() {
         this.lastHurtByMob = null;
         this.hurtByMobTicks = 0;
     }
 
-    /**
-     * {@return a number that changes each time this mob is hurt by a living entity}, so that a goal
-     * tells a new hit from the one it already answered
-     */
+    /// {@return a number that changes each time this mob is hurt by a living entity}, so that a goal
+    /// tells a new hit from the one it already answered
     public final int lastHurtByMobStamp() {
         return hurtByMobStamp;
     }
 
-    /**
-     * {@return {@code true} if this mob never despawns on its own}, vanilla's
-     * {@code PersistenceRequired}
-     */
+    /// {@return {@code true} if this mob never despawns on its own}, vanilla's
+    /// `PersistenceRequired`
     public final boolean isPersistenceRequired() {
         return persistenceRequired;
     }
 
-    /**
-     * @param persistenceRequired {@code true} to keep this mob from despawning on its own
-     */
+    /// @param persistenceRequired`true` to keep this mob from despawning on its own
     public final void setPersistenceRequired(final boolean persistenceRequired) {
         this.persistenceRequired = persistenceRequired;
     }
 
-    /**
-     * Forgets what hurt this mob once it is old enough; called once per tick.
-     */
+    /// Forgets what hurt this mob once it is old enough; called once per tick.
     protected final void tickDamageMemory() {
         if (damageMemoryTicks > 0 && --damageMemoryTicks == 0) {
             lastDamageSource = null;
@@ -255,11 +215,9 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         }
     }
 
-    /**
-     * Lives one tick: what hurts it wears off, its effects and its fire run their course, and once
-     * dead it goes away at the end of its death animation. A mob that moves does this in its own
-     * tick; this one is for the mobs that have no behaviour yet.
-     */
+    /// Lives one tick: what hurts it wears off, its effects and its fire run their course, and once
+    /// dead it goes away at the end of its death animation. A mob that moves does this in its own
+    /// tick; this one is for the mobs that have no behaviour yet.
     @Override
     public void tick(final long currentTick) {
         if (!isRemoved()) {
@@ -267,30 +225,24 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         }
     }
 
-    /**
-     * Called when a living entity died of a blow of this mob.
-     *
-     * @param victim the entity that died
-     */
+    /// Called when a living entity died of a blow of this mob.
+    ///
+    /// @param victim the entity that died
     public void onKilledEntity(final AbstractLivingEntity victim) {
     }
 
-    /**
-     * Writes what this kind of mob keeps across restarts, under the names vanilla saves it.
-     *
-     * @param tag the entity being written
-     */
+    /// Writes what this kind of mob keeps across restarts, under the names vanilla saves it.
+    ///
+    /// @param tag the entity being written
     public void saveAdditional(final CompoundBinaryTag.Builder tag) {
         if (persistenceRequired) {
             tag.putBoolean("PersistenceRequired", true);
         }
     }
 
-    /**
-     * Reads back what {@link #saveAdditional(CompoundBinaryTag.Builder)} wrote.
-     *
-     * @param tag the saved entity
-     */
+    /// Reads back what [#saveAdditional(CompoundBinaryTag.Builder)] wrote.
+    ///
+    /// @param tag the saved entity
     public void loadAdditional(final CompoundBinaryTag tag) {
         persistenceRequired = tag.getBoolean("PersistenceRequired");
     }
@@ -318,10 +270,8 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         return Optional.empty();
     }
 
-    /**
-     * {@return the pitch of the voice of this mob}: as in Vanilla, around {@code 1.0}, or
-     * {@code 1.5} for a baby
-     */
+    /// {@return the pitch of the voice of this mob}: as in Vanilla, around `1.0`, or
+    /// `1.5` for a baby
     protected float voicePitch() {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final float first = random.nextFloat();
@@ -333,10 +283,8 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         return 0f;
     }
 
-    /**
-     * The base of {@code minecraft:attack_damage} is the {@linkplain #attackDamage() attack damage}
-     * of this kind of mob, and that of {@code minecraft:max_health} its maximum health.
-     */
+    /// The base of `minecraft:attack_damage` is the [attack damage][#attackDamage()]
+    /// of this kind of mob, and that of `minecraft:max_health` its maximum health.
     @Override
     protected double baseAttribute(final TypedKey<Attribute> attribute) {
         if (attribute.equals(AttributeKeys.ATTACK_DAMAGE)) {
@@ -356,19 +304,15 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         playSound(hurtSound(), soundVolume(), voicePitch());
     }
 
-    /**
-     * Plays the cry of this mob as it dies, at the volume and pitch of its voice.
-     */
+    /// Plays the cry of this mob as it dies, at the volume and pitch of its voice.
     public final void playDeathSound() {
         playSound(deathSound(), soundVolume(), voicePitch());
     }
 
-    /**
-     * Tells this mob, then the behaviours plugins gave it, that a hit took some of its health.
-     *
-     * @param source what hit it
-     * @param amount the health it lost, past its armor and absorption
-     */
+    /// Tells this mob, then the behaviours plugins gave it, that a hit took some of its health.
+    ///
+    /// @param source what hit it
+    /// @param amount the health it lost, past its armor and absorption
     public final void notifyHurt(final DamageSource source, final float amount) {
         onHurt(source, amount);
         dispatch(behaviour -> behaviour.onHurt(source, amount), "onHurt");
@@ -377,56 +321,46 @@ public abstract class AbstractMob extends AbstractLivingEntity {
     public void onHurt(final DamageSource source, final float amount) {
     }
 
-    /**
-     * Takes a hit: {@code hurt} deals it the usual way and tells whether it hurt. A mob that dodges
-     * some hits, or does something whether a hit hurt it or not, overrides this.
-     *
-     * @param source    what hits this mob
-     * @param amount    the damage of the hit
-     * @param knockback how hard the hit pushes this mob
-     * @param hurt      deals the hit
-     * @return {@code true} if the hit hurt this mob
-     */
+    /// Takes a hit: `hurt` deals it the usual way and tells whether it hurt. A mob that dodges
+    /// some hits, or does something whether a hit hurt it or not, overrides this.
+    ///
+    /// @param source    what hits this mob
+    /// @param amount    the damage of the hit
+    /// @param knockback how hard the hit pushes this mob
+    /// @param hurt      deals the hit
+    /// @return `true` if the hit hurt this mob
     public boolean takeHit(final DamageSource source, final float amount, final double knockback, final BooleanSupplier hurt) {
         return hurt.getAsBoolean();
     }
 
-    /**
-     * Pushes this mob away from what hit it, its own way.
-     *
-     * @param source   what hit this mob
-     * @param damage   the damage of the hit
-     * @param strength how hard the hit pushes, as it would push any mob
-     * @return {@code false} to be pushed the usual way
-     */
+    /// Pushes this mob away from what hit it, its own way.
+    ///
+    /// @param source   what hit this mob
+    /// @param damage   the damage of the hit
+    /// @param strength how hard the hit pushes, as it would push any mob
+    /// @return `false` to be pushed the usual way
     public boolean knockBack(final DamageSource source, final float damage, final double strength) {
         return false;
     }
 
-    /**
-     * What this kind of mob does when a player uses an item on it, unless a behaviour handled the
-     * click first.
-     *
-     * @return {@code true} if the click did something
-     */
+    /// What this kind of mob does when a player uses an item on it, unless a behaviour handled the
+    /// click first.
+    ///
+    /// @return `true` if the click did something
     protected boolean interact(final ServerPlayer player, final EquipmentSlotGroup hand) {
         return false;
     }
 
-    /**
-     * {@return the slot of the inventory of a player the given hand holds}
-     */
+    /// {@return the slot of the inventory of a player the given hand holds}
     protected static int handSlot(final ServerPlayer player, final EquipmentSlotGroup hand) {
         return hand == EquipmentSlotGroup.OFF_HAND ? PlayerInventory.OFF_HAND : player.selectedSlot();
     }
 
-    /**
-     * Turns one item of a hand into another, fills a bucket or a bowl: the last item of
-     * the stack becomes the result, otherwise the result goes to the inventory, or to the ground if
-     * it is full. In creative mode the item is kept and the result is given.
-     *
-     * @param limitCreativeStackSize whether a creative player only gets the result if they have none
-     */
+    /// Turns one item of a hand into another, fills a bucket or a bowl: the last item of
+    /// the stack becomes the result, otherwise the result goes to the inventory, or to the ground if
+    /// it is full. In creative mode the item is kept and the result is given.
+    ///
+    /// @param limitCreativeStackSize whether a creative player only gets the result if they have none
     protected final void fillItem(final ServerPlayer player, final int slot, final ItemStack result,
                                   final boolean limitCreativeStackSize) {
         final PlayerInventory inventory = player.inventory();
@@ -460,9 +394,7 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         return false;
     }
 
-    /**
-     * Takes one item from a hand of a player, unless the player is in creative mode.
-     */
+    /// Takes one item from a hand of a player, unless the player is in creative mode.
     protected static void consumeItem(final ServerPlayer player, final int slot) {
         if (player.gameMode() == GameMode.CREATIVE) {
             return;
@@ -470,18 +402,14 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         PlayerInventories.takeOne(player.inventory(), slot);
     }
 
-    /**
-     * Wears the tool of a hand by one use, less with Unbreaking; it is gone once it breaks. A
-     * creative player wears nothing.
-     */
+    /// Wears the tool of a hand by one use, less with Unbreaking; it is gone once it breaks. A
+    /// creative player wears nothing.
     protected static void wearItem(final ServerPlayer player, final int slot) {
         ItemWear.hurt(player, ItemWear.handOf(slot), 1);
     }
 
-    /**
-     * Makes this mob count as hit by a player for as long as another mob does, as when vanilla
-     * turns a mob into another.
-     */
+    /// Makes this mob count as hit by a player for as long as another mob does, as when vanilla
+    /// turns a mob into another.
     protected final void copyHurtByPlayerFrom(final AbstractMob other) {
         this.hurtByPlayerTicks = other.hurtByPlayerTicks;
     }
@@ -554,9 +482,7 @@ public abstract class AbstractMob extends AbstractLivingEntity {
         sendToTrackers(new ClientboundSoundEntityPacket(sound, soundSource(), entityId(), volume, pitch));
     }
 
-    /**
-     * Plays a sound given by its key or inline, if there is one.
-     */
+    /// Plays a sound given by its key or inline, if there is one.
     protected final void playSound(final Optional<Reference<SoundEventDefinition>> sound, final float volume, final float pitch) {
         sound.ifPresent(event -> playSound(event, volume, pitch));
     }

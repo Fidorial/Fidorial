@@ -46,21 +46,15 @@ public abstract class AbstractEntity implements Entity {
     private UUID uuid;
     private volatile Location location;
     private volatile int portalCooldown;
-    /**
-     * What the built-in portal engine keeps of this entity going through a portal, {@code null}
-     * while it stands in none; only touched by the thread owning the entity.
-     */
+    /// What the built-in portal engine keeps of this entity going through a portal, `null`
+    /// while it stands in none; only touched by the thread owning the entity.
     private @Nullable PortalProgress portalProgress;
 
     private final EntityTaskQueue tasks = new EntityTaskQueue(this);
-    /**
-     * The repeating tasks of this entity: added by any thread, run by the thread owning the entity.
-     */
+    /// The repeating tasks of this entity: added by any thread, run by the thread owning the entity.
     private final Queue<RepeatingTask> repeatingTasks = new ConcurrentLinkedQueue<>();
-    /**
-     * The tick of its region the repeating tasks of this entity last counted; only touched by the
-     * thread owning the entity.
-     */
+    /// The tick of its region the repeating tasks of this entity last counted; only touched by the
+    /// thread owning the entity.
     private long repeatingTasksTick = Long.MIN_VALUE;
 
     protected AbstractEntity(final int entityId, final UUID uuid, final EntityType type, final Location location) {
@@ -108,12 +102,10 @@ public abstract class AbstractEntity implements Entity {
         this.location = location;
     }
 
-    /**
-     * Moves this entity within its world, and tells the world when it changed chunk.
-     *
-     * @param world the world of this entity
-     * @param to    where it goes
-     */
+    /// Moves this entity within its world, and tells the world when it changed chunk.
+    ///
+    /// @param world the world of this entity
+    /// @param to    where it goes
     protected final void moveWithin(final ServerWorld world, final Location to) {
         final ChunkPos fromChunk = location().chunk();
         setLocation(to);
@@ -183,13 +175,11 @@ public abstract class AbstractEntity implements Entity {
         return relocate(location);
     }
 
-    /**
-     * Teleports this entity without telling anyone why, for the server moving it by itself, as a block
-     * growing under its feet lifts it: no {@link PlayerTeleportEvent} is fired for a player.
-     *
-     * @param location the destination position and orientation
-     * @return a future completing with {@code true} if the entity was moved, {@code false} otherwise
-     */
+    /// Teleports this entity without telling anyone why, for the server moving it by itself, as a block
+    /// growing under its feet lifts it: no [PlayerTeleportEvent] is fired for a player.
+    ///
+    /// @param location the destination position and orientation
+    /// @return a future completing with `true` if the entity was moved, `false` otherwise
     public CompletableFuture<Boolean> relocate(final Location location) {
         if (isRemoved() || !(location.world() instanceof final ServerWorld target)) {
             return CompletableFuture.completedFuture(false);
@@ -271,11 +261,9 @@ public abstract class AbstractEntity implements Entity {
         return portalCooldown;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>{@code 0} for an entity the server does not move, as long as its type does not override it.</p>
-     */
+    /// {@inheritDoc}
+    ///
+    /// `0` for an entity the server does not move, as long as its type does not override it.
     @Override
     public double velocityX() {
         return 0.0;
@@ -291,22 +279,18 @@ public abstract class AbstractEntity implements Entity {
         return 0.0;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Ignored by an entity the server does not move, as long as its type does not override it.</p>
-     */
+    /// {@inheritDoc}
+    ///
+    /// Ignored by an entity the server does not move, as long as its type does not override it.
     @Override
     public void setVelocity(final double x, final double y, final double z) {
         checkVelocity(x, y, z);
     }
 
-    /**
-     * Checks a velocity given to this entity, and the thread giving it.
-     *
-     * @throws IllegalArgumentException if a component is not finite
-     * @throws IllegalStateException    if the calling thread does not own this entity
-     */
+    /// Checks a velocity given to this entity, and the thread giving it.
+    ///
+    /// @throws IllegalArgumentException if a component is not finite
+    /// @throws IllegalStateException    if the calling thread does not own this entity
     protected final void checkVelocity(final double x, final double y, final double z) {
         Preconditions.checkArgument(Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z),
                 "The velocity of an entity must be finite, got (%s, %s, %s)", x, y, z);
@@ -320,44 +304,34 @@ public abstract class AbstractEntity implements Entity {
         this.portalCooldown = ticks;
     }
 
-    /**
-     * {@return what the built-in portal engine keeps of this entity going through a portal},
-     * {@code null} while it stands in none
-     */
+    /// {@return what the built-in portal engine keeps of this entity going through a portal},
+    /// `null` while it stands in none
     public final @Nullable PortalProgress portalProgress() {
         return portalProgress;
     }
 
-    /**
-     * Keeps what the built-in portal engine follows of this entity going through a portal. Called by
-     * the thread owning the entity.
-     *
-     * @param progress the state, {@code null} once the entity is done with portals
-     */
+    /// Keeps what the built-in portal engine follows of this entity going through a portal. Called by
+    /// the thread owning the entity.
+    ///
+    /// @param progress the state, `null` once the entity is done with portals
     public final void setPortalProgress(final @Nullable PortalProgress progress) {
         this.portalProgress = progress;
     }
 
-    /**
-     * {@return {@code true} if a portal may take this entity}: one that is still there; a living
-     * entity must be alive
-     */
+    /// {@return {@code true} if a portal may take this entity}: one that is still there; a living
+    /// entity must be alive
     public boolean canUsePortal() {
         return !isRemoved();
     }
 
-    /**
-     * {@return the width of the hitbox of this entity, in blocks}: that of its type, or that of the
-     * mob as it is now, a baby being smaller
-     */
+    /// {@return the width of the hitbox of this entity, in blocks}: that of its type, or that of the
+    /// mob as it is now, a baby being smaller
     public double hitboxWidth() {
         return this instanceof final Mob mob ? mob.width() : type.width();
     }
 
-    /**
-     * {@return the height of the hitbox of this entity, in blocks}: that of its type, or that of the
-     * mob as it is now, a baby being smaller
-     */
+    /// {@return the height of the hitbox of this entity, in blocks}: that of its type, or that of the
+    /// mob as it is now, a baby being smaller
     public double hitboxHeight() {
         return this instanceof final Mob mob ? mob.height() : type.height();
     }
@@ -386,11 +360,9 @@ public abstract class AbstractEntity implements Entity {
         return tasks.executeDelayed(task, retired, delayTicks);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The task counts the ticks of this entity down, on the region running the entity.</p>
-     */
+    /// {@inheritDoc}
+    ///
+    /// The task counts the ticks of this entity down, on the region running the entity.
     @Override
     public Optional<ScheduledTask> executeRepeating(final Consumer<ScheduledTask> task, final Runnable retired,
                                                     final long delayTicks, final long periodTicks) {
@@ -405,12 +377,10 @@ public abstract class AbstractEntity implements Entity {
         return Optional.of(repeating);
     }
 
-    /**
-     * Counts the ticks of the repeating tasks of this entity down, running those due: once per tick
-     * of the region running this entity.
-     *
-     * @param currentTick the tick of that region
-     */
+    /// Counts the ticks of the repeating tasks of this entity down, running those due: once per tick
+    /// of the region running this entity.
+    ///
+    /// @param currentTick the tick of that region
     public final void tickRepeatingTasks(final long currentTick) {
         if (repeatingTasks.isEmpty() || repeatingTasksTick == currentTick) {
             return;

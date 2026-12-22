@@ -10,9 +10,7 @@ import fr.fidorial.math.Location;
 import fr.fidorial.registry.keys.MobEffectKeys;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A spectral arrow ({@code minecraft:spectral_arrow}): what it hurts glows for ten seconds.
- */
+/// A spectral arrow (`minecraft:spectral_arrow`): what it hurts glows for ten seconds.
 public final class SpectralArrowEntity extends ArrowProjectileEntity implements SpectralArrow {
 
     private static final int GLOWING_TICKS = 200;

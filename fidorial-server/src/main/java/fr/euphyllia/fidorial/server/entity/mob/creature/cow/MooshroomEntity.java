@@ -39,18 +39,16 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The mooshroom, as in Vanilla: what every {@linkplain AbstractCow cow} does, and it fills a bowl
- * with mushroom stew, turns into a cow when sheared, and changes colour when lightning strikes it.
- * A brown one that ate a flower gives a suspicious stew next.
- */
+/// The mooshroom, as in Vanilla: what every [cow][AbstractCow] does, and it fills a bowl
+/// with mushroom stew, turns into a cow when sheared, and changes colour when lightning strikes it.
+/// A brown one that ate a flower gives a suspicious stew next.
 public final class MooshroomEntity extends AbstractCow implements Category.Neutral, Mooshroom {
 
-    /** Mooshroom entity data: its colour, after the 18 entries every ageable mob has. */
+    /// Mooshroom entity data: its colour, after the 18 entries every ageable mob has.
     private static final int MD_VARIANT = 18;
 
     private static final int MUSHROOMS_WHEN_SHEARED = 5;
-    /** As in Vanilla, two parents of the same colour have a calf of the other one once in 1024. */
+    /// As in Vanilla, two parents of the same colour have a calf of the other one once in 1024.
     private static final int MUTATION_CHANCE = 1024;
     private static final float MYCELIUM_WALK_VALUE = 10.0f;
     private static final float LOUD_VOLUME = 2.0f;
@@ -59,11 +57,8 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
     private @Nullable SuspiciousStewEffects stewEffects;
     private @Nullable UUID lastLightningBolt;
 
-    /**
-     * Spawns a mooshroom as vanilla does out of nowhere, with a spawn egg or {@code /summon}: a red
-     * adult.
-     */
-
+    /// Spawns a mooshroom as vanilla does out of nowhere, with a spawn egg or `/summon`: a red
+    /// adult.
     public MooshroomEntity(final int entityId, final Location location) {
         this(entityId, location, false);
     }
@@ -72,10 +67,8 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         super(entityId, EntityTypes.MOOSHROOM, location, baby);
     }
 
-    /**
-     * {@return {@code true} if mooshrooms may spawn on a block}: as in Vanilla, on a block of the
-     * {@code mooshrooms_spawnable_on} tag, mycelium, in a light above 8
-     */
+    /// {@return {@code true} if mooshrooms may spawn on a block}: as in Vanilla, on a block of the
+    /// `mooshrooms_spawnable_on` tag, mycelium, in a light above 8
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         final BlockState ground = BlockView.blockAt(world, x, y - 1, z);
         return ground != null
@@ -95,10 +88,8 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         sendToTrackers(variantMetadata());
     }
 
-    /**
-     * {@return the effects of the flower this mooshroom ate, which its next stew takes; {@code null}
-     * if it ate none}
-     */
+    /// {@return the effects of the flower this mooshroom ate, which its next stew takes; {@code null}
+    /// if it ate none}
     public @Nullable SuspiciousStewEffects stewEffects() {
         return stewEffects;
     }
@@ -114,10 +105,8 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         connection.send(variantMetadata());
     }
 
-    /**
-     * {@return how much a mooshroom likes to walk to a block}: as in Vanilla, onto mycelium above
-     * all, otherwise where it is brighter
-     */
+    /// {@return how much a mooshroom likes to walk to a block}: as in Vanilla, onto mycelium above
+    /// all, otherwise where it is brighter
     @Override
     public float walkTargetValue(final int x, final int y, final int z) {
         final ServerWorld world = serverWorld();
@@ -128,11 +117,9 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         return lightWalkValue(world, x, y, z);
     }
 
-    /**
-     * Changes the colour of this mooshroom, as when lightning strikes it; a bolt only counts once.
-     *
-     * @param lightningBolt the bolt that struck
-     */
+    /// Changes the colour of this mooshroom, as when lightning strikes it; a bolt only counts once.
+    ///
+    /// @param lightningBolt the bolt that struck
     public void struckByLightning(final UUID lightningBolt) {
         // TODO: call this from lightning, once lightning bolts exist
         if (lightningBolt.equals(lastLightningBolt)) {
@@ -180,9 +167,7 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         return super.interact(player, hand);
     }
 
-    /**
-     * Fills a bowl with mushroom stew, or with the suspicious stew of the flower this mooshroom ate.
-     */
+    /// Fills a bowl with mushroom stew, or with the suspicious stew of the flower this mooshroom ate.
     private void fillBowl(final ServerPlayer player, final int slot) {
         final SuspiciousStewEffects effects = stewEffects;
         final ItemStack stew;
@@ -200,20 +185,16 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
         return !isBaby();
     }
 
-    /**
-     * Shears this mooshroom: it becomes a cow of the same age, and its five mushrooms fall from its
-     * back one by one.
-     */
+    /// Shears this mooshroom: it becomes a cow of the same age, and its five mushrooms fall from its
+    /// back one by one.
     @Override
     public void shear() {
         shearIntoCow();
     }
 
-    /**
-     * Shears this mooshroom into a cow, once the plugins agreed.
-     *
-     * @return {@code false} if a plugin kept it as it is
-     */
+    /// Shears this mooshroom into a cow, once the plugins agreed.
+    ///
+    /// @return `false` if a plugin kept it as it is
     private boolean shearIntoCow() {
         final Location at = location();
         final ServerWorld world = serverWorld();
@@ -274,16 +255,12 @@ public final class MooshroomEntity extends AbstractCow implements Category.Neutr
                 : DataComponentTypesImpl.SUSPICIOUS_STEW_EFFECTS.data().parse(BinaryTagOps.binaryTagOps(), saved).result().orElse(null);
     }
 
-    /**
-     * {@return the name a colour is saved under}
-     */
+    /// {@return the name a colour is saved under}
     private static String savedName(final Variant variant) {
         return variant.name().toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * {@return the colour saved under a name, red if the name is unknown}
-     */
+    /// {@return the colour saved under a name, red if the name is unknown}
     private static Variant variantBySavedName(final String name) {
         return savedName(Variant.BROWN).equals(name) ? Variant.BROWN : Variant.RED;
     }

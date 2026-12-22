@@ -55,12 +55,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The creeper: it walks up to the players it sees and, once within 3 blocks, swells for a second
- * and a half then explodes, unless its target got more than 7 blocks away or out of sight. It keeps
- * away from cats and ocelots, explodes on its own once lit with flint and steel or a fire charge,
- * and, charged by lightning, explodes twice as far and leaves the head of the mobs it kills.
- */
+/// The creeper: it walks up to the players it sees and, once within 3 blocks, swells for a second
+/// and a half then explodes, unless its target got more than 7 blocks away or out of sight. It keeps
+/// away from cats and ocelots, explodes on its own once lit with flint and steel or a fire charge,
+/// and, charged by lightning, explodes twice as far and leaves the head of the mobs it kills.
 public final class CreeperEntity extends AbstractMonster implements Creeper {
 
     public static final float MAX_HEALTH = 20f;
@@ -105,10 +103,8 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         goals.add(new HurtByTargetGoal(this, 2).ignoringDamageFrom(Goat.class));
     }
 
-    /**
-     * {@return {@code true} if creepers may spawn on a block}: as any monster, on solid ground in the
-     * dark
-     */
+    /// {@return {@code true} if creepers may spawn on a block}: as any monster, on solid ground in the
+    /// dark
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkMonsterSpawnRules(world, x, y, z);
     }
@@ -118,9 +114,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         return MOVEMENT_SPEED;
     }
 
-    /**
-     * A creeper does not hurt what it walks into: only its explosion does.
-     */
+    /// A creeper does not hurt what it walks into: only its explosion does.
     @Override
     public boolean attack(final AbstractLivingEntity target) {
         return true;
@@ -137,10 +131,8 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         super.tick(currentTick);
     }
 
-    /**
-     * Swells by a tick, or shrinks back; once lit, a creeper only swells. It hisses as it starts to
-     * swell, and explodes once fully swollen.
-     */
+    /// Swells by a tick, or shrinks back; once lit, a creeper only swells. It hisses as it starts to
+    /// swell, and explodes once fully swollen.
     private void tickSwell() {
         if (ignited) {
             setSwellDir(1);
@@ -156,10 +148,8 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         }
     }
 
-    /**
-     * Blows this creeper up: everything around is hurt and pushed, blocks break if mobs may grief,
-     * and the creeper is gone without leaving anything.
-     */
+    /// Blows this creeper up: everything around is hurt and pushed, blocks break if mobs may grief,
+    /// and the creeper is gone without leaving anything.
     @Override
     public void explode() {
         if (isRemoved() || isDead()) {
@@ -181,9 +171,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         server().entities().despawn(this);
     }
 
-    /**
-     * Puts this creeper out: it shrinks back, and has to be lit again to explode.
-     */
+    /// Puts this creeper out: it shrinks back, and has to be lit again to explode.
     private void defuse() {
         swell = 0;
         setSwellDir(-1);
@@ -194,10 +182,8 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         }
     }
 
-    /**
-     * {@return in which direction this creeper swells: {@code 1} as it swells, {@code -1} as it
-     * shrinks back}
-     */
+    /// {@return in which direction this creeper swells: {@code 1} as it swells, {@code -1} as it
+    /// shrinks back}
     public int swellDir() {
         return swellDir;
     }
@@ -211,9 +197,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
                 ClientboundSetEntityMetadataPacket.Entry.varInt(MD_SWELL_DIR, swellDir)));
     }
 
-    /**
-     * {@return how far this creeper has swollen, in ticks}
-     */
+    /// {@return how far this creeper has swollen, in ticks}
     @Override
     public int swell() {
         return swell;
@@ -243,17 +227,13 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         this.explosionRadius = Math.clamp(radius, 0, Byte.MAX_VALUE);
     }
 
-    /**
-     * {@return {@code true} if lightning charged this creeper}
-     */
+    /// {@return {@code true} if lightning charged this creeper}
     @Override
     public boolean isPowered() {
         return powered;
     }
 
-    /**
-     * Charges this creeper, as lightning does, or takes its charge away.
-     */
+    /// Charges this creeper, as lightning does, or takes its charge away.
     @Override
     public void setPowered(final boolean powered) {
         ThreadContexts.checkEntityChange(this, "powering a creeper");
@@ -265,17 +245,13 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
                 ClientboundSetEntityMetadataPacket.Entry.ofBoolean(MD_POWERED, powered)));
     }
 
-    /**
-     * {@return {@code true} once this creeper was lit: it then swells until it explodes}
-     */
+    /// {@return {@code true} once this creeper was lit: it then swells until it explodes}
     @Override
     public boolean isIgnited() {
         return ignited;
     }
 
-    /**
-     * Lights this creeper: it swells until it explodes, whatever happens around it.
-     */
+    /// Lights this creeper: it swells until it explodes, whatever happens around it.
     @Override
     public void ignite() {
         ThreadContexts.checkEntityChange(this, "igniting a creeper");
@@ -287,10 +263,8 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
                 ClientboundSetEntityMetadataPacket.Entry.ofBoolean(MD_IGNITED, true)));
     }
 
-    /**
-     * Flint and steel or a fire charge lights the creeper; the flint and steel wears, the fire charge
-     * is used up.
-     */
+    /// Flint and steel or a fire charge lights the creeper; the flint and steel wears, the fire charge
+    /// is used up.
     @Override
     protected boolean interact(final ServerPlayer player, final EquipmentSlotGroup hand) {
         final int slot = handSlot(player, hand);
@@ -314,10 +288,8 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         return true;
     }
 
-    /**
-     * A charged creeper leaves the head of the first zombie, skeleton, wither skeleton, piglin or
-     * creeper it kills.
-     */
+    /// A charged creeper leaves the head of the first zombie, skeleton, wither skeleton, piglin or
+    /// creeper it kills.
     @Override
     public void onKilledEntity(final AbstractLivingEntity victim) {
         if (!powered || droppedSkulls || !shouldDropLoot()) {
@@ -354,9 +326,7 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
         return null;
     }
 
-    /**
-     * Up to 2 gunpowder, and a music disc when a skeleton killed it.
-     */
+    /// Up to 2 gunpowder, and a music disc when a skeleton killed it.
     @Override
     protected void dropLoot() {
         // TODO: Looting adds up to one gunpowder per level
@@ -415,10 +385,8 @@ public final class CreeperEntity extends AbstractMonster implements Creeper {
                 ClientboundSetEntityMetadataPacket.Entry.ofBoolean(MD_IGNITED, ignited)));
     }
 
-    /**
-     * Makes the creeper stop and swell when its target comes within 3 blocks; it shrinks back while
-     * the target is more than 7 blocks away or out of sight.
-     */
+    /// Makes the creeper stop and swell when its target comes within 3 blocks; it shrinks back while
+    /// the target is more than 7 blocks away or out of sight.
     private final class SwellGoal implements Goal {
 
         private static final Set<Flag> FLAGS = Set.of(Flag.MOVE);

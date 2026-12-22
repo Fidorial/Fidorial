@@ -26,9 +26,7 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * {@code /place template|structure|jigsaw}, with the datapacks of {@code <world>/datapacks}.
- */
+/// `/place template|structure|jigsaw`, with the datapacks of `<world>/datapacks`.
 public final class PlaceCommand {
 
     private static final String PERMISSION = "fidorial.command.place";

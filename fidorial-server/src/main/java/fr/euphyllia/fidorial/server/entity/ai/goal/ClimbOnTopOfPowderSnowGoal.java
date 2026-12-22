@@ -10,10 +10,8 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 
 import java.util.Set;
 
-/**
- * Makes a mob that walks on powder snow jump every tick while it is caught in some, until it stands
- * on top: as long as the block above it is powder snow too, or one it can go through.
- */
+/// Makes a mob that walks on powder snow jump every tick while it is caught in some, until it stands
+/// on top: as long as the block above it is powder snow too, or one it can go through.
 public final class ClimbOnTopOfPowderSnowGoal implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of(Flag.JUMP);

@@ -22,22 +22,20 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
-/**
- * Reads the PROXY protocol header (v1 or v2) that HAProxy, and the load balancers and anti-DDoS services
- * speaking its protocol, send ahead of what the client sends, and hands over the address of that client.
- *
- * <p>The header is decoded by a {@link HAProxyMessageDecoder} placed in front of this handler: both
- * leave the pipeline once it is read, so that what follows reaches the Minecraft protocol untouched,
- * bytes sent in the same segment as the header included. A connection that does not start with a valid
- * header is closed, as soon as its first bytes show it: a Minecraft client connecting directly is
- * turned away at once rather than left waiting.</p>
- *
- * <p>The header of a {@code LOCAL} connection, opened by the proxy itself for a health check, and one
- * that carries no IP address ({@code UNKNOWN}, {@code AF_UNIX}) leave the address of the socket in place,
- * as the specification asks.</p>
- *
- * @see <a href="https://github.com/haproxy/haproxy/blob/master/doc/proxy-protocol.txt">The PROXY protocol</a>
- */
+/// Reads the PROXY protocol header (v1 or v2) that HAProxy, and the load balancers and anti-DDoS services
+/// speaking its protocol, send ahead of what the client sends, and hands over the address of that client.
+///
+/// The header is decoded by a [HAProxyMessageDecoder] placed in front of this handler: both
+/// leave the pipeline once it is read, so that what follows reaches the Minecraft protocol untouched,
+/// bytes sent in the same segment as the header included. A connection that does not start with a valid
+/// header is closed, as soon as its first bytes show it: a Minecraft client connecting directly is
+/// turned away at once rather than left waiting.
+///
+/// The header of a `LOCAL` connection, opened by the proxy itself for a health check, and one
+/// that carries no IP address (`UNKNOWN`, `AF_UNIX`) leave the address of the socket in place,
+/// as the specification asks.
+///
+/// @see <a href="https://github.com/haproxy/haproxy/blob/master/doc/proxy-protocol.txt">The PROXY protocol</a>
 public final class ProxyProtocolHandler extends ChannelInboundHandlerAdapter {
 
     public static final String DECODER_NAME = "proxy-protocol-decoder";
@@ -56,21 +54,17 @@ public final class ProxyProtocolHandler extends ChannelInboundHandlerAdapter {
     // Set once the connection is refused: what still comes is dropped while the channel closes.
     private boolean refused;
 
-    /**
-     * @param clientAddress receives the address of the client the header announced, on the event loop
-     *                      of the channel, before anything else the client sent is read
-     */
+    /// @param clientAddress receives the address of the client the header announced, on the event loop
+    ///                      of the channel, before anything else the client sent is read
     public ProxyProtocolHandler(final Consumer<InetSocketAddress> clientAddress) {
         Preconditions.checkArgument(clientAddress != null, "The receiver of the client address must not be null");
         this.clientAddress = clientAddress;
     }
 
-    /**
-     * Puts the decoder of the header and the handler at the front of a pipeline.
-     *
-     * @param pipeline      the pipeline of a connection that has not read anything yet
-     * @param clientAddress receives the address of the client the header announced
-     */
+    /// Puts the decoder of the header and the handler at the front of a pipeline.
+    ///
+    /// @param pipeline      the pipeline of a connection that has not read anything yet
+    /// @param clientAddress receives the address of the client the header announced
     public static void addTo(final ChannelPipeline pipeline, final Consumer<InetSocketAddress> clientAddress) {
         pipeline.addFirst(HANDLER_NAME, new ProxyProtocolHandler(clientAddress));
         pipeline.addFirst(DECODER_NAME, new HeaderDecoder());
@@ -110,13 +104,11 @@ public final class ProxyProtocolHandler extends ChannelInboundHandlerAdapter {
         clientAddress.accept(address);
     }
 
-    /**
-     * Reads the address of the client a header announced.
-     *
-     * @param message the header
-     * @return the address of the client, or {@code null} when the address of the socket stands
-     * @throws IllegalArgumentException if the header carries an address that is not an IP address
-     */
+    /// Reads the address of the client a header announced.
+    ///
+    /// @param message the header
+    /// @return the address of the client, or `null` when the address of the socket stands
+    /// @throws IllegalArgumentException if the header carries an address that is not an IP address
     static @Nullable InetSocketAddress clientAddress(final HAProxyMessage message) {
         if (message.command() != HAProxyCommand.PROXY) {
             return null;
@@ -155,11 +147,9 @@ public final class ProxyProtocolHandler extends ChannelInboundHandlerAdapter {
         ctx.close();
     }
 
-    /**
-     * Netty's decoder, which also gives up as soon as the first bytes cannot begin a header. Netty's own
-     * waits for a whole line before it checks the text one, and a Minecraft client that connects
-     * directly sends a few dozen bytes, then waits for an answer that would never come.
-     */
+    /// Netty's decoder, which also gives up as soon as the first bytes cannot begin a header. Netty's own
+    /// waits for a whole line before it checks the text one, and a Minecraft client that connects
+    /// directly sends a few dozen bytes, then waits for an answer that would never come.
     private static final class HeaderDecoder extends HAProxyMessageDecoder {
 
         private static final byte[] V1_SIGNATURE = "PROXY ".getBytes(StandardCharsets.US_ASCII);

@@ -6,9 +6,7 @@ import fr.fidorial.registry.keys.AttributeKeys;
 
 import java.util.Map;
 
-/**
- * <a href="https://minecraft.wiki/w/Attribute">Attribute Wiki</a>
- */
+/// [Attribute Wiki](https://minecraft.wiki/w/Attribute)
 final class PlayerAttributeDefaults {
 
     private static final Map<TypedKey<Attribute>, Double> BASES = Map.ofEntries(
@@ -52,11 +50,9 @@ final class PlayerAttributeDefaults {
     private PlayerAttributeDefaults() {
     }
 
-    /**
-     * {@return the base value of an attribute on a vanilla player, {@code 0} when it is not known}
-     *
-     * @param attribute the attribute
-     */
+    /// {@return the base value of an attribute on a vanilla player, {@code 0} when it is not known}
+    ///
+    /// @param attribute the attribute
     static double base(final TypedKey<Attribute> attribute) {
         return BASES.getOrDefault(attribute, 0.0);
     }

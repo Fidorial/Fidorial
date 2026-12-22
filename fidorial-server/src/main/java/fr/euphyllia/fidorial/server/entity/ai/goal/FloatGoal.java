@@ -6,10 +6,8 @@ import fr.fidorial.entity.ai.Goal;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Keeps a mob afloat: while it is deep enough in water to swim, or in any lava, it swims up four
- * ticks out of five. Only jumping is needed, so the mob keeps walking meanwhile.
- */
+/// Keeps a mob afloat: while it is deep enough in water to swim, or in any lava, it swims up four
+/// ticks out of five. Only jumping is needed, so the mob keeps walking meanwhile.
 public final class FloatGoal implements Goal {
 
     private static final float SWIM_UP_CHANCE = 0.8f;

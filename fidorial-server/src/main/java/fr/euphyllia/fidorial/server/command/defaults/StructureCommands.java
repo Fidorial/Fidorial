@@ -17,9 +17,7 @@ import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
-/**
- * Helpers shared by {@code /place}, {@code /locate} and {@code /datapack}.
- */
+/// Helpers shared by `/place`, `/locate` and `/datapack`.
 final class StructureCommands {
 
     private StructureCommands() {

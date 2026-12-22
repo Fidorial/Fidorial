@@ -7,11 +7,9 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * Sent when the player left-clicks an entity.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Attack">Attack</a></p>
- */
+/// Sent when the player left-clicks an entity.
+///
+/// [Attack](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Attack)
 public record ServerboundAttackPacket(int entityId) implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundAttackPacket> DECODER = NetworkDecoder.composite(

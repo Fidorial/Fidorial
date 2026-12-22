@@ -24,19 +24,13 @@ import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * A farm animal as vanilla's {@code Animal}: it is fed to fall in love or to grow faster, breeds
- * with one of its kind, and makes its ambient sound now and then.
- */
+/// A farm animal: it is fed to fall in love or to grow faster, breeds with one of its kind, and
+/// makes its ambient sound now and then.
 public abstract class AbstractAnimal extends AbstractAgeableMob implements Animal {
 
-    /**
-     * For how long an animal that just bred cannot breed again.
-     */
+    /// For how long an animal that just bred cannot breed again.
     public static final int PARENT_AGE_AFTER_BREEDING = 6000;
-    /**
-     * The lowest light, sky and block light together, animals spawn in: vanilla wants more than 8.
-     */
+    /// The lowest light, sky and block light together, animals spawn in: vanilla wants more than 8.
     public static final int MIN_SPAWN_LIGHT = 9;
 
     private static final int MAX_BREEDING_EXPERIENCE = 7;
@@ -55,10 +49,8 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
         super(entityId, uuid, type, location, maxHealth, baby);
     }
 
-    /**
-     * {@return {@code true} if animals may spawn on a block}: as in Vanilla, on a block of the
-     * {@code animals_spawnable_on} tag, in a light above 8
-     */
+    /// {@return {@code true} if animals may spawn on a block}: as in Vanilla, on a block of the
+    /// `animals_spawnable_on` tag, in a light above 8
     public static boolean checkAnimalSpawnRules(final ServerWorld world, final int x, final int y, final int z) {
         final BlockState ground = BlockView.blockAt(world, x, y - 1, z);
         return ground != null
@@ -66,18 +58,14 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
                 && isBrightEnoughToSpawn(world, x, y, z);
     }
 
-    /**
-     * {@return {@code true} if a block is bright enough for animals to spawn}: as in Vanilla, in a
-     * light above 8, sky and block light together
-     */
+    /// {@return {@code true} if a block is bright enough for animals to spawn}: as in Vanilla, in a
+    /// light above 8, sky and block light together
     public static boolean isBrightEnoughToSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return world.lightLevelAt(x, y, z) >= MIN_SPAWN_LIGHT;
     }
 
-    /**
-     * {@return how much animals like a block for its light alone}, as in Vanilla: the brighter, the
-     * better
-     */
+    /// {@return how much animals like a block for its light alone}, as in Vanilla: the brighter, the
+    /// better
     protected static float lightWalkValue(final ServerWorld world, final int x, final int y, final int z) {
         final float light = world.lightLevelAt(x, y, z) / 15.0f;
         return light / (4.0f - 3.0f * light) - 0.5f;
@@ -102,15 +90,11 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
         return AMBIENT_SOUND_INTERVAL;
     }
 
-    /**
-     * {@return {@code true} if this animal eats an item}: it then falls in love, or grows faster
-     */
+    /// {@return {@code true} if this animal eats an item}: it then falls in love, or grows faster
     @Override
     public abstract boolean isFood(ItemStack stack);
 
-    /**
-     * {@return a newborn of this animal and a partner, not yet in the world; {@code null} for none}
-     */
+    /// {@return a newborn of this animal and a partner, not yet in the world; {@code null} for none}
     protected abstract @Nullable AbstractAnimal createOffspring(AbstractAnimal partner);
 
     @Override
@@ -151,11 +135,9 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
         return inLove;
     }
 
-    /**
-     * Makes this animal look for a partner, hearts rising above it.
-     *
-     * @param cause the player who fed it, if any
-     */
+    /// Makes this animal look for a partner, hearts rising above it.
+    ///
+    /// @param cause the player who fed it, if any
     @Override
     public final void setInLove(final @Nullable Player cause) {
         ThreadContexts.checkEntityChange(this, "making an animal fall in love");
@@ -172,37 +154,29 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
         this.inLove = 0;
     }
 
-    /**
-     * {@return the player who made this animal fall in love last, {@code null} if unknown}
-     */
+    /// {@return the player who made this animal fall in love last, {@code null} if unknown}
     @Override
     public final @Nullable UUID loveCause() {
         return loveCause;
     }
 
-    /**
-     * {@return {@code true} if this animal and another may breed}: both of the same kind, both in love
-     */
+    /// {@return {@code true} if this animal and another may breed}: both of the same kind, both in love
     public boolean canMate(final AbstractAnimal partner) {
         return partner != this
                 && partner.getClass() == getClass()
                 && isInLove() && partner.isInLove();
     }
 
-    /**
-     * {@return {@code true} while this animal runs away from what hurt it}; no animal breeds with it
-     * meanwhile
-     */
+    /// {@return {@code true} while this animal runs away from what hurt it}; no animal breeds with it
+    /// meanwhile
     @Override
     public boolean isPanicking() {
         return false;
     }
 
-    /**
-     * Gives birth to the child of this animal and a partner, where this animal stands. As in Vanilla,
-     * both parents then wait {@value #PARENT_AGE_AFTER_BREEDING} ticks before they breed again, even
-     * when a plugin keeps the child out, though nobody earns experience then.
-     */
+    /// Gives birth to the child of this animal and a partner, where this animal stands. As in Vanilla,
+    /// both parents then wait {@value #PARENT\_AGE\_AFTER\_BREEDING} ticks before they breed again, even
+    /// when a plugin keeps the child out, though nobody earns experience then.
     public final void spawnChildFromBreeding(final AbstractAnimal partner) {
         final AbstractAnimal offspring = createOffspring(partner);
         if (offspring == null) {
@@ -225,17 +199,13 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
         }
     }
 
-    /**
-     * {@return where a newborn of this animal appears}: where it stands, looking north
-     */
+    /// {@return where a newborn of this animal appears}: where it stands, looking north
     protected final Location birthLocation() {
         final Location at = location();
         return at.with(at.x(), at.y(), at.z(), 0f, 0f);
     }
 
-    /**
-     * {@return what a player gets for killing this animal}: 1 to 3 points, as in Vanilla
-     */
+    /// {@return what a player gets for killing this animal}: 1 to 3 points, as in Vanilla
     @Override
     protected int experienceReward() {
         return 1 + ThreadLocalRandom.current().nextInt(MAX_EXPERIENCE_REWARD);
@@ -247,10 +217,8 @@ public abstract class AbstractAnimal extends AbstractAgeableMob implements Anima
         super.onHurt(source, amount);
     }
 
-    /**
-     * {@return how much this animal likes to walk to a block}: as in Vanilla, onto grass above all,
-     * otherwise where it is brighter
-     */
+    /// {@return how much this animal likes to walk to a block}: as in Vanilla, onto grass above all,
+    /// otherwise where it is brighter
     @Override
     public float walkTargetValue(final int x, final int y, final int z) {
         final ServerWorld world = serverWorld();

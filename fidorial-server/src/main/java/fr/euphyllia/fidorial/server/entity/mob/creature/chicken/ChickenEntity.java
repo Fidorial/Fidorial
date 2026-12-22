@@ -41,12 +41,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The chicken, as in Vanilla: it strolls, looks at players, follows seeds, panics when hurt, breeds
- * when fed seeds, flutters down when it falls and lays an egg every five to ten minutes. Its colour
- * comes from the biome it spawned in, and so does the colour of its eggs; its voice is classic or
- * picky.
- */
+/// The chicken, as in Vanilla: it strolls, looks at players, follows seeds, panics when hurt, breeds
+/// when fed seeds, flutters down when it falls and lays an egg every five to ten minutes. Its colour
+/// comes from the biome it spawned in, and so does the colour of its eggs; its voice is classic or
+/// picky.
 public final class ChickenEntity extends AbstractAnimal implements Category.Neutral, Chicken {
 
     public static final float MAX_HEALTH = 4f;
@@ -58,15 +56,11 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
     private static final double BABY_WIDTH = 0.3;
     private static final double BABY_EYE_HEIGHT = 0.28125;
 
-    /**
-     * How much of its falling speed a chicken keeps each tick, as in Vanilla: it flutters down.
-     */
+    /// How much of its falling speed a chicken keeps each tick, as in Vanilla: it flutters down.
     private static final double FLUTTER_FALL_DRAG = 0.6;
 
-    /**
-     * Vanilla's {@code movement_speed} attribute of the chicken; the goals multiply it by their
-     * modifier.
-     */
+    /// Vanilla's `movement_speed` attribute of the chicken; the goals multiply it by their
+    /// modifier.
     private static final double MOVEMENT_SPEED = 0.25;
     private static final double PANIC_SPEED = MOVEMENT_SPEED * 1.4;
     private static final double BREED_SPEED = MOVEMENT_SPEED;
@@ -77,21 +71,15 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
     private static final double LOOK_AT_PLAYER_RANGE = 6.0;
     private static final float STEP_VOLUME = 0.15f;
 
-    /**
-     * As in Vanilla, a chicken lays an egg every 6000 to 11999 ticks.
-     */
+    /// As in Vanilla, a chicken lays an egg every 6000 to 11999 ticks.
     private static final int EGG_MIN_TICKS = 6000;
     private static final int EGG_EXTRA_TICKS = 6000;
 
-    /**
-     * Chicken entity data, after the 18 entries every ageable mob has.
-     */
+    /// Chicken entity data, after the 18 entries every ageable mob has.
     private static final int MD_VARIANT = 18;
     private static final int MD_SOUND_VARIANT = 19;
 
-    /**
-     * The ids of the {@code chicken_variant} and {@code chicken_sound_variant} entity data serializers.
-     */
+    /// The ids of the `chicken_variant` and `chicken_sound_variant` entity data serializers.
     private static final int MD_TYPE_CHICKEN_VARIANT = 30;
     private static final int MD_TYPE_CHICKEN_SOUND_VARIANT = 31;
 
@@ -105,10 +93,8 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
     private int eggTime = nextEggTime();
     private boolean chickenJockey;
 
-    /**
-     * Spawns a chicken as vanilla does out of nowhere, with a spawn egg or {@code /summon}: an
-     * adult, of the variant of the biome, with a random voice.
-     */
+    /// Spawns a chicken as vanilla does out of nowhere, with a spawn egg or `/summon`: an
+    /// adult, of the variant of the biome, with a random voice.
     public ChickenEntity(final int entityId, final Location location) {
         this(entityId, location, false);
         this.variant = FarmAnimalVariants.forBiome(serverWorld(), location,
@@ -116,10 +102,8 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         this.soundVariant = FarmAnimalVariants.random(RegistryKey.CHICKEN_SOUND_VARIANT, ChickenSoundVariantKeys.CLASSIC);
     }
 
-    /**
-     * Creates a temperate chicken with the classic voice, as vanilla does before it sets up a
-     * chicken: a newborn keeps that voice.
-     */
+    /// Creates a temperate chicken with the classic voice, as vanilla does before it sets up a
+    /// chicken: a newborn keeps that voice.
     public ChickenEntity(final int entityId, final Location location, final boolean baby) {
         super(entityId, UUID.randomUUID(), EntityTypes.CHICKEN, location, MAX_HEALTH, baby);
         navigation.setPathPenalty(PathPenalty.WADING_ANIMAL);
@@ -135,9 +119,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         goals.add(new RandomLookAroundGoal(this, 7));
     }
 
-    /**
-     * {@return {@code true} if chickens may spawn on a block}: as any animal, on grass in the light
-     */
+    /// {@return {@code true} if chickens may spawn on a block}: as any animal, on grass in the light
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkAnimalSpawnRules(world, x, y, z);
     }
@@ -159,9 +141,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         }
     }
 
-    /**
-     * Lays an egg where this chicken stands, of the colour of its variant, as in Vanilla.
-     */
+    /// Lays an egg where this chicken stands, of the colour of its variant, as in Vanilla.
     private void layEgg() {
         dropLootItem(ItemStack.of(egg(), 1));
         final ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -171,9 +151,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         server().debug().gameEvents().emit(world(), GameEventKeys.ENTITY_PLACE, location());
     }
 
-    /**
-     * {@return the egg this chicken lays}: brown for the warm variant, blue for the cold one
-     */
+    /// {@return the egg this chicken lays}: brown for the warm variant, blue for the cold one
     @Override
     public TypedKey<Item> egg() {
         if (variant.equals(ChickenVariantKeys.WARM)) {
@@ -182,9 +160,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         return variant.equals(ChickenVariantKeys.COLD) ? ItemKeys.BLUE_EGG : ItemKeys.EGG;
     }
 
-    /**
-     * {@return in how many ticks this chicken lays its next egg}
-     */
+    /// {@return in how many ticks this chicken lays its next egg}
     @Override
     public int eggTime() {
         return eggTime;
@@ -196,10 +172,8 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         this.eggTime = ticks;
     }
 
-    /**
-     * {@return {@code true} if a baby zombie rides this chicken}: it then lays no egg and leaves 10
-     * experience points
-     */
+    /// {@return {@code true} if a baby zombie rides this chicken}: it then lays no egg and leaves 10
+    /// experience points
     @Override
     public boolean isChickenJockey() {
         return chickenJockey;
@@ -340,9 +314,7 @@ public final class ChickenEntity extends AbstractAnimal implements Category.Neut
         return sounds().deathSound();
     }
 
-    /**
-     * {@return the sounds this chicken makes}: those its sound variant gives a chicken of its age
-     */
+    /// {@return the sounds this chicken makes}: those its sound variant gives a chicken of its age
     private ChickenSoundVariantDefinition.Sounds sounds() {
         final ChickenSoundVariantDefinition definition = FarmAnimalVariants.value(
                 RegistryKey.CHICKEN_SOUND_VARIANT, soundVariant, ChickenSoundVariantKeys.CLASSIC);

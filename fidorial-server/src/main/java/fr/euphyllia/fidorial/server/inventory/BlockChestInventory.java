@@ -8,9 +8,7 @@ import fr.fidorial.math.BlockPosition;
 
 import java.util.Optional;
 
-/**
- * The 27 slots of one chest block, kept in its block entity as {@link BlockEntityInventory} tells.
- */
+/// The 27 slots of one chest block, kept in its block entity as [BlockEntityInventory] tells.
 public final class BlockChestInventory extends BlockEntityInventory implements ChestInventory {
 
     public BlockChestInventory(final ServerWorld world, final BlockPosition position) {

@@ -11,18 +11,14 @@ import net.kyori.adventure.text.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The window of an inventory made by a plugin: its rows, then the player inventory. It belongs to
- * no block and stays open until closed.
- */
+/// The window of an inventory made by a plugin: its rows, then the player inventory. It belongs to
+/// no block and stays open until closed.
 public final class CustomInventoryMenu extends ContainerMenu {
 
     private final ServerCustomInventory inventory;
     private final Component title;
 
-    /**
-     * @param title the title of the window
-     */
+    /// @param title the title of the window
     public CustomInventoryMenu(final ServerPlayer player, final int windowId, final ServerCustomInventory inventory,
                                final Component title) {
         super(player, windowId);

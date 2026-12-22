@@ -77,8 +77,7 @@ public abstract class ContainerMenu {
         this.blockType = null;
     }
 
-    /// A window opened on a block, in the player's world, like vanilla's
-    /// `ContainerLevelAccess`.
+    /// A window opened on a block, in the player's world.
     ///
     /// @param blockPosition where the block is, `null` for a window of the same kind a plugin
     ///                      opens on no block
@@ -165,10 +164,10 @@ public abstract class ContainerMenu {
         return blockPosition;
     }
 
-    /// Whether the player may keep the window open, checked every tick and before each click, as
-    /// vanilla's `stillValid`: the window closes as soon as it answers `false`. A window
-    /// opened on a block is valid while the block is still there and the player within reach of it;
-    /// opened [from afar][#fromAfar], while its block entities are there.
+    /// Whether the player may keep the window open, checked every tick and before each click: the
+    /// window closes as soon as it answers `false`. A window opened on a block is valid while the
+    /// block is still there and the player within reach of it; opened [from afar][#fromAfar], while
+    /// its block entities are there.
     public boolean stillValid() {
         if (fromAfar) {
             return BlockEntityInventory.present(container());
@@ -203,7 +202,7 @@ public abstract class ContainerMenu {
     protected void onClosed() {
     }
 
-    /// Vanilla's `removed`: the window is closed, the cursor goes back into the inventory, then
+    /// Called when the window is closed: the cursor goes back into the inventory, then
     /// [#onClosed()] lets the window give back or save what it holds.
     public final void removed() {
         returnCarried();
@@ -742,8 +741,8 @@ public abstract class ContainerMenu {
         return remaining;
     }
 
-    /// Vanilla's `sendAllDataToRemote`: sends the whole window, its contents then every
-    /// property, and remembers it as what the client knows.
+    /// Sends the whole window, its contents then every property, and remembers it as what the
+    /// client knows.
     public final void sendAllDataToRemote() {
         stateId++;
         final List<ItemStack> contents = new ArrayList<>(slotCount());
@@ -761,9 +760,9 @@ public abstract class ContainerMenu {
         }
     }
 
-    /// Vanilla's `broadcastChanges`, called every tick: one packet per slot and property that
-    /// changed since the client last heard of them, whoever changed them. This is how players
-    /// looking at the same crafter see each other's moves.
+    /// Sends what changed in the window, every tick: one packet per slot and property that changed
+    /// since the client last heard of them, whoever changed them. This is how players looking at
+    /// the same crafter see each other's moves.
     ///
     /// Sends nothing until the window has been [sent][#sendAllDataToRemote()] once.
     public final void broadcastChanges() {
@@ -791,9 +790,8 @@ public abstract class ContainerMenu {
         player.connection().send(packet);
     }
 
-    /// Vanilla's `transferState`: once `closed` is closed, this window takes over what
-    /// the client was last told of the slots both show (the player inventory), so that nothing has
-    /// to be sent again.
+    /// Once `closed` is closed, this window takes over what the client was last told of the slots
+    /// both show (the player inventory), so that nothing has to be sent again.
     public final void transferState(final ContainerMenu closed) {
         if (remoteSlots.size() != slotCount() || closed.remoteSlots.size() != closed.slotCount()) {
             return;

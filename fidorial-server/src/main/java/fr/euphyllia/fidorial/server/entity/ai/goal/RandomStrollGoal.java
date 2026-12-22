@@ -10,11 +10,9 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
 
-/**
- * Makes a mob wander, as vanilla's {@code WaterAvoidingRandomStrollGoal}: once every
- * {@value #INTERVAL} ticks on average it walks to a random spot on land, up to 10 blocks away, or
- * 15 to get out of the water it is in. A mob no player has been near for a while stays put.
- */
+/// Makes a mob wander: once every {@value #INTERVAL} ticks on average it walks to a random spot on
+/// land, up to 10 blocks away, or 15 to get out of the water it is in. A mob no player has been near
+/// for a while stays put.
 public final class RandomStrollGoal implements Goal {
 
     private static final int INTERVAL = 120;
@@ -31,26 +29,20 @@ public final class RandomStrollGoal implements Goal {
     private int interval = INTERVAL;
     private @Nullable Position destination;
 
-    /**
-     * @param speed the movement speed of the mob times vanilla's speed modifier
-     */
+    /// @param speed the movement speed of the mob times vanilla's speed modifier
     public RandomStrollGoal(final AbstractPathfinderMob mob, final int priority, final double speed) {
         this(mob, priority, () -> speed);
     }
 
-    /**
-     * @param speed the movement speed of the mob times vanilla's speed modifier, asked for at each
-     *              stroll: for a mob whose speed changes, as a zombie turning into a baby
-     */
+    /// @param speed the movement speed of the mob times vanilla's speed modifier, asked for at each
+    ///              stroll: for a mob whose speed changes, as a zombie turning into a baby
     public RandomStrollGoal(final AbstractPathfinderMob mob, final int priority, final DoubleSupplier speed) {
         this(mob, priority, speed, Terrain.LAND);
     }
 
-    /**
-     * @param speed   the movement speed of the mob times the speed modifier of the goal, asked for
-     *                at each stroll
-     * @param terrain where the mob strolls to
-     */
+    /// @param speed   the movement speed of the mob times the speed modifier of the goal, asked for
+    ///                at each stroll
+    /// @param terrain where the mob strolls to
     public RandomStrollGoal(final AbstractPathfinderMob mob, final int priority, final DoubleSupplier speed,
                             final Terrain terrain) {
         this.mob = mob;
@@ -59,32 +51,22 @@ public final class RandomStrollGoal implements Goal {
         this.terrain = terrain;
     }
 
-    /**
-     * Makes the mob set off one tick in so many on average, rather than one in 120.
-     *
-     * @param interval the average number of ticks between two strolls
-     * @return this goal
-     */
+    /// Makes the mob set off one tick in so many on average, rather than one in 120.
+    ///
+    /// @param interval the average number of ticks between two strolls
+    /// @return this goal
     public RandomStrollGoal interval(final int interval) {
         this.interval = interval;
         return this;
     }
 
-    /**
-     * Where a mob strolls to.
-     */
+    /// Where a mob strolls to.
     public enum Terrain {
-        /**
-         * Solid ground out of the water; a mob in the water looks for the shore from further away.
-         */
+        /// Solid ground out of the water; a mob in the water looks for the shore from further away.
         LAND,
-        /**
-         * Any solid ground, under water or not.
-         */
+        /// Any solid ground, under water or not.
         ANY_GROUND,
-        /**
-         * The ground or anywhere in the water, for a mob at home in it.
-         */
+        /// The ground or anywhere in the water, for a mob at home in it.
         WATER_TOO
     }
 

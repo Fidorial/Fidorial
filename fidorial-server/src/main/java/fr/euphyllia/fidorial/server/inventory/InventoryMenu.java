@@ -15,19 +15,15 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Window 0, the player's own inventory, always there and never opened with {@code open_screen}:
- * the result in slot 0, the 2×2 grid in slots 1 to 4, the armor from the helmet (5) to the boots
- * (8), the main inventory (9 to 35), the hotbar (36 to 44) and the off hand (45).
- *
- * <p>Like vanilla, the grid stays filled while other windows are open; the client closing its
- * inventory gives it back.</p>
- */
+/// Window 0, the player's own inventory, always there and never opened with `open_screen`:
+/// the result in slot 0, the 2×2 grid in slots 1 to 4, the armor from the helmet (5) to the boots
+/// (8), the main inventory (9 to 35), the hotbar (36 to 44) and the off hand (45).
+///
+/// Like vanilla, the grid stays filled while other windows are open; the client closing its
+/// inventory gives it back.
 public final class InventoryMenu extends AbstractCraftingMenu {
 
-    /**
-     * The window of the player inventory, always open on the client.
-     */
+    /// The window of the player inventory, always open on the client.
     public static final int WINDOW_ID = 0;
     public static final int RESULT_SLOT = 0;
     public static final int GRID_FROM = 1;
@@ -36,9 +32,7 @@ public final class InventoryMenu extends AbstractCraftingMenu {
     public static final int ARMOR_TO = 9;
     public static final int OFF_HAND_SLOT = 45;
 
-    /**
-     * The armor behind window slots 5 to 8, helmet first.
-     */
+    /// The armor behind window slots 5 to 8, helmet first.
     private static final EquipmentSlot[] ARMOR = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
@@ -71,15 +65,13 @@ public final class InventoryMenu extends AbstractCraftingMenu {
         return true;
     }
 
-    /**
-     * A creative-mode client sets a slot of its inventory outright. Like vanilla, any slot but the
-     * result may be set, the crafting grid included, and a stack larger than the item allows is
-     * refused.
-     *
-     * @param windowSlot the slot, in window numbering
-     * @param stack      what the client put there
-     * @return {@code true} when the slot was set
-     */
+    /// A creative-mode client sets a slot of its inventory outright. Like vanilla, any slot but the
+    /// result may be set, the crafting grid included, and a stack larger than the item allows is
+    /// refused.
+    ///
+    /// @param windowSlot the slot, in window numbering
+    /// @param stack      what the client put there
+    /// @return `true` when the slot was set
     public boolean setCreativeSlot(final int windowSlot, final ItemStack stack) {
         if (windowSlot <= RESULT_SLOT || windowSlot >= slotCount()
                 || (!stack.isEmpty() && stack.count() > maxStackSize(stack))) {
@@ -90,10 +82,8 @@ public final class InventoryMenu extends AbstractCraftingMenu {
         return true;
     }
 
-    /**
-     * Like vanilla: the grid, the armor and the off hand go to the inventory, armor goes to its
-     * slot when it is free, the rest moves between the main inventory and the hotbar.
-     */
+    /// Like vanilla: the grid, the armor and the off hand go to the inventory, armor goes to its
+    /// slot when it is free, the rest moves between the main inventory and the hotbar.
     @Override
     protected void quickMove(final int index) {
         final Slot source = slot(index);
@@ -124,9 +114,7 @@ public final class InventoryMenu extends AbstractCraftingMenu {
         return -1;
     }
 
-    /**
-     * Never sent with {@code open_screen}: the client always has its inventory.
-     */
+    /// Never sent with `open_screen`: the client always has its inventory.
     @Override
     public TypedKey<MenuType> menuType() {
         throw new UnsupportedOperationException("The player inventory is never opened as a screen");
@@ -137,11 +125,9 @@ public final class InventoryMenu extends AbstractCraftingMenu {
         return Component.translatable("container.inventory");
     }
 
-    /**
-     * An armor slot: one item worn in that slot, as its {@code equippable} component says. Like
-     * vanilla, a player out of creative mode cannot take off a piece of armor whose enchantments forbid
-     * it, as Curse of Binding does.
-     */
+    /// An armor slot: one item worn in that slot, as its `equippable` component says. Like
+    /// vanilla, a player out of creative mode cannot take off a piece of armor whose enchantments forbid
+    /// it, as Curse of Binding does.
     private static final class ArmorSlot extends Slot {
 
         private final ServerPlayer owner;

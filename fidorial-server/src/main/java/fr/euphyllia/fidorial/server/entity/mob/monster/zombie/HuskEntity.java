@@ -12,10 +12,8 @@ import fr.fidorial.sound.SoundEventDefinition;
 
 import java.util.Optional;
 
-/**
- * The husk, the zombie of the deserts: the sun does not burn it, its bare hands leave its target
- * hungry, and water or powder snow turns it into a zombie. It spawns under the open sky.
- */
+/// The husk, the zombie of the deserts: the sun does not burn it, its bare hands leave its target
+/// hungry, and water or powder snow turns it into a zombie. It spawns under the open sky.
 public final class HuskEntity extends ZombieEntity implements Husk {
 
     public static final float MAX_HEALTH = 20f;
@@ -27,17 +25,13 @@ public final class HuskEntity extends ZombieEntity implements Husk {
         this(entityId, location, true);
     }
 
-    /**
-     * @param spawned {@code true} for a husk that spawns, with the random traits of a zombie that does
-     */
+    /// @param spawned`true` for a husk that spawns, with the random traits of a zombie that does
     public HuskEntity(final int entityId, final Location location, final boolean spawned) {
         super(entityId, EntityTypes.HUSK, location, spawned);
     }
 
-    /**
-     * {@return {@code true} if husks may spawn on a block}: on solid ground in the dark, under the
-     * open sky
-     */
+    /// {@return {@code true} if husks may spawn on a block}: on solid ground in the dark, under the
+    /// open sky
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkSurfaceMonsterSpawnRules(world, x, y, z);
     }
@@ -47,10 +41,8 @@ public final class HuskEntity extends ZombieEntity implements Husk {
         return isBaby() ? BABY_EYE_HEIGHT : super.eyeHeight();
     }
 
-    /**
-     * A husk that hits with its bare hands leaves its target hungry: 7 seconds for each whole point
-     * of the difficulty where it stands.
-     */
+    /// A husk that hits with its bare hands leaves its target hungry: 7 seconds for each whole point
+    /// of the difficulty where it stands.
     @Override
     protected void onAttackLanded(final AbstractLivingEntity target) {
         final int duration = HUNGER_TICKS_PER_DIFFICULTY * (int) localDifficulty().effective();

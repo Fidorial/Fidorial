@@ -9,11 +9,9 @@ import org.jspecify.annotations.Nullable;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Makes a mob on the ground leap at its target when it is between 2 and 4 blocks away: it jumps
- * towards the target at 0.4 blocks a tick across, keeping a fifth of the speed it had, and the goal
- * lasts until it lands.
- */
+/// Makes a mob on the ground leap at its target when it is between 2 and 4 blocks away: it jumps
+/// towards the target at 0.4 blocks a tick across, keeping a fifth of the speed it had, and the goal
+/// lasts until it lands.
 public final class LeapAtTargetGoal implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of(Flag.MOVE, Flag.JUMP);
@@ -21,9 +19,7 @@ public final class LeapAtTargetGoal implements Goal {
     private static final double MAX_DISTANCE_SQ = 16.0;
     private static final double LEAP_SPEED = 0.4;
     private static final double KEPT_SPEED = 0.2;
-    /**
-     * The mob leaps one tick in six at most.
-     */
+    /// The mob leaps one tick in six at most.
     private static final int LEAP_CHANCE = 6;
 
     private final AbstractPathfinderMob mob;
@@ -31,9 +27,7 @@ public final class LeapAtTargetGoal implements Goal {
     private final double leapHeight;
     private @Nullable AbstractLivingEntity target;
 
-    /**
-     * @param leapHeight the vertical speed the mob leaps with
-     */
+    /// @param leapHeight the vertical speed the mob leaps with
     public LeapAtTargetGoal(final AbstractPathfinderMob mob, final int priority, final double leapHeight) {
         this.mob = mob;
         this.priority = priority;

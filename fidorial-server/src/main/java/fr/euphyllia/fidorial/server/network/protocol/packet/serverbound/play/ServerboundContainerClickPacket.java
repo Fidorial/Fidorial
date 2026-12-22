@@ -7,24 +7,21 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * A player clicking a slot in a window.
- *
- * <p>Format (26.2):
- *
- * <pre>
- *   Window ID     VarInt
- *   State ID      VarInt
- *   Slot          Short          (-999 = outside the window)
- *   Button        Byte
- *   Mode          VarInt Enum
- *   Changed slots Prefixed Array (128) of (Short, Hashed Slot)
- *   Carried item  Hashed Slot
- * </pre>
- *
- *
- * <p>https://minecraft.wiki/w/Java_Edition_protocol/Packets#Click_Container
- */
+/// A player clicking a slot in a window.
+///
+/// Format (26.2):
+///
+/// <pre>
+///   Window ID     VarInt
+///   State ID      VarInt
+///   Slot          Short          (-999 = outside the window)
+///   Button        Byte
+///   Mode          VarInt Enum
+///   Changed slots Prefixed Array (128) of (Short, Hashed Slot)
+///   Carried item  Hashed Slot
+/// </pre>
+///
+/// https://minecraft.wiki/w/Java\_Edition\_protocol/Packets#Click\_Container
 public record ServerboundContainerClickPacket(int windowId, int stateId, short slot, byte button, int mode)
         implements ServerboundPacket {
 

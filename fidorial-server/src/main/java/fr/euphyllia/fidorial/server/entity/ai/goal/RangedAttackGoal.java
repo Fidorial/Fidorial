@@ -8,14 +8,12 @@ import org.jspecify.annotations.Nullable;
 import java.util.Set;
 import java.util.function.IntSupplier;
 
-/**
- * Makes a mob shoot at its target: it walks towards it, and shoots each time its wait is over and
- * it sees the target. The further the target, the longer the wait, from the shortest interval at
- * point-blank range to the longest at the edge of the attack radius, and the stronger the shot.
- *
- * <p>Once the target is within the attack radius and has been in sight for a quarter of a second,
- * the mob stops walking, unless {@link #stopWhenInRange()} says otherwise.</p>
- */
+/// Makes a mob shoot at its target: it walks towards it, and shoots each time its wait is over and
+/// it sees the target. The further the target, the longer the wait, from the shortest interval at
+/// point-blank range to the longest at the edge of the attack radius, and the stronger the shot.
+///
+/// Once the target is within the attack radius and has been in sight for a quarter of a second,
+/// the mob stops walking, unless [#stopWhenInRange()] says otherwise.
 public class RangedAttackGoal implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of(Flag.MOVE, Flag.LOOK);
@@ -35,15 +33,13 @@ public class RangedAttackGoal implements Goal {
     private int attackTime = -1;
     private int seeTime;
 
-    /**
-     * @param speedModifier     what the movement speed of the mob is multiplied by on its way to the
-     *                          target
-     * @param attackIntervalMin how many ticks the mob waits before it shoots at a target next to it
-     * @param attackIntervalMax how many ticks the mob waits before it shoots at a target at the edge
-     *                          of the attack radius
-     * @param attackRadius      how close the mob gets to shoot, in blocks
-     * @param shooter           what shoots
-     */
+    /// @param speedModifier     what the movement speed of the mob is multiplied by on its way to the
+    ///                          target
+    /// @param attackIntervalMin how many ticks the mob waits before it shoots at a target next to it
+    /// @param attackIntervalMax how many ticks the mob waits before it shoots at a target at the edge
+    ///                          of the attack radius
+    /// @param attackRadius      how close the mob gets to shoot, in blocks
+    /// @param shooter           what shoots
     public RangedAttackGoal(final AbstractPathfinderMob mob, final int priority, final double speedModifier,
                             final IntSupplier attackIntervalMin, final IntSupplier attackIntervalMax,
                             final double attackRadius, final Shooter shooter) {
@@ -124,21 +120,17 @@ public class RangedAttackGoal implements Goal {
         }
     }
 
-    /**
-     * {@return {@code true} if the mob stops walking once its target is in range and in sight}
-     */
+    /// {@return {@code true} if the mob stops walking once its target is in range and in sight}
     protected boolean stopWhenInRange() {
         return true;
     }
 
     @FunctionalInterface
     public interface Shooter {
-        /**
-         * Shoots at a target.
-         *
-         * @param power how far the target is, from {@code 0.1} next to the mob to {@code 1} at the
-         *              edge of the attack radius or beyond
-         */
+        /// Shoots at a target.
+        ///
+        /// @param power how far the target is, from `0.1` next to the mob to `1` at the
+        ///              edge of the attack radius or beyond
         void shoot(AbstractLivingEntity target, float power);
     }
 }

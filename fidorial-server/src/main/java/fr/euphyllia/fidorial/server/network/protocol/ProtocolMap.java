@@ -69,10 +69,8 @@ public final class ProtocolMap {
         return id;
     }
 
-    /**
-     * @param byName packet ids
-     * @param byId   packet names indexed by id; packet ids are dense, so an array beats a map
-     */
+    /// @param byName packet ids
+    /// @param byId   packet names indexed by id; packet ids are dense, so an array beats a map
     private record Direction(Object2IntMap<Key> byName, @Nullable Key[] byId) {
 
         private static final int UNKNOWN = -1;

@@ -43,13 +43,11 @@ public class BlockView {
         return state != null && isPassable(state);
     }
 
-    /**
-     * {@return {@code true} if a mob can be in a block: one with nothing to bump into, such as air,
-     * water, grass, a flower or a rail}
-     *
-     * <p>Lava and powder snow are left out, though nothing stops a mob in them: a mob does not go
-     * there of its own accord.</p>
-     */
+    /// {@return {@code true} if a mob can be in a block: one with nothing to bump into, such as air,
+    /// water, grass, a flower or a rail}
+    ///
+    /// Lava and powder snow are left out, though nothing stops a mob in them: a mob does not go
+    /// there of its own accord.
     public static boolean isPassable(final BlockState state) {
         if (state.isAir()) {
             return true;
@@ -61,28 +59,22 @@ public class BlockView {
         return BlockCollision.shape(state).isEmpty();
     }
 
-    /**
-     * {@return the height the water of a block reaches, {@link Double#NaN} if it holds none}
-     *
-     * <p>A source fills 8/9 of its block, flowing water 1/9 less per level, falling water 8/9 too,
-     * and water under water fills the whole block.</p>
-     */
+    /// {@return the height the water of a block reaches, {@link Double#NaN} if it holds none}
+    ///
+    /// A source fills 8/9 of its block, flowing water 1/9 less per level, falling water 8/9 too,
+    /// and water under water fills the whole block.
     public static double waterSurface(final ServerWorld world, final int x, final int y, final int z) {
         return surface(world, x, y, z, FluidType.WATER);
     }
 
-    /**
-     * {@return {@code true} if a point is under the surface of the water of its block}
-     */
+    /// {@return {@code true} if a point is under the surface of the water of its block}
     public static boolean isInWater(final ServerWorld world, final double x, final double y, final double z) {
         final double surface = waterSurface(world, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
         return !Double.isNaN(surface) && y < surface;
     }
 
-    /**
-     * {@return the height the lava of a block reaches, {@link Double#NaN} if it holds none}, as
-     * {@link #waterSurface} for water
-     */
+    /// {@return the height the lava of a block reaches, {@link Double#NaN} if it holds none}, as
+    /// [#waterSurface] for water
     public static double lavaSurface(final ServerWorld world, final int x, final int y, final int z) {
         return surface(world, x, y, z, FluidType.LAVA);
     }
@@ -106,10 +98,8 @@ public class BlockView {
         return FidorialServer.getInstance().registries().registry(RegistryKey.BLOCK).isTagged(state.name(), tag);
     }
 
-    /**
-     * {@return {@code true} if a mob can stand on a block: one with something to bump into, however
-     * low, or powder snow}
-     */
+    /// {@return {@code true} if a mob can stand on a block: one with something to bump into, however
+    /// low, or powder snow}
     public static boolean isSolidGround(final ServerWorld world, final int x, final int y, final int z) {
         final BlockState state = blockAt(world, x, y, z);
         return state != null && isSolidGround(state);
@@ -128,10 +118,8 @@ public class BlockView {
                 : null;
     }
 
-    /**
-     * {@return {@code true} if no solid block stands between two points}; nothing is
-     * seen from further than {@value #MAX_SIGHT} blocks
-     */
+    /// {@return {@code true} if no solid block stands between two points}; nothing is
+    /// seen from further than {@value #MAX\_SIGHT} blocks
     public static boolean hasLineOfSight(
             final ServerWorld world,
             final double fromX,
@@ -180,11 +168,9 @@ public class BlockView {
         return true;
     }
 
-    /**
-     * {@return {@code true} if the segment between two points goes through the shape entities bump
-     * into of a block}: a fluid, a plant or any block without such a shape lets it through, and so
-     * does a block of a chunk that is not loaded
-     */
+    /// {@return {@code true} if the segment between two points goes through the shape entities bump
+    /// into of a block}: a fluid, a plant or any block without such a shape lets it through, and so
+    /// does a block of a chunk that is not loaded
     public static boolean hitsCollision(
             final ServerWorld world,
             final double fromX,
@@ -241,10 +227,8 @@ public class BlockView {
         return false;
     }
 
-    /**
-     * {@return {@code true} if the segment from {@code (fromX, fromY, fromZ)} along
-     * {@code (dx, dy, dz)} crosses a box of the collision shape of the block of a cell}
-     */
+    /// {@return {@code true} if the segment from {@code (fromX, fromY, fromZ)} along
+    /// {@code (dx, dy, dz)} crosses a box of the collision shape of the block of a cell}
     private static boolean hitsCollisionIn(final ServerWorld world, final int cellX, final int cellY, final int cellZ,
                                            final double fromX, final double fromY, final double fromZ,
                                            final double dx, final double dy, final double dz) {

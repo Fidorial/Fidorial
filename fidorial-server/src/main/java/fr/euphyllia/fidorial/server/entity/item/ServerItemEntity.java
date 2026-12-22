@@ -48,12 +48,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * A stack of items on the ground ({@code minecraft:item}).
- */
+/// A stack of items on the ground (`minecraft:item`).
 public final class ServerItemEntity extends AbstractEntity implements ItemEntity {
 
-    /** Item entity data: the stack, after the 8 entries every entity has. */
+    /// Item entity data: the stack, after the 8 entries every entity has.
     private static final int METADATA_ITEM = 8;
     private static final int METADATA_TYPE_SLOT = 7;
 
@@ -67,37 +65,33 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     private static final double WATER_LIFT = 5.0E-4;
     private static final double MAX_WATER_RISE = 0.06;
 
-    /** How far a single movement step may go, so that a fast item does not tunnel through a block. */
+    /// How far a single movement step may go, so that a fast item does not tunnel through a block.
     private static final double MAX_STEP = 0.2;
     private static final double EPSILON = 1.0E-7;
 
-    /**
-     * How fast an item must hit a block for the client to be told its new velocity. Below that, it
-     * is only gravity pressing an item on the floor, which the client simulates the same way.
-     */
+    /// How fast an item must hit a block for the client to be told its new velocity. Below that, it
+    /// is only gravity pressing an item on the floor, which the client simulates the same way.
     private static final double IMPACT_THRESHOLD = GRAVITY * 1.5;
 
-    /** How far below the bottom of the world an item falls before it is gone. */
+    /// How far below the bottom of the world an item falls before it is gone.
     private static final int VOID_DEPTH = 64;
 
-    /** How close two items must be to merge, on top of touching: half a block sideways. */
+    /// How close two items must be to merge, on top of touching: half a block sideways.
     private static final double MERGE_REACH = 0.5;
     private static final int MERGE_INTERVAL_MOVING = 2;
     private static final int MERGE_INTERVAL_STILL = 40;
 
-    /** A player picks an item up from this far around their hitbox, sideways then up and down. */
+    /// A player picks an item up from this far around their hitbox, sideways then up and down.
     private static final double PICKUP_REACH_SIDE = 1.0;
     private static final double PICKUP_REACH_VERTICAL = 0.5;
     private static final double PLAYER_HALF_WIDTH = 0.3;
     private static final double PLAYER_HEIGHT = 1.8;
 
-    /** The longest the client goes without a full position. */
+    /// The longest the client goes without a full position.
     private static final int POSITION_SYNC_INTERVAL = 60;
 
-    /**
-     * Blocks an item falls through even though they are not air: plants, rails, signs and the
-     * like. A rough stand-in until blocks carry their collision shapes.
-     */
+    /// Blocks an item falls through even though they are not air: plants, rails, signs and the
+    /// like. A rough stand-in until blocks carry their collision shapes.
     private static final Set<TagKey<BlockType>> NO_COLLISION_TAGS = Set.of(
             BlockTypeTagKeys.REPLACEABLE,
             BlockTypeTagKeys.FLOWERS,
@@ -316,9 +310,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         }
     }
 
-    /**
-     * Lets the bubble columns this item goes through push it, once it moved.
-     */
+    /// Lets the bubble columns this item goes through push it, once it moved.
     @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     private void riseWithBubbles(final ServerWorld world) {
         final Location at = location();
@@ -326,9 +318,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
                 at.x() + HALF_WIDTH, at.y() + HEIGHT, at.z() + HALF_WIDTH, velocityY);
     }
 
-    /**
-     * Lets the currents of the water and lava this item is in push it, before it moves.
-     */
+    /// Lets the currents of the water and lava this item is in push it, before it moves.
     @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     private void driftWithCurrents(final ServerWorld world, final Location at) {
         if (!FidorialServer.isInitialized()) {
@@ -432,10 +422,8 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         }
     }
 
-    /**
-     * {@return how far the item gets along one axis, out of {@code distance}, before it hits a
-     * block}
-     */
+    /// {@return how far the item gets along one axis, out of {@code distance}, before it hits a
+    /// block}
     private static double moveAxis(final ServerWorld world, final double x, final double y, final double z,
                                    final int axis, final double distance) {
         if (Math.abs(distance) < EPSILON) {
@@ -458,10 +446,8 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         return distance;
     }
 
-    /**
-     * {@return how much further than {@code from} the item gets in the step that hits a block:
-     * right up against the block face along {@code axis}}
-     */
+    /// {@return how much further than {@code from} the item gets in the step that hits a block:
+    /// right up against the block face along {@code axis}}
     private static double snapToBlock(final double from, final double step, final int axis) {
         final double extentLow = axis == 1 ? 0.0 : HALF_WIDTH;
         final double extentHigh = axis == 1 ? HEIGHT : HALF_WIDTH;
@@ -579,9 +565,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         }
     }
 
-    /**
-     * Moves as much of {@code from} as fits into this stack, and removes {@code from} once empty.
-     */
+    /// Moves as much of `from` as fits into this stack, and removes `from` once empty.
     @SuppressWarnings("NonAtomicVolatileUpdate") // only written by the owning region thread
     private void absorb(final ServerItemEntity from) {
         final ItemStack into = item;
@@ -739,9 +723,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         }
     }
 
-    /**
-     * Removes this item from its world, on the region thread owning it.
-     */
+    /// Removes this item from its world, on the region thread owning it.
     public void discard() {
         if (isRemoved()) {
             return;

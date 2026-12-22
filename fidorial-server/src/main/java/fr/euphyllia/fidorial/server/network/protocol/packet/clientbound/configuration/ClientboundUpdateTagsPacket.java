@@ -14,9 +14,7 @@ import net.kyori.adventure.key.Key;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * The tags of every registry, their members by network ID.
- */
+/// The tags of every registry, their members by network ID.
 public record ClientboundUpdateTagsPacket(Collection<ServerRegistry<?>> registries) implements ClientboundPacket<ClientboundUpdateTagsPacket> {
 
     private static final NetworkEncoder<PacketBuffer, IntList> IDS = NetworkEncoder.member(ClientboundUpdateTagsPacket::encodeTags);

@@ -38,11 +38,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The pig, as in Vanilla: it strolls, looks at players, follows carrots, potatoes, beetroots and a
- * carrot on a stick, panics when hurt, breeds when fed, and leaves porkchops. Its colour comes from
- * the biome it spawned in; its voice is classic, mini or big.
- */
+/// The pig, as in Vanilla: it strolls, looks at players, follows carrots, potatoes, beetroots and a
+/// carrot on a stick, panics when hurt, breeds when fed, and leaves porkchops. Its colour comes from
+/// the biome it spawned in; its voice is classic, mini or big.
 public final class PigEntity extends AbstractAnimal implements Category.Neutral, Pig {
 
     public static final float MAX_HEALTH = 10f;
@@ -53,9 +51,7 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
     private static final double BABY_WIDTH = 0.45;
     private static final double BABY_EYE_HEIGHT = 0.40625;
 
-    /**
-     * Vanilla's {@code movement_speed} attribute of the pig; the goals multiply it by their modifier.
-     */
+    /// Vanilla's `movement_speed` attribute of the pig; the goals multiply it by their modifier.
     private static final double MOVEMENT_SPEED = 0.25;
     private static final double PANIC_SPEED = MOVEMENT_SPEED * 1.25;
     private static final double BREED_SPEED = MOVEMENT_SPEED;
@@ -66,15 +62,11 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
     private static final double LOOK_AT_PLAYER_RANGE = 6.0;
     private static final float STEP_VOLUME = 0.15f;
 
-    /**
-     * Pig entity data, after the 18 entries every ageable mob has.
-     */
+    /// Pig entity data, after the 18 entries every ageable mob has.
     private static final int MD_BOOST_TIME = 18;
     private static final int MD_VARIANT = 19;
     private static final int MD_SOUND_VARIANT = 20;
-    /**
-     * The ids of the {@code pig_variant} and {@code pig_sound_variant} entity data serializers.
-     */
+    /// The ids of the `pig_variant` and `pig_sound_variant` entity data serializers.
     private static final int MD_TYPE_PIG_VARIANT = 28;
     private static final int MD_TYPE_PIG_SOUND_VARIANT = 29;
 
@@ -86,11 +78,8 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
     private TypedKey<PigVariantDefinition> variant = PigVariantKeys.TEMPERATE;
     private TypedKey<PigSoundVariantDefinition> soundVariant = PigSoundVariantKeys.CLASSIC;
 
-    /**
-     * Spawns a pig as vanilla does out of nowhere, with a spawn egg or {@code /summon}: an adult, of
-     * the variant of the biome, with a random voice.
-     */
-
+    /// Spawns a pig as vanilla does out of nowhere, with a spawn egg or `/summon`: an adult, of
+    /// the variant of the biome, with a random voice.
     public PigEntity(final int entityId, final Location location) {
         this(entityId, location, false);
         this.variant = FarmAnimalVariants.forBiome(serverWorld(), location,
@@ -98,10 +87,8 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
         this.soundVariant = FarmAnimalVariants.random(RegistryKey.PIG_SOUND_VARIANT, PigSoundVariantKeys.CLASSIC);
     }
 
-    /**
-     * Creates a temperate pig with the classic voice, as vanilla does before it sets up a pig: a
-     * newborn keeps that voice.
-     */
+    /// Creates a temperate pig with the classic voice, as vanilla does before it sets up a pig: a
+    /// newborn keeps that voice.
     public PigEntity(final int entityId, final Location location, final boolean baby) {
         super(entityId, UUID.randomUUID(), EntityTypes.PIG, location, MAX_HEALTH, baby);
         navigation.setPathPenalty(PathPenalty.LAND_ANIMAL);
@@ -118,9 +105,7 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
         goals.add(new RandomLookAroundGoal(this, 8));
     }
 
-    /**
-     * {@return {@code true} if pigs may spawn on a block}: as any animal, on grass in the light
-     */
+    /// {@return {@code true} if pigs may spawn on a block}: as any animal, on grass in the light
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkAnimalSpawnRules(world, x, y, z);
     }
@@ -247,9 +232,7 @@ public final class PigEntity extends AbstractAnimal implements Category.Neutral,
         return sounds().deathSound();
     }
 
-    /**
-     * {@return the sounds this pig makes}: those its sound variant gives a pig of its age
-     */
+    /// {@return the sounds this pig makes}: those its sound variant gives a pig of its age
     private PigSoundVariantDefinition.Sounds sounds() {
         final PigSoundVariantDefinition definition = FarmAnimalVariants.value(
                 RegistryKey.PIG_SOUND_VARIANT, soundVariant, PigSoundVariantKeys.CLASSIC);

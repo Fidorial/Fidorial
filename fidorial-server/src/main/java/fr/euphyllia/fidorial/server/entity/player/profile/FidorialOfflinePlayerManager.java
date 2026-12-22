@@ -51,16 +51,14 @@ public final class FidorialOfflinePlayerManager implements OfflinePlayerManager,
     private final Map<String, CompletableFuture<Optional<OfflinePlayer>>> inFlight = new ConcurrentHashMap<>();
     private final Map<String, Long> negative = new ConcurrentHashMap<>();
 
-    /**
-     * Creates a directory backed by the given cache file.
-     *
-     * @param server     the owning server
-     * @param cacheFile  the profile journal file
-     * @param ttl        how long an identity is retained after it was last observed
-     * @param maxEntries the maximum number of identities to retain
-     * @param onlineMode whether the server authenticates logins, which determines if identities are
-     *                   resolved remotely or derived from the name
-     */
+    /// Creates a directory backed by the given cache file.
+    ///
+    /// @param server     the owning server
+    /// @param cacheFile  the profile journal file
+    /// @param ttl        how long an identity is retained after it was last observed
+    /// @param maxEntries the maximum number of identities to retain
+    /// @param onlineMode whether the server authenticates logins, which determines if identities are
+    ///                   resolved remotely or derived from the name
     public FidorialOfflinePlayerManager(
             final FidorialServer server,
             final Path cacheFile,
@@ -76,58 +74,46 @@ public final class FidorialOfflinePlayerManager implements OfflinePlayerManager,
                 Thread.ofVirtual().name("fidorial-profiles-", 0).factory());
     }
 
-    /**
-     * Derives the identity an unauthenticated server assigns to a name.
-     *
-     * @param name the player name
-     * @return the derived identity
-     */
+    /// Derives the identity an unauthenticated server assigns to a name.
+    ///
+    /// @param name the player name
+    /// @return the derived identity
     public static UUID offlineUuid(final String name) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
     }
 
-    /**
-     * Loads the profile cache. Called once during startup.
-     *
-     * @throws IOException if the cache cannot be read
-     */
+    /// Loads the profile cache. Called once during startup.
+    ///
+    /// @throws IOException if the cache cannot be read
     public void load() throws IOException {
         cache.load();
     }
 
-    /**
-     * Records an identity in the profile cache.
-     *
-     * @param profile the authenticated profile
-     */
+    /// Records an identity in the profile cache.
+    ///
+    /// @param profile the authenticated profile
     public void remember(final PlayerProfile profile) {
         cache.remember(profile.uuid(), profile.name());
     }
 
-    /**
-     * Discards expired entries and compacts the profile journal. Intended to run on the automatic
-     * save cycle.
-     */
+    /// Discards expired entries and compacts the profile journal. Intended to run on the automatic
+    /// save cycle.
     public void maintain() {
         cache.maintain();
         final long now = System.currentTimeMillis();
         negative.values().removeIf(expiry -> expiry < now);
     }
 
-    /**
-     * Gets the underlying profile cache.
-     *
-     * @return the profile cache
-     */
+    /// Gets the underlying profile cache.
+    ///
+    /// @return the profile cache
     public ProfileCache cache() {
         return cache;
     }
 
-    /**
-     * Gets the executor on which storage reads are performed.
-     *
-     * @return the storage executor
-     */
+    /// Gets the executor on which storage reads are performed.
+    ///
+    /// @return the storage executor
     public Executor ioExecutor() {
         return io;
     }
@@ -307,11 +293,9 @@ public final class FidorialOfflinePlayerManager implements OfflinePlayerManager,
         }, io);
     }
 
-    /**
-     * Shuts down the storage executor and closes the profile cache.
-     *
-     * @throws IOException if the cache cannot be flushed
-     */
+    /// Shuts down the storage executor and closes the profile cache.
+    ///
+    /// @throws IOException if the cache cannot be flushed
     @Override
     public void close() throws IOException {
         io.shutdown();

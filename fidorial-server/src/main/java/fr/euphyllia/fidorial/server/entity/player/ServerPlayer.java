@@ -393,8 +393,7 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         return inventoryMenu;
     }
 
-    /// {@return the window the client has open: the [inventory][#inventoryMenu()] when it
-    /// has no other, as vanilla's `containerMenu`}
+    /// {@return the window the client has open: the [inventory][#inventoryMenu()] when it has no other}
     public ContainerMenu containerMenu() {
         return containerMenu;
     }
@@ -483,12 +482,11 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         doCloseContainer(InventoryCloseEvent.Reason.PLAYER);
     }
 
-    /// Vanilla's `doCloseContainer`, also what the client closing its window does: the window
-    /// is [removed][ContainerMenu#removed()], then the inventory takes over what the client
-    /// knows of the slots both show and becomes the current window again, before a
-    /// [InventoryCloseEvent] tells why. Closing the inventory itself gives back its
-    /// cursor and its 2x2 grid, and fires nothing. Once closed for a player leaving, no window opens
-    /// for them any more.
+    /// Closes the window, as when the client closes it itself: the window is
+    /// [removed][ContainerMenu#removed()], then the inventory takes over what the client knows of
+    /// the slots both show and becomes the current window again, before a [InventoryCloseEvent]
+    /// tells why. Closing the inventory itself gives back its cursor and its 2x2 grid, and fires
+    /// nothing. Once closed for a player leaving, no window opens for them any more.
     ///
     /// @param reason why the window closes
     public void doCloseContainer(final InventoryCloseEvent.Reason reason) {
@@ -1049,10 +1047,10 @@ public final class ServerPlayer extends AbstractLivingEntity implements Player, 
         experienceDirty = true;
     }
 
-    /// Vanilla's `sendAllPlayerInfo` and `sendActivePlayerEffects`: a respawn packet, sent
-    /// for a death or for a change of world, gives the client a new player, which keeps none of the
-    /// inventory, the slot held, the experience or the effects of the old one; they are sent again. A
-    /// window still open on this side is closed, the client having none any more.
+    /// Sends again what a respawn made the client forget: a respawn packet, sent for a death or for
+    /// a change of world, gives the client a new player, which keeps none of the inventory, the
+    /// slot held, the experience or the effects of the old one; they are sent again. A window still
+    /// open on this side is closed, the client having none any more.
     public void resendAfterRespawn() {
         if (containerMenu != inventoryMenu) {
             doCloseContainer(InventoryCloseEvent.Reason.CHANGE_WORLD);

@@ -18,11 +18,9 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
-/**
- * Schedules the goals of a mob as vanilla does: each running goal holds the
- * {@linkplain Goal#flags() controls} it needs, and a goal starts only if every control it needs is
- * free or held by an interruptible goal of lower priority.
- */
+/// Schedules the goals of a mob as vanilla does: each running goal holds the
+/// [controls][Goal#flags()] it needs, and a goal starts only if every control it needs is
+/// free or held by an interruptible goal of lower priority.
 public class GoalSelector implements Goals {
 
     private final AbstractEntity mob;
@@ -31,9 +29,7 @@ public class GoalSelector implements Goals {
     private final Set<Goal> running = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Map<Goal.Flag, Goal> holders = new EnumMap<>(Goal.Flag.class);
 
-    /**
-     * @param mob the mob whose goals these are
-     */
+    /// @param mob the mob whose goals these are
     public GoalSelector(final AbstractEntity mob) {
         this.mob = mob;
     }

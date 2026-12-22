@@ -24,12 +24,10 @@ public record ClientboundUpdateMobEffectPacket(int entityId, int effectId, int a
             .then(PrimitiveCodecs.VAR_INT, ClientboundUpdateMobEffectPacket::duration)
             .then(PrimitiveCodecs.UNSIGNED_BYTE, ClientboundUpdateMobEffectPacket::flags);
 
-    /**
-     * @param entityId the entity the effect runs on
-     * @param effectId the network ID of the {@code minecraft:mob_effect} entry
-     * @param effect   the running effect
-     * @return the packet showing that effect to the client
-     */
+    /// @param entityId the entity the effect runs on
+    /// @param effectId the network ID of the `minecraft:mob_effect` entry
+    /// @param effect   the running effect
+    /// @return the packet showing that effect to the client
     public static ClientboundUpdateMobEffectPacket of(final int entityId, final int effectId,
                                                       final MobEffectInstance effect) {
         int flags = 0;

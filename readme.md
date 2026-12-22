@@ -2,7 +2,7 @@
   <h1>Fidorial</h1>
 
   <p>
-    <em>A Minecraft server written from scratch in Java — no Mojang code, no fork.</em><br/>
+    <em>A Minecraft server written from scratch in Java.</em><br/>
     <em>Fidorial is an independent project, not affiliated with, associated with, or endorsed by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios, owned by Microsoft.</em>
   </p>
 

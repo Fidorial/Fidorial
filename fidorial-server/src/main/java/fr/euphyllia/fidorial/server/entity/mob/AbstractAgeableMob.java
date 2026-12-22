@@ -20,15 +20,11 @@ import net.kyori.adventure.sound.Sound;
 
 import java.util.UUID;
 
-/**
- * A mob that is born a baby and grows up, with vanilla's age: negative for a baby, counting up to
- * {@code 0}; positive for an adult that cannot breed yet, counting down to {@code 0}.
- */
+/// A mob that is born a baby and grows up, with vanilla's age: negative for a baby, counting up to
+/// `0`; positive for an adult that cannot breed yet, counting down to `0`.
 public abstract class AbstractAgeableMob extends AbstractPathfinderMob implements Ageable {
 
-    /**
-     * The age of a newborn: it grows up in 20 minutes.
-     */
+    /// The age of a newborn: it grows up in 20 minutes.
     public static final int BABY_START_AGE = -24_000;
 
     private static final int MD_BABY = 16;
@@ -77,10 +73,8 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
         setAge(baby ? BABY_START_AGE : 0);
     }
 
-    /**
-     * {@return the age of this mob in ticks}: negative until it grows up, positive while it cannot
-     * breed again, {@code 0} otherwise
-     */
+    /// {@return the age of this mob in ticks}: negative until it grows up, positive while it cannot
+    /// breed again, `0` otherwise
     @Override
     public final int age() {
         return age;
@@ -97,12 +91,10 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
         }
     }
 
-    /**
-     * Brings a baby closer to growing up, as vanilla does when it is fed.
-     *
-     * @param seconds how much older the baby gets
-     * @param forced  whether the growth was forced, by feeding it
-     */
+    /// Brings a baby closer to growing up, as vanilla does when it is fed.
+    ///
+    /// @param seconds how much older the baby gets
+    /// @param forced  whether the growth was forced, by feeding it
     public final void ageUp(final int seconds, final boolean forced) {
         final int before = age;
         int after = before + seconds * 20;
@@ -118,19 +110,15 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
         }
     }
 
-    /**
-     * {@return by how many seconds a meal ages a baby}: a tenth of the time it has left, as in Vanilla
-     *
-     * @param ticksUntilAdult how long the baby still has to grow
-     */
+    /// {@return by how many seconds a meal ages a baby}: a tenth of the time it has left, as in Vanilla
+    ///
+    /// @param ticksUntilAdult how long the baby still has to grow
     public static int speedUpSecondsWhenFeeding(final int ticksUntilAdult) {
         final int secondsUntilAdult = ticksUntilAdult / 20;
         return (int) (secondsUntilAdult * FEED_GROWTH_FRACTION);
     }
 
-    /**
-     * Makes this mob as old as another, as when vanilla turns a mob into another.
-     */
+    /// Makes this mob as old as another, as when vanilla turns a mob into another.
     protected final void copyAgeFrom(final AbstractAgeableMob other) {
         setAge(other.age);
         this.forcedAge = other.forcedAge;
@@ -144,9 +132,7 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
         return isBaby() && !ageLocked;
     }
 
-    /**
-     * {@return {@code true} if a golden dandelion stopped this baby from growing}
-     */
+    /// {@return {@code true} if a golden dandelion stopped this baby from growing}
     @Override
     public final boolean isAgeLocked() {
         return ageLocked;
@@ -161,9 +147,7 @@ public abstract class AbstractAgeableMob extends AbstractPathfinderMob implement
         }
     }
 
-    /**
-     * Called when this mob grows up, or becomes a baby again.
-     */
+    /// Called when this mob grows up, or becomes a baby again.
     protected void onAgeBoundaryReached() {
     }
 

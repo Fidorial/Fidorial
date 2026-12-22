@@ -7,22 +7,18 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 
-/**
- * A {@link Container} backed by an array, the base of the built-in inventories.
- *
- * <p>Instances are not thread-safe; touch them from the region thread owning their holder, or use a
- * {@link SharedContainer}.</p>
- */
+/// A [Container] backed by an array, the base of the built-in inventories.
+///
+/// Instances are not thread-safe; touch them from the region thread owning their holder, or use a
+/// [SharedContainer].
 public class SimpleContainer implements Container {
 
     private final ItemStack[] slots;
 
-    /**
-     * Creates an empty container.
-     *
-     * @param size the number of slots
-     * @throws IllegalArgumentException if {@code size} is negative
-     */
+    /// Creates an empty container.
+    ///
+    /// @param size the number of slots
+    /// @throws IllegalArgumentException if `size` is negative
     public SimpleContainer(final int size) {
         if (size < 0) {
             throw new IllegalArgumentException("A container cannot have a negative size: " + size);
@@ -74,12 +70,10 @@ public class SimpleContainer implements Container {
         return slots.clone();
     }
 
-    /**
-     * Replaces every slot at once, once {@code contents} is known to be there.
-     *
-     * @throws IllegalArgumentException if {@code contents} is {@code null}, the slots left as they
-     *                                  are
-     */
+    /// Replaces every slot at once, once `contents` is known to be there.
+    ///
+    /// @throws IllegalArgumentException if `contents` is `null`, the slots left as they
+    ///                                  are
     @Override
     public void setContents(final @Nullable ItemStack[] contents) {
         Preconditions.checkArgument(contents != null, "The new contents must not be null, but an empty array");

@@ -15,15 +15,11 @@ import fr.fidorial.registry.data.Item;
 import fr.fidorial.registry.keys.MobEffectKeys;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Tells whom a mob may go after, as vanilla's targeting conditions for combat: a living entity it
- * is allowed to attack, close enough to be noticed, and in sight if the mob has to see it.
- */
+/// Tells whom a mob may go after, in combat: a living entity it is allowed to attack, close enough
+/// to be noticed, and in sight if the mob has to see it.
 public final class Targeting {
 
-    /**
-     * A mob always notices what stands this close, however well hidden, as in Vanilla.
-     */
+    /// A mob always notices what stands this close, however well hidden, as in Vanilla.
     private static final double MIN_RANGE = 2.0;
     private static final double SNEAKING_VISIBILITY = 0.8;
     private static final double INVISIBLE_VISIBILITY = 0.7;
@@ -37,10 +33,8 @@ public final class Targeting {
     private Targeting() {
     }
 
-    /**
-     * {@return {@code true} if a mob may attack a living entity at all}: as in Vanilla, anything
-     * alive but itself, and players only out of peaceful, creative and spectator mode
-     */
+    /// {@return {@code true} if a mob may attack a living entity at all}: as in Vanilla, anything
+    /// alive but itself, and players only out of peaceful, creative and spectator mode
     public static boolean canAttack(final AbstractPathfinderMob mob, final @Nullable AbstractLivingEntity target) {
         if (target == null || target == mob || target.isRemoved() || target.isDead()
                 || !target.world().equals(mob.world())) {
@@ -54,15 +48,13 @@ public final class Targeting {
         return true;
     }
 
-    /**
-     * Tells whether a mob picks a living entity as its target.
-     *
-     * @param range        how far the mob notices its targets, in blocks; a target that hides is
-     *                     noticed from closer, see {@link #visibility}
-     * @param lineOfSight  {@code true} if the mob has to see the target
-     * @param testsStealth {@code false} to notice a target that hides as easily as any other
-     * @return {@code true} if the mob may go after the target
-     */
+    /// Tells whether a mob picks a living entity as its target.
+    ///
+    /// @param range        how far the mob notices its targets, in blocks; a target that hides is
+    ///                     noticed from closer, see [#visibility]
+    /// @param lineOfSight`true` if the mob has to see the target
+    /// @param testsStealth`false` to notice a target that hides as easily as any other
+    /// @return `true` if the mob may go after the target
     public static boolean test(final AbstractPathfinderMob mob, final @Nullable AbstractLivingEntity target,
                                final double range, final boolean lineOfSight, final boolean testsStealth) {
         if (target == null || !canAttack(mob, target)) {
@@ -82,14 +74,12 @@ public final class Targeting {
         return !lineOfSight || mob.hasLineOfSightTo(target);
     }
 
-    /**
-     * {@return {@code true} if a player looks at a point of an entity}: the point lies within a cone
-     * around where the player looks, the narrower the further away, and nothing solid stands between
-     * the eyes of the player and the point
-     *
-     * @param cone   how far from where the player looks the point may lie, one block away
-     * @param gazeY  the height of the point looked at, in the world
-     */
+    /// {@return {@code true} if a player looks at a point of an entity}: the point lies within a cone
+    /// around where the player looks, the narrower the further away, and nothing solid stands between
+    /// the eyes of the player and the point
+    ///
+    /// @param cone   how far from where the player looks the point may lie, one block away
+    /// @param gazeY  the height of the point looked at, in the world
     public static boolean isLookedAt(final ServerPlayer player, final Entity entity, final double cone, final double gazeY) {
         if (!(player.world() instanceof final ServerWorld world) || !world.equals(entity.world())) {
             return false;
@@ -114,11 +104,9 @@ public final class Targeting {
                 && BlockView.hasLineOfSight(world, eyes.x(), eyeY, eyes.z(), at.x(), gazeY, at.z());
     }
 
-    /**
-     * {@return how much of the range of a mob a living entity is noticed from, between {@code 0} and
-     * {@code 1}}. As in Vanilla, sneaking takes a fifth off; being invisible leaves 70% of the share
-     * of armour worn, a tenth at least; wearing the head of the kind of the mob halves it.
-     */
+    /// {@return how much of the range of a mob a living entity is noticed from, between {@code 0} and
+    /// {@code 1}}. As in Vanilla, sneaking takes a fifth off; being invisible leaves 70% of the share
+    /// of armour worn, a tenth at least; wearing the head of the kind of the mob halves it.
     public static double visibility(final AbstractLivingEntity target, final AbstractMovingMob mob) {
         if (!(target instanceof final ServerPlayer player)) {
             return target.hasEffect(MobEffectKeys.INVISIBILITY) ? INVISIBLE_VISIBILITY * MIN_ARMOR_COVER : 1.0;

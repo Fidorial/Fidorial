@@ -9,13 +9,11 @@ import fr.fidorial.registry.keys.GameRuleKeys;
 
 import java.util.Set;
 
-/**
- * With the {@code universal_anger} game rule, makes a mob a player hurt angry at every player
- * rather than at that one: it forgets its target and starts its anger over. With
- * {@code alertOthers}, the mobs of its kind around it do the same.
- *
- * @param <T> the kind of mob
- */
+/// With the `universal_anger` game rule, makes a mob a player hurt angry at every player
+/// rather than at that one: it forgets its target and starts its anger over. With
+/// `alertOthers`, the mobs of its kind around it do the same.
+///
+/// @param <T> the kind of mob
 public final class ResetUniversalAngerTargetGoal<T extends AbstractPathfinderMob & AngerableMob> implements Goal {
 
     private static final double ALERT_RANGE_Y = 10.0;
@@ -25,10 +23,8 @@ public final class ResetUniversalAngerTargetGoal<T extends AbstractPathfinderMob
     private final boolean alertOthers;
     private int answeredStamp;
 
-    /**
-     * @param alertOthers {@code true} if the mobs of the same kind around the mob forget their
-     *                    target too
-     */
+    /// @param alertOthers`true` if the mobs of the same kind around the mob forget their
+    ///                    target too
     public ResetUniversalAngerTargetGoal(final T mob, final int priority, final boolean alertOthers) {
         this.mob = mob;
         this.priority = priority;

@@ -36,10 +36,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The bat: it hangs from the ceiling of caves until a player comes near, then flutters about at
- * random, and now and then hangs again from a block above it.
- */
+/// The bat: it hangs from the ceiling of caves until a player comes near, then flutters about at
+/// random, and now and then hangs again from a block above it.
 public final class BatEntity extends AbstractFlyingMob implements Category.Ambient, Bat {
 
     public static final float MAX_HEALTH = 6f;
@@ -48,10 +46,8 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
     private static final double HEIGHT = 0.9;
     private static final double EYE_HEIGHT = 0.45;
 
-    /**
-     * A bat falls as any mob, and the air keeps 98% of its vertical speed; the bat then keeps 60% of
-     * what is left after every move.
-     */
+    /// A bat falls as any mob, and the air keeps 98% of its vertical speed; the bat then keeps 60% of
+    /// what is left after every move.
     private static final double GRAVITY = 0.08;
     private static final double VERTICAL_DRAG = 0.98 * 0.6;
     private static final double AIR_DRAG = 0.91;
@@ -60,15 +56,11 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
     private static final int MD_BAT_FLAGS = 16;
 
     private static final byte FLAG_RESTING = 0x01;
-    /**
-     * The world event that plays the sound of a bat taking off.
-     */
+    /// The world event that plays the sound of a bat taking off.
     private static final int LEVEL_EVENT_BAT_TAKEOFF = 1025;
 
-    /**
-     * A player within this distance that the bat sees wakes it; one who hides wakes it from closer,
-     * {@code MIN_WAKE_UP_RANGE} at least.
-     */
+    /// A player within this distance that the bat sees wakes it; one who hides wakes it from closer,
+    /// `MIN_WAKE_UP_RANGE` at least.
     private static final double WAKE_UP_RANGE = 4.0;
     private static final double MIN_WAKE_UP_RANGE = 2.0;
 
@@ -80,10 +72,8 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
     private static final int WANDER_VERTICAL_RANGE = 6;
     private static final int WANDER_VERTICAL_OFFSET = 2;
 
-    /**
-     * Each tick the bat gains a tenth of the speed it lacks to fly at half a block a tick across and
-     * 0.7 up or down, towards a point a tenth of a block above the bottom of the block it aims at.
-     */
+    /// Each tick the bat gains a tenth of the speed it lacks to fly at half a block a tick across and
+    /// 0.7 up or down, towards a point a tenth of a block above the bottom of the block it aims at.
     private static final double STEER_STRENGTH = 0.1;
     private static final double HORIZONTAL_TARGET_SPEED = 0.5;
     private static final double VERTICAL_TARGET_SPEED = 0.7;
@@ -93,18 +83,14 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
     private static final float SOUND_VOLUME = 0.1f;
     private static final float VOICE_PITCH = 0.95f;
 
-    /**
-     * A bat spawns only where the light is under a random number from 0 to 3.
-     */
+    /// A bat spawns only where the light is under a random number from 0 to 3.
     private static final int SPAWN_LIGHT_BOUND = 4;
 
     private static final int LAVA_FIRE_TICKS = 300;
     private static final float LAVA_DAMAGE = 4f;
     private static final float LAVA_BURN_VOLUME = 0.4f;
 
-    /**
-     * A new bat hangs: it wakes up at once unless there is a block above it to hang from.
-     */
+    /// A new bat hangs: it wakes up at once unless there is a block above it to hang from.
     private boolean resting = true;
     private @Nullable BlockPosition wanderTarget;
 
@@ -112,11 +98,9 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
         super(entityId, UUID.randomUUID(), EntityTypes.BAT, location, MAX_HEALTH);
     }
 
-    /**
-     * {@return {@code true} if a bat may spawn in a block}: under the highest block of the column,
-     * half the time, in a light under a random number from 0 to 3, on a block of the
-     * {@code bats_spawnable_on} tag
-     */
+    /// {@return {@code true} if a bat may spawn in a block}: under the highest block of the column,
+    /// half the time, in a light under a random number from 0 to 3, on a block of the
+    /// `bats_spawnable_on` tag
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         final ChunkColumn column = world.loadedColumn(x >> 4, z >> 4);
         if (column == null || y >= column.height(Heightmap.WORLD_SURFACE, x & 15, z & 15)) {
@@ -165,19 +149,15 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
         return !resting;
     }
 
-    /**
-     * {@return {@code true} if this bat hangs from a block}
-     */
+    /// {@return {@code true} if this bat hangs from a block}
     @Override
     public boolean isResting() {
         return resting;
     }
 
-    /**
-     * Makes this bat hang from the block above it or fly off, without a sound.
-     *
-     * @param resting {@code true} to hang
-     */
+    /// Makes this bat hang from the block above it or fly off, without a sound.
+    ///
+    /// @param resting`true` to hang
     @Override
     public void setResting(final boolean resting) {
         ThreadContexts.checkEntityChange(this, "making a bat rest");
@@ -245,9 +225,7 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
         sendToTrackers(new ClientboundLevelEventPacket(LEVEL_EVENT_BAT_TAKEOFF, location(), 0, false));
     }
 
-    /**
-     * {@return {@code true} if a player near enough that is not a spectator is in sight}
-     */
+    /// {@return {@code true} if a player near enough that is not a spectator is in sight}
     private boolean seesPlayerNearby() {
         for (final ServerPlayer player : server().players().online()) {
             if (player.isRemoved() || player.isDead() || player.gameMode() == GameMode.SPECTATOR
@@ -283,11 +261,9 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
         }
     }
 
-    /**
-     * {@return where this bat flies to}: the same place until it is no longer air, the bat is
-     * within two blocks of it or one tick in thirty; then a block up to six away across, two below
-     * or three above
-     */
+    /// {@return where this bat flies to}: the same place until it is no longer air, the bat is
+    /// within two blocks of it or one tick in thirty; then a block up to six away across, two below
+    /// or three above
     private BlockPosition wanderTarget(final Location self, final ThreadLocalRandom random) {
         final BlockPosition current = wanderTarget;
         if (current != null && !isWithin(current, self) && random.nextInt(RETARGET_CHANCE) != 0
@@ -313,17 +289,13 @@ public final class BatEntity extends AbstractFlyingMob implements Category.Ambie
         return dx * dx + dy * dy + dz * dz < TARGET_REACHED_DISTANCE * TARGET_REACHED_DISTANCE;
     }
 
-    /**
-     * {@return {@code true} if a block conducts redstone power}: the blocks a bat hangs from
-     */
+    /// {@return {@code true} if a block conducts redstone power}: the blocks a bat hangs from
     private boolean isConductor(final int x, final int y, final int z) {
         final BlockState state = BlockView.blockAt(serverWorld(), x, y, z);
         return state != null && BlockSupport.isConductor(state.data());
     }
 
-    /**
-     * Burns this bat while it is in lava.
-     */
+    /// Burns this bat while it is in lava.
     private void tickLava() {
         final Location self = location();
         final BlockState state = BlockView.blockAt(serverWorld(),

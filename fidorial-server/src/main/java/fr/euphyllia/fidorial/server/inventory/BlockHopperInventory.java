@@ -7,10 +7,8 @@ import fr.euphyllia.fidorial.server.world.block.hopper.Hoppers;
 import fr.fidorial.inventory.HopperInventory;
 import fr.fidorial.math.BlockPosition;
 
-/**
- * The {@value #SIZE} slots of a hopper, kept in its block entity as {@link BlockEntityInventory}
- * tells. Its cooldown is not saved: {@link Hoppers} keeps it while the hopper ticks.
- */
+/// The {@value #SIZE} slots of a hopper, kept in its block entity as [BlockEntityInventory]
+/// tells. Its cooldown is not saved: [Hoppers] keeps it while the hopper ticks.
 public final class BlockHopperInventory extends BlockEntityInventory implements HopperInventory {
 
     public BlockHopperInventory(final ServerWorld world, final BlockPosition position) {

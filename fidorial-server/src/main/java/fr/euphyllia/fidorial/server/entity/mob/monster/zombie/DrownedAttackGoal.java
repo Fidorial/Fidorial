@@ -2,10 +2,8 @@ package fr.euphyllia.fidorial.server.entity.mob.monster.zombie;
 
 import fr.euphyllia.fidorial.server.entity.ai.goal.ZombieAttackGoal;
 
-/**
- * The attack of a drowned: that of a zombie, but only on a target the drowned
- * {@linkplain Drowned#okTarget cares about}, one in the water by day.
- */
+/// The attack of a drowned: that of a zombie, but only on a target the drowned
+/// [cares about][Drowned#okTarget], one in the water by day.
 final class DrownedAttackGoal extends ZombieAttackGoal {
 
     private final DrownedEntity drowned;

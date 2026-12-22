@@ -12,18 +12,16 @@ import net.kyori.adventure.key.Key;
 
 import java.util.Map;
 
-/**
- * Shows what an entity wears or holds, slot by slot.
- *
- * <p>Format:
- *
- * <pre>
- *   Entity ID   VarInt
- *   Equipment   (Slot Byte, Item Slot)... the top bit of the slot set while more follow
- * </pre>
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Equipment">Packets Set_Equipment</a>
- */
+/// Shows what an entity wears or holds, slot by slot.
+///
+/// Format:
+///
+/// <pre>
+///   Entity ID   VarInt
+///   Equipment   (Slot Byte, Item Slot)... the top bit of the slot set while more follow
+/// </pre>
+///
+/// [Packets Set\_Equipment](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Equipment)
 public record ClientboundSetEquipmentPacket(int entityId, Map<EquipmentSlot, ItemStack> equipment)
         implements ClientboundPacket<ClientboundSetEquipmentPacket> {
 
@@ -42,9 +40,7 @@ public record ClientboundSetEquipmentPacket(int entityId, Map<EquipmentSlot, Ite
         equipment = Map.copyOf(equipment);
     }
 
-    /**
-     * {@return a packet showing what a single slot holds}
-     */
+    /// {@return a packet showing what a single slot holds}
     public static ClientboundSetEquipmentPacket of(final int entityId, final EquipmentSlot slot, final ItemStack stack) {
         return new ClientboundSetEquipmentPacket(entityId, Map.of(slot, stack));
     }

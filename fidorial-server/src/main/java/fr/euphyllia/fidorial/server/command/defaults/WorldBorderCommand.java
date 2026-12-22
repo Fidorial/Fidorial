@@ -88,10 +88,8 @@ public final class WorldBorderCommand {
                 .build();
     }
 
-    /**
-     * {@return the border of the world of the source}, of the default world for a source with no
-     * location
-     */
+    /// {@return the border of the world of the source}, of the default world for a source with no
+    /// location
     private static WorldBorder border(final CommandSource source) throws CommandSyntaxException {
         final Location location = source.location();
         final @Nullable ServerWorld world = location != null && location.world() instanceof final ServerWorld at
@@ -113,9 +111,7 @@ public final class WorldBorderCommand {
         return (int) Math.floor(size + 0.5);
     }
 
-    /**
-     * @param ticks the time given, {@code null} for none: the change then happens at once
-     */
+    /// @param ticks the time given, `null` for none: the change then happens at once
     private static int add(final CommandContext<CommandSource> context, final @Nullable Integer ticks) throws CommandSyntaxException {
         final WorldBorder border = border(context.getSource());
         return setSize(context.getSource(), border.size() + getDouble(context, DISTANCE),

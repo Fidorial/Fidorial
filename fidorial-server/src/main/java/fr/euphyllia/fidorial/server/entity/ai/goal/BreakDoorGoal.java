@@ -33,9 +33,7 @@ public final class BreakDoorGoal implements Goal {
 
     private static final int BREAK_TICKS = 240;
 
-    /**
-     * The mob hits the door one tick out of this many on average, as in Vanilla.
-     */
+    /// The mob hits the door one tick out of this many on average, as in Vanilla.
     private static final int SHAKE_INTERVAL = 20;
 
     private static final int SEARCH_RADIUS = 2;
@@ -54,12 +52,10 @@ public final class BreakDoorGoal implements Goal {
     private int progress;
     private int sentStage = NO_DESTROY_STAGE;
 
-    /**
-     * @param mob      the mob breaking doors
-     * @param priority the priority of the goal
-     * @param allowed  whether the settings of the world of the mob let it break doors, on top of the
-     *                 {@code mob_griefing} game rule
-     */
+    /// @param mob      the mob breaking doors
+    /// @param priority the priority of the goal
+    /// @param allowed  whether the settings of the world of the mob let it break doors, on top of the
+    ///                 `mob_griefing` game rule
     public BreakDoorGoal(final AbstractPathfinderMob mob, final int priority, final BooleanSupplier allowed) {
         this.mob = mob;
         this.priority = priority;

@@ -27,13 +27,11 @@ public final class ProfileCache implements Closeable {
     private final long ttlMillis;
     private final int maxEntries;
 
-    /**
-     * Creates a cache over the given journal file. Nothing is read until {@link #load()} is called.
-     *
-     * @param file       the journal file
-     * @param ttl        how long an entry is retained after it was last observed
-     * @param maxEntries the maximum number of entries to retain
-     */
+    /// Creates a cache over the given journal file. Nothing is read until [#load()] is called.
+    ///
+    /// @param file       the journal file
+    /// @param ttl        how long an entry is retained after it was last observed
+    /// @param maxEntries the maximum number of entries to retain
     public ProfileCache(final Path file, final Duration ttl, final int maxEntries) {
         this.journal = new ProfileJournal(file);
         this.ttlMillis = ttl.toMillis();
@@ -44,11 +42,9 @@ public final class ProfileCache implements Closeable {
         return name.toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * Replays the journal into memory and opens it for appending.
-     *
-     * @throws IOException if the journal cannot be read or opened
-     */
+    /// Replays the journal into memory and opens it for appending.
+    ///
+    /// @throws IOException if the journal cannot be read or opened
     public void load() throws IOException {
         final long cutoff = System.currentTimeMillis() - ttlMillis;
 
@@ -84,22 +80,18 @@ public final class ProfileCache implements Closeable {
         }
     }
 
-    /**
-     * Gets the entry held for an identity.
-     *
-     * @param uuid the player identity
-     * @return the entry, or empty if the identity is unknown or its entry has expired
-     */
+    /// Gets the entry held for an identity.
+    ///
+    /// @param uuid the player identity
+    /// @return the entry, or empty if the identity is unknown or its entry has expired
     public Optional<ProfileEntry> byId(final UUID uuid) {
         return Optional.ofNullable(byId.get(uuid)).filter(this::alive);
     }
 
-    /**
-     * Gets the entry held for a name, ignoring case.
-     *
-     * @param name the player name
-     * @return the entry, or empty if the name is unknown or its entry has expired
-     */
+    /// Gets the entry held for a name, ignoring case.
+    ///
+    /// @param name the player name
+    /// @return the entry, or empty if the name is unknown or its entry has expired
     public Optional<ProfileEntry> byName(final String name) {
         final UUID uuid = byName.get(key(name));
         return uuid == null ? Optional.empty() : byId(uuid);
@@ -109,13 +101,11 @@ public final class ProfileCache implements Closeable {
         return entry.lastSeen() >= System.currentTimeMillis() - ttlMillis;
     }
 
-    /**
-     * Records an observation of an identity under a name.
-     *
-     * @param uuid the player identity
-     * @param name the observed name
-     * @return the resulting entry
-     */
+    /// Records an observation of an identity under a name.
+    ///
+    /// @param uuid the player identity
+    /// @param name the observed name
+    /// @return the resulting entry
     public ProfileEntry remember(final UUID uuid, final String name) {
         final long now = System.currentTimeMillis();
 
@@ -145,11 +135,9 @@ public final class ProfileCache implements Closeable {
         return updated;
     }
 
-    /**
-     * Removes an identity from the cache and records the removal in the journal.
-     *
-     * @param uuid the player identity
-     */
+    /// Removes an identity from the cache and records the removal in the journal.
+    ///
+    /// @param uuid the player identity
     public void forget(final UUID uuid) {
         final ProfileEntry gone = byId.remove(uuid);
         if (gone == null) {
@@ -165,11 +153,9 @@ public final class ProfileCache implements Closeable {
         }
     }
 
-    /**
-     * Gets every unexpired entry.
-     *
-     * @return a snapshot of the retained entries
-     */
+    /// Gets every unexpired entry.
+    ///
+    /// @return a snapshot of the retained entries
     public List<ProfileEntry> entries() {
         final List<ProfileEntry> out = new ArrayList<>(byId.size());
         for (final ProfileEntry entry : byId.values()) {
@@ -180,19 +166,15 @@ public final class ProfileCache implements Closeable {
         return out;
     }
 
-    /**
-     * Gets the number of entries currently held, expired entries included until the next
-     * {@link #maintain()}.
-     *
-     * @return the entry count
-     */
+    /// Gets the number of entries currently held, expired entries included until the next
+    /// [#maintain()].
+    ///
+    /// @return the entry count
     public int size() {
         return byId.size();
     }
 
-    /**
-     * Discards expired entries and either compacts or flushes the journal.
-     */
+    /// Discards expired entries and either compacts or flushes the journal.
     public void maintain() {
         final long cutoff = System.currentTimeMillis() - ttlMillis;
         byId.values().removeIf(entry -> {
@@ -232,11 +214,9 @@ public final class ProfileCache implements Closeable {
         LOGGER.debug("Profile cache full: {} least recent identities evicted", removed);
     }
 
-    /**
-     * Flushes and closes the journal.
-     *
-     * @throws IOException if the final flush fails
-     */
+    /// Flushes and closes the journal.
+    ///
+    /// @throws IOException if the final flush fails
     @Override
     public void close() throws IOException {
         journal.flush();

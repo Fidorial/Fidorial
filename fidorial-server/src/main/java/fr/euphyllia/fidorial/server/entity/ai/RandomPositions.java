@@ -11,11 +11,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Picks the random spots mobs walk to, as vanilla does: ten tries around the mob, each kept only if
- * it lies on solid ground, the one the mob {@linkplain AbstractPathfinderMob#walkTargetValue likes
- * best} winning.
- */
+/// Picks the random spots mobs walk to, as vanilla does: ten tries around the mob, each kept only if
+/// it lies on solid ground, the one the mob [likes best][AbstractPathfinderMob#walkTargetValue] winning.
 public final class RandomPositions {
 
     private static final int ATTEMPTS = 10;
@@ -23,61 +20,51 @@ public final class RandomPositions {
     private RandomPositions() {
     }
 
-    /**
-     * {@return a spot on land for a mob to stroll to, {@code null} if none of the tries fits}: never
-     * in water, and moved up out of the block it may fall in
-     *
-     * @param horizontal how far the spot may be along each horizontal axis
-     * @param vertical   how far the spot may be above or below
-     */
+    /// {@return a spot on land for a mob to stroll to, {@code null} if none of the tries fits}: never
+    /// in water, and moved up out of the block it may fall in
+    ///
+    /// @param horizontal how far the spot may be along each horizontal axis
+    /// @param vertical   how far the spot may be above or below
     public static @Nullable BlockPosition land(final AbstractPathfinderMob mob, final int horizontal, final int vertical) {
         return pick(mob, horizontal, vertical, true);
     }
 
-    /**
-     * {@return a spot for a mob to run to, {@code null} if none of the tries fits}: water will do
-     *
-     * @param horizontal how far the spot may be along each horizontal axis
-     * @param vertical   how far the spot may be above or below
-     */
+    /// {@return a spot for a mob to run to, {@code null} if none of the tries fits}: water will do
+    ///
+    /// @param horizontal how far the spot may be along each horizontal axis
+    /// @param vertical   how far the spot may be above or below
     public static @Nullable BlockPosition any(final AbstractPathfinderMob mob, final int horizontal, final int vertical) {
         return pick(mob, horizontal, vertical, false);
     }
 
-    /**
-     * {@return a spot for a mob that swims as well as it walks, {@code null} if none of the tries
-     * fits}: on the ground or anywhere in the water
-     *
-     * @param horizontal how far the spot may be along each horizontal axis
-     * @param vertical   how far the spot may be above or below
-     */
+    /// {@return a spot for a mob that swims as well as it walks, {@code null} if none of the tries
+    /// fits}: on the ground or anywhere in the water
+    ///
+    /// @param horizontal how far the spot may be along each horizontal axis
+    /// @param vertical   how far the spot may be above or below
     public static @Nullable BlockPosition amphibious(final AbstractPathfinderMob mob, final int horizontal, final int vertical) {
         return pick(mob, horizontal, vertical, false, true);
     }
 
-    /**
-     * {@return a spot for a mob that swims as well as it walks, in the half of its surroundings that
-     * faces a point, {@code null} if none of the tries fits}: on the ground or anywhere in the water
-     *
-     * @param horizontal how far the spot may be along each horizontal axis
-     * @param vertical   how far the spot may be above or below
-     * @param towardsX   where the point is along the x axis
-     * @param towardsZ   where the point is along the z axis
-     */
+    /// {@return a spot for a mob that swims as well as it walks, in the half of its surroundings that
+    /// faces a point, {@code null} if none of the tries fits}: on the ground or anywhere in the water
+    ///
+    /// @param horizontal how far the spot may be along each horizontal axis
+    /// @param vertical   how far the spot may be above or below
+    /// @param towardsX   where the point is along the x axis
+    /// @param towardsZ   where the point is along the z axis
     public static @Nullable BlockPosition amphibiousTowards(final AbstractPathfinderMob mob, final int horizontal,
                                                             final int vertical, final double towardsX, final double towardsZ) {
         return towards(mob, horizontal, vertical, towardsX, towardsZ, true);
     }
 
-    /**
-     * {@return a spot on solid ground in the half of the surroundings of a mob that faces away from a
-     * point, {@code null} if none of the tries fits}: where a mob flees to
-     *
-     * @param horizontal how far the spot may be along each horizontal axis
-     * @param vertical   how far the spot may be above or below
-     * @param fromX      where the point to flee is along the x axis
-     * @param fromZ      where the point to flee is along the z axis
-     */
+    /// {@return a spot on solid ground in the half of the surroundings of a mob that faces away from a
+    /// point, {@code null} if none of the tries fits}: where a mob flees to
+    ///
+    /// @param horizontal how far the spot may be along each horizontal axis
+    /// @param vertical   how far the spot may be above or below
+    /// @param fromX      where the point to flee is along the x axis
+    /// @param fromZ      where the point to flee is along the z axis
     public static @Nullable BlockPosition landAwayFrom(final AbstractPathfinderMob mob, final int horizontal,
                                                        final int vertical, final double fromX, final double fromZ) {
         final Location at = mob.location();

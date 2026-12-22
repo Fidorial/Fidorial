@@ -135,8 +135,7 @@ public abstract class AbstractLivingEntity extends AbstractEntity implements Liv
         this.fireTicks = Math.max(0, ticks);
     }
 
-    /// Sets the entity on fire for at least `ticks`, as vanilla's `igniteForTicks`: a longer
-    /// fire already burning is kept.
+    /// Sets the entity on fire for at least `ticks`: a longer fire already burning is kept.
     ///
     /// @param ticks the burning ticks
     public void igniteForTicks(final int ticks) {

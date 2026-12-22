@@ -5,23 +5,19 @@ import com.google.common.net.InetAddresses;
 
 import java.net.InetAddress;
 
-/**
- * A block of IP addresses, written in CIDR notation: {@code 10.0.0.0/8}, {@code 2001:db8::/32}. A bare
- * address, such as {@code 192.0.2.10}, is the block of that address alone.
- *
- * <p>An IPv4 block holds no IPv6 address and the other way round.</p>
- *
- * @param network      an address of the block: the bits past the prefix are ignored
- * @param prefixLength the number of leading bits every address of the block shares with {@code network}
- */
+/// A block of IP addresses, written in CIDR notation: `10.0.0.0/8`, `2001:db8::/32`. A bare
+/// address, such as `192.0.2.10`, is the block of that address alone.
+///
+/// An IPv4 block holds no IPv6 address and the other way round.
+///
+/// @param network      an address of the block: the bits past the prefix are ignored
+/// @param prefixLength the number of leading bits every address of the block shares with `network`
 public record AddressRange(InetAddress network, int prefixLength) {
 
-    /**
-     * Checks the arguments.
-     *
-     * @throws IllegalArgumentException if {@code network} is null, or {@code prefixLength} is not between
-     *                                  0 and its number of bits
-     */
+    /// Checks the arguments.
+    ///
+    /// @throws IllegalArgumentException if `network` is null, or `prefixLength` is not between
+    ///                                  0 and its number of bits
     public AddressRange {
         Preconditions.checkArgument(network != null, "The network of an address range must not be null");
         final int bits = bits(network);
@@ -29,13 +25,11 @@ public record AddressRange(InetAddress network, int prefixLength) {
                 "The prefix length of %s must be between 0 and %s, not %s", network.getHostAddress(), bits, prefixLength);
     }
 
-    /**
-     * Reads a block in CIDR notation, or a bare address. Host names are refused: nothing is resolved.
-     *
-     * @param text the block, such as {@code 10.0.0.0/8} or {@code ::1}
-     * @return the block
-     * @throws IllegalArgumentException if {@code text} is neither an IP address nor a CIDR block
-     */
+    /// Reads a block in CIDR notation, or a bare address. Host names are refused: nothing is resolved.
+    ///
+    /// @param text the block, such as `10.0.0.0/8` or `::1`
+    /// @return the block
+    /// @throws IllegalArgumentException if `text` is neither an IP address nor a CIDR block
     public static AddressRange parse(final String text) {
         final String value = text.strip();
         final int slash = value.indexOf('/');
@@ -50,12 +44,10 @@ public record AddressRange(InetAddress network, int prefixLength) {
         return new AddressRange(address, Integer.parseInt(prefix));
     }
 
-    /**
-     * Checks whether an address belongs to this block.
-     *
-     * @param address the address
-     * @return {@code true} if its first {@link #prefixLength()} bits are those of {@link #network()}
-     */
+    /// Checks whether an address belongs to this block.
+    ///
+    /// @param address the address
+    /// @return `true` if its first [#prefixLength()] bits are those of [#network()]
     public boolean contains(final InetAddress address) {
         final byte[] network = this.network.getAddress();
         final byte[] candidate = address.getAddress();
@@ -76,10 +68,8 @@ public record AddressRange(InetAddress network, int prefixLength) {
         return address.getAddress().length * Byte.SIZE;
     }
 
-    /**
-     * Writes the block as {@link #parse(String)} reads it: without the prefix length when it is the
-     * block of a single address.
-     */
+    /// Writes the block as [#parse(String)] reads it: without the prefix length when it is the
+    /// block of a single address.
     @Override
     public String toString() {
         final String address = InetAddresses.toAddrString(network);

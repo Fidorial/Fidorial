@@ -4,39 +4,31 @@ import fr.euphyllia.fidorial.server.world.BlockEntityLocks;
 import fr.fidorial.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A {@link SimpleContainer} players look into from their own threads, such as an inventory of a
- * plugin or an ender chest opened for another player.
- *
- * <p>Each call holds the lock the {@linkplain BlockEntityLocks#index(Object) container takes},
- * and so does a click in it, through {@link BlockEntityInventory#atomically}.</p>
- */
+/// A [SimpleContainer] players look into from their own threads, such as an inventory of a
+/// plugin or an ender chest opened for another player.
+///
+/// Each call holds the lock the [container takes][BlockEntityLocks#index(Object)],
+/// and so does a click in it, through [BlockEntityInventory#atomically].
 public class SharedContainer extends SimpleContainer {
 
     private final int lockIndex;
     private final Object lock;
 
-    /**
-     * Creates an empty container.
-     *
-     * @param size the number of slots
-     */
+    /// Creates an empty container.
+    ///
+    /// @param size the number of slots
     public SharedContainer(final int size) {
         super(size);
         this.lockIndex = BlockEntityLocks.index(this);
         this.lock = BlockEntityLocks.lock(lockIndex);
     }
 
-    /**
-     * {@return the index of the lock it takes, for {@link BlockEntityInventory#atomically}}
-     */
+    /// {@return the index of the lock it takes, for {@link BlockEntityInventory#atomically}}
     final int lockIndex() {
         return lockIndex;
     }
 
-    /**
-     * {@return the lock it takes}
-     */
+    /// {@return the lock it takes}
     protected final Object lock() {
         return lock;
     }
@@ -76,9 +68,7 @@ public class SharedContainer extends SimpleContainer {
         }
     }
 
-    /**
-     * Replaces every slot at once, as one step for the players looking into it.
-     */
+    /// Replaces every slot at once, as one step for the players looking into it.
     @Override
     public void setContents(final @Nullable ItemStack[] contents) {
         synchronized (lock) {

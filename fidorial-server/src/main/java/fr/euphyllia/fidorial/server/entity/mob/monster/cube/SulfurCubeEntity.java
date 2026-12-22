@@ -59,21 +59,19 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 
-/**
- * The sulfur cube: a cube that hurts no one and chases nothing. It is born a baby of size 1 and
- * grows up into an adult of size 2, sooner when fed slime balls; health is four times its size.
- * A baby follows the players holding slime balls, an adult those holding a block it could swallow.
- * Once dead, an adult splits into two babies.
- *
- * <p>An adult swallows such a block when a player gives it one, or when it finds one lying around.
- * It then stops moving by itself and becomes a ball: the block it holds, through the entries of the
- * {@code sulfur_cube_archetype} registry, sets how it bounces, slides, floats, how far a hit sends it
- * and the damage it deals by touch. Players push it by walking into it; blows and shots only send it
- * flying. Shears make it spit the block out, and it waits five seconds before it picks up another.
- * The block always falls when it dies.</p>
- *
- * <p>It stays in a peaceful world, and sounds like a neutral mob.</p>
- */
+/// The sulfur cube: a cube that hurts no one and chases nothing. It is born a baby of size 1 and
+/// grows up into an adult of size 2, sooner when fed slime balls; health is four times its size.
+/// A baby follows the players holding slime balls, an adult those holding a block it could swallow.
+/// Once dead, an adult splits into two babies.
+///
+/// An adult swallows such a block when a player gives it one, or when it finds one lying around.
+/// It then stops moving by itself and becomes a ball: the block it holds, through the entries of the
+/// `sulfur_cube_archetype` registry, sets how it bounces, slides, floats, how far a hit sends it
+/// and the damage it deals by touch. Players push it by walking into it; blows and shots only send it
+/// flying. Shears make it spit the block out, and it waits five seconds before it picks up another.
+/// The block always falls when it dies.
+///
+/// It stays in a peaceful world, and sounds like a neutral mob.
 public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCube {
 
     private static final double BASE_EYE_HEIGHT = 0.175;
@@ -85,17 +83,13 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
     private static final int SEARCH_PRIORITY = 3;
     private static final double SEARCH_RANGE = 8.0;
     private static final int MAX_EXTRA_EXPERIENCE = 1;
-    /**
-     * How long a sulfur cube that spat its block out waits before it picks up another, in ticks.
-     */
+    /// How long a sulfur cube that spat its block out waits before it picks up another, in ticks.
     private static final int PICKUP_COOLDOWN = 100;
     private static final double PICKUP_REACH = 1.0;
     private static final double FLUID_JUMP_THRESHOLD_SHARE = 0.2;
     private static final double ITEM_HEIGHT = 0.25;
 
-    /**
-     * How close across a player has to come to push a cube holding a block.
-     */
+    /// How close across a player has to come to push a cube holding a block.
     private static final double PUSH_DISTANCE = 1.3;
     private static final double MAX_PUSH_SPEED = 0.5;
     private static final double PUSH_SPEED_SCALE = 0.3;
@@ -104,9 +98,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
     private static final float FLOAT_SWAY_SPEED = 0.4f;
     private static final double FLOAT_LIFT = 0.04;
 
-    /**
-     * How hard a hit pushes any mob, the share of a hit that comes from it alone.
-     */
+    /// How hard a hit pushes any mob, the share of a hit that comes from it alone.
     private static final double BASE_KNOCKBACK = 0.4;
     private static final float HORIZONTAL_HIT_ANGLE_SCALE = 1.6f;
     private static final float VERTICAL_HIT_ANGLE_SCALE = 0.5f;
@@ -135,9 +127,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
             frictionModifierAttribute.id(), frictionModifierAttribute,
             airDragModifierAttribute.id(), airDragModifierAttribute);
 
-    /**
-     * The goals of a cube that holds nothing; one that holds a block has none.
-     */
+    /// The goals of a cube that holds nothing; one that holds a block has none.
     private final List<Goal> freeGoals;
     private ItemStack swallowed = ItemStack.EMPTY;
     private List<SulfurCubeArchetypes.Archetype> archetypes = List.of();
@@ -149,9 +139,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
     private int pushSoundCooldown;
     private int tickCount;
 
-    /**
-     * Creates an adult sulfur cube as one that spawns.
-     */
+    /// Creates an adult sulfur cube as one that spawns.
     public SulfurCubeEntity(final int entityId, final Location location) {
         this(entityId, location, true);
     }
@@ -168,10 +156,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return new SulfurCubeEntity(entityId, location, false);
     }
 
-    /**
-     * {@return {@code true} if an item tempts this cube}: slime balls for a baby, the blocks it
-     * could swallow for an adult
-     */
+    /// {@return {@code true} if an item tempts this cube}: slime balls for a baby, the blocks it
+    /// could swallow for an adult
     private boolean isTempting(final ItemStack stack) {
         return isBaby() ? isFood(stack) : isSwallowable(stack);
     }
@@ -189,9 +175,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return server().registries().registry(RegistryKey.DAMAGE_TYPE).isTagged(source.type(), tag);
     }
 
-    /**
-     * {@return {@code true} if this cube holds a block}
-     */
+    /// {@return {@code true} if this cube holds a block}
     public boolean hasSwallowedItem() {
         return !swallowed.isEmpty();
     }
@@ -226,10 +210,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         sendToTrackers(ClientboundSetEquipmentPacket.of(entityId(), EquipmentSlot.BODY, kept));
     }
 
-    /**
-     * Takes off what the entries of the previous block gave this cube, then gives it what the
-     * entries of its block give; the last entry wins for the knockback and the sounds.
-     */
+    /// Takes off what the entries of the previous block gave this cube, then gives it what the
+    /// entries of its block give; the last entry wins for the knockback and the sounds.
     private void applyArchetypes(final List<SulfurCubeArchetypes.Archetype> matching) {
         for (final SulfurCubeArchetypes.Archetype archetype : archetypes) {
             for (final SulfurCubeArchetypes.Modifier modifier : archetype.modifiers()) {
@@ -261,12 +243,10 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         contactDamages = List.copyOf(damages);
     }
 
-    /**
-     * Swallows one of an item a player gives, once the plugins agreed: an adult that already holds
-     * another spits it out first; a baby, or an adult that already holds the same item, does nothing.
-     *
-     * @return {@code true} if this cube swallowed it
-     */
+    /// Swallows one of an item a player gives, once the plugins agreed: an adult that already holds
+    /// another spits it out first; a baby, or an adult that already holds the same item, does nothing.
+    ///
+    /// @return `true` if this cube swallowed it
     private boolean swallow(final ItemStack stack, final ServerPlayer giver) {
         if (isBaby() || (hasSwallowedItem() && swallowed.id().equals(stack.id()))) {
             return false;
@@ -287,10 +267,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return hasSwallowedItem();
     }
 
-    /**
-     * Makes this cube spit its block out, which falls from its top; it waits five seconds before it
-     * picks up another.
-     */
+    /// Makes this cube spit its block out, which falls from its top; it waits five seconds before it
+    /// picks up another.
     @Override
     public void shear() {
         final ItemStack spat = swallowed;
@@ -303,9 +281,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         pickupTimer = PICKUP_COOLDOWN;
     }
 
-    /**
-     * Drops a stack from the top of this cube, thrown up a little in a random direction.
-     */
+    /// Drops a stack from the top of this cube, thrown up a little in a random direction.
     private void dropFromTop(final ItemStack stack) {
         if (stack.isEmpty() || !(world() instanceof final ServerWorld serverWorld)) {
             return;
@@ -317,10 +293,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
                 ItemEntity.DEFAULT_PICKUP_DELAY, null);
     }
 
-    /**
-     * A baby fed a slime ball grows up a tenth of the time it has left. An adult gives up its block
-     * to shears, and swallows the block a player gives it.
-     */
+    /// A baby fed a slime ball grows up a tenth of the time it has left. An adult gives up its block
+    /// to shears, and swallows the block a player gives it.
     @Override
     protected boolean interact(final ServerPlayer player, final EquipmentSlotGroup hand) {
         final int slot = handSlot(player, hand);
@@ -354,10 +328,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return super.interact(player, hand);
     }
 
-    /**
-     * Sends a cube holding a block away from a player walking into it, the faster they walk the
-     * further; it pushes it up a little too if it lies on the ground.
-     */
+    /// Sends a cube holding a block away from a player walking into it, the faster they walk the
+    /// further; it pushes it up a little too if it lies on the ground.
     private void pushedBy(final ServerPlayer player) {
         final Location at = location();
         final Location pusher = player.location();
@@ -399,9 +371,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         sendToTrackers(new ClientboundSetEntityMotionPacket(entityId(), new PositionData.VelocityVec3D(newX, newY, newZ)));
     }
 
-    /**
-     * Deals what touching this cube costs, as its block says: a hot one burns.
-     */
+    /// Deals what touching this cube costs, as its block says: a hot one burns.
     private void dealContactDamage(final AbstractLivingEntity target) {
         for (final SulfurCubeArchetypes.ContactDamage damage : contactDamages) {
             final Entity credited = damage.attributeToSource() || target instanceof ServerPlayer ? this : null;
@@ -409,10 +379,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         }
     }
 
-    /**
-     * A cube holding a block takes no harm from blows, shots and the like, the types of the
-     * {@code sulfur_cube_with_block_immune_to} tag: they only send it flying.
-     */
+    /// A cube holding a block takes no harm from blows, shots and the like, the types of the
+    /// `sulfur_cube_with_block_immune_to` tag: they only send it flying.
     @Override
     public boolean takeHit(final DamageSource source, final float amount, final double strength, final BooleanSupplier hurt) {
         if (hasSwallowedItem() && isDamageTagged(source, DamageTypeTagKeys.SULFUR_CUBE_WITH_BLOCK_IMMUNE_TO)) {
@@ -424,12 +392,10 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return hurt.getAsBoolean();
     }
 
-    /**
-     * Sends a cube holding a block flying its own way: as far as its block says, further the harder
-     * the hit, more along where the attacker aims and less straight up the higher the attacker
-     * stands. A sprinting attacker, or one whose weapon knocks back, sends it once more the way it
-     * faces.
-     */
+    /// Sends a cube holding a block flying its own way: as far as its block says, further the harder
+    /// the hit, more along where the attacker aims and less straight up the higher the attacker
+    /// stands. A sprinting attacker, or one whose weapon knocks back, sends it once more the way it
+    /// faces.
     @Override
     public boolean knockBack(final DamageSource source, final float damage, final double strength) {
         final Entity attacker = source.causingEntity();
@@ -454,16 +420,14 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return true;
     }
 
-    /**
-     * {@return the speed a hit gives this cube, away from a direction}
-     *
-     * @param attacker   who hit it
-     * @param towardsX   where the hit came from, across, from this cube
-     * @param towardsZ   where the hit came from, across, from this cube
-     * @param damage     the damage of the hit
-     * @param power      how hard the hit pushes
-     * @param fromEffect {@code true} for the extra push of a sprint or a weapon
-     */
+    /// {@return the speed a hit gives this cube, away from a direction}
+    ///
+    /// @param attacker   who hit it
+    /// @param towardsX   where the hit came from, across, from this cube
+    /// @param towardsZ   where the hit came from, across, from this cube
+    /// @param damage     the damage of the hit
+    /// @param power      how hard the hit pushes
+    /// @param fromEffect`true` for the extra push of a sprint or a weapon
     private FinePosition flyingSpeed(final Entity attacker, final double towardsX, final double towardsZ, final float damage,
                                      final double power, final boolean fromEffect) {
         final Location feet = attacker.location();
@@ -530,9 +494,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return length < 1.0E-5 ? new Direction(0.0, 0.0, 0.0) : new Direction(x / length, y / length, z / length);
     }
 
-    /**
-     * A direction of length 1, or none.
-     */
+    /// A direction of length 1, or none.
     private record Direction(double x, double y, double z) {
     }
 
@@ -550,9 +512,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return Math.clamp(knockbackResistanceAttribute.value(), MIN_KNOCKBACK_RESISTANCE, 1.0);
     }
 
-    /**
-     * {@return how much less an explosion sends this cube flying}
-     */
+    /// {@return how much less an explosion sends this cube flying}
     public double explosionKnockbackResistance() {
         return Math.clamp(explosionKnockbackResistanceAttribute.value(), 0.0, 1.0);
     }
@@ -584,9 +544,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         }
     }
 
-    /**
-     * Deals the damage of its block to the living entities whose box meets the box of this cube.
-     */
+    /// Deals the damage of its block to the living entities whose box meets the box of this cube.
     private void burnWhatTouchesIt() {
         final Location at = location();
         final double half = halfWidth();
@@ -604,10 +562,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         });
     }
 
-    /**
-     * Picks up a block lying within a block across, if the game rule {@code mob_griefing} lets mobs
-     * pick things up.
-     */
+    /// Picks up a block lying within a block across, if the game rule `mob_griefing` lets mobs
+    /// pick things up.
     private void pickUpItems() {
         if (isBaby() || pickupTimer > 0 || !serverWorld().gameRuleValues().getBoolean(GameRuleKeys.MOB_GRIEFING)) {
             return;
@@ -641,9 +597,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         }
     }
 
-    /**
-     * A cube holding a block does not hop: it only snaps to face a side.
-     */
+    /// A cube holding a block does not hop: it only snaps to face a side.
     @Override
     protected void tickMoveControl() {
         if (!hasSwallowedItem()) {
@@ -677,9 +631,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return hasSwallowedItem();
     }
 
-    /**
-     * A cube holding a block that floats bobs on water and lava.
-     */
+    /// A cube holding a block that floats bobs on water and lava.
     @Override
     protected double liftInFluid(final double depth) {
         if (!hasSwallowedItem() || !floatsInLiquids) {
@@ -705,9 +657,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return hasSwallowedItem() || super.requiresCustomPersistence();
     }
 
-    /**
-     * {@inheritDoc} A sulfur cube made of size 1 at full health becomes a baby.
-     */
+    /// {@inheritDoc} A sulfur cube made of size 1 at full health becomes a baby.
     @Override
     public void setSize(final int size, final boolean healed) {
         super.setSize(size, healed);
@@ -721,17 +671,13 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         return HEALTH_PER_SIZE * size;
     }
 
-    /**
-     * A sulfur cube that spawns is of size 2, or 1 for a baby.
-     */
+    /// A sulfur cube that spawns is of size 2, or 1 for a baby.
     @Override
     protected void setSpawnSize() {
         setSize(isBaby() ? MIN_SIZE : ADULT_SIZE, true);
     }
 
-    /**
-     * A baby that grows up takes the size of an adult, at full health.
-     */
+    /// A baby that grows up takes the size of an adult, at full health.
     @Override
     protected void onAgeBoundaryReached() {
         super.onAgeBoundaryReached();
@@ -750,9 +696,7 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         cube.setBaby(true);
     }
 
-    /**
-     * The block a sulfur cube holds always falls when it dies.
-     */
+    /// The block a sulfur cube holds always falls when it dies.
     @Override
     protected void dropLoot() {
         super.dropLoot();
@@ -841,10 +785,8 @@ public final class SulfurCubeEntity extends AbstractCubeMob implements SulfurCub
         }
     }
 
-    /**
-     * Makes an adult free to pick things up hop towards the nearest block it could swallow lying
-     * within 8 blocks.
-     */
+    /// Makes an adult free to pick things up hop towards the nearest block it could swallow lying
+    /// within 8 blocks.
     private final class SearchForItemsGoal implements Goal {
 
         private static final Set<Flag> FLAGS = Set.of(Flag.LOOK);

@@ -12,33 +12,26 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * The windows a plugin opens on an inventory, through {@code Player#openInventory}: the window
- * each kind of inventory already has.
- */
+/// The windows a plugin opens on an inventory, through `Player#openInventory`: the window
+/// each kind of inventory already has.
 public final class InventoryWindows {
 
     private InventoryWindows() {
         throw new UnsupportedOperationException("InventoryWindows cannot be instantiated.");
     }
 
-    /**
-     * {@return the window showing {@code inventory} to {@code viewer}, not opened yet}
-     *
-     * <ul>
-     *     <li>an inventory of a plugin: its rows;</li>
-     *     <li>an ender chest: {@linkplain EnderChestMenu#of(ServerPlayer, fr.fidorial.inventory.EnderChestInventory)
-     *     the rows its owner sees}, on no block;</li>
-     *     <li>the slots of a chest, a large chest, a barrel, a hopper, a dispenser or a dropper: the
-     *     window of the block.</li>
-     * </ul>
-     *
-     * <p>All but the first are {@linkplain ContainerMenu#fromAfar opened from afar}.</p>
-     *
-     * @param title the title of the window, {@code null} for the usual one
-     * @throws IllegalArgumentException if no window shows such an inventory, or the block it
-     *                                  belongs to is gone or not loaded
-     */
+    /// {@return the window showing {@code inventory} to {@code viewer}, not opened yet}
+    ///
+    ///   - an inventory of a plugin: its rows;
+    ///   - an ender chest: [the rows its owner sees][EnderChestMenu#of(ServerPlayer, fr.fidorial.inventory.EnderChestInventory)], on no block;
+    ///   - the slots of a chest, a large chest, a barrel, a hopper, a dispenser or a dropper: the
+    ///     window of the block.
+    ///
+    /// All but the first are [opened from afar][ContainerMenu#fromAfar].
+    ///
+    /// @param title the title of the window, `null` for the usual one
+    /// @throws IllegalArgumentException if no window shows such an inventory, or the block it
+    ///                                  belongs to is gone or not loaded
     public static ContainerMenu of(final ServerPlayer viewer, final Container inventory, final @Nullable Component title) {
         if (inventory instanceof final ServerCustomInventory custom) {
             return new CustomInventoryMenu(viewer, viewer.allocateWindowId(), custom, title == null ? custom.title() : title);

@@ -33,16 +33,14 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
-/**
- * A cube that hops around: the slime and its kin. It does not walk along paths: it faces a way,
- * then hops that way now and then, a little more often when it goes after something. Its size,
- * from 1 to 127, sets how big it is, its health, its speed and how loud it is; a big one splits
- * into cubes of half its size once dead, 2 to 4 unless a kind says otherwise.
- *
- * <p>Like every mob that grows up, a cube has an age; a baby is half as big as its size says.</p>
- *
- * <p>A cube that may hurt hurts the players that touch it, as long as it can see them.</p>
- */
+/// A cube that hops around: the slime and its kin. It does not walk along paths: it faces a way,
+/// then hops that way now and then, a little more often when it goes after something. Its size,
+/// from 1 to 127, sets how big it is, its health, its speed and how loud it is; a big one splits
+/// into cubes of half its size once dead, 2 to 4 unless a kind says otherwise.
+///
+/// Like every mob that grows up, a cube has an age; a baby is half as big as its size says.
+///
+/// A cube that may hurt hurts the players that touch it, as long as it can see them.
 public abstract class AbstractCubeMob extends AbstractAgeableMob implements Category.Monster, CubeMob {
 
     public static final int MAX_NATURAL_SIZE = 4;
@@ -52,25 +50,17 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
     private static final double FOLLOW_RANGE_SPREAD = 0.11485;
     private static final Key RANDOM_SPAWN_BONUS = Key.key("random_spawn_bonus");
 
-    /**
-     * How far around a player a cube touches them: the box of the player grown by this much across
-     * and by {@link #TOUCH_REACH_Y} up and down.
-     */
+    /// How far around a player a cube touches them: the box of the player grown by this much across
+    /// and by [#TOUCH_REACH_Y] up and down.
     private static final double TOUCH_REACH = 1.0;
     private static final double TOUCH_REACH_Y = 0.5;
 
-    /**
-     * How far a cube turns each tick towards the way it wants to go, in degrees.
-     */
+    /// How far a cube turns each tick towards the way it wants to go, in degrees.
     private static final float MAX_TURN = 90.0f;
 
-    /**
-     * How big a baby cube is, next to an adult of the same size.
-     */
+    /// How big a baby cube is, next to an adult of the same size.
     private static final double BABY_SCALE = 0.5;
-    /**
-     * How far a cube turns each tick towards what it goes after, in degrees.
-     */
+    /// How far a cube turns each tick towards what it goes after, in degrees.
     private static final float TURN_SPEED = 10.0f;
 
     private static final String TAG_SIZE = "Size";
@@ -87,10 +77,8 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
     private boolean wantsToMove;
     private double wantedSpeed;
 
-    /**
-     * @param spawned {@code true} for a cube that spawns, which gets the random traits of one, a
-     *                random size first; {@code false} for one read back or split off another
-     */
+    /// @param spawned`true` for a cube that spawns, which gets the random traits of one, a
+    ///                random size first; `false` for one read back or split off another
     protected AbstractCubeMob(final int entityId, final EntityType type, final Location location, final boolean spawned) {
         super(entityId, UUID.randomUUID(), type, location, 1f, false);
         // the way it first wants to go comes out of its yaw read as radians
@@ -111,37 +99,29 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * {@return a new cube of the same kind, not yet in the world}, as one split off another
-     */
+    /// {@return a new cube of the same kind, not yet in the world}, as one split off another
     protected abstract AbstractCubeMob newSplitCube(int entityId, Location location);
 
     protected abstract Reference<SoundEventDefinition> jumpSound();
 
     protected abstract Reference<SoundEventDefinition> squishSound();
 
-    /**
-     * {@return the size of this cube, from 1 to 127}
-     */
+    /// {@return the size of this cube, from 1 to 127}
     @Override
     public final int size() {
         return size;
     }
 
-    /**
-     * {@return {@code true} for a cube of size 1}
-     */
+    /// {@return {@code true} for a cube of size 1}
     @Override
     public final boolean isTiny() {
         return size <= MIN_SIZE;
     }
 
-    /**
-     * Gives this cube a size, kept between 1 and 127: it grows or shrinks around where it stands, and
-     * its health, speed and what depends on its size follow.
-     *
-     * @param healed {@code true} to give it its full new health
-     */
+    /// Gives this cube a size, kept between 1 and 127: it grows or shrinks around where it stands, and
+    /// its health, speed and what depends on its size follow.
+    ///
+    /// @param healed`true` to give it its full new health
     @Override
     public void setSize(final int size, final boolean healed) {
         ThreadContexts.checkEntityChange(this, "resizing a cube");
@@ -162,17 +142,13 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * {@return the health of a cube of a size}: its size squared
-     */
+    /// {@return the health of a cube of a size}: its size squared
     protected float maxHealthFor(final int size) {
         return size * size;
     }
 
-    /**
-     * Gives a cube that spawns a random size: 1, 2 or 4, the bigger more often where the difficulty
-     * is high.
-     */
+    /// Gives a cube that spawns a random size: 1, 2 or 4, the bigger more often where the difficulty
+    /// is high.
     protected void setSpawnSize() {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         int scale = random.nextInt(3);
@@ -208,9 +184,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         return baseEyeHeight() * size * (isBaby() ? BABY_SCALE : 1.0);
     }
 
-    /**
-     * {@return the height of the eyes of a cube of size 1}
-     */
+    /// {@return the height of the eyes of a cube of size 1}
     protected abstract double baseEyeHeight();
 
     @Override
@@ -218,16 +192,12 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         return true;
     }
 
-    /**
-     * {@return {@code true} if this cube hurts what it touches}: any cube but a tiny one
-     */
+    /// {@return {@code true} if this cube hurts what it touches}: any cube but a tiny one
     protected boolean canDealDamage() {
         return !isTiny();
     }
 
-    /**
-     * {@return how long a cube waits on the ground before its next hop, in ticks}
-     */
+    /// {@return how long a cube waits on the ground before its next hop, in ticks}
     protected int jumpDelayTicks() {
         return ThreadLocalRandom.current().nextInt(20) + 10;
     }
@@ -237,9 +207,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         return 0.4f * size;
     }
 
-    /**
-     * {@return the pitch of the hops of this cube}: higher for a tiny one
-     */
+    /// {@return the pitch of the hops of this cube}: higher for a tiny one
     protected float soundPitch() {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final float first = random.nextFloat();
@@ -269,10 +237,8 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         checkDespawn();
     }
 
-    /**
-     * Turns the cube towards the way it wants to go, then, when a goal asked it to move this tick,
-     * hops that way once its delay ran out, and keeps going while in the air.
-     */
+    /// Turns the cube towards the way it wants to go, then, when a goal asked it to move this tick,
+    /// hops that way once its delay ran out, and keeps going while in the air.
     @Override
     protected void tickMoveControl() {
         setRotation(rotateTowards(yaw(), wantedYaw, MAX_TURN), 0f);
@@ -297,21 +263,17 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         playSound(jumpSound(), soundVolume(), soundPitch());
     }
 
-    /**
-     * Sets the way this cube wants to go.
-     *
-     * @param aggressive {@code true} to hop three times as often, as after a target
-     */
+    /// Sets the way this cube wants to go.
+    ///
+    /// @param aggressive`true` to hop three times as often, as after a target
     protected final void setDirection(final float yaw, final boolean aggressive) {
         this.wantedYaw = yaw;
         this.aggressive = aggressive;
     }
 
-    /**
-     * Makes this cube move this tick.
-     *
-     * @param speed how fast, compared to its movement speed
-     */
+    /// Makes this cube move this tick.
+    ///
+    /// @param speed how fast, compared to its movement speed
     protected final void setWantedMovement(final double speed) {
         this.wantedSpeed = speed;
         this.wantsToMove = true;
@@ -325,10 +287,8 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * {@return {@code true} if a player touches this cube}: a living player who is no spectator,
-     * whose box grown by a block across and half a block up and down meets the box of the cube
-     */
+    /// {@return {@code true} if a player touches this cube}: a living player who is no spectator,
+    /// whose box grown by a block across and half a block up and down meets the box of the cube
     protected final boolean isTouchedBy(final ServerPlayer player) {
         if (!player.world().equals(world()) || player.isDead() || player.gameMode() == GameMode.SPECTATOR) {
             return false;
@@ -341,9 +301,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
                 && at.y() < other.y() + boxHeightOf(player) + TOUCH_REACH_Y;
     }
 
-    /**
-     * Hurts a living entity this cube touches, if it can reach and see it.
-     */
+    /// Hurts a living entity this cube touches, if it can reach and see it.
     protected final void dealDamage(final AbstractLivingEntity target) {
         if (isDead() || !isWithinMeleeRange(target) || !hasLineOfSightTo(target)) {
             return;
@@ -356,10 +314,8 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * Once dead, a cube bigger than 1 splits into 2 to 4 cubes of half its size around where it
-     * lies, each at full health and with the effects it had, already given as they come.
-     */
+    /// Once dead, a cube bigger than 1 splits into 2 to 4 cubes of half its size around where it
+    /// lies, each at full health and with the effects it had, already given as they come.
     @Override
     protected void onDeathAnimationFinished() {
         if (size > MIN_SIZE) {
@@ -403,22 +359,16 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * {@return how many cubes this one splits into once dead}: 2 to 4
-     */
+    /// {@return how many cubes this one splits into once dead}: 2 to 4
     protected int splitCount() {
         return 2 + ThreadLocalRandom.current().nextInt(3);
     }
 
-    /**
-     * Finishes a cube split off this one, already of half its size and at full health.
-     */
+    /// Finishes a cube split off this one, already of half its size and at full health.
     protected void setUpSplitCube(final AbstractCubeMob cube) {
     }
 
-    /**
-     * Turns this cube towards a point, ten degrees a tick at most.
-     */
+    /// Turns this cube towards a point, ten degrees a tick at most.
     protected final void turnTowards(final Location other) {
         final Location at = location();
         final float towards = (float) Math.toDegrees(Math.atan2(other.z() - at.z(), other.x() - at.x())) - 90.0f;
@@ -450,10 +400,8 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
                 ClientboundSetEntityMetadataPacket.Entry.varInt(MD_SIZE, size)));
     }
 
-    /**
-     * Makes a cube go after its target: it turns towards it, ten degrees a tick, and hops at it
-     * three times as often if it may hurt it. It tires of it after 15 seconds and starts over.
-     */
+    /// Makes a cube go after its target: it turns towards it, ten degrees a tick, and hops at it
+    /// three times as often if it may hurt it. It tires of it after 15 seconds and starts over.
     protected final class AttackGoal implements Goal {
 
         private static final int TIRED_TICKS = 300;
@@ -503,20 +451,16 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * Makes a cube follow a player who holds something it likes: it turns towards them, ten degrees
-     * a tick, and hops their way three times as often. It does not move by itself: it only steers
-     * the hops that its other goals ask for.
-     */
+    /// Makes a cube follow a player who holds something it likes: it turns towards them, ten degrees
+    /// a tick, and hops their way three times as often. It does not move by itself: it only steers
+    /// the hops that its other goals ask for.
     protected final class CubeTemptGoal extends TemptGoal {
 
         private static final Set<Flag> FLAGS = Set.of(Flag.LOOK);
 
-        /**
-         * @param temptingItems the items the cube follows
-         * @param range         how far the cube notices such an item, in blocks
-         * @param stopDistance  how close to the player the cube stops steering
-         */
+        /// @param temptingItems the items the cube follows
+        /// @param range         how far the cube notices such an item, in blocks
+        /// @param stopDistance  how close to the player the cube stops steering
         public CubeTemptGoal(final int priority, final Predicate<ItemStack> temptingItems,
                              final double range, final double stopDistance) {
             super(AbstractCubeMob.this, priority, 1.0, temptingItems, range, stopDistance);
@@ -539,9 +483,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * Makes a cube in water or lava keep hopping up, and move on a little faster.
-     */
+    /// Makes a cube in water or lava keep hopping up, and move on a little faster.
     private final class FloatGoal implements Goal {
 
         private static final Set<Flag> FLAGS = Set.of(Flag.JUMP, Flag.MOVE);
@@ -577,9 +519,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * Makes a cube with no target turn a random way every 2 to 5 seconds.
-     */
+    /// Makes a cube with no target turn a random way every 2 to 5 seconds.
     private final class RandomDirectionGoal implements Goal {
 
         private static final Set<Flag> FLAGS = Set.of(Flag.LOOK);
@@ -618,9 +558,7 @@ public abstract class AbstractCubeMob extends AbstractAgeableMob implements Cate
         }
     }
 
-    /**
-     * Makes a cube keep hopping on: it asks to move every other tick.
-     */
+    /// Makes a cube keep hopping on: it asks to move every other tick.
     private final class KeepOnJumpingGoal implements Goal {
 
         private static final Set<Flag> FLAGS = Set.of(Flag.JUMP, Flag.MOVE);

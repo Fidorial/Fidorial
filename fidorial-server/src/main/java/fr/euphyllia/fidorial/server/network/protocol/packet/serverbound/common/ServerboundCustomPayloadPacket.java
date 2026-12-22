@@ -10,14 +10,12 @@ import fr.fidorial.protocol.ServerboundPacket;
 import io.netty.handler.codec.DecoderException;
 import net.kyori.adventure.key.Key;
 
-/**
- * A plugin message from the client, or from the proxy writing on its connection, in the configuration or
- * play phase.
- *
- * @param channel the channel of the message
- * @param data    the content of the message, up to the end of the packet
- * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Serverbound_Plugin_Message_(configuration)">Serverbound Plugin Message</a>
- */
+/// A plugin message from the client, or from the proxy writing on its connection, in the configuration or
+/// play phase.
+///
+/// @param channel the channel of the message
+/// @param data    the content of the message, up to the end of the packet
+/// @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Serverbound_Plugin_Message_(configuration)">Serverbound Plugin Message</a>
 public record ServerboundCustomPayloadPacket(Key channel, byte[] data) implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundCustomPayloadPacket> DECODER =

@@ -7,9 +7,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Sets how close to the border the screen of the client turns red, in blocks.
- */
+/// Sets how close to the border the screen of the client turns red, in blocks.
 public record ClientboundSetBorderWarningDistancePacket(int warningBlocks) implements ClientboundPacket<ClientboundSetBorderWarningDistancePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetBorderWarningDistancePacket> CODEC = NetworkEncoder

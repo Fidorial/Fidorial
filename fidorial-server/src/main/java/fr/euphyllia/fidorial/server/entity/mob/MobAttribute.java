@@ -12,24 +12,20 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * An attribute of a mob as vanilla keeps it: a base value and the modifiers added to it, each with
- * its identifier, so that a mob saved here reads the same in vanilla and the other way round.
- *
- * <p>The value is vanilla's: the base plus the {@link Operation#ADD_VALUE added values}, plus that
- * sum times each {@link Operation#ADD_MULTIPLIED_BASE share of the base}, the whole multiplied by
- * one plus each {@link Operation#ADD_MULTIPLIED_TOTAL share of the total}.</p>
- */
+/// An attribute of a mob as vanilla keeps it: a base value and the modifiers added to it, each with
+/// its identifier, so that a mob saved here reads the same in vanilla and the other way round.
+///
+/// The value is vanilla's: the base plus the [`added values`][Operation#ADD_VALUE], plus that
+/// sum times each [`share of the base`][Operation#ADD_MULTIPLIED_BASE], the whole multiplied by
+/// one plus each [`share of the total`][Operation#ADD_MULTIPLIED_TOTAL].
 public final class MobAttribute {
 
     private final Key id;
     private volatile double base;
     private volatile Map<Key, Modifier> modifiers = Map.of();
 
-    /**
-     * @param id   the identifier of the attribute, {@code minecraft:max_health} for instance
-     * @param base its value without any modifier
-     */
+    /// @param id   the identifier of the attribute, `minecraft:max_health` for instance
+    /// @param base its value without any modifier
     public MobAttribute(final Key id, final double base) {
         this.id = id;
         this.base = base;
@@ -47,9 +43,7 @@ public final class MobAttribute {
         this.base = base;
     }
 
-    /**
-     * Adds a modifier, in place of the one with the same identifier if there is one.
-     */
+    /// Adds a modifier, in place of the one with the same identifier if there is one.
     public void put(final Key modifierId, final double amount, final Operation operation) {
         final Map<Key, Modifier> changed = new LinkedHashMap<>(modifiers);
         changed.put(modifierId, new Modifier(amount, operation));
@@ -66,9 +60,7 @@ public final class MobAttribute {
         modifiers = Collections.unmodifiableMap(changed);
     }
 
-    /**
-     * {@return the amount of a modifier, {@code 0} if the attribute does not have it}
-     */
+    /// {@return the amount of a modifier, {@code 0} if the attribute does not have it}
     public double amount(final Key modifierId) {
         final Modifier modifier = modifiers.get(modifierId);
         return modifier == null ? 0.0 : modifier.amount();
@@ -78,17 +70,13 @@ public final class MobAttribute {
         return modifiers.containsKey(modifierId);
     }
 
-    /**
-     * {@return the value of the attribute, its modifiers applied}
-     */
+    /// {@return the value of the attribute, its modifiers applied}
     public double value() {
         return CombatAttributes.apply(base, modifiers.values(), modifier -> modifier.operation().operation,
                 Modifier::amount);
     }
 
-    /**
-     * Writes attributes as vanilla's {@code attributes} list.
-     */
+    /// Writes attributes as vanilla's `attributes` list.
     public static void save(final CompoundBinaryTag.Builder tag, final MobAttribute... attributes) {
         final ListBinaryTag.Builder<BinaryTag> list = ListBinaryTag.builder();
         for (final MobAttribute attribute : attributes) {
@@ -110,10 +98,8 @@ public final class MobAttribute {
         tag.put("attributes", list.build());
     }
 
-    /**
-     * Reads back, from vanilla's {@code attributes} list, those of the given attributes that were
-     * saved; the others are left as they are.
-     */
+    /// Reads back, from vanilla's `attributes` list, those of the given attributes that were
+    /// saved; the others are left as they are.
     public static void load(final CompoundBinaryTag tag, final MobAttribute... attributes) {
         for (final BinaryTag element : tag.getList("attributes")) {
             if (!(element instanceof final CompoundBinaryTag entry)) {
@@ -153,9 +139,7 @@ public final class MobAttribute {
         modifiers = Collections.unmodifiableMap(read);
     }
 
-    /**
-     * How a modifier changes the value of an attribute.
-     */
+    /// How a modifier changes the value of an attribute.
     public enum Operation {
         ADD_VALUE("add_value", AttributeModifier.Operation.ADD_VALUE),
         ADD_MULTIPLIED_BASE("add_multiplied_base", AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
@@ -169,9 +153,7 @@ public final class MobAttribute {
             this.operation = operation;
         }
 
-        /**
-         * {@return the operation saved under a name, {@code null} for none}
-         */
+        /// {@return the operation saved under a name, {@code null} for none}
         public static @Nullable Operation bySavedName(final String name) {
             for (final Operation operation : values()) {
                 if (operation.savedName.equals(name)) {

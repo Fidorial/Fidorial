@@ -18,42 +18,28 @@ public class AStarPathfinder {
 
     private static final int[][] CARDINALS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-    /**
-     * The diagonals, each followed by the two of the {@link #CARDINALS} it passes between.
-     */
+    /// The diagonals, each followed by the two of the [#CARDINALS] it passes between.
     private static final int[][] DIAGONALS = {{1, 1, 0, 2}, {1, -1, 0, 3}, {-1, 1, 1, 2}, {-1, -1, 1, 3}};
 
-    /**
-     * How much the distance left to the goal weighs against the distance walked: the search heads
-     * for the goal rather than for the shortest way there.
-     */
+    /// How much the distance left to the goal weighs against the distance walked: the search heads
+    /// for the goal rather than for the shortest way there.
     private static final double HEURISTIC_WEIGHT = 1.5;
 
-    /**
-     * Half the width paths are made for when the mob is not known: that of a zombie.
-     */
+    /// Half the width paths are made for when the mob is not known: that of a zombie.
     private static final double DEFAULT_HALF_WIDTH = 0.3;
     private static final int MAX_DROP = 3;
 
-    /**
-     * How much higher a mob gets from one node to the next, jumping, as in Vanilla.
-     */
+    /// How much higher a mob gets from one node to the next, jumping, as in Vanilla.
     private static final double MAX_CLIMB = 1.125;
 
-    /**
-     * How much higher a mob gets from one node to the next without jumping.
-     */
+    /// How much higher a mob gets from one node to the next without jumping.
     private static final double MAX_STEP = 0.6;
 
-    /**
-     * How high a block in the feet of a mob may be for the mob to stand on it, rather than in front
-     * of it.
-     */
+    /// How high a block in the feet of a mob may be for the mob to stand on it, rather than in front
+    /// of it.
     private static final double MAX_FLOOR_IN_FEET = 0.5;
 
-    /**
-     * Above this floor in its feet, a mob reaches into the second block above its feet.
-     */
+    /// Above this floor in its feet, a mob reaches into the second block above its feet.
     private static final double TALL_FLOOR = 0.05;
 
     private AStarPathfinder() {
@@ -73,14 +59,12 @@ public class AStarPathfinder {
         return find(world, start, goal, maxNodes, penalty, swims, DEFAULT_HALF_WIDTH);
     }
 
-    /**
-     * Looks for a path between two blocks: from a block to one of the eight around it, the distance
-     * walked counting for what it is, a diagonal for more than a side.
-     *
-     * @param swims     {@code true} for a mob that swims as well as it walks: its path then also goes
-     *              through the water, up, down and across, from one block of water to the next
-     * @param halfWidth half the width of the mob; one wider than a block is stricter about diagonals
-     */
+    /// Looks for a path between two blocks: from a block to one of the eight around it, the distance
+    /// walked counting for what it is, a diagonal for more than a side.
+    ///
+    /// @param swims`true` for a mob that swims as well as it walks: its path then also goes
+    ///              through the water, up, down and across, from one block of water to the next
+    /// @param halfWidth half the width of the mob; one wider than a block is stricter about diagonals
     public static @Nullable Path find(final ServerWorld world, final Position start, final Position goal, final int maxNodes,
                                       @Nullable final PathPenalty penalty, final boolean swims, final double halfWidth) {
         final Position from = snap(world, start, swims);
@@ -166,24 +150,20 @@ public class AStarPathfinder {
         return best == startNode ? null : buildPath(best, false);
     }
 
-    /**
-     * {@return {@code true} if a mob may cut the corner of a node on one of its sides}: it gets there,
-     * no higher than where it stands, and the block is none it keeps out of; a mob wider than a block
-     * does not cut the corner of a block that costs it anything
-     *
-     * @param height where the mob gets to on that side, {@link Integer#MIN_VALUE} for nowhere
-     * @param cost   what the block there costs it, {@link PathPenalty#BLOCKED} if it keeps out
-     */
+    /// {@return {@code true} if a mob may cut the corner of a node on one of its sides}: it gets there,
+    /// no higher than where it stands, and the block is none it keeps out of; a mob wider than a block
+    /// does not cut the corner of a block that costs it anything
+    ///
+    /// @param height where the mob gets to on that side, [Integer#MIN_VALUE] for nowhere
+    /// @param cost   what the block there costs it, [PathPenalty#BLOCKED] if it keeps out
     private static boolean isOpenSide(final int height, final double cost, final int level, final boolean wide) {
         return height != Integer.MIN_VALUE && height <= level && cost < PathPenalty.BLOCKED && !(wide && cost > 0.0);
     }
 
-    /**
-     * Counts the way to a node through another, if it is the shortest known.
-     *
-     * @return what the node costs the mob beyond the distance, {@link PathPenalty#BLOCKED} if the mob
-     *         keeps out of it
-     */
+    /// Counts the way to a node through another, if it is the shortest known.
+    ///
+    /// @return what the node costs the mob beyond the distance, [PathPenalty#BLOCKED] if the mob
+    ///         keeps out of it
     private static double relax(final ServerWorld world, final Long2ObjectOpenHashMap<Node> nodes, final PriorityQueue<Node> open,
                                 final Node current, final int nx, final int ny, final int nz, final BlockPosition to,
                                 @Nullable final PathPenalty penalty) {
@@ -213,19 +193,15 @@ public class AStarPathfinder {
         return extra;
     }
 
-    /**
-     * {@return {@code true} if a mob that swims may be in a block}: in water, with room for its head
-     * in the block above, water or not
-     */
+    /// {@return {@code true} if a mob that swims may be in a block}: in water, with room for its head
+    /// in the block above, water or not
     private static boolean isSwimNode(final ServerWorld world, final int x, final int y, final int z) {
         final BlockState state = BlockView.blockAt(world, x, y, z);
         return state != null && state.isWater() && BlockView.isPassable(world, x, y + 1, z);
     }
 
-    /**
-     * {@return the block a path starts from or ends at}: for a mob that swims, the block of water it
-     * is in; otherwise the ground under it
-     */
+    /// {@return the block a path starts from or ends at}: for a mob that swims, the block of water it
+    /// is in; otherwise the ground under it
     private static @Nullable Position snap(final ServerWorld world, final Position pos, final boolean swims) {
         if (swims && isSwimNode(world, pos.blockX(), pos.blockY(), pos.blockZ())) {
             return Position.block(pos.blockX(), pos.blockY(), pos.blockZ());
@@ -233,14 +209,12 @@ public class AStarPathfinder {
         return snapToGround(world, pos);
     }
 
-    /**
-     * {@return the height of the node a mob reaches from one block to the next, along a cardinal
-     * direction: the same, one up or a few down; {@link Integer#MIN_VALUE} when it cannot go}
-     *
-     * <p>As in Vanilla, a mob climbs at most {@value #MAX_CLIMB} blocks from one node to the next:
-     * from a slab onto a full block, but not from the floor onto a fence or two blocks up. Above
-     * {@value #MAX_STEP} it has to jump, and needs room above its head for it.</p>
-     */
+    /// {@return the height of the node a mob reaches from one block to the next, along a cardinal
+    /// direction: the same, one up or a few down; {@link Integer#MIN\_VALUE} when it cannot go}
+    ///
+    /// As in Vanilla, a mob climbs at most {@value #MAX\_CLIMB} blocks from one node to the next:
+    /// from a slab onto a full block, but not from the floor onto a fence or two blocks up. Above
+    /// {@value #MAX\_STEP} it has to jump, and needs room above its head for it.
     private static int stepHeight(final ServerWorld world, final int x, final int y, final int z, final int nx, final int nz) {
         final double current = floorLevel(world, x, y, z);
         final double from = Double.isNaN(current) ? y : current;
@@ -269,14 +243,12 @@ public class AStarPathfinder {
         return Integer.MIN_VALUE;
     }
 
-    /**
-     * {@return the height a mob whose feet are in a block stands at, {@link Double#NaN} if it cannot
-     * stand there}
-     *
-     * <p>A mob stands on the block below its feet, if that block is at least half a block high and
-     * no higher than a full one; or on a low block in its feet, such as a carpet, a bottom slab or a
-     * few layers of snow. It needs room for its head above, two blocks of it when it stands that high.</p>
-     */
+    /// {@return the height a mob whose feet are in a block stands at, {@link Double#NaN} if it cannot
+    /// stand there}
+    ///
+    /// A mob stands on the block below its feet, if that block is at least half a block high and
+    /// no higher than a full one; or on a low block in its feet, such as a carpet, a bottom slab or a
+    /// few layers of snow. It needs room for its head above, two blocks of it when it stands that high.
     static double floorLevel(final ServerWorld world, final int x, final int y, final int z) {
         final BlockState feet = BlockView.blockAt(world, x, y, z);
         if (feet == null || !BlockView.isPassable(world, x, y + 1, z)) {

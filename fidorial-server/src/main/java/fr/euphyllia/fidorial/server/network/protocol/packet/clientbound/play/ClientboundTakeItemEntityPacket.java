@@ -7,16 +7,14 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Shows an entity picking up an item: the client flies the item into the collector and plays the
- * pickup sound. It does not remove the item, a {@link ClientboundRemoveEntitiesPacket} does.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Pickup_Item">Pickup Item</a></p>
- *
- * @param itemEntityId the item being picked up
- * @param collectorId  the entity picking it up
- * @param count        how many items are picked up
- */
+/// Shows an entity picking up an item: the client flies the item into the collector and plays the
+/// pickup sound. It does not remove the item, a [ClientboundRemoveEntitiesPacket] does.
+///
+/// [Pickup Item](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Pickup_Item)
+///
+/// @param itemEntityId the item being picked up
+/// @param collectorId  the entity picking it up
+/// @param count        how many items are picked up
 public record ClientboundTakeItemEntityPacket(int itemEntityId, int collectorId, int count) implements ClientboundPacket<ClientboundTakeItemEntityPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundTakeItemEntityPacket> CODEC = NetworkEncoder

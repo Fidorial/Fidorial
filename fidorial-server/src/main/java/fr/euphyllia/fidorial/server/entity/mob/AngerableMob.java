@@ -8,15 +8,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
-/**
- * A mob that leaves the others alone until provoked, then holds a grudge: see
- * {@link PersistentAnger}, which answers for it to plugins.
- */
+/// A mob that leaves the others alone until provoked, then holds a grudge: see
+/// [PersistentAnger], which answers for it to plugins.
 public interface AngerableMob extends Angerable {
 
-    /**
-     * {@return the grudge this mob holds}
-     */
+    /// {@return the grudge this mob holds}
     PersistentAnger anger();
 
     @Override

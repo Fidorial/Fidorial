@@ -63,17 +63,11 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
     private static final double DEFAULT_HEIGHT = 1.7;
     private static final double DEFAULT_MOVEMENT_SPEED = 0.25;
 
-    /**
-     * How fast a head turns towards what the mob looks at, in degrees per tick, as in Vanilla.
-     */
+    /// How fast a head turns towards what the mob looks at, in degrees per tick, as in Vanilla.
     public static final float HEAD_TURN_SPEED = 10.0f;
-    /**
-     * How far a mob looks up or down, in degrees, as in Vanilla.
-     */
+    /// How far a mob looks up or down, in degrees, as in Vanilla.
     public static final float MAX_HEAD_PITCH = 40.0f;
-    /**
-     * How far a head turns away from the body, in degrees, as in Vanilla.
-     */
+    /// How far a head turns away from the body, in degrees, as in Vanilla.
     public static final float MAX_HEAD_YAW = 75.0f;
 
     private static final int LOOK_COOLDOWN_TICKS = 2;
@@ -81,20 +75,16 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
     private static final int BODY_FACES_HEAD_DELAY_TICKS = 10;
     private static final int BODY_FACES_HEAD_DURATION_TICKS = 10;
 
-    /**
-     * How close a player has to be for a mob to stay active, as in Vanilla.
-     */
+    /// How close a player has to be for a mob to stay active, as in Vanilla.
     private static final double ACTIVITY_RANGE = 32.0;
     private static final int ACTIVITY_SCAN_INTERVAL = 10;
 
     private static final double MAX_SIGHT = 128.0;
     private static final int AMBIENT_SOUND_RANGE = 1000;
     private static final int DEFAULT_AMBIENT_SOUND_INTERVAL = 80;
-    /**
-     * Further than this from every player a mob that may despawn goes away at once, closer than
-     * {@code NO_DESPAWN_DISTANCE} never: the distances of vanilla's mob categories, the same for
-     * monsters and ambient mobs.
-     */
+    /// Further than this from every player a mob that may despawn goes away at once, closer than
+    /// `NO_DESPAWN_DISTANCE` never: the distances are the same as in vanilla, for monsters and
+    /// ambient mobs alike.
     private static final double DESPAWN_DISTANCE = 128.0;
     private static final double NO_DESPAWN_DISTANCE = 32.0;
     private static final int IDLE_TICKS_BEFORE_DESPAWN = 600;
@@ -188,10 +178,8 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return target;
     }
 
-    /**
-     * Sets the target of this mob; a new one goes to the plugins first, through a
-     * {@link MobTargetEvent}.
-     */
+    /// Sets the target of this mob; a new one goes to the plugins first, through a
+    /// [MobTargetEvent].
     @Override
     public final void setTarget(final @Nullable LivingEntity target) {
         ThreadContexts.checkEntityChange(this, "setting the target of a mob");
@@ -211,27 +199,21 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return target instanceof final AbstractLivingEntity living && living != this ? living : null;
     }
 
-    /**
-     * Called each time the target of this mob is set, even to the one it already had: the goals
-     * that keep after a target set it again every tick.
-     *
-     * @param target the new target, {@code null} when the mob gives up
-     */
+    /// Called each time the target of this mob is set, even to the one it already had: the goals
+    /// that keep after a target set it again every tick.
+    ///
+    /// @param target the new target, `null` when the mob gives up
     protected void onTargetSet(final @Nullable AbstractLivingEntity target) {
     }
 
-    /**
-     * {@return {@code true} while this mob shows that it attacks}: a zombie then raises its arms
-     */
+    /// {@return {@code true} while this mob shows that it attacks}: a zombie then raises its arms
     public final boolean isAggressive() {
         return aggressive;
     }
 
-    /**
-     * Shows or hides the attacking stance of this mob, {@code aggressive} mob flag.
-     *
-     * @param aggressive {@code true} to show the stance
-     */
+    /// Shows or hides the attacking stance of this mob, `aggressive` mob flag.
+    ///
+    /// @param aggressive`true` to show the stance
     public final void setAggressive(final boolean aggressive) {
         if (this.aggressive == aggressive) {
             return;
@@ -288,20 +270,16 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return DEFAULT_HALF_WIDTH;
     }
 
-    /**
-     * {@return {@code true} if this mob, standing at a point, would overlap the shape of a block}
-     */
+    /// {@return {@code true} if this mob, standing at a point, would overlap the shape of a block}
     protected final boolean isBoxBlocked(final double x, final double y, final double z) {
         return BlockCollider.collides(serverWorld(), collisionShapes(), BlockCollider.Box.at(x, y, z, halfWidth(), height()));
     }
 
-    /**
-     * Moves this mob, standing at a point, as far as the blocks around let it towards where it heads.
-     *
-     * @param stepHeight how high a block it climbs without jumping, {@code 0} for none
-     * @param onGround   whether it stands on something before the move
-     * @return how far it got
-     */
+    /// Moves this mob, standing at a point, as far as the blocks around let it towards where it heads.
+    ///
+    /// @param stepHeight how high a block it climbs without jumping, `0` for none
+    /// @param onGround   whether it stands on something before the move
+    /// @return how far it got
     protected final BlockCollider.Movement collide(final double x, final double y, final double z,
                                                    final double dx, final double dy, final double dz,
                                                    final double stepHeight, final boolean onGround) {
@@ -309,10 +287,8 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
                 dx, dy, dz, stepHeight, onGround);
     }
 
-    /**
-     * {@return the shapes this mob bumps into}: those of the blocks, powder snow being solid to the
-     * mobs that walk on it
-     */
+    /// {@return the shapes this mob bumps into}: those of the blocks, powder snow being solid to the
+    /// mobs that walk on it
     protected final BlockCollider.Shapes collisionShapes() {
         return walksOnPowderSnow ? BlockCollider.Shapes.POWDER_SNOW_WALKER : BlockCollider.Shapes.DEFAULT;
     }
@@ -384,9 +360,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return this.pitch;
     }
 
-    /**
-     * Turns the whole mob at once: its body and its head.
-     */
+    /// Turns the whole mob at once: its body and its head.
     protected final void setRotation(final float yaw, final float pitch) {
         this.yaw = yaw;
         this.pitch = pitch;
@@ -394,9 +368,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         setHeadYaw(yaw);
     }
 
-    /**
-     * Turns the mob towards where it walks; its head follows through {@link #tickLookControl}.
-     */
+    /// Turns the mob towards where it walks; its head follows through [#tickLookControl].
     protected final void setYaw(final float yaw) {
         this.yaw = yaw;
     }
@@ -418,20 +390,16 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         }
     }
 
-    /**
-     * Makes this mob turn its head towards a point, as vanilla's look control: the head turns at
-     * {@value #HEAD_TURN_SPEED} degrees per tick, the body follows it, and the mob looks away again
-     * two ticks after the last call.
-     */
+    /// Makes this mob turn its head towards a point: the head turns at {@value #HEAD\_TURN\_SPEED}
+    /// degrees per tick, the body follows it, and the mob looks away again two ticks after the last
+    /// call.
     public final void setLookTarget(final double x, final double y, final double z) {
         setLookTarget(x, y, z, HEAD_TURN_SPEED, MAX_HEAD_PITCH);
     }
 
-    /**
-     * @param yawSpeed   how fast the head turns, in degrees per tick
-     * @param pitchLimit how far the mob looks up or down, in degrees
-     * @see #setLookTarget(double, double, double)
-     */
+    /// @param yawSpeed   how fast the head turns, in degrees per tick
+    /// @param pitchLimit how far the mob looks up or down, in degrees
+    /// @see #setLookTarget(double, double, double)
     public final void setLookTarget(final double x, final double y, final double z,
                                     final float yawSpeed, final float pitchLimit) {
         this.lookX = x;
@@ -442,19 +410,15 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         this.lookCooldown = LOOK_COOLDOWN_TICKS;
     }
 
-    /**
-     * Makes this mob turn its head towards the eyes of an entity.
-     *
-     * @see #setLookTarget(double, double, double)
-     */
+    /// Makes this mob turn its head towards the eyes of an entity.
+    ///
+    /// @see #setLookTarget(double, double, double)
     public final void setLookTarget(final Entity entity, final float yawSpeed, final float pitchLimit) {
         final Location other = entity.location();
         setLookTarget(other.x(), other.y() + eyeHeightOf(entity), other.z(), yawSpeed, pitchLimit);
     }
 
-    /**
-     * {@return how high above its feet an entity has its eyes}
-     */
+    /// {@return how high above its feet an entity has its eyes}
     public static double eyeHeightOf(final Entity entity) {
         if (entity instanceof final AbstractMovingMob mob) {
             return mob.eyeHeight();
@@ -465,27 +429,21 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return 0.0;
     }
 
-    /**
-     * {@return how high above its feet this mob has its eyes}; vanilla's default is 85% of the height
-     */
+    /// {@return how high above its feet this mob has its eyes}; vanilla's default is 85% of the height
     public double eyeHeight() {
         return height() * 0.85;
     }
 
-    /**
-     * {@return the direction the body of this mob faces, which follows its head when it stands still}
-     */
+    /// {@return the direction the body of this mob faces, which follows its head when it stands still}
     public final float bodyYaw() {
         return bodyYaw;
     }
 
-    /**
-     * Turns the head towards what the mob looks at, or back in front of it, then the body after the
-     * head, as vanilla's look and body rotation controls.
-     *
-     * @param navigating whether the mob follows a path
-     * @param moved      whether the mob moved horizontally this tick
-     */
+    /// Turns the head towards what the mob looks at, or back in front of it, then the body after the
+    /// head.
+    ///
+    /// @param navigating whether the mob follows a path
+    /// @param moved      whether the mob moved horizontally this tick
     protected final void tickLookControl(final boolean navigating, final boolean moved) {
         float head = headYaw();
         float newPitch = 0f;
@@ -528,16 +486,12 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         this.pitch = newPitch;
     }
 
-    /**
-     * {@return an angle turned towards another by at most {@code maxTurn} degrees}
-     */
+    /// {@return an angle turned towards another by at most {@code maxTurn} degrees}
     protected static float rotateTowards(final float from, final float to, final float maxTurn) {
         return from + Math.clamp(wrapDegrees(to - from), -maxTurn, maxTurn);
     }
 
-    /**
-     * {@return an angle brought within {@code maxDifference} degrees of another}
-     */
+    /// {@return an angle brought within {@code maxDifference} degrees of another}
     protected static float clampAround(final float angle, final float center, final float maxDifference) {
         final float difference = wrapDegrees(center - angle);
         return center - Math.clamp(difference, -maxDifference, maxDifference);
@@ -554,9 +508,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return wrapped;
     }
 
-    /**
-     * Asks this mob to jump on its next move: off the ground, or up through the water it floats in.
-     */
+    /// Asks this mob to jump on its next move: off the ground, or up through the water it floats in.
     public final void requestJump() {
         this.jumpRequested = true;
     }
@@ -567,10 +519,8 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return requested;
     }
 
-    /**
-     * {@return for how many ticks no player has been within {@value #ACTIVITY_RANGE} blocks}; as in
-     * Vanilla, a mob left alone for a while stops strolling
-     */
+    /// {@return for how many ticks no player has been within {@value #ACTIVITY\_RANGE} blocks}; as in
+    /// Vanilla, a mob left alone for a while stops strolling
     public final int noActionTime() {
         return noActionTime;
     }
@@ -582,9 +532,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         }
     }
 
-    /**
-     * Makes this mob idle sooner; monsters do in the light.
-     */
+    /// Makes this mob idle sooner; monsters do in the light.
     protected final void addNoActionTime(final int ticks) {
         noActionTime += ticks;
     }
@@ -593,16 +541,12 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         noActionTime = 0;
     }
 
-    /**
-     * {@return how deep this mob stands in water, {@code 0} when it does not touch any}
-     */
+    /// {@return how deep this mob stands in water, {@code 0} when it does not touch any}
     public final double waterHeight() {
         return fluidHeight(BlockView::waterSurface);
     }
 
-    /**
-     * {@return how deep this mob stands in lava, {@code 0} when it does not touch any}
-     */
+    /// {@return how deep this mob stands in lava, {@code 0} when it does not touch any}
     public final double lavaHeight() {
         return fluidHeight(BlockView::lavaSurface);
     }
@@ -631,30 +575,22 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return surface == Double.NEGATIVE_INFINITY ? 0.0 : Math.min(surface - loc.y(), height());
     }
 
-    /**
-     * {@return {@code true} if this mob touches water}
-     */
+    /// {@return {@code true} if this mob touches water}
     public final boolean isInWater() {
         return waterHeight() > 0.0;
     }
 
-    /**
-     * {@return {@code true} if this mob touches lava}
-     */
+    /// {@return {@code true} if this mob touches lava}
     public final boolean isInLava() {
         return lavaHeight() > 0.0;
     }
 
-    /**
-     * {@return {@code true} if the currents of water and lava push this mob}
-     */
+    /// {@return {@code true} if the currents of water and lava push this mob}
     protected boolean isPushedByFluid() {
         return true;
     }
 
-    /**
-     * Lets the currents of the water and lava this mob is in push it, before it moves.
-     */
+    /// Lets the currents of the water and lava this mob is in push it, before it moves.
     protected final void driftWithCurrents() {
         if (!isPushedByFluid()) {
             return;
@@ -669,9 +605,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         }
     }
 
-    /**
-     * Lets the bubble columns this mob goes through push it, once it moved.
-     */
+    /// Lets the bubble columns this mob goes through push it, once it moved.
     protected final void riseWithBubbles() {
         final Location at = location();
         final double half = halfWidth();
@@ -680,24 +614,18 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
                 velocityZ());
     }
 
-    /**
-     * {@return {@code true} if the eyes of this mob are under water}
-     */
+    /// {@return {@code true} if the eyes of this mob are under water}
     public final boolean isEyeInWater() {
         return waterHeight() > eyeHeight();
     }
 
-    /**
-     * {@return how deep in water this mob starts to swim}: {@code 0.4} blocks as in Vanilla, any water
-     * for the mobs whose eyes are lower than that
-     */
+    /// {@return how deep in water this mob starts to swim}: `0.4` blocks as in Vanilla, any water
+    /// for the mobs whose eyes are lower than that
     public double swimThreshold() {
         return eyeHeight() < 0.4 ? 0.0 : 0.4;
     }
 
-    /**
-     * {@return {@code true} if this mob is deep enough in water to swim}
-     */
+    /// {@return {@code true} if this mob is deep enough in water to swim}
     public final boolean isDeepEnoughToSwim() {
         return waterHeight() > swimThreshold();
     }
@@ -712,10 +640,8 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return dx * dx + dy * dy + dz * dz;
     }
 
-    /**
-     * Plays the {@linkplain #ambientSound() sound} of this mob now and then: as in Vanilla, the chance
-     * grows by one in a thousand every tick after the last one.
-     */
+    /// Plays the [sound][#ambientSound()] of this mob now and then: as in Vanilla, the chance
+    /// grows by one in a thousand every tick after the last one.
     protected final void tickAmbientSound() {
         if (ThreadLocalRandom.current().nextInt(AMBIENT_SOUND_RANGE) >= ambientSoundTime++) {
             return;
@@ -724,17 +650,13 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         playSound(ambientSound(), soundVolume(), voicePitch());
     }
 
-    /**
-     * {@return the sound this mob makes now and then, empty for none}
-     */
+    /// {@return the sound this mob makes now and then, empty for none}
     protected Optional<Reference<SoundEventDefinition>> ambientSound() {
         return Optional.empty();
     }
 
-    /**
-     * {@return how many ticks this mob stays silent after a sound}; the chance of the
-     * next one then grows by one in a thousand every tick
-     */
+    /// {@return how many ticks this mob stays silent after a sound}; the chance of the
+    /// next one then grows by one in a thousand every tick
     protected int ambientSoundInterval() {
         return DEFAULT_AMBIENT_SOUND_INTERVAL;
     }
@@ -745,28 +667,22 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         super.playHurtSound();
     }
 
-    /**
-     * {@return the head a player wears to be noticed by this mob from half as far only, {@code null}
-     * if no head fools it}
-     */
+    /// {@return the head a player wears to be noticed by this mob from half as far only, {@code null}
+    /// if no head fools it}
     public @Nullable TypedKey<Item> disguiseHead() {
         return null;
     }
 
-    /**
-     * {@return {@code true} if this mob goes away in a peaceful world}, as the monsters do; it cannot
-     * be summoned there either
-     */
+    /// {@return {@code true} if this mob goes away in a peaceful world}, as the monsters do; it cannot
+    /// be summoned there either
     public boolean despawnsInPeaceful() {
         return false;
     }
 
-    /**
-     * Removes this mob from a peaceful world if it {@linkplain #despawnsInPeaceful() goes away there},
-     * and, unless it is {@linkplain #isPersistenceRequired() persistent}, once every player is far
-     * enough: at once beyond 128 blocks, now and then beyond 32 blocks after 30 seconds without
-     * anything to do.
-     */
+    /// Removes this mob from a peaceful world if it [goes away there][#despawnsInPeaceful()],
+    /// and, unless it is [persistent][#isPersistenceRequired()], once every player is far
+    /// enough: at once beyond 128 blocks, now and then beyond 32 blocks after 30 seconds without
+    /// anything to do.
     protected final void checkDespawn() {
         if (despawnsInPeaceful() && server().worlds().manager().levelData().difficulty == LocalDifficulty.PEACEFUL) {
             server().entities().despawn(this);
@@ -793,19 +709,15 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         }
     }
 
-    /**
-     * {@return {@code true} if this mob stays while it holds something worth keeping}, as an
-     * enderman with a block: it then does not despawn, though it is not
-     * {@linkplain #isPersistenceRequired() persistent}
-     */
+    /// {@return {@code true} if this mob stays while it holds something worth keeping}, as an
+    /// enderman with a block: it then does not despawn, though it is not
+    /// [persistent][#isPersistenceRequired()]
     protected boolean requiresCustomPersistence() {
         return false;
     }
 
-    /**
-     * Moves this mob at once to a point of its world, in a chunk the current thread owns: the
-     * players see it jump there rather than walk.
-     */
+    /// Moves this mob at once to a point of its world, in a chunk the current thread owns: the
+    /// players see it jump there rather than walk.
     protected final void teleportTo(final double x, final double y, final double z) {
         final Location from = location();
         final Location to = from.with(x, y, z, yaw, pitch);
@@ -826,10 +738,8 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         ticksSinceSync = 0;
     }
 
-    /**
-     * {@return {@code true} if a cobweb holds this mob}: one of the blocks its box touches is a
-     * cobweb, which slows down what the mob moves in it
-     */
+    /// {@return {@code true} if a cobweb holds this mob}: one of the blocks its box touches is a
+    /// cobweb, which slows down what the mob moves in it
     protected final boolean isInCobweb() {
         final Location loc = location();
         final double half = halfWidth() - 1.0E-3;
@@ -868,10 +778,8 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         return best;
     }
 
-    /**
-     * {@return {@code true} if nothing solid stands between the eyes of this mob and those of an
-     * entity}, where a mob never sees further than {@value #MAX_SIGHT} blocks
-     */
+    /// {@return {@code true} if nothing solid stands between the eyes of this mob and those of an
+    /// entity}, where a mob never sees further than {@value #MAX\_SIGHT} blocks
     @Override
     public final boolean hasLineOfSightTo(final Entity entity) {
         if (!entity.world().equals(world()) || distanceSqTo(entity) > MAX_SIGHT * MAX_SIGHT) {
@@ -1016,9 +924,7 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         server().debug().entities().sendCurrent(this, connection);
     }
 
-    /**
-     * Where the top of a fluid is in a block, {@link Double#NaN} if the block holds none of it.
-     */
+    /// Where the top of a fluid is in a block, [Double#NaN] if the block holds none of it.
     @FunctionalInterface
     private interface FluidSurface {
         double at(ServerWorld world, int x, int y, int z);

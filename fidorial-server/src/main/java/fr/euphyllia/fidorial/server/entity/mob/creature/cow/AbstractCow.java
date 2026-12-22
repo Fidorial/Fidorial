@@ -31,11 +31,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * What the cow and the mooshroom share, as vanilla's {@code AbstractCow}: they stroll, look at
- * players, follow wheat, panic when hurt, breed when fed wheat, give milk into a bucket, and leave
- * leather and beef.
- */
+/// What the cow and the mooshroom share: they stroll, look at players, follow wheat, panic when
+/// hurt, breed when fed wheat, give milk into a bucket, and leave leather and beef.
 public abstract class AbstractCow extends AbstractAnimal {
 
     public static final float MAX_HEALTH = 10f;
@@ -47,9 +44,7 @@ public abstract class AbstractCow extends AbstractAnimal {
     private static final double BABY_WIDTH = 0.45;
     private static final double BABY_EYE_HEIGHT = 0.69;
 
-    /**
-     * Vanilla's {@code movement_speed} attribute of the cows; the goals multiply it by their modifier.
-     */
+    /// Vanilla's `movement_speed` attribute of the cows; the goals multiply it by their modifier.
     private static final double MOVEMENT_SPEED = 0.2;
     private static final double PANIC_SPEED = MOVEMENT_SPEED * 2.0;
     private static final double BREED_SPEED = MOVEMENT_SPEED;
@@ -155,9 +150,7 @@ public abstract class AbstractCow extends AbstractAnimal {
         dropLootItem(ItemStack.of(fireTicks() > 0 ? ItemKeys.COOKED_BEEF : ItemKeys.BEEF, beef));
     }
 
-    /**
-     * {@return the sounds this cow makes}: the classic ones, unless it has a sound variant
-     */
+    /// {@return the sounds this cow makes}: the classic ones, unless it has a sound variant
     protected CowSoundVariantDefinition sounds() {
         return CLASSIC_SOUNDS;
     }

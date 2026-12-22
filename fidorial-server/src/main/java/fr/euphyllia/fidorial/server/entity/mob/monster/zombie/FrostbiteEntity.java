@@ -40,11 +40,9 @@ import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntSupplier;
 
-/**
- * The frostbite, the zombie of the cold: tougher and slower than the zombie, it chills what it
- * hits, and one in four holds an ice ball it throws at a target that is out of reach, 5 blocks away
- * or further. Powder snow does not change it; water turns it into a zombie.
- */
+/// The frostbite, the zombie of the cold: tougher and slower than the zombie, it chills what it
+/// hits, and one in four holds an ice ball it throws at a target that is out of reach, 5 blocks away
+/// or further. Powder snow does not change it; water turns it into a zombie.
 public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
 
     public static final float MAX_HEALTH = 24f;
@@ -55,10 +53,8 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
 
     private static final float ICE_BALL_CHANCE = 0.25f;
     private static final double ATTACK_RADIUS = 16.0;
-    /**
-     * A frostbite starts to throw at a target 5 blocks away, and goes back to its fists once the
-     * target is closer than 3 blocks.
-     */
+    /// A frostbite starts to throw at a target 5 blocks away, and goes back to its fists once the
+    /// target is closer than 3 blocks.
     private static final double RANGED_MODE_DISTANCE_SQ = 25.0;
     private static final double MELEE_MODE_DISTANCE_SQ = 9.0;
     private static final int TICKS_PER_SECOND = 20;
@@ -66,9 +62,7 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
     private static final double THROW_SPEED = 1.6;
     private static final double THROW_HEIGHT_BELOW_EYES = 0.1;
     private static final double AIM_HEIGHT = 1.0 / 3.0;
-    /**
-     * How much higher a thrown item is aimed for each block to fly: four times what it falls a tick.
-     */
+    /// How much higher a thrown item is aimed for each block to fly: four times what it falls a tick.
     private static final double AIM_LIFT_PER_BLOCK = 0.12;
     private static final double UNCERTAINTY_UNIT = 0.0172275;
     private static final int BASE_UNCERTAINTY = 14;
@@ -86,10 +80,8 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
         this(entityId, location, true);
     }
 
-    /**
-     * @param spawned {@code true} for a frostbite that spawns, with the random traits of a zombie
-     *                that does, and an ice ball in its hand one time out of four
-     */
+    /// @param spawned`true` for a frostbite that spawns, with the random traits of a zombie
+    ///                that does, and an ice ball in its hand one time out of four
     public FrostbiteEntity(final int entityId, final Location location, final boolean spawned) {
         super(entityId, EntityTypes.FROSTBITE, location, spawned, false);
         setBaseMaxHealth(MAX_HEALTH);
@@ -107,10 +99,8 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
         goals.add(new NearestAttackableTargetGoal<>(this, 3, IronGolem.class, true));
     }
 
-    /**
-     * {@return {@code true} if frostbites may spawn on a block}: on solid ground in the dark, and,
-     * out of the biomes where they spawn underground, under the open sky, powder snow aside
-     */
+    /// {@return {@code true} if frostbites may spawn on a block}: on solid ground in the dark, and,
+    /// out of the biomes where they spawn underground, under the open sky, powder snow aside
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         if (!checkMonsterSpawnRules(world, x, y, z)) {
             return false;
@@ -132,38 +122,30 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
         return state != null && BlockView.isPowderSnow(state);
     }
 
-    /**
-     * {@return {@code true} if this frostbite holds an ice ball}: it then throws it, again and
-     * again, at a target it cannot hit with its fists
-     */
+    /// {@return {@code true} if this frostbite holds an ice ball}: it then throws it, again and
+    /// again, at a target it cannot hit with its fists
     @Override
     public boolean holdsIceBall() {
         return holdsIceBall;
     }
 
-    /**
-     * Gives this frostbite an ice ball to throw, or takes it away.
-     */
+    /// Gives this frostbite an ice ball to throw, or takes it away.
     @Override
     public void setHoldsIceBall(final boolean holdsIceBall) {
         ThreadContexts.checkEntityChange(this, "giving an ice ball to a frostbite");
         this.holdsIceBall = holdsIceBall;
     }
 
-    /**
-     * {@return {@code true} while this frostbite throws ice balls rather than using its fists}
-     */
+    /// {@return {@code true} while this frostbite throws ice balls rather than using its fists}
     @Override
     public boolean isRanged() {
         return ranged;
     }
 
-    /**
-     * Sets how much the throws of this frostbite stray, in place of what the difficulty gives.
-     *
-     * @param uncertainty {@code 0} for throws that go straight at the target, a negative value to
-     *                    follow the difficulty again
-     */
+    /// Sets how much the throws of this frostbite stray, in place of what the difficulty gives.
+    ///
+    /// @param uncertainty`0` for throws that go straight at the target, a negative value to
+    ///                    follow the difficulty again
     @Override
     public void setRangedAttackUncertainty(final float uncertainty) {
         ThreadContexts.checkEntityChange(this, "setting the aim of a frostbite");
@@ -176,12 +158,10 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
                 : rangedAttackUncertainty;
     }
 
-    /**
-     * {@return {@code true} if this frostbite throws at its target rather than walking up to it}:
-     * with an ice ball in its hand and the target within 16 blocks, when the target is 5 blocks away
-     * or further, 3 once it throws, or closer but out of the reach of its fists with no way to it.
-     * Since 26.4-pre-1 a target further than 16 blocks is walked up to instead.
-     */
+    /// {@return {@code true} if this frostbite throws at its target rather than walking up to it}:
+    /// with an ice ball in its hand and the target within 16 blocks, when the target is 5 blocks away
+    /// or further, 3 once it throws, or closer but out of the reach of its fists with no way to it.
+    /// Since 26.4-pre-1 a target further than 16 blocks is walked up to instead.
     private boolean shouldThrow() {
         final AbstractLivingEntity target = target();
         if (!holdsIceBall || target == null || target.isDead() || target.isRemoved()) {
@@ -197,10 +177,8 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
         return !isWithinMeleeRange(target) && navigation.isGoalOutOfReach();
     }
 
-    /**
-     * Throws an ice ball at a target: from just under the eyes, at a third of the height of the
-     * target, a little higher the further it is, and off by what the difficulty leaves to chance.
-     */
+    /// Throws an ice ball at a target: from just under the eyes, at a third of the height of the
+    /// target, a little higher the further it is, and off by what the difficulty leaves to chance.
     private void throwIceBall(final AbstractLivingEntity target, final float power) {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final Location self = location();
@@ -292,9 +270,7 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
         return false;
     }
 
-    /**
-     * What a frostbite hits is chilled for 3 seconds.
-     */
+    /// What a frostbite hits is chilled for 3 seconds.
     @Override
     protected void onAttackLanded(final AbstractLivingEntity target) {
         if (target.isDead()) {
@@ -344,10 +320,8 @@ public final class FrostbiteEntity extends ZombieEntity implements Frostbite {
         holdsIceBall = Key.parseable(held) && ICE_BALL_ID.equals(Key.key(held));
     }
 
-    /**
-     * The throws of a frostbite: it keeps walking towards its target between two throws, and shows
-     * its arms raised.
-     */
+    /// The throws of a frostbite: it keeps walking towards its target between two throws, and shows
+    /// its arms raised.
     private static final class ThrowGoal extends RangedAttackGoal {
 
         private final FrostbiteEntity frostbite;

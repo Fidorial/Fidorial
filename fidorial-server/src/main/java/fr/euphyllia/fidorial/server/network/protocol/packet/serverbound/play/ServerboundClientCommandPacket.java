@@ -7,11 +7,9 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * Sent when the player clicks respawn on the death screen, or opens the statistics menu.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Client_Status">Client Status</a></p>
- */
+/// Sent when the player clicks respawn on the death screen, or opens the statistics menu.
+///
+/// [Client Status](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Client_Status)
 public record ServerboundClientCommandPacket(int action) implements ServerboundPacket {
 
     public static final int PERFORM_RESPAWN = 0;

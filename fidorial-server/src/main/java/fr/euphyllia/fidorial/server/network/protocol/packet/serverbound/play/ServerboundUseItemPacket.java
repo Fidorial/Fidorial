@@ -7,16 +7,14 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * The player used the item in one hand without aiming at a block.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Use_Item">Use Item</a></p>
- *
- * @param hand     {@code 0} for the main hand, {@code 1} for the off hand
- * @param sequence the block change sequence to acknowledge
- * @param yaw      the yaw of the player
- * @param pitch    the pitch of the player
- */
+/// The player used the item in one hand without aiming at a block.
+///
+/// [Use Item](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Use_Item)
+///
+/// @param hand`0` for the main hand, `1` for the off hand
+/// @param sequence the block change sequence to acknowledge
+/// @param yaw      the yaw of the player
+/// @param pitch    the pitch of the player
 public record ServerboundUseItemPacket(int hand, int sequence, float yaw, float pitch) implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundUseItemPacket> DECODER = NetworkDecoder.composite(

@@ -16,32 +16,30 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Command line reader for a profile journal.
- *
- * <p>The journal is a binary file and cannot be read with a text editor. This tool prints its
- * contents, in a table by default and in JSON or tab separated form on request, so that it can be
- * inspected directly or piped into other tools.</p>
- *
- * <p>The file is opened for reading only. Unlike {@link ProfileJournal#open(ProfileJournal.Replay)},
- * a damaged trailing record is reported rather than repaired, so the tool is safe to run against
- * the journal of a running server.</p>
- *
- * <p>Usage:</p>
- *
- * <pre>
- * java -cp fidorial-server.jar fr.euphyllia.fidorial.server.entity.player.profile.ProfileDump \
- *     &lt;file&gt; [options]
- *
- *   --json          emit JSON instead of a table
- *   --tsv           emit tab separated values instead of a table
- *   --history       list every record in file order, superseded ones and removals included,
- *                   instead of the resulting entries
- *   --verify        report integrity only, and exit non-zero if the file is damaged
- *   --name &lt;text&gt;   keep entries whose name contains the text, ignoring case
- *   --uuid &lt;text&gt;   keep entries whose identity starts with the text
- * </pre>
- */
+/// Command line reader for a profile journal.
+///
+/// The journal is a binary file and cannot be read with a text editor. This tool prints its
+/// contents, in a table by default and in JSON or tab separated form on request, so that it can be
+/// inspected directly or piped into other tools.
+///
+/// The file is opened for reading only. Unlike [ProfileJournal#open(ProfileJournal.Replay)],
+/// a damaged trailing record is reported rather than repaired, so the tool is safe to run against
+/// the journal of a running server.
+///
+/// Usage:
+///
+/// <pre>
+/// java -cp fidorial-server.jar fr.euphyllia.fidorial.server.entity.player.profile.ProfileDump \
+///     &lt;file&gt; [options]
+///
+///   --json          emit JSON instead of a table
+///   --tsv           emit tab separated values instead of a table
+///   --history       list every record in file order, superseded ones and removals included,
+///                   instead of the resulting entries
+///   --verify        report integrity only, and exit non-zero if the file is damaged
+///   --name &lt;text&gt;   keep entries whose name contains the text, ignoring case
+///   --uuid &lt;text&gt;   keep entries whose identity starts with the text
+/// </pre>
 public final class ProfileDump {
 
     private static final DateTimeFormatter TIMESTAMPS =
@@ -50,12 +48,10 @@ public final class ProfileDump {
     private ProfileDump() {
     }
 
-    /**
-     * Runs the tool.
-     *
-     * @param args the file to read, followed by any options
-     * @throws IOException if the file cannot be read
-     */
+    /// Runs the tool.
+    ///
+    /// @param args the file to read, followed by any options
+    /// @throws IOException if the file cannot be read
     public static void main(final String[] args) throws IOException {
         final PrintStream out = System.out;
 
@@ -132,7 +128,7 @@ public final class ProfileDump {
         return args[index];
     }
 
-    /** Applies last write wins, yielding the entries the server would hold in memory. */
+    /// Applies last write wins, yielding the entries the server would hold in memory.
     private static List<Record> resolve(final List<Record> records) {
         final Map<UUID, Record> live = new LinkedHashMap<>();
         for (final Record record : records) {

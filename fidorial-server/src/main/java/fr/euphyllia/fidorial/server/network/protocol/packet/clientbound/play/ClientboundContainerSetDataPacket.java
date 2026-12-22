@@ -7,20 +7,18 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Updates one property of a window: the disabled slots of a crafter, and later the progress
- * arrow of a furnace or the fuel of a brewing stand.
- *
- * <p>Format:
- *
- * <pre>
- *   Window ID   VarInt
- *   Property    Short
- *   Value       Short
- * </pre>
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Container_Property">Packets#Set_Container_Property</a>
- */
+/// Updates one property of a window: the disabled slots of a crafter, and later the progress
+/// arrow of a furnace or the fuel of a brewing stand.
+///
+/// Format:
+///
+/// <pre>
+///   Window ID   VarInt
+///   Property    Short
+///   Value       Short
+/// </pre>
+///
+/// [Packets#Set\_Container\_Property](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Container_Property)
 public record ClientboundContainerSetDataPacket(int windowId, int property, int value) implements ClientboundPacket<ClientboundContainerSetDataPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundContainerSetDataPacket> CODEC = NetworkEncoder

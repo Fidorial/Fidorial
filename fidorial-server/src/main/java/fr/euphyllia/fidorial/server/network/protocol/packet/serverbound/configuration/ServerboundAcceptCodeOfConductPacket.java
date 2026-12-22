@@ -6,9 +6,7 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Accept_Code_of_Conduct">Accept Code of Conduct</a>
- */
+/// @see <a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Accept_Code_of_Conduct">Accept Code of Conduct</a>
 public record ServerboundAcceptCodeOfConductPacket() implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundAcceptCodeOfConductPacket> DECODER = _ -> new ServerboundAcceptCodeOfConductPacket();

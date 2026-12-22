@@ -33,12 +33,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The drowned, the zombie of the waters. It walks on the bottom as on land, and swims, up and down
- * as well, to a target that is in the water or, at night, to the surface. By day it goes back to
- * the water and only cares about what is in it; at night it comes ashore and hunts like a zombie.
- * Water does not change it; powder snow turns it into a zombie.
- */
+/// The drowned, the zombie of the waters. It walks on the bottom as on land, and swims, up and down
+/// as well, to a target that is in the water or, at night, to the surface. By day it goes back to
+/// the water and only cares about what is in it; at night it comes ashore and hunts like a zombie.
+/// Water does not change it; powder snow turns it into a zombie.
 public final class DrownedEntity extends ZombieEntity implements Drowned {
 
     public static final float MAX_HEALTH = 20f;
@@ -59,10 +57,8 @@ public final class DrownedEntity extends ZombieEntity implements Drowned {
         this(entityId, location, true);
     }
 
-    /**
-     * @param spawned {@code true} for a drowned that spawns, with the random traits of a zombie that
-     *                does
-     */
+    /// @param spawned`true` for a drowned that spawns, with the random traits of a zombie that
+    ///                does
     public DrownedEntity(final int entityId, final Location location, final boolean spawned) {
         super(entityId, EntityTypes.DROWNED, location, spawned, false);
         navigation.setSwims(true);
@@ -80,11 +76,9 @@ public final class DrownedEntity extends ZombieEntity implements Drowned {
         goals.add(new NearestAttackableTargetGoal<>(this, 3, Axolotl.class, true));
     }
 
-    /**
-     * {@return {@code true} if drowned may spawn in a block}: in water with water under it, in the
-     * dark, one time out of 15 in a river, and elsewhere one time out of 40 and only more than 5
-     * blocks under the surface of the sea
-     */
+    /// {@return {@code true} if drowned may spawn in a block}: in water with water under it, in the
+    /// dark, one time out of 15 in a river, and elsewhere one time out of 40 and only more than 5
+    /// blocks under the surface of the sea
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         if (!isWater(world, x, y - 1, z) || !isWater(world, x, y, z) || !isDarkEnoughToSpawn(world, x, y, z)) {
             return false;
@@ -103,10 +97,8 @@ public final class DrownedEntity extends ZombieEntity implements Drowned {
         return state != null && state.isWater();
     }
 
-    /**
-     * {@return {@code true} if this drowned cares about a target}: any at night, and by day only one
-     * that is in the water
-     */
+    /// {@return {@code true} if this drowned cares about a target}: any at night, and by day only one
+    /// that is in the water
     public boolean okTarget(final @Nullable AbstractLivingEntity target) {
         return target != null && (!Brightness.isDay(serverWorld()) || isInWater(target));
     }
@@ -122,9 +114,7 @@ public final class DrownedEntity extends ZombieEntity implements Drowned {
         return isWater(world, (int) Math.floor(at.x()), (int) Math.floor(at.y()), (int) Math.floor(at.z()));
     }
 
-    /**
-     * {@return {@code true} while this drowned swims up at night, looking for the shore}
-     */
+    /// {@return {@code true} while this drowned swims up at night, looking for the shore}
     @Override
     public boolean isSearchingForLand() {
         return searchingForLand;
@@ -134,17 +124,13 @@ public final class DrownedEntity extends ZombieEntity implements Drowned {
         this.searchingForLand = searchingForLand;
     }
 
-    /**
-     * {@return {@code true} if this drowned is shown swimming}: under water, on its way to a target
-     * in the water or to the surface
-     */
+    /// {@return {@code true} if this drowned is shown swimming}: under water, on its way to a target
+    /// in the water or to the surface
     public boolean isSwimming() {
         return sentSwimming;
     }
 
-    /**
-     * {@return {@code true} unless this drowned swims}: a swimming drowned goes against the current
-     */
+    /// {@return {@code true} unless this drowned swims}: a swimming drowned goes against the current
     @Override
     protected boolean isPushedByFluid() {
         return !isSwimming();
@@ -208,10 +194,8 @@ public final class DrownedEntity extends ZombieEntity implements Drowned {
         return SoundEventKeys.ENTITY_DROWNED_CONVERTED_TO_ZOMBIE;
     }
 
-    /**
-     * A reinforcement of a drowned spawns in the water: in a block of water with water under it, in
-     * the dark, with room for its head.
-     */
+    /// A reinforcement of a drowned spawns in the water: in a block of water with water under it, in
+    /// the dark, with room for its head.
     @Override
     protected boolean canReinforcementSpawnAt(final ServerWorld world, final int x, final int y, final int z) {
         return isWater(world, x, y - 1, z) && isWater(world, x, y, z)

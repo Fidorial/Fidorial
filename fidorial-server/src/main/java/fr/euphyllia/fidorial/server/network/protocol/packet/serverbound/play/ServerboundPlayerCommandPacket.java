@@ -7,13 +7,11 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * An action the player performed: sprinting, leaving a bed, horse jumps, opening a vehicle's inventory or starting to glide.
- *
- * @param entityId  the player's entity id; ignored
- * @param action    the action performed
- * @param jumpBoost the horse jump strength, from 0 to 100, for {@link Action#START_HORSE_JUMP}; 0 otherwise
- */
+/// An action the player performed: sprinting, leaving a bed, horse jumps, opening a vehicle's inventory or starting to glide.
+///
+/// @param entityId  the player's entity id; ignored
+/// @param action    the action performed
+/// @param jumpBoost the horse jump strength, from 0 to 100, for [Action#START_HORSE_JUMP]; 0 otherwise
 // https://minecraft.wiki/w/Java_Edition_protocol/Packets#Player_Command
 public record ServerboundPlayerCommandPacket(int entityId, Action action, int jumpBoost) implements ServerboundPacket {
 

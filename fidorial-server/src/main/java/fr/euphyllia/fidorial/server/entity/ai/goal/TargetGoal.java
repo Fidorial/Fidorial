@@ -8,12 +8,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
 
-/**
- * The base of the goals that pick whom a mob goes after. Such a goal only holds the {@link Flag#TARGET target}
- * of the mob, so it runs beside the goals that move it; it gives the target up once it may no longer be
- * attacked, went out of the {@linkplain AbstractPathfinderMob#followRange() follow range}, or stayed
- * out of sight for too long.
- */
+/// The base of the goals that pick whom a mob goes after. Such a goal only holds the [`target`][Flag#TARGET]
+/// of the mob, so it runs beside the goals that move it; it gives the target up once it may no longer be
+/// attacked, went out of the [follow range][AbstractPathfinderMob#followRange()], or stayed
+/// out of sight for too long.
 public abstract class TargetGoal implements Goal {
 
     private static final Set<Flag> FLAGS = Set.of(Flag.TARGET);
@@ -23,20 +21,14 @@ public abstract class TargetGoal implements Goal {
     private final int priority;
     private final boolean mustSee;
 
-    /**
-     * The entity this goal made the mob go after.
-     */
+    /// The entity this goal made the mob go after.
     protected @Nullable AbstractLivingEntity targetMob;
 
-    /**
-     * For how many ticks the mob keeps after a target it does not see any more.
-     */
+    /// For how many ticks the mob keeps after a target it does not see any more.
     protected int unseenMemoryTicks = DEFAULT_UNSEEN_MEMORY_TICKS;
     private int unseenTicks;
 
-    /**
-     * @param mustSee {@code true} if the mob forgets a target it has not seen for a while
-     */
+    /// @param mustSee`true` if the mob forgets a target it has not seen for a while
     protected TargetGoal(final AbstractPathfinderMob mob, final int priority, final boolean mustSee) {
         this.mob = mob;
         this.priority = priority;

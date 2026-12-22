@@ -8,15 +8,13 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Greys out the items of a cooldown group in the hotbar of a player, and keeps their client from
- * using them, for a while.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Cooldown">Set Cooldown</a></p>
- *
- * @param group the cooldown group, the id of the item for most items
- * @param ticks how long the cooldown lasts, {@code 0} to end it
- */
+/// Greys out the items of a cooldown group in the hotbar of a player, and keeps their client from
+/// using them, for a while.
+///
+/// [Set Cooldown](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Set_Cooldown)
+///
+/// @param group the cooldown group, the id of the item for most items
+/// @param ticks how long the cooldown lasts, `0` to end it
 public record ClientboundCooldownPacket(Key group, int ticks) implements ClientboundPacket<ClientboundCooldownPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundCooldownPacket> CODEC = NetworkEncoder

@@ -38,12 +38,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The spider: in the dark it goes after the players and the iron golems it sees, leaps at them from
- * 2 to 4 blocks and climbs the walls on its way; in the light it leaves them alone, and now and then
- * gives up the one it chases. It keeps away from the armadillos. On hard difficulty, the harder the
- * game is where it spawns, the more likely it carries an effect that never runs out.
- */
+/// The spider: in the dark it goes after the players and the iron golems it sees, leaps at them from
+/// 2 to 4 blocks and climbs the walls on its way; in the light it leaves them alone, and now and then
+/// gives up the one it chases. It keeps away from the armadillos. On hard difficulty, the harder the
+/// game is where it spawns, the more likely it carries an effect that never runs out.
 public class SpiderEntity extends AbstractMonster implements Spider {
 
     public static final float MAX_HEALTH = 16f;
@@ -64,10 +62,8 @@ public class SpiderEntity extends AbstractMonster implements Spider {
     private static final double LEAP_HEIGHT = 0.4;
     private static final double LOOK_DISTANCE = 8.0;
 
-    /**
-     * In a light at least this bright a spider looks for no target, and gives up the one it chases one
-     * tick in two hundred.
-     */
+    /// In a light at least this bright a spider looks for no target, and gives up the one it chases one
+    /// tick in two hundred.
     private static final float BRIGHT = 0.5f;
     private static final int GIVE_UP_CHANCE = 200;
 
@@ -84,17 +80,13 @@ public class SpiderEntity extends AbstractMonster implements Spider {
     private final MobAttribute followRangeAttribute = new MobAttribute(Key.key("follow_range"), FOLLOW_RANGE);
     private boolean climbing;
 
-    /**
-     * Creates a spider as one that spawns, with the random traits of one.
-     */
+    /// Creates a spider as one that spawns, with the random traits of one.
     public SpiderEntity(final int entityId, final Location location) {
         this(entityId, EntityTypes.SPIDER, location, MAX_HEALTH);
         finalizeSpawn();
     }
 
-    /**
-     * Creates a spider of another kind, without the random traits of one that spawns.
-     */
+    /// Creates a spider of another kind, without the random traits of one that spawns.
     protected SpiderEntity(final int entityId, final EntityType type, final Location location, final float maxHealth) {
         super(entityId, UUID.randomUUID(), type, location, maxHealth);
         navigation.setClimbsWalls(width());
@@ -111,17 +103,13 @@ public class SpiderEntity extends AbstractMonster implements Spider {
         goals.add(new NearestAttackableTargetGoal<>(this, 3, IronGolem.class, true).onlyWhen(this::isInTheDark));
     }
 
-    /**
-     * {@return {@code true} if spiders may spawn on a block}: as any monster, on solid ground in the
-     * dark
-     */
+    /// {@return {@code true} if spiders may spawn on a block}: as any monster, on solid ground in the
+    /// dark
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkMonsterSpawnRules(world, x, y, z);
     }
 
-    /**
-     * Gives this spider the random traits of one that spawns.
-     */
+    /// Gives this spider the random traits of one that spawns.
     private void finalizeSpawn() {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         // every mob that spawns notices its targets from a little closer or further than the others
@@ -137,10 +125,8 @@ public class SpiderEntity extends AbstractMonster implements Spider {
         }
     }
 
-    /**
-     * {@return the effect a spider may spawn with}: speed two times out of five, strength,
-     * regeneration or invisibility one time out of five each
-     */
+    /// {@return the effect a spider may spawn with}: speed two times out of five, strength,
+    /// regeneration or invisibility one time out of five each
     private static TypedKey<MobEffect> randomEffect(final ThreadLocalRandom random) {
         return switch (random.nextInt(5)) {
             case 0, 1 -> MobEffectKeys.SPEED;
@@ -193,9 +179,7 @@ public class SpiderEntity extends AbstractMonster implements Spider {
         }
     }
 
-    /**
-     * {@return {@code true} while this spider climbs: it pushed against a wall the last tick}
-     */
+    /// {@return {@code true} while this spider climbs: it pushed against a wall the last tick}
     @Override
     public final boolean isClimbing() {
         return climbing;
@@ -234,9 +218,7 @@ public class SpiderEntity extends AbstractMonster implements Spider {
         playSound(SoundEventKeys.ENTITY_SPIDER_STEP, STEP_VOLUME, 1.0f);
     }
 
-    /**
-     * Up to 2 strings, and a spider eye one time out of three when a player killed it.
-     */
+    /// Up to 2 strings, and a spider eye one time out of three when a player killed it.
     @Override
     protected void dropLoot() {
         // TODO: Looting adds up to one string and one spider eye per level
@@ -276,10 +258,8 @@ public class SpiderEntity extends AbstractMonster implements Spider {
         connection.send(flagsPacket());
     }
 
-    /**
-     * Makes the spider chase its target, even out of sight; in the light it gives the target up now
-     * and then.
-     */
+    /// Makes the spider chase its target, even out of sight; in the light it gives the target up now
+    /// and then.
     private final class SpiderAttackGoal extends MeleeAttackGoal {
 
         private SpiderAttackGoal(final int priority) {

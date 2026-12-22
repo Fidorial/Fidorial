@@ -7,9 +7,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Sets how long before a shrinking border reaches the client its screen turns red, in game ticks.
- */
+/// Sets how long before a shrinking border reaches the client its screen turns red, in game ticks.
 public record ClientboundSetBorderWarningDelayPacket(int warningTicks) implements ClientboundPacket<ClientboundSetBorderWarningDelayPacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetBorderWarningDelayPacket> CODEC = NetworkEncoder

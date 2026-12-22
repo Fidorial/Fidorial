@@ -22,9 +22,7 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * {@code /locate structure <structure>}: nearest start of a datapack structure.
- */
+/// `/locate structure <structure>`: nearest start of a datapack structure.
 public final class LocateCommand {
 
     private static final String PERMISSION = "fidorial.command.locate";

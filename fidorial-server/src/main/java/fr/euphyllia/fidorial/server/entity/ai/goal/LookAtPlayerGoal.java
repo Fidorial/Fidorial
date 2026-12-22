@@ -11,15 +11,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Makes a mob look at the closest player it sees for two to four seconds, as vanilla's
- * {@code LookAtPlayerGoal}. Only looking is needed, so the mob keeps walking meanwhile.
- */
+/// Makes a mob look at the closest player it sees for two to four seconds. Only looking is needed,
+/// so the mob keeps walking meanwhile.
 public final class LookAtPlayerGoal implements Goal {
 
-    /**
-     * Vanilla rolls 2% every other tick.
-     */
+    /// Vanilla rolls 2% every other tick.
     public static final float DEFAULT_CHANCE = 0.01f;
 
     private static final int MIN_LOOK_TICKS = 40;
@@ -40,10 +36,8 @@ public final class LookAtPlayerGoal implements Goal {
         this(mob, priority, range, DEFAULT_CHANCE);
     }
 
-    /**
-     * @param range  how far the mob notices players, in blocks
-     * @param chance the chance per tick that the mob starts to look at a player
-     */
+    /// @param range  how far the mob notices players, in blocks
+    /// @param chance the chance per tick that the mob starts to look at a player
     public LookAtPlayerGoal(final AbstractPathfinderMob mob, final int priority, final double range, final float chance) {
         this.mob = mob;
         this.priority = priority;

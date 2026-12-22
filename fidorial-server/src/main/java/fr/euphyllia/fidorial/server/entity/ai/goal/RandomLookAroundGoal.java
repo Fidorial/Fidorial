@@ -7,15 +7,10 @@ import fr.fidorial.math.Location;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Makes an idle mob look in a random direction for a second or two, as vanilla's
- * {@code RandomLookAroundGoal}.
- */
+/// Makes an idle mob look in a random direction for a second or two.
 public final class RandomLookAroundGoal implements Goal {
 
-    /**
-     * Vanilla rolls 2% every other tick.
-     */
+    /// Vanilla rolls 2% every other tick.
     private static final float START_CHANCE = 0.01f;
     private static final int MIN_LOOK_TICKS = 20;
     private static final int EXTRA_LOOK_TICKS = 20;

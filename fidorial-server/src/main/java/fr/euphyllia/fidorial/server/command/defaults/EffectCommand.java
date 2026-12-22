@@ -35,18 +35,15 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * The vanilla {@code /effect} command.
- *
- * <pre>
- * /effect give &lt;targets&gt; &lt;effect&gt; [&lt;seconds&gt;|infinite] [&lt;amplifier&gt;] [&lt;hideParticles&gt;]
- * /effect clear [&lt;targets&gt;] [&lt;effect&gt;]
- * </pre>
- *
- * <p>Each target is changed on the thread of the region that owns it; when all of them belong to the
- * region running the command, the outcome is reported right away, like vanilla, otherwise once every
- * region is done.</p>
- */
+/// The vanilla `/effect` command.
+/// <pre>
+/// /effect give &lt;targets&gt; &lt;effect&gt; [&lt;seconds&gt;|infinite] [&lt;amplifier&gt;] [&lt;hideParticles&gt;]
+/// /effect clear [&lt;targets&gt;] [&lt;effect&gt;]
+/// </pre>
+///
+/// Each target is changed on the thread of the region that owns it; when all of them belong to the
+/// region running the command, the outcome is reported right away, like vanilla, otherwise once every
+/// region is done.
 public final class EffectCommand {
 
     private static final String PERMISSION = "fidorial.command.effect";
@@ -55,9 +52,7 @@ public final class EffectCommand {
     private static final int DEFAULT_SECONDS = 30;
     private static final int TICKS_PER_SECOND = 20;
 
-    /**
-     * Effects applied at once, whose duration is a number of ticks rather than seconds.
-     */
+    /// Effects applied at once, whose duration is a number of ticks rather than seconds.
     private static final Set<TypedKey<MobEffect>> INSTANTANEOUS =
             Set.of(MobEffectKeys.INSTANT_HEALTH, MobEffectKeys.INSTANT_DAMAGE, MobEffectKeys.SATURATION);
 
@@ -141,10 +136,8 @@ public final class EffectCommand {
                 : Component.translatable("commands.effect.clear.specific.success.multiple", name(type), Component.text(count)));
     }
 
-    /**
-     * Runs {@code action} on every living target, on the thread of the region owning it, then reports
-     * how many targets it changed.
-     */
+    /// Runs `action` on every living target, on the thread of the region owning it, then reports
+    /// how many targets it changed.
     private static int apply(final CommandContext<CommandSource> context, final List<Entity> targets,
                              final Predicate<LivingEntity> action, final String failureKey,
                              final Feedback feedback) throws CommandSyntaxException {
@@ -198,10 +191,8 @@ public final class EffectCommand {
         return EntitiesResolver.entities(context, "targets");
     }
 
-    /**
-     * Vanilla effects and the ones plugins registered. Sent to the client as a {@code resource_key}, which
-     * it does not check against its own registry, so the server validates and suggests the effects.
-     */
+    /// Vanilla effects and the ones plugins registered. Sent to the client as a `resource_key`, which
+    /// it does not check against its own registry, so the server validates and suggests the effects.
     private static ArgumentType<TypedKey<MobEffect>> effectArgument() {
         return arguments().withServerSuggestions(arguments().map(
                 arguments().resourceKey(RegistryKey.MOB_EFFECT),

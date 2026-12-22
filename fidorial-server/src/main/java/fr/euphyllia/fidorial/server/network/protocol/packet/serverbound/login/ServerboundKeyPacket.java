@@ -9,13 +9,11 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * The client's half of the key exchange, since 26.4-snapshot-9.
- *
- * @param clientKey the X.509 encoding of the client's X25519 public key
- * @param signature the integrity digest of the session computed by the client, 32 bytes, not
- *                  length-prefixed
- */
+/// The client's half of the key exchange, since 26.4-snapshot-9.
+///
+/// @param clientKey the X.509 encoding of the client's X25519 public key
+/// @param signature the integrity digest of the session computed by the client, 32 bytes, not
+///                  length-prefixed
 public record ServerboundKeyPacket(byte[] clientKey, byte[] signature) implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundKeyPacket> DECODER = NetworkDecoder.composite(

@@ -8,25 +8,19 @@ import fr.fidorial.math.Location;
 
 import java.util.UUID;
 
-/**
- * A mob that flies by itself rather than walking: each tick its {@linkplain #tickFlight flight}
- * sets its speed, then it moves, then gravity and the air act on that speed.
- *
- * <p>By default it flies as vanilla's flying mobs, the ghast and the phantom: no gravity, and nine
- * tenths of its speed kept every tick. A mob that falls while it flies, as the bat, gives itself a
- * {@linkplain #gravity() gravity} and its own drags.</p>
- */
+/// A mob that flies by itself rather than walking: each tick its [flight][#tickFlight]
+/// sets its speed, then it moves, then gravity and the air act on that speed.
+///
+/// By default it flies as vanilla's flying mobs, the ghast and the phantom: no gravity, and nine
+/// tenths of its speed kept every tick. A mob that falls while it flies, as the bat, gives itself a
+/// [gravity][#gravity()] and its own drags.
 public abstract class AbstractFlyingMob extends AbstractMovingMob {
 
     private static final double DRAG = 0.91;
-    /**
-     * Before a mob thinks, vanilla stops any speed smaller than this.
-     */
+    /// Before a mob thinks, vanilla stops any speed smaller than this.
     private static final double MIN_VELOCITY = 0.003;
     private static final double VOID_MARGIN = 64.0;
-    /**
-     * What a mob in a cobweb really moves of what it would: a quarter across, a twentieth up or down.
-     */
+    /// What a mob in a cobweb really moves of what it would: a quarter across, a twentieth up or down.
     private static final double COBWEB_HORIZONTAL = 0.25;
     private static final double COBWEB_VERTICAL = 0.05;
 
@@ -88,40 +82,30 @@ public abstract class AbstractFlyingMob extends AbstractMovingMob {
         server().entities().despawn(this);
     }
 
-    /**
-     * Thinks where to fly this tick: sets the speed this mob moves with next.
-     *
-     * @param currentTick the tick of the server
-     */
+    /// Thinks where to fly this tick: sets the speed this mob moves with next.
+    ///
+    /// @param currentTick the tick of the server
     protected void tickFlight(final long currentTick) {
     }
 
-    /**
-     * {@return {@code false} while this mob stays where it is}, such as a bat hanging from a ceiling
-     */
+    /// {@return {@code false} while this mob stays where it is}, such as a bat hanging from a ceiling
     protected boolean isFlightEnabled() {
         return true;
     }
 
-    /**
-     * {@return how much of its horizontal speed this mob keeps after a tick}
-     *
-     * @param onGround whether the mob stood on a block before it moved
-     */
+    /// {@return how much of its horizontal speed this mob keeps after a tick}
+    ///
+    /// @param onGround whether the mob stood on a block before it moved
     protected double horizontalDrag(final boolean onGround) {
         return DRAG;
     }
 
-    /**
-     * {@return how much of its vertical speed this mob keeps after a tick, once gravity pulled it}
-     */
+    /// {@return how much of its vertical speed this mob keeps after a tick, once gravity pulled it}
     protected double verticalDrag() {
         return DRAG;
     }
 
-    /**
-     * {@return how much faster this mob falls each tick}
-     */
+    /// {@return how much faster this mob falls each tick}
     protected double gravity() {
         return 0.0;
     }

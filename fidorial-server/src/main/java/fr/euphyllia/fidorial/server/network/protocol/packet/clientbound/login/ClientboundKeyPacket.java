@@ -8,17 +8,15 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Starts the key exchange of an encrypted login.
- *
- * <p>Since 26.4-snapshot-9 the server announces an X25519 public key (X.509 encoded) and a salt
- * instead of an RSA key and a challenge.</p>
- *
- * @param salt               mixed into the derivation of the session keys
- * @param serverId           the name the server gives itself in the exchange, at most 20 characters
- * @param serverKey          the X.509 encoding of the server's X25519 public key
- * @param shouldAuthenticate whether the client must join through Mojang's session server
- */
+/// Starts the key exchange of an encrypted login.
+///
+/// Since 26.4-snapshot-9 the server announces an X25519 public key (X.509 encoded) and a salt
+/// instead of an RSA key and a challenge.
+///
+/// @param salt               mixed into the derivation of the session keys
+/// @param serverId           the name the server gives itself in the exchange, at most 20 characters
+/// @param serverKey          the X.509 encoding of the server's X25519 public key
+/// @param shouldAuthenticate whether the client must join through Mojang's session server
 public record ClientboundKeyPacket(long salt, String serverId, byte[] serverKey,
                                    boolean shouldAuthenticate) implements ClientboundPacket<ClientboundKeyPacket> {
 

@@ -9,14 +9,10 @@ public interface PathPenalty {
 
     double BLOCKED = Double.POSITIVE_INFINITY;
 
-    /**
-     * What the land animals avoid: fire, cactus and the like at all costs, then water, rails and
-     * honey, as in Vanilla.
-     */
+    /// What the land animals avoid: fire, cactus and the like at all costs, then water, rails and
+    /// honey, as in Vanilla.
     PathPenalty LAND_ANIMAL = landAnimal(true);
-    /**
-     * What the chicken avoids: as {@link #LAND_ANIMAL}, but water costs it nothing, as in Vanilla.
-     */
+    /// What the chicken avoids: as [#LAND_ANIMAL], but water costs it nothing, as in Vanilla.
     PathPenalty WADING_ANIMAL = landAnimal(false);
 
     private static PathPenalty landAnimal(final boolean avoidsWater) {

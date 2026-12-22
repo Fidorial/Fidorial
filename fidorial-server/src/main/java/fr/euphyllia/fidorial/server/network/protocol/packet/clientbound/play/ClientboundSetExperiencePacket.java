@@ -7,10 +7,8 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * The experience bar of the player: how full it is, the level above it, and the total of the
- * experience points gained.
- */
+/// The experience bar of the player: how full it is, the level above it, and the total of the
+/// experience points gained.
 public record ClientboundSetExperiencePacket(float progress, int level, int total)
         implements ClientboundPacket<ClientboundSetExperiencePacket> {
 

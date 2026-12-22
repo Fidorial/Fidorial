@@ -23,12 +23,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * A thrown trident ({@code minecraft:trident}).
- *
- * <p>It deals the same damage whatever its speed, to the first entity it hits only, then drops.
- * With Loyalty, once it hit something it flies back to its thrower, through blocks.</p>
- */
+/// A thrown trident (`minecraft:trident`).
+///
+/// It deals the same damage whatever its speed, to the first entity it hits only, then drops.
+/// With Loyalty, once it hit something it flies back to its thrower, through blocks.
 public final class TridentEntity extends ArrowProjectileEntity implements Trident {
 
     private static final double TRIDENT_DAMAGE = 8.0;

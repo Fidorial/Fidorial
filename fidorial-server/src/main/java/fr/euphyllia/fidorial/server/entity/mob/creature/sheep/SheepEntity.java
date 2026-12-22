@@ -50,11 +50,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The sheep, as in Vanilla: it strolls, grazes, looks at players, follows wheat, panics when hurt
- * and breeds when fed wheat. Its wool is sheared and grows back when it grazes, takes the colour of
- * a dye, and comes in the colours of the biome it spawned in.
- */
+/// The sheep, as in Vanilla: it strolls, grazes, looks at players, follows wheat, panics when hurt
+/// and breeds when fed wheat. Its wool is sheared and grows back when it grazes, takes the colour of
+/// a dye, and comes in the colours of the biome it spawned in.
 public final class SheepEntity extends AbstractAnimal implements Category.Neutral, Sheep {
 
     public static final float MAX_HEALTH = 8f;
@@ -66,10 +64,8 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
     private static final double BABY_WIDTH = 0.45;
     private static final double BABY_EYE_HEIGHT = 0.65625;
 
-    /**
-     * Vanilla's {@code movement_speed} attribute of the sheep; the goals multiply it by their
-     * modifier.
-     */
+    /// Vanilla's `movement_speed` attribute of the sheep; the goals multiply it by their
+    /// modifier.
     private static final double MOVEMENT_SPEED = 0.23;
     private static final double PANIC_SPEED = MOVEMENT_SPEED * 1.25;
     private static final double BREED_SPEED = MOVEMENT_SPEED;
@@ -80,7 +76,7 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
     private static final double LOOK_AT_PLAYER_RANGE = 6.0;
     private static final float STEP_VOLUME = 0.15f;
 
-    /** Sheep entity data, after the 18 entries every ageable mob has: its colour, and whether it is sheared. */
+    /// Sheep entity data, after the 18 entries every ageable mob has: its colour, and whether it is sheared.
     private static final int MD_WOOL = 18;
     private static final int COLOR_MASK = 0x0F;
     private static final int SHEARED_FLAG = 0x10;
@@ -89,7 +85,7 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
     private static final int MAX_WOOL_WHEN_SHEARED = 3;
     private static final int MIN_MUTTON = 1;
     private static final int MAX_MUTTON = 2;
-    /** How much older a lamb gets when it grazes, in seconds. */
+    /// How much older a lamb gets when it grazes, in seconds.
     private static final int GRAZE_GROWTH_SECONDS = 60;
 
     private final PanicGoal panicGoal;
@@ -98,19 +94,15 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
     private DyeColor color = DyeColor.WHITE;
     private boolean sheared;
 
-    /**
-     * Spawns a sheep as vanilla does out of nowhere, with a spawn egg or {@code /summon}: an adult,
-     * of one of the colours of the biome.
-     */
+    /// Spawns a sheep as vanilla does out of nowhere, with a spawn egg or `/summon`: an adult,
+    /// of one of the colours of the biome.
     public SheepEntity(final int entityId, final Location location) {
         this(entityId, location, false);
         this.color = randomColor(BlockView.biomeAt(serverWorld(),
                 (int) Math.floor(location.x()), (int) Math.floor(location.y()), (int) Math.floor(location.z())));
     }
 
-    /**
-     * Creates a white sheep, as vanilla does before it sets up a sheep.
-     */
+    /// Creates a white sheep, as vanilla does before it sets up a sheep.
     public SheepEntity(final int entityId, final Location location, final boolean baby) {
         super(entityId, UUID.randomUUID(), EntityTypes.SHEEP, location, MAX_HEALTH, baby);
         navigation.setPathPenalty(PathPenalty.LAND_ANIMAL);
@@ -128,18 +120,14 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
         goals.add(new RandomLookAroundGoal(this, 8));
     }
 
-    /**
-     * {@return {@code true} if sheep may spawn on a block}: as any animal, on grass in the light
-     */
+    /// {@return {@code true} if sheep may spawn on a block}: as any animal, on grass in the light
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkAnimalSpawnRules(world, x, y, z);
     }
 
-    /**
-     * {@return a colour for a sheep that spawns in a biome}, as in Vanilla: 82% the colour of the
-     * biome (white, brown where farm animals are warm, black where they are cold), one of those in
-     * 500 pink instead, and the rest shared between black, gray, light gray, brown and white
-     */
+    /// {@return a colour for a sheep that spawns in a biome}, as in Vanilla: 82% the colour of the
+    /// biome (white, brown where farm animals are warm, black where they are cold), one of those in
+    /// 500 pink instead, and the rest shared between black, gray, light gray, brown and white
     public DyeColor randomColor(final @Nullable TypedKey<BiomeDefinition> biome) {
         final ServerRegistry<BiomeDefinition> biomes = server().registries().registry(RegistryKey.BIOME);
         final ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -153,9 +141,7 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
         return pick(roll, random, DyeColor.BLACK, DyeColor.GRAY, DyeColor.LIGHT_GRAY, DyeColor.BROWN, DyeColor.WHITE);
     }
 
-    /**
-     * Vanilla's weights out of 100: 5, 5, 5 and 3 for the four rare colours, 82 for the common one.
-     */
+    /// Vanilla's weights out of 100: 5, 5, 5 and 3 for the four rare colours, 82 for the common one.
     private static DyeColor pick(final int roll, final ThreadLocalRandom random, final DyeColor five, final DyeColor ten,
                                  final DyeColor fifteen, final DyeColor eighteen, final DyeColor common) {
         if (roll < 5) {
@@ -224,9 +210,7 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
         sendToTrackers(woolMetadata());
     }
 
-    /**
-     * {@return {@code true} while this sheep has its head down, grazing}
-     */
+    /// {@return {@code true} while this sheep has its head down, grazing}
     @Override
     public boolean isGrazing() {
         return eatBlockGoal.eatAnimationTick() > 0;
@@ -289,10 +273,8 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
         return !sheared && !isBaby();
     }
 
-    /**
-     * Shears this sheep, as in Vanilla: one to three blocks of its wool fall from its back one by
-     * one, and it stays bare until it grazes.
-     */
+    /// Shears this sheep, as in Vanilla: one to three blocks of its wool fall from its back one by
+    /// one, and it stays bare until it grazes.
     @Override
     public void shear() {
         final Location at = location();
@@ -312,19 +294,15 @@ public final class SheepEntity extends AbstractAnimal implements Category.Neutra
         setSheared(true);
     }
 
-    /**
-     * {@return the extra push of a block of sheared wool along one axis}: as in Vanilla, the
-     * difference of two random numbers, a tenth of a block per tick at most
-     */
+    /// {@return the extra push of a block of sheared wool along one axis}: as in Vanilla, the
+    /// difference of two random numbers, a tenth of a block per tick at most
     private static double spread(final ThreadLocalRandom random) {
         final float first = random.nextFloat();
         final float second = random.nextFloat();
         return (first - second) * 0.1f;
     }
 
-    /**
-     * Grows the wool back, and ages a lamb by a minute, as in Vanilla.
-     */
+    /// Grows the wool back, and ages a lamb by a minute, as in Vanilla.
     @Override
     public void ate() {
         super.ate();

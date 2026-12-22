@@ -32,38 +32,32 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * The slots of a block, read from and written to its block entity the way vanilla saves them:
- * {@code Items}, {@code CustomName}, {@code LootTable} and {@code LootTableSeed}.
- *
- * <p>The block entity is the only place the slots live: every write saves it at once, and every
- * read checks it is still the data last read, so that any number of these views over one block,
- * held by its viewers, its comparators or plugins, always agree. The data of a block entity is
- * immutable and replaced whole on every change, so that checking it is checking its identity.</p>
- *
- * <p>A view shows the first {@link #size()} slots of the block entity, out of the
- * {@linkplain #storedSize() stored} ones: a barrel shows the rows its world gives, and keeps the
- * items of the rows beyond in its block entity. Writing a shown slot keeps the hidden ones as they
- * were.</p>
- *
- * <p>Views over the same block share its {@linkplain BlockEntityLocks lock}: players looking into a
- * block from two regions click on two threads, while the thread owning the block may remove it.</p>
- */
+/// The slots of a block, read from and written to its block entity the way vanilla saves them:
+/// `Items`, `CustomName`, `LootTable` and `LootTableSeed`.
+///
+/// The block entity is the only place the slots live: every write saves it at once, and every
+/// read checks it is still the data last read, so that any number of these views over one block,
+/// held by its viewers, its comparators or plugins, always agree. The data of a block entity is
+/// immutable and replaced whole on every change, so that checking it is checking its identity.
+///
+/// A view shows the first [#size()] slots of the block entity, out of the
+/// [stored][#storedSize()] ones: a barrel shows the rows its world gives, and keeps the
+/// items of the rows beyond in its block entity. Writing a shown slot keeps the hidden ones as they
+/// were.
+///
+/// Views over the same block share its [lock][BlockEntityLocks]: players looking into a
+/// block from two regions click on two threads, while the thread owning the block may remove it.
 public abstract class BlockEntityInventory implements BlockInventory {
 
     public static final String ITEMS = "Items";
     public static final String CUSTOM_NAME = "CustomName";
 
-    /**
-     * The most slots a block entity can save: {@code Slot} is a byte.
-     */
+    /// The most slots a block entity can save: `Slot` is a byte.
     private static final int MAX_STORED_SIZE = 256;
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(BlockEntityInventory.class);
 
-    /**
-     * The codecs of the {@code Items} of block entities, by number of slots kept.
-     */
+    /// The codecs of the `Items` of block entities, by number of slots kept.
     private static final Map<Integer, Codec<SimpleContainer>> CODECS = new ConcurrentHashMap<>();
 
     private final ServerWorld world;
@@ -76,13 +70,11 @@ public abstract class BlockEntityInventory implements BlockInventory {
     private final ItemStack[] slots;
     private @Nullable CompoundBinaryTag readFrom;
 
-    /**
-     * @param world      the world of the block
-     * @param position   where the block is
-     * @param block      what the block is, for the logs, such as {@code chest}
-     * @param size       how many slots the view shows
-     * @param storedSize how many slots the block entity keeps, the shown ones first
-     */
+    /// @param world      the world of the block
+    /// @param position   where the block is
+    /// @param block      what the block is, for the logs, such as `chest`
+    /// @param size       how many slots the view shows
+    /// @param storedSize how many slots the block entity keeps, the shown ones first
     protected BlockEntityInventory(final ServerWorld world, final BlockPosition position, final String block,
                                    final int size, final int storedSize) {
         Preconditions.checkArgument(world != null, "A block inventory needs the world of its block");
@@ -103,9 +95,7 @@ public abstract class BlockEntityInventory implements BlockInventory {
         Arrays.fill(slots, ItemStack.EMPTY);
     }
 
-    /**
-     * Tells the comparators reading the block that its contents changed.
-     */
+    /// Tells the comparators reading the block that its contents changed.
     protected abstract void contentsChanged();
 
     @Override
@@ -123,9 +113,7 @@ public abstract class BlockEntityInventory implements BlockInventory {
         return size;
     }
 
-    /**
-     * {@return how many slots the block entity keeps, the shown ones and the hidden ones}
-     */
+    /// {@return how many slots the block entity keeps, the shown ones and the hidden ones}
     public final int storedSize() {
         return slots.length;
     }
@@ -207,9 +195,7 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
     }
 
-    /**
-     * {@return every slot the block entity keeps, the hidden ones after the shown ones}
-     */
+    /// {@return every slot the block entity keeps, the hidden ones after the shown ones}
     public final ItemStack[] storedContents() {
         synchronized (lock) {
             refresh();
@@ -217,9 +203,7 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
     }
 
-    /**
-     * Empties every slot the block entity keeps, the hidden ones included.
-     */
+    /// Empties every slot the block entity keeps, the hidden ones included.
     public final void clearStored() {
         synchronized (lock) {
             final CompoundBinaryTag data = refresh();
@@ -231,17 +215,15 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
     }
 
-    /**
-     * Takes every item the block entity keeps, the hidden slots included, and removes the block
-     * entity, as one step, for a block being removed: a view over the block on another thread finds
-     * the items still there, or no block entity left to hand them out or to take more in, never
-     * the items gone with the block entity still there to take the ones it would put in, which would
-     * then be lost with it.
-     *
-     * <p>Called on the thread owning the block.</p>
-     *
-     * @return the stacks the slots held, the hidden ones after the shown ones
-     */
+    /// Takes every item the block entity keeps, the hidden slots included, and removes the block
+    /// entity, as one step, for a block being removed: a view over the block on another thread finds
+    /// the items still there, or no block entity left to hand them out or to take more in, never
+    /// the items gone with the block entity still there to take the ones it would put in, which would
+    /// then be lost with it.
+    ///
+    /// Called on the thread owning the block.
+    ///
+    /// @return the stacks the slots held, the hidden ones after the shown ones
     public final ItemStack[] takeStoredAndRemove() {
         synchronized (lock) {
             final ItemStack[] taken = storedContents();
@@ -252,27 +234,23 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
     }
 
-    /**
-     * {@return {@code true} while the block entity the view reads is still there}
-     *
-     * <p>Only an answer given under the lock of the block, within {@link #atomically}, still holds
-     * when acted upon.</p>
-     */
+    /// {@return {@code true} while the block entity the view reads is still there}
+    ///
+    /// Only an answer given under the lock of the block, within [#atomically], still holds
+    /// when acted upon.
     public final boolean isPresent() {
         return world.blockEntityData(position) != null;
     }
 
-    /**
-     * {@return {@code true} if every block entity a container shows the slots of is still there}:
-     * both halves of a large chest; for an ender chest, while its player has not left; always for
-     * another container that is not the slots of a block
-     *
-     * <p>Asked within {@link #atomically} over the container, the answer holds for the whole step:
-     * a block removed meanwhile on the thread owning it takes its block entity away under the same
-     * lock.</p>
-     *
-     * @param container the container
-     */
+    /// {@return {@code true} if every block entity a container shows the slots of is still there}:
+    /// both halves of a large chest; for an ender chest, while its player has not left; always for
+    /// another container that is not the slots of a block
+    ///
+    /// Asked within [#atomically] over the container, the answer holds for the whole step:
+    /// a block removed meanwhile on the thread owning it takes its block entity away under the same
+    /// lock.
+    ///
+    /// @param container the container
     public static boolean present(final Container container) {
         if (container instanceof final BlockEntityInventory block) {
             return block.isPresent();
@@ -286,11 +264,9 @@ public abstract class BlockEntityInventory implements BlockInventory {
         return true;
     }
 
-    /**
-     * Empties the slots the view does not show.
-     *
-     * @return the stacks taken out, in slot order, empty when the hidden slots held nothing
-     */
+    /// Empties the slots the view does not show.
+    ///
+    /// @return the stacks taken out, in slot order, empty when the hidden slots held nothing
     public final List<ItemStack> clearHidden() {
         synchronized (lock) {
             final CompoundBinaryTag data = refresh();
@@ -309,20 +285,18 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
     }
 
-    /**
-     * Runs an action that reads then writes the slots of some blocks as one step: while it runs, no
-     * other view over these blocks, on any thread, reads or writes them. A player taking the stack
-     * they saw in a slot, or a hopper moving it, would otherwise hand out items another thread took
-     * the moment before: players look into a block from the regions around it, each on its own
-     * thread. A {@link SharedContainer} is held the same way; other containers that are not the
-     * slots of a block are left as they are.
-     *
-     * <p>The action must neither wait for another thread nor run the code of plugins, since other
-     * threads may be waiting for these slots.</p>
-     *
-     * @param containers the containers the action reads and writes
-     * @param action     the action
-     */
+    /// Runs an action that reads then writes the slots of some blocks as one step: while it runs, no
+    /// other view over these blocks, on any thread, reads or writes them. A player taking the stack
+    /// they saw in a slot, or a hopper moving it, would otherwise hand out items another thread took
+    /// the moment before: players look into a block from the regions around it, each on its own
+    /// thread. A [SharedContainer] is held the same way; other containers that are not the
+    /// slots of a block are left as they are.
+    ///
+    /// The action must neither wait for another thread nor run the code of plugins, since other
+    /// threads may be waiting for these slots.
+    ///
+    /// @param containers the containers the action reads and writes
+    /// @param action     the action
     public static void atomically(final Collection<? extends Container> containers, final Runnable action) {
         final Set<Integer> locks = new TreeSet<>();
         for (final Container container : containers) {
@@ -344,10 +318,8 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
     }
 
-    /**
-     * Takes the locks in the order of their index, the same on every thread, so that two threads
-     * never wait for each other.
-     */
+    /// Takes the locks in the order of their index, the same on every thread, so that two threads
+    /// never wait for each other.
     private static void runLocked(final int[] locks, final int from, final Runnable action) {
         if (from == locks.length) {
             action.run();
@@ -405,12 +377,10 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
     }
 
-    /**
-     * Brings the slots up to date with the block entity, rolling its loot table first when it still
-     * has one.
-     *
-     * @return the data of the block entity, {@code null} when the block is gone
-     */
+    /// Brings the slots up to date with the block entity, rolling its loot table first when it still
+    /// has one.
+    ///
+    /// @return the data of the block entity, `null` when the block is gone
     private @Nullable CompoundBinaryTag refresh() {
         CompoundBinaryTag data = world.blockEntityData(position);
         if (data == null) {
@@ -465,10 +435,8 @@ public abstract class BlockEntityInventory implements BlockInventory {
         }
     }
 
-    /**
-     * Saves data that only differs from {@code previous} by what is not a slot: slots read from
-     * {@code previous} are still those of the saved data.
-     */
+    /// Saves data that only differs from `previous` by what is not a slot: slots read from
+    /// `previous` are still those of the saved data.
     private void replace(final CompoundBinaryTag previous, final CompoundBinaryTag next) {
         if (world.setBlockEntityData(position, next) && readFrom == previous) {
             readFrom = next;

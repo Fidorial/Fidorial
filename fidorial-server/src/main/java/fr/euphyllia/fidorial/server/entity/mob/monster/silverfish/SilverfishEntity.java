@@ -41,12 +41,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The silverfish: a tiny monster that hides in stone. It goes after the players it sees; when
- * something hurts it, it calls the silverfish around and, a second later, wakes those hiding in the
- * blocks nearby. With nothing to do it slips into a stone block next to it, which becomes an
- * infested block. Its steps make no sound.
- */
+/// The silverfish: a tiny monster that hides in stone. It goes after the players it sees; when
+/// something hurts it, it calls the silverfish around and, a second later, wakes those hiding in the
+/// blocks nearby. With nothing to do it slips into a stone block next to it, which becomes an
+/// infested block. Its steps make no sound.
 public final class SilverfishEntity extends AbstractMonster implements Silverfish {
 
     public static final float MAX_HEALTH = 8f;
@@ -60,14 +58,10 @@ public final class SilverfishEntity extends AbstractMonster implements Silverfis
     private static final double HEIGHT = 0.3;
     private static final double EYE_HEIGHT = 0.13;
 
-    /**
-     * A silverfish does not spawn by itself within this distance of a player in survival or
-     * adventure.
-     */
+    /// A silverfish does not spawn by itself within this distance of a player in survival or
+    /// adventure.
     private static final double PLAYER_NEARBY_DISTANCE = 5.0;
-    /**
-     * How much a silverfish likes to walk onto a block it could hide in.
-     */
+    /// How much a silverfish likes to walk onto a block it could hide in.
     private static final float HOST_WALK_VALUE = 10.0f;
 
     private static final Key RANDOM_SPAWN_BONUS = Key.key("random_spawn_bonus");
@@ -75,9 +69,7 @@ public final class SilverfishEntity extends AbstractMonster implements Silverfis
     private final MobAttribute followRangeAttribute = new MobAttribute(Key.key("follow_range"), FOLLOW_RANGE);
     private final WakeUpFriendsGoal wakeUpFriends = new WakeUpFriendsGoal();
 
-    /**
-     * Creates a silverfish as one that spawns, with the random traits of one.
-     */
+    /// Creates a silverfish as one that spawns, with the random traits of one.
     public SilverfishEntity(final int entityId, final Location location) {
         this(entityId, location, true);
     }
@@ -96,17 +88,13 @@ public final class SilverfishEntity extends AbstractMonster implements Silverfis
         }
     }
 
-    /**
-     * Creates a silverfish coming out of an infested block, without the random traits of one that
-     * spawns.
-     */
+    /// Creates a silverfish coming out of an infested block, without the random traits of one that
+    /// spawns.
     public static SilverfishEntity leavingBlock(final int entityId, final Location location) {
         return new SilverfishEntity(entityId, location, false);
     }
 
-    /**
-     * Gives this silverfish the random traits of one that spawns.
-     */
+    /// Gives this silverfish the random traits of one that spawns.
     private void finalizeSpawn() {
         // every mob that spawns notices its targets from a little closer or further than the others
         final ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -116,19 +104,15 @@ public final class SilverfishEntity extends AbstractMonster implements Silverfis
                 MobAttribute.Operation.ADD_MULTIPLIED_BASE);
     }
 
-    /**
-     * {@return {@code true} if a silverfish may spawn on a block}: on solid ground in any light,
-     * unless the world is peaceful, and away from the players in survival or adventure
-     */
+    /// {@return {@code true} if a silverfish may spawn on a block}: on solid ground in any light,
+    /// unless the world is peaceful, and away from the players in survival or adventure
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkAnyLightMonsterSpawnRules(world, x, y, z)
                 && isAwayFromPlayers(world, x, y, z, PLAYER_NEARBY_DISTANCE);
     }
 
-    /**
-     * Wakes the silverfish hiding nearby a second from now: something with an attacker hurt this
-     * one, or something that always does.
-     */
+    /// Wakes the silverfish hiding nearby a second from now: something with an attacker hurt this
+    /// one, or something that always does.
     @Override
     public void onHurt(final DamageSource source, final float amount) {
         super.onHurt(source, amount);
@@ -138,10 +122,8 @@ public final class SilverfishEntity extends AbstractMonster implements Silverfis
         }
     }
 
-    /**
-     * {@return how much this silverfish likes to walk to a block}: onto a block it could hide in
-     * above all, otherwise where it is darker
-     */
+    /// {@return how much this silverfish likes to walk to a block}: onto a block it could hide in
+    /// above all, otherwise where it is darker
     @Override
     public float walkTargetValue(final int x, final int y, final int z) {
         final BlockState ground = BlockView.blockAt(serverWorld(), x, y - 1, z);
@@ -221,12 +203,10 @@ public final class SilverfishEntity extends AbstractMonster implements Silverfis
         wakeUpFriends.notifyHurt();
     }
 
-    /**
-     * A second after this silverfish was hurt, wakes the silverfish hiding in the blocks around:
-     * up to 5 blocks up or down and 10 across, the nearest first, stopping after each with one
-     * chance in two. When mobs may change the world, the block breaks and lets its silverfish out;
-     * otherwise it only turns back into the block it stood for.
-     */
+    /// A second after this silverfish was hurt, wakes the silverfish hiding in the blocks around:
+    /// up to 5 blocks up or down and 10 across, the nearest first, stopping after each with one
+    /// chance in two. When mobs may change the world, the block breaks and lets its silverfish out;
+    /// otherwise it only turns back into the block it stood for.
     private final class WakeUpFriendsGoal implements Goal {
 
         private static final int DELAY_TICKS = 20;
@@ -312,11 +292,9 @@ public final class SilverfishEntity extends AbstractMonster implements Silverfis
         }
     }
 
-    /**
-     * Makes an idle silverfish wander, now and then slipping into a block next to it it could hide
-     * in, when mobs may change the world: the block becomes infested and the silverfish vanishes
-     * in a puff.
-     */
+    /// Makes an idle silverfish wander, now and then slipping into a block next to it it could hide
+    /// in, when mobs may change the world: the block becomes infested and the silverfish vanishes
+    /// in a puff.
     private final class MergeWithStoneGoal implements Goal {
 
         private static final int PRIORITY = 5;

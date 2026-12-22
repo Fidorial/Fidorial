@@ -8,16 +8,14 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * Sent when the player right-clicks an entity.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Interact">Interact</a></p>
- *
- * @param entityId the entity being used
- * @param hand     {@link #HAND_MAIN} or {@link #HAND_OFF}
- * @param relativePosition   the hit position relative to the target
- * @param sneaking whether the player was holding the sneak key, which suppresses most interactions
- */
+/// Sent when the player right-clicks an entity.
+///
+/// [Interact](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Interact)
+///
+/// @param entityId the entity being used
+/// @param hand     [#HAND_MAIN] or [#HAND_OFF]
+/// @param relativePosition   the hit position relative to the target
+/// @param sneaking whether the player was holding the sneak key, which suppresses most interactions
 public record ServerboundInteractPacket(
         int entityId, int hand, PositionData.VelocityVec3D relativePosition, boolean sneaking)
         implements ServerboundPacket {

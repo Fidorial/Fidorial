@@ -6,17 +6,13 @@ import fr.euphyllia.fidorial.server.world.block.BarrelBlock;
 import fr.fidorial.inventory.BarrelInventory;
 import fr.fidorial.math.BlockPosition;
 
-/**
- * The slots of a barrel, kept in its block entity as {@link BlockEntityInventory} tells: the rows
- * it shows first, then up to {@value #MAX_ROWS} rows in all, those it no longer shows kept hidden.
- */
+/// The slots of a barrel, kept in its block entity as [BlockEntityInventory] tells: the rows
+/// it shows first, then up to {@value #MAX\_ROWS} rows in all, those it no longer shows kept hidden.
 public final class BlockBarrelInventory extends BlockEntityInventory implements BarrelInventory {
 
     private final int rows;
 
-    /**
-     * @param rows the rows the barrel shows, from {@code 1} to {@value #MAX_ROWS}
-     */
+    /// @param rows the rows the barrel shows, from `1` to {@value #MAX\_ROWS}
     public BlockBarrelInventory(final ServerWorld world, final BlockPosition position, final int rows) {
         super(world, position, "barrel", checkedRows(rows, position) * ROW_SIZE, MAX_ROWS * ROW_SIZE);
         this.rows = rows;

@@ -18,12 +18,10 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * /time set day|noon|sunset|night|midnight|sunrise|&lt;ticks&gt;
- * /time add &lt;ticks&gt;
- * /time query daytime|gametime|day
- * /time freeze|resume
- */
+/// /time set day|noon|sunset|night|midnight|sunrise|<ticks>
+/// /time add <ticks>
+/// /time query daytime|gametime|day
+/// /time freeze|resume
 public final class TimeCommand {
 
     private static final String PERMISSION = "fidorial.command.time";

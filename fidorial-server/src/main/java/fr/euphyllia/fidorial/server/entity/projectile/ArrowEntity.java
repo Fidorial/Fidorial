@@ -12,9 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * An arrow shot by a bow or a crossbow ({@code minecraft:arrow}).
- */
+/// An arrow shot by a bow or a crossbow (`minecraft:arrow`).
 public final class ArrowEntity extends ArrowProjectileEntity implements Arrow {
 
     private static final int MD_COLOR = 11;

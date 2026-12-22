@@ -8,22 +8,20 @@ import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer
 import fr.fidorial.math.BlockPosition;
 import net.kyori.adventure.key.Key;
 
-/**
- * Non-persistent block actions and animations (chest lid, note block, piston, ...).
- *
- * <p>Format:
- *
- * <pre>
- *   Location         Position
- *   Action ID        Unsigned Byte
- *   Action Parameter Unsigned Byte
- *   Block Type       VarInt         (block registry ID, ignored by the vanilla client)
- * </pre>
- *
- * <p>For chests: Action ID 1, parameter = number of players with the chest open (0 closes the lid).
- *
- * <p>https://minecraft.wiki/w/Java_Edition_protocol/Packets#Block_Action
- */
+/// Non-persistent block actions and animations (chest lid, note block, piston, ...).
+///
+/// Format:
+///
+/// <pre>
+///   Location         Position
+///   Action ID        Unsigned Byte
+///   Action Parameter Unsigned Byte
+///   Block Type       VarInt         (block registry ID, ignored by the vanilla client)
+/// </pre>
+///
+/// For chests: Action ID 1, parameter = number of players with the chest open (0 closes the lid).
+///
+/// https://minecraft.wiki/w/Java\_Edition\_protocol/Packets#Block\_Action
 public record ClientboundBlockEventPacket(BlockPosition pos, int actionId, int actionParam, int blockTypeId)
         implements ClientboundPacket<ClientboundBlockEventPacket> {
 

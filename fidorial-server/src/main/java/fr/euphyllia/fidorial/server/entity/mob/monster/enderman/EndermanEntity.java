@@ -79,26 +79,22 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
-/**
- * The enderman: a tall monster that leaves everyone alone until provoked. Looking it in the eyes,
- * unless through a carved pumpkin, or hurting it, makes it angry for 20 to 39 seconds; it then
- * screams, hurries and teleports around the one it is angry at. It also goes after the endermites.
- *
- * <p>It teleports away from what hurts it without anyone to blame, such as water, which hurts it,
- * and dodges the projectiles by teleporting. Under the open sky in daylight it now and then
- * teleports somewhere else, forgetting its target. When mobs may change the world, it picks up
- * the blocks of the {@code minecraft:enderman_holdable} tag around it and, now and then, puts the
- * one it carries down; it drops that block when it dies, and does not despawn while it carries
- * one.</p>
- */
+/// The enderman: a tall monster that leaves everyone alone until provoked. Looking it in the eyes,
+/// unless through a carved pumpkin, or hurting it, makes it angry for 20 to 39 seconds; it then
+/// screams, hurries and teleports around the one it is angry at. It also goes after the endermites.
+///
+/// It teleports away from what hurts it without anyone to blame, such as water, which hurts it,
+/// and dodges the projectiles by teleporting. Under the open sky in daylight it now and then
+/// teleports somewhere else, forgetting its target. When mobs may change the world, it picks up
+/// the blocks of the `minecraft:enderman_holdable` tag around it and, now and then, puts the
+/// one it carries down; it drops that block when it dies, and does not despawn while it carries
+/// one.
 public final class EndermanEntity extends AbstractMonster implements AngerableMob, Enderman {
 
     public static final float MAX_HEALTH = 40f;
 
     private static final double MOVEMENT_SPEED = 0.3;
-    /**
-     * What an enderman with a target adds to its movement speed.
-     */
+    /// What an enderman with a target adds to its movement speed.
     private static final double ATTACKING_SPEED_BONUS = 0.15;
     private static final float ATTACK_DAMAGE = 7f;
     private static final double FOLLOW_RANGE = 64.0;
@@ -111,9 +107,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
 
     private static final int ANGER_MIN_TICKS = 20 * 20;
     private static final int ANGER_MAX_TICKS = 39 * 20;
-    /**
-     * For how long after it took a target an enderman stays where it is in daylight.
-     */
+    /// For how long after it took a target an enderman stays where it is in daylight.
     private static final int DAYLIGHT_CALM_TICKS = 600;
     private static final float BRIGHT = 0.5f;
 
@@ -123,16 +117,12 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
     private static final double TELEPORT_TOWARDS_SPREAD = 8.0;
     private static final int TELEPORT_TOWARDS_HEIGHT = 16;
     private static final double TELEPORT_TOWARDS_DISTANCE = 16.0;
-    /**
-     * How far apart, in blocks along each axis, the two ends of the particles of a teleport may be.
-     */
+    /// How far apart, in blocks along each axis, the two ends of the particles of a teleport may be.
     private static final int TELEPORT_PARTICLES_RANGE = 127;
     private static final int NO_DODGE_CHANCE = 10;
 
-    /**
-     * How wide the cone where a player looks has to be to take in the eyes of an enderman, one
-     * block away.
-     */
+    /// How wide the cone where a player looks has to be to take in the eyes of an enderman, one
+    /// block away.
     private static final double STARE_CONE = 0.025;
     private static final float WATER_DAMAGE = 1f;
 
@@ -143,18 +133,14 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
     private static final int NO_BLOCK_STATE = 0;
 
     private static final double PLAYER_HEIGHT = 1.8;
-    /**
-     * The size of the entities that are neither mobs nor players, such as a dropped item.
-     */
+    /// The size of the entities that are neither mobs nor players, such as a dropped item.
     private static final double SMALL_ENTITY_SIZE = 0.25;
 
     private static final String TAG_CARRIED_BLOCK = "carriedBlockState";
 
     private static final Key RANDOM_SPAWN_BONUS = Key.key("random_spawn_bonus");
 
-    /**
-     * Water stops an enderman: it never paths through it.
-     */
+    /// Water stops an enderman: it never paths through it.
     private static final PathPenalty AVOIDS_WATER = (world, x, y, z) -> {
         final BlockState state = BlockView.blockAt(world, x, y, z);
         return state != null && state.isWater() ? PathPenalty.BLOCKED : 0.0;
@@ -169,9 +155,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
     private int age;
     private int targetChangeTime;
 
-    /**
-     * Creates an enderman as one that spawns, with the random traits of one.
-     */
+    /// Creates an enderman as one that spawns, with the random traits of one.
     public EndermanEntity(final int entityId, final Location location) {
         super(entityId, UUID.randomUUID(), EntityTypes.ENDERMAN, location, MAX_HEALTH);
         navigation.setPathPenalty(AVOIDS_WATER);
@@ -204,10 +188,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         this.targetChangeTime = targetChangeTime;
     }
 
-    /**
-     * {@return {@code true} if an enderman may spawn on a block}: as any monster, in the dark on solid
-     * ground, unless the world is peaceful
-     */
+    /// {@return {@code true} if an enderman may spawn on a block}: as any monster, in the dark on solid
+    /// ground, unless the world is peaceful
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         return checkMonsterSpawnRules(world, x, y, z);
     }
@@ -217,9 +199,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         return anger;
     }
 
-    /**
-     * {@return the block this enderman carries, {@code null} if it carries none}
-     */
+    /// {@return the block this enderman carries, {@code null} if it carries none}
     public @Nullable BlockState carriedBlockState() {
         return carriedBlock;
     }
@@ -235,11 +215,9 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         setCarriedBlockState(block == null ? null : server().registries().blockStates().toBlockState(block));
     }
 
-    /**
-     * Makes this enderman carry a block, or none.
-     *
-     * @param block the block, {@code null} for none
-     */
+    /// Makes this enderman carry a block, or none.
+    ///
+    /// @param block the block, `null` for none
     public void setCarriedBlockState(final @Nullable BlockState block) {
         ThreadContexts.checkEntityChange(this, "changing the block an enderman carries");
         final BlockState carried = block == null || block.isAir() ? null : block;
@@ -250,18 +228,14 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         sendToTrackers(ClientboundSetEntityMetadataPacket.of(entityId(), carriedBlockEntry()));
     }
 
-    /**
-     * {@return {@code true} while this enderman has a target}: it then opens its mouth and screams
-     */
+    /// {@return {@code true} while this enderman has a target}: it then opens its mouth and screams
     @Override
     public boolean isScreaming() {
         return creepy;
     }
 
-    /**
-     * {@return {@code true} once a player provoked this enderman by staring at it}, until it gives
-     * up its target; the client of that player plays the sound of the stare
-     */
+    /// {@return {@code true} once a player provoked this enderman by staring at it}, until it gives
+    /// up its target; the client of that player plays the sound of the stare
     @Override
     public boolean hasBeenStaredAt() {
         return staredAt;
@@ -295,10 +269,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         }
     }
 
-    /**
-     * Dodges the projectiles by teleporting; anything else hurts it, and it teleports away from what
-     * hurts it with no living entity to blame nine times out of ten.
-     */
+    /// Dodges the projectiles by teleporting; anything else hurts it, and it teleports away from what
+    /// hurts it with no living entity to blame nine times out of ten.
     @Override
     public boolean takeHit(final DamageSource source, final float amount, final double knockback, final BooleanSupplier hurt) {
         if (server().registries().registry(RegistryKey.DAMAGE_TYPE).isTagged(source.type(), DamageTypeTagKeys.IS_PROJECTILE)) {
@@ -445,10 +417,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         }
     }
 
-    /**
-     * {@return {@code true} if a player stares at the eyes of this enderman}, unless the player wears
-     * a carved pumpkin or another item of the {@code minecraft:gaze_disguise_equipment} tag
-     */
+    /// {@return {@code true} if a player stares at the eyes of this enderman}, unless the player wears
+    /// a carved pumpkin or another item of the `minecraft:gaze_disguise_equipment` tag
     @Override
     public boolean isBeingStaredBy(final Player player) {
         if (!(player instanceof final ServerPlayer starer)) {
@@ -461,10 +431,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         return Targeting.isLookedAt(starer, this, STARE_CONE, location().y() + eyeHeight());
     }
 
-    /**
-     * Under the open sky in daylight, once it has had its target for 30 seconds, now and then the
-     * enderman gives it up and teleports somewhere else.
-     */
+    /// Under the open sky in daylight, once it has had its target for 30 seconds, now and then the
+    /// enderman gives it up and teleports somewhere else.
     private void teleportAwayFromDaylight() {
         final ServerWorld world = serverWorld();
         if (!Brightness.isDay(world) || age < targetChangeTime + DAYLIGHT_CALM_TICKS) {
@@ -489,9 +457,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
                 || farming.isRainingAt(Position.block(x, (int) Math.floor(at.y() + height()), z));
     }
 
-    /**
-     * Tries to teleport somewhere within 32 blocks across and up or down.
-     */
+    /// Tries to teleport somewhere within 32 blocks across and up or down.
     @Override
     public boolean teleportRandomly() {
         ThreadContexts.checkEntityChange(this, "teleporting an enderman");
@@ -505,9 +471,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
                 at.z() + (random.nextDouble() - 0.5) * TELEPORT_SPREAD);
     }
 
-    /**
-     * Tries to teleport near an entity: 16 blocks closer to it, give or take a little.
-     */
+    /// Tries to teleport near an entity: 16 blocks closer to it, give or take a little.
     @Override
     public boolean teleportTowards(final Entity entity) {
         ThreadContexts.checkEntityChange(this, "teleporting an enderman");
@@ -532,12 +496,10 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
                 at.z() + (random.nextDouble() - 0.5) * TELEPORT_TOWARDS_SPREAD - dz * TELEPORT_TOWARDS_DISTANCE);
     }
 
-    /**
-     * Tries to teleport to a point, landing on the first block below it it may stand on, out of the
-     * water and away from the blocks of the {@code minecraft:enderman_does_not_teleport_to} tag;
-     * the particles of the teleport go from where it was to where it lands, and it is heard at both
-     * ends.
-     */
+    /// Tries to teleport to a point, landing on the first block below it it may stand on, out of the
+    /// water and away from the blocks of the `minecraft:enderman_does_not_teleport_to` tag;
+    /// the particles of the teleport go from where it was to where it lands, and it is heard at both
+    /// ends.
     public boolean teleportAt(final double x, final double y, final double z) {
         final Location from = location();
         if (!randomTeleport(x, y, z, true, state -> BlockView.isTagged(BlockTypeTagKeys.ENDERMAN_DOES_NOT_TELEPORT_TO, state))) {
@@ -564,10 +526,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         }
     }
 
-    /**
-     * {@return where a block lies from another, each axis clamped to 127 blocks and shifted by 127
-     * into a byte}
-     */
+    /// {@return where a block lies from another, each axis clamped to 127 blocks and shifted by 127
+    /// into a byte}
     private static int packDifference(final BlockPosition from, final int x, final int y, final int z) {
         final int dx = Math.clamp(x - from.blockX(), -TELEPORT_PARTICLES_RANGE, TELEPORT_PARTICLES_RANGE);
         final int dy = Math.clamp(y - from.blockY(), -TELEPORT_PARTICLES_RANGE, TELEPORT_PARTICLES_RANGE);
@@ -581,10 +541,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         return serverWorld().gameRuleValues().getBoolean(GameRuleKeys.MOB_GRIEFING);
     }
 
-    /**
-     * {@return {@code true} if this enderman may pick blocks up and put them down}: the game rule and
-     * the settings of its world both allow it
-     */
+    /// {@return {@code true} if this enderman may pick blocks up and put them down}: the game rule and
+    /// the settings of its world both allow it
     private boolean movesBlocks() {
         return mobGriefing() && serverWorld().configuration().mobs().enderman().movesBlocks();
     }
@@ -598,10 +556,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         return data == null ? null : BlockState.of(data);
     }
 
-    /**
-     * Makes an enderman a player stares at from within 16 blocks, the one it goes after, stop and
-     * stare back.
-     */
+    /// Makes an enderman a player stares at from within 16 blocks, the one it goes after, stop and
+    /// stare back.
     private final class FreezeWhenLookedAtGoal implements Goal {
 
         private static final double MAX_DISTANCE_SQ = 256.0;
@@ -646,12 +602,10 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         }
     }
 
-    /**
-     * Makes the enderman go after a player that stares at it, or that it is angry at: it gets ready
-     * for a quarter of a second, staring back, then attacks. While it goes after a player, it
-     * teleports away when the player stares at it from closer than 4 blocks, and towards the
-     * player when it stayed more than 16 blocks away for a second and a half.
-     */
+    /// Makes the enderman go after a player that stares at it, or that it is angry at: it gets ready
+    /// for a quarter of a second, staring back, then attacks. While it goes after a player, it
+    /// teleports away when the player stares at it from closer than 4 blocks, and towards the
+    /// player when it stayed more than 16 blocks away for a second and a half.
     private final class LookForPlayerGoal extends TargetGoal {
 
         private static final int AGGRO_DELAY = 5;
@@ -755,11 +709,9 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         }
     }
 
-    /**
-     * When mobs may change the world, makes an enderman with empty hands now and then pick up a
-     * block of the {@code minecraft:enderman_holdable} tag around it, up to 2 blocks across and 3
-     * up, that nothing stands in front of.
-     */
+    /// When mobs may change the world, makes an enderman with empty hands now and then pick up a
+    /// block of the `minecraft:enderman_holdable` tag around it, up to 2 blocks across and 3
+    /// up, that nothing stands in front of.
     private final class TakeBlockGoal implements Goal {
 
         private static final int CHANCE = 20;
@@ -809,11 +761,9 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
             }
         }
 
-        /**
-         * {@return {@code true} if a ray across the middle of the blocks at a height, from the column
-         * of the enderman to a block, meets no other block on the way}; any block but air, the
-         * fluids and the light blocks stops it
-         */
+        /// {@return {@code true} if a ray across the middle of the blocks at a height, from the column
+        /// of the enderman to a block, meets no other block on the way}; any block but air, the
+        /// fluids and the light blocks stops it
         private boolean isReachable(final int fromX, final int fromZ, final int y, final int toX, final int toZ) {
             final double startX = fromX + 0.5;
             final double startZ = fromZ + 0.5;
@@ -853,11 +803,9 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         }
     }
 
-    /**
-     * When mobs may change the world, makes an enderman that carries a block put it down now and
-     * then, once in 2000 ticks on average: within a block across and 2 up, in the air, on a full
-     * block other than bedrock, where the block can stand and nothing else is.
-     */
+    /// When mobs may change the world, makes an enderman that carries a block put it down now and
+    /// then, once in 2000 ticks on average: within a block across and 2 up, in the air, on a full
+    /// block other than bedrock, where the block can stand and nothing else is.
     private final class LeaveBlockGoal implements Goal {
 
         private static final int CHANCE = 2000;
@@ -919,9 +867,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
                     && isEmpty(world, position);
         }
 
-        /**
-         * {@return {@code true} if no entity but this enderman takes up room in a block}
-         */
+        /// {@return {@code true} if no entity but this enderman takes up room in a block}
         private boolean isEmpty(final ServerWorld world, final BlockPosition position) {
             final AtomicBoolean found = new AtomicBoolean(false);
             world.entityManager().forEachNear(position.chunk(), 2.0, entity -> {
@@ -952,10 +898,8 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         }
     }
 
-    /**
-     * {@return a block with the properties it takes from the blocks around}: grass, podzol and
-     * mycelium are snowy under snow
-     */
+    /// {@return a block with the properties it takes from the blocks around}: grass, podzol and
+    /// mycelium are snowy under snow
     private static BlockState withSnowAbove(final BlockState block, final ServerWorld world, final int x, final int y, final int z) {
         if (!block.has(BlockProperties.SNOWY)) {
             return block;
@@ -965,9 +909,7 @@ public final class EndermanEntity extends AbstractMonster implements AngerableMo
         return block.with(BlockProperties.SNOWY, snowy);
     }
 
-    /**
-     * {@return the default state of a block}
-     */
+    /// {@return the default state of a block}
     private static BlockState defaultState(final TypedKey<BlockType> block) {
         return BlockState.defaultOf(block);
     }

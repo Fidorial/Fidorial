@@ -6,10 +6,8 @@ import fr.euphyllia.fidorial.server.entity.ai.goal.MoveToBlockGoal;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 
-/**
- * Brings a drowned ashore at night: in the water near the surface of the sea, it looks for a block
- * to stand on in the open air, up to 8 blocks away, and walks onto it.
- */
+/// Brings a drowned ashore at night: in the water near the surface of the sea, it looks for a block
+/// to stand on in the open air, up to 8 blocks away, and walks onto it.
 final class DrownedGoToBeachGoal extends MoveToBlockGoal {
 
     private static final int SEARCH_RANGE = 8;

@@ -13,14 +13,12 @@ import net.kyori.adventure.sound.Sound;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The lids of the blocks a window is opened on, a chest, the two halves of a large chest or an
- * ender chest: they stay open while anyone looks inside, and creak when the first player opens
- * them and when the last one closes them.
- *
- * <p>The players looking into each block are counted by the server's {@link BlockViewerTracker};
- * the players near the blocks are told of every change.</p>
- */
+/// The lids of the blocks a window is opened on, a chest, the two halves of a large chest or an
+/// ender chest: they stay open while anyone looks inside, and creak when the first player opens
+/// them and when the last one closes them.
+///
+/// The players looking into each block are counted by the server's [BlockViewerTracker];
+/// the players near the blocks are told of every change.
 final class BlockLid {
 
     private static final float VOLUME = 0.5f;
@@ -29,11 +27,9 @@ final class BlockLid {
         throw new UnsupportedOperationException("BlockLid cannot be instantiated.");
     }
 
-    /**
-     * Counts one more player looking into each block.
-     *
-     * @param sound what plays, once for all the blocks, when nobody looked into them before
-     */
+    /// Counts one more player looking into each block.
+    ///
+    /// @param sound what plays, once for all the blocks, when nobody looked into them before
     static void open(final FidorialServer server, final ServerWorld world, final List<BlockPosition> blocks,
                      final TypedKey<SoundEventDefinition> sound) {
         boolean first = false;
@@ -47,11 +43,9 @@ final class BlockLid {
         }
     }
 
-    /**
-     * Counts one player less looking into each block.
-     *
-     * @param sound what plays, once for all the blocks, when nobody looks into them any more
-     */
+    /// Counts one player less looking into each block.
+    ///
+    /// @param sound what plays, once for all the blocks, when nobody looks into them any more
     static void close(final FidorialServer server, final ServerWorld world, final List<BlockPosition> blocks,
                       final TypedKey<SoundEventDefinition> sound) {
         boolean last = false;
@@ -70,9 +64,7 @@ final class BlockLid {
                 ClientboundBlockEventPacket.chestViewers(block, viewers), null);
     }
 
-    /**
-     * Plays a sound at the middle of the blocks, the middle of a large chest.
-     */
+    /// Plays a sound at the middle of the blocks, the middle of a large chest.
     private static void sound(final FidorialServer server, final ServerWorld world, final List<BlockPosition> blocks,
                               final TypedKey<SoundEventDefinition> sound) {
         double x = 0;

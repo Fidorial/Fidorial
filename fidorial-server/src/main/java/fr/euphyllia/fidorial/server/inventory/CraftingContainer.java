@@ -5,9 +5,7 @@ import fr.fidorial.recipe.CraftingInput;
 
 import java.util.List;
 
-/**
- * The slots of a crafting grid, row by row.
- */
+/// The slots of a crafting grid, row by row.
 public final class CraftingContainer extends SimpleContainer {
 
     private final int width;
@@ -27,9 +25,7 @@ public final class CraftingContainer extends SimpleContainer {
         return height;
     }
 
-    /**
-     * @return a snapshot of the grid, for recipes to match against
-     */
+    /// @return a snapshot of the grid, for recipes to match against
     public CraftingInput asInput() {
         return new CraftingInputImpl(width, height, List.of(contents()));
     }

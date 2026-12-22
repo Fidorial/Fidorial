@@ -7,10 +7,8 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import net.kyori.adventure.key.Key;
 
-/**
- * Makes the border the client sees grow or shrink from {@code oldSize} to {@code newSize} over
- * {@code lerpTicks} game ticks.
- */
+/// Makes the border the client sees grow or shrink from `oldSize` to `newSize` over
+/// `lerpTicks` game ticks.
 public record ClientboundSetBorderLerpSizePacket(double oldSize, double newSize, long lerpTicks) implements ClientboundPacket<ClientboundSetBorderLerpSizePacket> {
 
     public static final NetworkEncoder<CodecAwarePacketBuffer, ClientboundSetBorderLerpSizePacket> CODEC = NetworkEncoder

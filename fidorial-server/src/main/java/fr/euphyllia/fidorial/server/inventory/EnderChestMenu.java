@@ -19,16 +19,14 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The window of an ender chest: the rows of the player's own ender chest they see, from one to six,
- * opened on a block whose lid opens while anyone looks inside; or the rows of the ender chest of
- * any player its owner sees, opened by a plugin on no block.
- *
- * <p>The rows beyond are not in the window. When the configuration says so, they are emptied as the
- * player opens their own, what they held being logged; otherwise they keep it out of reach.</p>
- *
- * @see EnderChestRows
- */
+/// The window of an ender chest: the rows of the player's own ender chest they see, from one to six,
+/// opened on a block whose lid opens while anyone looks inside; or the rows of the ender chest of
+/// any player its owner sees, opened by a plugin on no block.
+///
+/// The rows beyond are not in the window. When the configuration says so, they are emptied as the
+/// player opens their own, what they held being logged; otherwise they keep it out of reach.
+///
+/// @see EnderChestRows
 public final class EnderChestMenu extends ContainerMenu {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(EnderChestMenu.class);
@@ -39,13 +37,11 @@ public final class EnderChestMenu extends ContainerMenu {
     private final int rows;
     private final HiddenRows hiddenRows;
 
-    /**
-     * @param world      the world of the ender chest block, {@code null} for a window on no block
-     * @param position   where the ender chest block is, {@code null} for a window on no block
-     * @param enderChest the ender chest shown, the player's own on a block
-     * @param rows       the rows of the ender chest shown, from {@code 1} to {@value EnderChestInventory#MAX_ROWS}
-     * @param hiddenRows what becomes of the rows beyond
-     */
+    /// @param world      the world of the ender chest block, `null` for a window on no block
+    /// @param position   where the ender chest block is, `null` for a window on no block
+    /// @param enderChest the ender chest shown, the player's own on a block
+    /// @param rows       the rows of the ender chest shown, from `1` to {@value EnderChestInventory#MAX\_ROWS}
+    /// @param hiddenRows what becomes of the rows beyond
     public EnderChestMenu(final ServerPlayer player, final int windowId, final @Nullable ServerWorld world,
                           final @Nullable BlockPosition position, final EnderChestInventory enderChest, final int rows,
                           final HiddenRows hiddenRows) {
@@ -64,20 +60,16 @@ public final class EnderChestMenu extends ContainerMenu {
         this.hiddenRows = hiddenRows;
     }
 
-    /**
-     * {@return the window of the ender chest at {@code position}, showing the rows the player sees,
-     * the rows beyond following the server configuration}
-     */
+    /// {@return the window of the ender chest at {@code position}, showing the rows the player sees,
+    /// the rows beyond following the server configuration}
     public static EnderChestMenu of(final ServerPlayer player, final ServerWorld world, final BlockPosition position) {
         return new EnderChestMenu(player, player.allocateWindowId(), world, position, player.enderChest(),
                 player.enderChestRows(), player.connection().server().config().enderChest().hiddenRows());
     }
 
-    /**
-     * {@return the window a plugin opens on {@code enderChest} for {@code player}, on no block: the
-     * rows its owner sees, the default rows of the server when they are not online; the rows beyond
-     * are left as they are}
-     */
+    /// {@return the window a plugin opens on {@code enderChest} for {@code player}, on no block: the
+    /// rows its owner sees, the default rows of the server when they are not online; the rows beyond
+    /// are left as they are}
     public static EnderChestMenu of(final ServerPlayer player, final EnderChestInventory enderChest) {
         final FidorialServer server = player.connection().server();
         int rows = server.config().enderChest().defaultRows();
@@ -90,9 +82,7 @@ public final class EnderChestMenu extends ContainerMenu {
         return new EnderChestMenu(player, player.allocateWindowId(), null, null, enderChest, rows, HiddenRows.KEEP);
     }
 
-    /**
-     * {@return the rows of the ender chest the window shows}
-     */
+    /// {@return the rows of the ender chest the window shows}
     public int rows() {
         return rows;
     }

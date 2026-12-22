@@ -7,19 +7,17 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
-/**
- * A player clicking an empty slot of a crafter to disable it, or a disabled one to enable it again.
- *
- * <p>Format:
- *
- * <pre>
- *   Slot ID     VarInt
- *   Window ID   VarInt
- *   State       Boolean   ({@code true}: the slot is enabled)
- * </pre>
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Change_Container_Slot_State">Packets#Change_Container_Slot_State</a>
- */
+/// A player clicking an empty slot of a crafter to disable it, or a disabled one to enable it again.
+///
+/// Format:
+///
+/// <pre>
+///   Slot ID     VarInt
+///   Window ID   VarInt
+///   State       Boolean   ({@code true}: the slot is enabled)
+/// </pre>
+///
+/// [Packets#Change\_Container\_Slot\_State](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Change_Container_Slot_State)
 public record ServerboundContainerSlotStateChangedPacket(int slot, int windowId, boolean enabled)
         implements ServerboundPacket {
 

@@ -14,17 +14,15 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * Paints a map canvas and replaces its icons.
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Map_Data">Map Data</a></p>
- *
- * @param mapId       the map id
- * @param scale       the zoom level, {@code 0}-{@code 4}
- * @param locked      whether the map is locked in a cartography table
- * @param decorations the icons replacing the previous ones, or {@code null} to keep them
- * @param patch       the pixels to paint, or {@code null} to only update the other fields
- */
+/// Paints a map canvas and replaces its icons.
+///
+/// [Map Data](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Map_Data)
+///
+/// @param mapId       the map id
+/// @param scale       the zoom level, `0`-`4`
+/// @param locked      whether the map is locked in a cartography table
+/// @param decorations the icons replacing the previous ones, or `null` to keep them
+/// @param patch       the pixels to paint, or `null` to only update the other fields
 public record ClientboundMapItemDataPacket(int mapId, int scale, boolean locked,
                                            @Nullable List<Decoration> decorations, @Nullable MapPatch patch)
         implements ClientboundPacket<ClientboundMapItemDataPacket> {
@@ -48,14 +46,12 @@ public record ClientboundMapItemDataPacket(int mapId, int scale, boolean locked,
             .then(PrimitiveCodecs.prefixedNullable(Decoration.CODEC.listOf(PacketBuffer::writeVarInt)), ClientboundMapItemDataPacket::decorations)
             .then(PATCH, ClientboundMapItemDataPacket::patch);
 
-    /**
-     * Paints pixels, keeping the icons.
-     *
-     * @param mapId  the map id
-     * @param scale  the zoom level
-     * @param locked whether the map is locked
-     * @param patch  the pixels, or {@code null}
-     */
+    /// Paints pixels, keeping the icons.
+    ///
+    /// @param mapId  the map id
+    /// @param scale  the zoom level
+    /// @param locked whether the map is locked
+    /// @param patch  the pixels, or `null`
     public ClientboundMapItemDataPacket(final int mapId, final int scale, final boolean locked,
                                         final @Nullable MapPatch patch) {
         this(mapId, scale, locked, null, patch);
@@ -71,15 +67,13 @@ public record ClientboundMapItemDataPacket(int mapId, int scale, boolean locked,
         return CODEC;
     }
 
-    /**
-     * An icon as the client receives it.
-     *
-     * @param type     the network id of the {@code minecraft:map_decoration_type}
-     * @param x        the column, in half pixels from the center, {@code -128}-{@code 127}
-     * @param y        the row, in half pixels from the center, {@code -128}-{@code 127}
-     * @param rotation the rotation, {@code 0}-{@code 15}
-     * @param label    the label, or {@code null}
-     */
+    /// An icon as the client receives it.
+    ///
+    /// @param type     the network id of the `minecraft:map_decoration_type`
+    /// @param x        the column, in half pixels from the center, `-128`-`127`
+    /// @param y        the row, in half pixels from the center, `-128`-`127`
+    /// @param rotation the rotation, `0`-`15`
+    /// @param label    the label, or `null`
     public record Decoration(int type, int x, int y, int rotation, @Nullable Component label) {
         static final NetworkEncoder<PacketBuffer, Decoration> CODEC = NetworkEncoder
                 .field(PrimitiveCodecs.VAR_INT, Decoration::type)

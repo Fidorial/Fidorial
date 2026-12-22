@@ -13,21 +13,19 @@ import fr.fidorial.registry.data.MenuType;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 
-/**
- * Tells the client to open a container window.
- *
- * <p>Format:
- *
- * <pre>
- *   Window ID     VarInt
- *   Window Type   VarInt          (index into the minecraft:menu registry)
- *   Window Title  Text Component
- * </pre>
- *
- * <p>Never sent for the player's own inventory, which is always considered open server-side.
- *
- * <p>https://minecraft.wiki/w/Java_Edition_protocol/Packets#Open_Screen
- */
+/// Tells the client to open a container window.
+///
+/// Format:
+///
+/// <pre>
+///   Window ID     VarInt
+///   Window Type   VarInt          (index into the minecraft:menu registry)
+///   Window Title  Text Component
+/// </pre>
+///
+/// Never sent for the player's own inventory, which is always considered open server-side.
+///
+/// https://minecraft.wiki/w/Java\_Edition\_protocol/Packets#Open\_Screen
 public record ClientboundOpenScreenPacket(int windowId, TypedKey<MenuType> menuType, Component title)
         implements ClientboundPacket<ClientboundOpenScreenPacket> {
 

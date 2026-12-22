@@ -26,34 +26,27 @@ import static fr.fidorial.command.Commands.argument;
 import static fr.fidorial.command.Commands.literal;
 import static fr.fidorial.command.argument.Arguments.arguments;
 
-/**
- * The vanilla {@code /teleport} command, also registered as {@code /tp}.
- *
- * <pre>
- * /teleport &lt;location&gt;
- * /teleport &lt;destination&gt;
- * /teleport &lt;targets&gt; &lt;location&gt; [&lt;rotation&gt;]
- * /teleport &lt;targets&gt; &lt;location&gt; facing &lt;facingLocation&gt;
- * /teleport &lt;targets&gt; &lt;location&gt; facing entity &lt;facingEntity&gt; [eyes|feet]
- * /teleport &lt;targets&gt; &lt;destination&gt;
- * </pre>
- *
- * <p>As in vanilla, a location is taken in the world of the command source, while teleporting to an entity follows
- * it into its world: {@code /execute in <dimension> run teleport ...} moves to coordinates in another world.</p>
- */
+/// The vanilla `/teleport` command, also registered as `/tp`.
+/// <pre>
+/// /teleport &lt;location&gt;
+/// /teleport &lt;destination&gt;
+/// /teleport &lt;targets&gt; &lt;location&gt; [&lt;rotation&gt;]
+/// /teleport &lt;targets&gt; &lt;location&gt; facing &lt;facingLocation&gt;
+/// /teleport &lt;targets&gt; &lt;location&gt; facing entity &lt;facingEntity&gt; [eyes|feet]
+/// /teleport &lt;targets&gt; &lt;destination&gt;
+/// </pre>
+///
+/// As in vanilla, a location is taken in the world of the command source, while teleporting to an entity follows
+/// it into its world: `/execute in <dimension> run teleport ...` moves to coordinates in another world.
 public final class TeleportCommand {
 
     private static final String PERMISSION = "fidorial.command.teleport";
 
-    /**
-     * The vanilla limits of the positions entities may be teleported to.
-     */
+    /// The vanilla limits of the positions entities may be teleported to.
     private static final int HORIZONTAL_LIMIT = 30_000_000;
     private static final int VERTICAL_LIMIT = 20_000_000;
 
-    /**
-     * How high the eyes of an entity are, relative to its height, unless the entity says otherwise.
-     */
+    /// How high the eyes of an entity are, relative to its height, unless the entity says otherwise.
     private static final float DEFAULT_EYE_HEIGHT = 0.85F;
 
     private static final SimpleCommandExceptionType INVALID_POSITION =
@@ -179,9 +172,7 @@ public final class TeleportCommand {
         return targets.size();
     }
 
-    /**
-     * {@return the location turned so that its feet look at a point}
-     */
+    /// {@return the location turned so that its feet look at a point}
     private static Location lookingAt(final Location from, final Location point) {
         final double dx = point.x() - from.x();
         final double dy = point.y() - from.y();

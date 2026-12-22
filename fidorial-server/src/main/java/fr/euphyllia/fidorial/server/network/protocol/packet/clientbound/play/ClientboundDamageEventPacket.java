@@ -14,21 +14,19 @@ import fr.fidorial.registry.data.DamageType;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Tells the client an entity took damage, and of which kind.
- *
- * <p>The client uses this to pick the hit sound, the screen tint and the death message, so it is
- * sent alongside the hurt animation rather than instead of it.</p>
- *
- * <p><a href="https://minecraft.wiki/w/Java_Edition_protocol/Packets#Damage_Event">Damage Event</a></p>
- *
- * @param entityId       the entity taking the damage
- * @param damageType     the entry of {@code minecraft:damage_type}, sent as its network id
- * @param causingEntity  the entity credited with the damage, or {@code null}
- * @param directEntity   the entity that landed the hit, or {@code null}
- * @param sourcePosition the point damage radiated from, or {@code null} to derive it from the
- *                       entities
- */
+/// Tells the client an entity took damage, and of which kind.
+///
+/// The client uses this to pick the hit sound, the screen tint and the death message, so it is
+/// sent alongside the hurt animation rather than instead of it.
+///
+/// [Damage Event](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Damage_Event)
+///
+/// @param entityId       the entity taking the damage
+/// @param damageType     the entry of `minecraft:damage_type`, sent as its network id
+/// @param causingEntity  the entity credited with the damage, or `null`
+/// @param directEntity   the entity that landed the hit, or `null`
+/// @param sourcePosition the point damage radiated from, or `null` to derive it from the
+///                       entities
 public record ClientboundDamageEventPacket(
         int entityId,
         TypedKey<DamageType> damageType,
@@ -36,9 +34,7 @@ public record ClientboundDamageEventPacket(
         @Nullable Integer directEntity,
         @Nullable Location sourcePosition) implements ClientboundPacket<ClientboundDamageEventPacket> {
 
-    /**
-     * An entity id plus one, or zero for none.
-     */
+    /// An entity id plus one, or zero for none.
     private static final NetworkEncoder<PacketBuffer, @Nullable Integer> OPTIONAL_ENTITY_ID =
             PrimitiveCodecs.VAR_INT.comap(id -> id == null ? 0 : id + 1);
 

@@ -13,19 +13,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/**
- * Makes a mob follow a player who holds something it likes: the closest such player
- * within the tempt range, whom it walks up to and then watches. Once the player puts
- * the item away or leaves, the mob waits five seconds before it lets itself be tempted again.
- *
- * <p>A mob that does not walk along paths moves its own way through {@link #navigateTowards} and
- * {@link #stopNavigation}.</p>
- */
+/// Makes a mob follow a player who holds something it likes: the closest such player
+/// within the tempt range, whom it walks up to and then watches. Once the player puts
+/// the item away or leaves, the mob waits five seconds before it lets itself be tempted again.
+///
+/// A mob that does not walk along paths moves its own way through [#navigateTowards] and
+/// [#stopNavigation].
 public class TemptGoal implements Goal {
 
-    /**
-     * Vanilla's {@code tempt_range} attribute of the animals.
-     */
+    /// Vanilla's `tempt_range` attribute of the animals.
     public static final double DEFAULT_RANGE = 10.0;
     public static final double DEFAULT_STOP_DISTANCE = 2.5;
 
@@ -51,12 +47,10 @@ public class TemptGoal implements Goal {
         this(mob, priority, speed, temptingItems, DEFAULT_RANGE, DEFAULT_STOP_DISTANCE);
     }
 
-    /**
-     * @param speed         the movement speed of the mob times vanilla's speed modifier
-     * @param temptingItems the items the mob follows
-     * @param range         how far the mob notices such an item, in blocks
-     * @param stopDistance  how close to the player the mob stops
-     */
+    /// @param speed         the movement speed of the mob times vanilla's speed modifier
+    /// @param temptingItems the items the mob follows
+    /// @param range         how far the mob notices such an item, in blocks
+    /// @param stopDistance  how close to the player the mob stops
     public TemptGoal(final AbstractPathfinderMob mob, final int priority, final double speed,
                      final Predicate<ItemStack> temptingItems, final double range, final double stopDistance) {
         this.mob = mob;
@@ -120,16 +114,12 @@ public class TemptGoal implements Goal {
         }
     }
 
-    /**
-     * Stops the mob, close enough to the player or no longer tempted.
-     */
+    /// Stops the mob, close enough to the player or no longer tempted.
     protected void stopNavigation() {
         mob.navigation().stop();
     }
 
-    /**
-     * Moves the mob towards the player who tempts it.
-     */
+    /// Moves the mob towards the player who tempts it.
     protected void navigateTowards(final ServerPlayer player) {
         mob.navigation().moveTo(mob.location(), player.location(), speed);
     }

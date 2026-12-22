@@ -28,23 +28,19 @@ final class FallDistanceModifiers {
 
     private static final double HALF_WIDTH = 0.3;
     private static final double HEIGHT = 1.8;
-    /**
-     * Beyond this many cells (a teleport-sized movement), only the destination is looked at.
-     */
+    /// Beyond this many cells (a teleport-sized movement), only the destination is looked at.
     private static final int MAX_SWEPT_CELLS = 4096;
     private static final double SEGMENT_STEP = 0.25;
 
     private FallDistanceModifiers() {
     }
 
-    /**
-     * {@return the fall distance after a movement}
-     *
-     * @param world        the world the player moves in
-     * @param from         where the movement starts
-     * @param to           where it ends
-     * @param fallDistance the fall distance before it
-     */
+    /// {@return the fall distance after a movement}
+    ///
+    /// @param world        the world the player moves in
+    /// @param from         where the movement starts
+    /// @param to           where it ends
+    /// @param fallDistance the fall distance before it
     static double afterMovement(final ServerWorld world, final Location from, final Location to, final double fallDistance) {
         final double dy = to.y() - from.y();
         double distance = fallDistance;
@@ -107,9 +103,7 @@ final class FallDistanceModifiers {
         return new Sweep(resets, touchedWater);
     }
 
-    /**
-     * {@return the lowest multiplier of the fluids the player stands in at {@code at}}
-     */
+    /// {@return the lowest multiplier of the fluids the player stands in at {@code at}}
     private static float fluidMultiplierAt(final ServerWorld world, final Location at) {
         final int minX = floor(at.x() - HALF_WIDTH);
         final int maxX = floor(at.x() + HALF_WIDTH);
@@ -147,10 +141,8 @@ final class FallDistanceModifiers {
         return null;
     }
 
-    /**
-     * {@return the height of the fluid in a cell: a full block under the same fluid, its amount out
-     * of 9 otherwise}
-     */
+    /// {@return the height of the fluid in a cell: a full block under the same fluid, its amount out
+    /// of 9 otherwise}
     private static double fluidHeight(final ServerWorld world, final BlockState state, final FluidType type,
                                       final int x, final int y, final int z) {
         final BlockState above = BlockView.blockAt(world, x, y + 1, z);
@@ -161,9 +153,7 @@ final class FallDistanceModifiers {
         return (fluid.isEmpty() ? FluidStateImpl.FULL : fluid.amount()) / 9.0;
     }
 
-    /**
-     * {@return {@code true} if the segment followed by the player's feet goes through a cell}
-     */
+    /// {@return {@code true} if the segment followed by the player's feet goes through a cell}
     private static boolean centerCrosses(final Location from, final Location to, final int x, final int y, final int z) {
         final double dx = to.x() - from.x();
         final double dy = to.y() - from.y();

@@ -16,9 +16,7 @@ import java.util.List;
 
 import static fr.fidorial.command.Commands.literal;
 
-/**
- * {@code /datapack list|reload} for the packs of {@code <world>/datapacks}.
- */
+/// `/datapack list|reload` for the packs of `<world>/datapacks`.
 public final class DatapackCommand {
 
     private static final String PERMISSION = "fidorial.command.datapack";

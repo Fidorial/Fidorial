@@ -30,9 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Entities: ids, spawning, tracking by players, ticking and combat.
- */
+/// Entities: ids, spawning, tracking by players, ticking and combat.
 public final class EntityModule implements ServerModule {
 
     private static final double STANDING_EYE_HEIGHT = 1.62;
@@ -73,12 +71,10 @@ public final class EntityModule implements ServerModule {
         regionizer.registerTickHandler(new EntityTickHandler(server.worlds().manager(), server));
     }
 
-    /**
-     * Adds an entity to its world and starts ticking and tracking it. A mob coming anew goes through
-     * {@link #spawn(AbstractMob, MobSpawnEvent.Reason)} instead, which asks the plugins first.
-     *
-     * @param entity the entity, whose world must be loaded
-     */
+    /// Adds an entity to its world and starts ticking and tracking it. A mob coming anew goes through
+    /// [#spawn(AbstractMob, MobSpawnEvent.Reason)] instead, which asks the plugins first.
+    ///
+    /// @param entity the entity, whose world must be loaded
     public void spawn(final AbstractEntity entity) {
         if (!(entity.world() instanceof final ServerWorld world)) {
             throw new IllegalArgumentException("Cannot summon an entity into a non-existent or unloaded world :" + entity);
@@ -93,14 +89,12 @@ public final class EntityModule implements ServerModule {
         tracker.update(entity, online.players());
     }
 
-    /**
-     * Brings a mob into its world once the plugins agreed through a {@link MobSpawnEvent}. A mob that
-     * gives plugins no handle comes without asking them.
-     *
-     * @param mob    the mob, not yet in its world, whose world must be loaded
-     * @param reason why it comes
-     * @return {@code false} if a plugin kept it out
-     */
+    /// Brings a mob into its world once the plugins agreed through a [MobSpawnEvent]. A mob that
+    /// gives plugins no handle comes without asking them.
+    ///
+    /// @param mob    the mob, not yet in its world, whose world must be loaded
+    /// @param reason why it comes
+    /// @return `false` if a plugin kept it out
     public boolean spawn(final AbstractMob mob, final MobSpawnEvent.Reason reason) {
         if (mob instanceof final Mob handle && server.events().post(new MobSpawnEventImpl(handle, reason)).isCancelled()) {
             return false;
@@ -110,11 +104,9 @@ public final class EntityModule implements ServerModule {
         return true;
     }
 
-    /**
-     * Removes an entity from its world and stops ticking and tracking it.
-     *
-     * @param entity the entity
-     */
+    /// Removes an entity from its world and stops ticking and tracking it.
+    ///
+    /// @param entity the entity
     public void despawn(final AbstractEntity entity) {
         if (entity.world() instanceof final ServerWorld world) {
             world.removeEntity(entity);
@@ -129,10 +121,8 @@ public final class EntityModule implements ServerModule {
         tracker.untrack(entity);
     }
 
-    /**
-     * {@return the bridge keeping region tickets and tracking in sync with the entities that worlds
-     * add or remove on their own (chunk loads and unloads)}
-     */
+    /// {@return the bridge keeping region tickets and tracking in sync with the entities that worlds
+    /// add or remove on their own (chunk loads and unloads)}
     public EntitySpawnBridge spawnBridge() {
         return new EntitySpawnBridge() {
             @Override
@@ -153,13 +143,11 @@ public final class EntityModule implements ServerModule {
         };
     }
 
-    /**
-     * Drops a stack on the ground the way a block spills what it held: around {@code (x, y, z)},
-     * with a small random push.
-     *
-     * @return the item, already in its world when called from the region thread owning
-     *         {@code (x, z)}, added by that thread shortly after otherwise
-     */
+    /// Drops a stack on the ground the way a block spills what it held: around `(x, y, z)`,
+    /// with a small random push.
+    ///
+    /// @return the item, already in its world when called from the region thread owning
+    ///         `(x, z)`, added by that thread shortly after otherwise
     public ServerItemEntity dropNaturally(final ServerWorld world, final double x, final double y, final double z,
                                           final ItemStack stack) {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -174,10 +162,8 @@ public final class EntityModule implements ServerModule {
                 null);
     }
 
-    /**
-     * Throws a stack out of a player's hands, where they look: the drop key, an item thrown out of
-     * a window, a stack thrown away from the creative inventory.
-     */
+    /// Throws a stack out of a player's hands, where they look: the drop key, an item thrown out of
+    /// a window, a stack thrown away from the creative inventory.
     public ServerItemEntity dropFromPlayer(final ServerPlayer player, final ItemStack stack) {
         final Location at = player.location();
         final ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -198,10 +184,8 @@ public final class EntityModule implements ServerModule {
                 player);
     }
 
-    /**
-     * Scatters a stack around a player who lost it, such as on death: in a random direction, from
-     * their eyes.
-     */
+    /// Scatters a stack around a player who lost it, such as on death: in a random direction, from
+    /// their eyes.
     public ServerItemEntity scatterFromPlayer(final ServerPlayer player, final ItemStack stack) {
         final Location at = player.location();
         final ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -215,13 +199,11 @@ public final class EntityModule implements ServerModule {
                 player);
     }
 
-    /**
-     * Creates an item entity and adds it to its world, on the region thread owning its chunk.
-     *
-     * @param thrower the entity credited with dropping it, or {@code null}
-     * @return the item, already in its world when called from the region thread owning
-     *         {@code (x, z)}, added by that thread shortly after otherwise
-     */
+    /// Creates an item entity and adds it to its world, on the region thread owning its chunk.
+    ///
+    /// @param thrower the entity credited with dropping it, or `null`
+    /// @return the item, already in its world when called from the region thread owning
+    ///         `(x, z)`, added by that thread shortly after otherwise
     public ServerItemEntity dropItem(final ServerWorld world, final double x, final double y, final double z,
                                      final ItemStack stack,
                                      final double velocityX, final double velocityY, final double velocityZ,
@@ -236,13 +218,11 @@ public final class EntityModule implements ServerModule {
         return item;
     }
 
-    /**
-     * Drops experience as vanilla awards it: split into orbs of vanilla's values, the biggest first,
-     * each either taken in by an orb of that value already lying within half a block, or thrown a
-     * little way from the point.
-     *
-     * <p>Off the region thread owning {@code (x, z)}, that thread does it shortly after.</p>
-     */
+    /// Drops experience as vanilla awards it: split into orbs of vanilla's values, the biggest first,
+    /// each either taken in by an orb of that value already lying within half a block, or thrown a
+    /// little way from the point.
+    ///
+    /// Off the region thread owning `(x, z)`, that thread does it shortly after.
     public void awardExperience(final ServerWorld world, final double x, final double y, final double z, final int amount) {
         if (amount <= 0) {
             return;
@@ -262,13 +242,11 @@ public final class EntityModule implements ServerModule {
         }
     }
 
-    /**
-     * Creates one orb worth {@code value} and throws it a little way, on the region thread owning
-     * its chunk.
-     *
-     * @return the orb, already in its world when called from the region thread owning
-     *         {@code (x, z)}, added by that thread shortly after otherwise
-     */
+    /// Creates one orb worth `value` and throws it a little way, on the region thread owning
+    /// its chunk.
+    ///
+    /// @return the orb, already in its world when called from the region thread owning
+    ///         `(x, z)`, added by that thread shortly after otherwise
     public ServerExperienceOrb spawnExperienceOrb(final ServerWorld world, final double x, final double y, final double z,
                                                   final int value) {
         final ServerExperienceOrb orb = new ServerExperienceOrb(ids.allocate(),

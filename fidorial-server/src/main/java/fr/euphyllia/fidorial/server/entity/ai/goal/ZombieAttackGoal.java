@@ -2,10 +2,8 @@ package fr.euphyllia.fidorial.server.entity.ai.goal;
 
 import fr.euphyllia.fidorial.server.entity.mob.AbstractPathfinderMob;
 
-/**
- * The attack of a zombie : a melee attack during which the mob raises its arms,
- * except for the half second that follows each blow.
- */
+/// The attack of a zombie : a melee attack during which the mob raises its arms,
+/// except for the half second that follows each blow.
 public class ZombieAttackGoal extends MeleeAttackGoal {
 
     private static final int RAISE_ARMS_AFTER_TICKS = 5;
@@ -17,9 +15,7 @@ public class ZombieAttackGoal extends MeleeAttackGoal {
         super(mob, priority, speedModifier, followsUnseenTarget);
     }
 
-    /**
-     * @param attackInterval how many ticks the mob waits between two blows
-     */
+    /// @param attackInterval how many ticks the mob waits between two blows
     public ZombieAttackGoal(final AbstractPathfinderMob mob, final int priority, final double speedModifier,
                             final boolean followsUnseenTarget, final int attackInterval) {
         super(mob, priority, speedModifier, followsUnseenTarget, attackInterval);

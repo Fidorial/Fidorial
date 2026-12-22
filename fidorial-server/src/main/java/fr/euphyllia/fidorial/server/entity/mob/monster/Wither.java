@@ -24,26 +24,20 @@ public final class Wither extends AbstractMob implements Category.Monster {
         return true;
     }
 
-    /**
-     * {@return {@code false}}: the wither never goes through a portal
-     */
+    /// {@return {@code false}}: the wither never goes through a portal
     @Override
     public boolean canUsePortal() {
         return false;
     }
 
-    /**
-     * {@return {@code true} once this wither is down to half its health or less}: it wears its armor,
-     * as the client draws it from the health alone
-     */
+    /// {@return {@code true} once this wither is down to half its health or less}: it wears its armor,
+    /// as the client draws it from the health alone
     public boolean isPowered() {
         return health() <= maxHealth() / 2f;
     }
 
-    /**
-     * The armor of a powered wither turns away arrows and tridents, and since 26.4-pre-3 ice balls
-     * too: they bounce or shatter without hurting it.
-     */
+    /// The armor of a powered wither turns away arrows and tridents, and since 26.4-pre-3 ice balls
+    /// too: they bounce or shatter without hurting it.
     @Override
     public boolean takeHit(final DamageSource source, final float amount, final double knockback, final BooleanSupplier hurt) {
         if (isPowered() && (source.directEntity() instanceof ArrowProjectileEntity

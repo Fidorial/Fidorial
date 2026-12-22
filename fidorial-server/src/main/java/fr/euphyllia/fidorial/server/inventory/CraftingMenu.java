@@ -12,10 +12,8 @@ import net.kyori.adventure.text.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The window of a crafting table: the result in slot 0, the 3×3 grid in slots 1 to 9, then the
- * player inventory.
- */
+/// The window of a crafting table: the result in slot 0, the 3×3 grid in slots 1 to 9, then the
+/// player inventory.
 public final class CraftingMenu extends AbstractCraftingMenu {
 
     public static final int RESULT_SLOT = 0;
@@ -47,10 +45,8 @@ public final class CraftingMenu extends AbstractCraftingMenu {
         return false;
     }
 
-    /**
-     * Like vanilla: the grid goes to the inventory, the inventory goes to the grid first, then
-     * between the main inventory and the hotbar.
-     */
+    /// Like vanilla: the grid goes to the inventory, the inventory goes to the grid first, then
+    /// between the main inventory and the hotbar.
     @Override
     protected void quickMove(final int index) {
         final Slot source = slot(index);

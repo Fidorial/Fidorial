@@ -33,11 +33,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Players: who is online, known profiles, who may join and where their data is stored.
- *
- * <p>This is the server's implementation of the {@link PlayerManager} API.</p>
- */
+/// Players: who is online, known profiles, who may join and where their data is stored.
+///
+/// This is the server's implementation of the [PlayerManager] API.
 public final class PlayerModule implements ServerModule, PlayerManager {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(PlayerModule.class);
@@ -122,46 +120,36 @@ public final class PlayerModule implements ServerModule, PlayerManager {
         return moderation.whitelist();
     }
 
-    /**
-     * {@return the connections, to broadcast packets or react to joins and leaves}
-     */
+    /// {@return the connections, to broadcast packets or react to joins and leaves}
     public PlayerList connections() {
         return connections;
     }
 
-    /**
-     * Reserves a UUID for a connection that has just logged in, atomically: the first caller wins.
-     *
-     * @param uuid the UUID of the authenticated profile
-     * @return {@code true} if it was free and is now held, {@code false} if a session already holds it
-     */
+    /// Reserves a UUID for a connection that has just logged in, atomically: the first caller wins.
+    ///
+    /// @param uuid the UUID of the authenticated profile
+    /// @return `true` if it was free and is now held, `false` if a session already holds it
     public boolean reserveUuid(final UUID uuid) {
         return reservedUuids.add(uuid);
     }
 
-    /**
-     * Releases a UUID held by {@link #reserveUuid}; called when the holding connection closes.
-     *
-     * @param uuid the UUID to release
-     */
+    /// Releases a UUID held by [#reserveUuid]; called when the holding connection closes.
+    ///
+    /// @param uuid the UUID to release
     public void releaseUuid(final UUID uuid) {
         reservedUuids.remove(uuid);
     }
 
-    /**
-     * Called by the network layer when a connection gets a player.
-     *
-     * @param connection the connection
-     */
+    /// Called by the network layer when a connection gets a player.
+    ///
+    /// @param connection the connection
     public void connect(final ClientConnection connection) {
         connections.add(connection);
     }
 
-    /**
-     * Called by the network layer when a connection is closed.
-     *
-     * @param connection the connection
-     */
+    /// Called by the network layer when a connection is closed.
+    ///
+    /// @param connection the connection
     public void disconnect(final ClientConnection connection) {
         final ServerPlayer player = connection.player();
         if (player != null) {
@@ -170,26 +158,22 @@ public final class PlayerModule implements ServerModule, PlayerManager {
         connections.remove(connection);
     }
 
-    /**
-     * Sends a packet to every connection.
-     *
-     * @param packet the packet
-     */
+    /// Sends a packet to every connection.
+    ///
+    /// @param packet the packet
     public void broadcast(final ClientboundPacket<?> packet) {
         connections.broadcast(packet);
     }
 
-    /**
-     * Sends a packet to the players within the send distance of a point, but one, as
-     * {@link PlayerList#broadcastNear(World, double, double, double, double, ClientboundPacket, Player)} does.
-     *
-     * @param world  the world
-     * @param x      the x coordinate of the point
-     * @param y      the y coordinate of the point
-     * @param z      the z coordinate of the point
-     * @param packet the packet
-     * @param except the player not to send the packet to, {@code null} to send it to every player
-     */
+    /// Sends a packet to the players within the send distance of a point, but one, as
+    /// [PlayerList#broadcastNear(World, double, double, double, double, ClientboundPacket, Player)] does.
+    ///
+    /// @param world  the world
+    /// @param x      the x coordinate of the point
+    /// @param y      the y coordinate of the point
+    /// @param z      the z coordinate of the point
+    /// @param packet the packet
+    /// @param except the player not to send the packet to, `null` to send it to every player
     public void broadcastNear(
             final World world, final double x, final double y, final double z, final ClientboundPacket<?> packet,
             final @Nullable Player except) {

@@ -48,33 +48,23 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * A projectile that flies like an arrow: it falls and slows down as it flies, deals damage scaling
- * with its speed to the first entity in its way, sticks in the block it hits and can then be picked
- * up again.
- *
- * <p>The client simulates the flight itself: the server sends where it is now and then, and at
- * once when it hits something.</p>
- *
- * <p>It is never saved with the chunk.</p>
- */
+/// A projectile that flies like an arrow: it falls and slows down as it flies, deals damage scaling
+/// with its speed to the first entity in its way, sticks in the block it hits and can then be picked
+/// up again.
+///
+/// The client simulates the flight itself: the server sends where it is now and then, and at
+/// once when it hits something.
+///
+/// It is never saved with the chunk.
 public abstract class ArrowProjectileEntity extends AbstractEntity implements ArrowProjectile {
 
-    /**
-     * Who may pick up a projectile stuck in the ground.
-     */
+    /// Who may pick up a projectile stuck in the ground.
     public enum PickupRule {
-        /**
-         * Nobody.
-         */
+        /// Nobody.
         NOBODY,
-        /**
-         * Any player, who gets the item back.
-         */
+        /// Any player, who gets the item back.
         ANY_PLAYER,
-        /**
-         * Only a player in creative mode, who gets nothing.
-         */
+        /// Only a player in creative mode, who gets nothing.
         CREATIVE_PLAYERS
     }
 
@@ -100,9 +90,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
     private static final double PICKUP_REACH_SIDE = 1.0;
     private static final double PICKUP_REACH_UP = 0.5;
 
-    /**
-     * The game event a player hears when their arrow hits another player.
-     */
+    /// The game event a player hears when their arrow hits another player.
     private static final int ARROW_HIT_PLAYER = 6;
 
     private static final int MD_FLAGS = 8;
@@ -151,9 +139,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return owner;
     }
 
-    /**
-     * {@return the living entity that shot this projectile, or {@code null}}
-     */
+    /// {@return the living entity that shot this projectile, or {@code null}}
     public @Nullable AbstractLivingEntity livingOwner() {
         return owner;
     }
@@ -214,9 +200,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return piercing;
     }
 
-    /**
-     * @param piercing how many entities this projectile goes through before it stops
-     */
+    /// @param piercing how many entities this projectile goes through before it stops
     public void setPiercing(final int piercing) {
         this.piercing = Math.clamp(piercing, 0, Byte.MAX_VALUE);
     }
@@ -249,24 +233,18 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         this.pickup = pickup;
     }
 
-    /**
-     * @param fromCrossbow {@code true} for a projectile a crossbow shot, which sounds different
-     *                     when it hits
-     */
+    /// @param fromCrossbow`true` for a projectile a crossbow shot, which sounds different
+    ///                     when it hits
     public void setFromCrossbow(final boolean fromCrossbow) {
         this.fromCrossbow = fromCrossbow;
     }
 
-    /**
-     * Sets this projectile on fire for at least {@code ticks}, as Flame does.
-     */
+    /// Sets this projectile on fire for at least `ticks`, as Flame does.
     public void igniteForTicks(final int ticks) {
         this.fireTicks = Math.max(fireTicks, ticks);
     }
 
-    /**
-     * {@return {@code true} while this projectile is on fire}
-     */
+    /// {@return {@code true} while this projectile is on fire}
     public boolean isOnFire() {
         return fireTicks > 0;
     }
@@ -304,15 +282,13 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return Sound.Source.NEUTRAL;
     }
 
-    /**
-     * Sends this projectile flying in a direction.
-     *
-     * @param x          the x component of the direction
-     * @param y          the y component of the direction
-     * @param z          the z component of the direction
-     * @param speed      how fast, in blocks per tick
-     * @param inaccuracy how far from the direction it may stray
-     */
+    /// Sends this projectile flying in a direction.
+    ///
+    /// @param x          the x component of the direction
+    /// @param y          the y component of the direction
+    /// @param z          the z component of the direction
+    /// @param speed      how fast, in blocks per tick
+    /// @param inaccuracy how far from the direction it may stray
     public void launch(final double x, final double y, final double z, final double speed, final double inaccuracy) {
         final double length = Math.sqrt(x * x + y * y + z * z);
         if (length < 1.0E-7) {
@@ -401,27 +377,21 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         syncState();
     }
 
-    /**
-     * Runs before this projectile moves.
-     *
-     * @return {@code true} to skip the rest of the tick
-     */
+    /// Runs before this projectile moves.
+    ///
+    /// @return `true` to skip the rest of the tick
     protected boolean beforeMove(final ServerWorld world) {
         return false;
     }
 
-    /**
-     * Runs each tick this projectile spends stuck in a block: it despawns after a minute.
-     */
+    /// Runs each tick this projectile spends stuck in a block: it despawns after a minute.
     protected void whileStuck() {
         if (stuckTicks >= DESPAWN_TICKS) {
             discard();
         }
     }
 
-    /**
-     * Runs when this projectile falls below the world.
-     */
+    /// Runs when this projectile falls below the world.
     protected void belowWorld() {
         discard();
     }
@@ -490,9 +460,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         moveTo(world, from, x + dx, y + dy, z + dz);
     }
 
-    /**
-     * Moves without bumping into anything, as a trident flying back to its thrower.
-     */
+    /// Moves without bumping into anything, as a trident flying back to its thrower.
     private void moveFreely(final ServerWorld world) {
         final Location from = location();
         moveTo(world, from, from.x() + velocityX, from.y() + velocityY, from.z() + velocityZ);
@@ -538,11 +506,9 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return null;
     }
 
-    /**
-     * {@return the block a projectile touched at a point}: the point lies on a face of the block, up
-     * to {@link #POINT} in front of it, so it can round to the free block in front, such as the air
-     * above the ground an arrow lands on. A projectile stuck in a free block falls again at once.
-     */
+    /// {@return the block a projectile touched at a point}: the point lies on a face of the block, up
+    /// to [#POINT] in front of it, so it can round to the free block in front, such as the air
+    /// above the ground an arrow lands on. A projectile stuck in a free block falls again at once.
     private static BlockPosition hitBlock(final ServerWorld world, final double x, final double y, final double z,
                                           final double dx, final double dy, final double dz) {
         final double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -609,29 +575,19 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return !pierced.contains(entity.entityId());
     }
 
-    /**
-     * What becomes of a projectile once it hit an entity.
-     */
+    /// What becomes of a projectile once it hit an entity.
     protected enum Outcome {
-        /**
-         * It flies on, through the entity.
-         */
+        /// It flies on, through the entity.
         PASS_THROUGH,
-        /**
-         * It stops there, or bounced off.
-         */
+        /// It stops there, or bounced off.
         HALT
     }
 
-    /**
-     * {@return the damage source of a hit of this projectile}
-     */
+    /// {@return the damage source of a hit of this projectile}
     protected abstract DamageSource damageSource();
 
-    /**
-     * {@return the damage of a hit on an entity}: the base damage, changed by the enchantments of
-     * the weapon, times the speed, rounded up, plus a random bonus for a critical projectile
-     */
+    /// {@return the damage of a hit on an entity}: the base damage, changed by the enchantments of
+    /// the weapon, times the speed, rounded up, plus a random bonus for a critical projectile
     protected int hitDamage(final AbstractLivingEntity victim, final DamageSource source) {
         double base = baseDamage;
         if (owner != null && !weapon.isEmpty()) {
@@ -646,9 +602,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return damage;
     }
 
-    /**
-     * Hits an entity in the way.
-     */
+    /// Hits an entity in the way.
     protected Outcome strike(final AbstractLivingEntity victim) {
         if (server().events().post(ProjectileHitEventImpl.entity(this, victim)).isCancelled()) {
             return Outcome.PASS_THROUGH;
@@ -685,9 +639,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return Outcome.PASS_THROUGH;
     }
 
-    /**
-     * Pushes an entity this projectile hurt further, as Punch does.
-     */
+    /// Pushes an entity this projectile hurt further, as Punch does.
     private void punch(final AbstractLivingEntity victim, final DamageSource source) {
         if (owner == null || weapon.isEmpty()) {
             return;
@@ -704,15 +656,11 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         combat().addVelocity(victim, velocityX / horizontal * scale, PUNCH_LIFT, velocityZ / horizontal * scale);
     }
 
-    /**
-     * Runs once this projectile hurt an entity, before it is gone, as a spectral arrow makes it glow.
-     */
+    /// Runs once this projectile hurt an entity, before it is gone, as a spectral arrow makes it glow.
     protected void afterHurt(final AbstractLivingEntity victim) {
     }
 
-    /**
-     * Bounces back from an entity it could not hurt.
-     */
+    /// Bounces back from an entity it could not hurt.
     protected void bounce() {
         velocityX *= BOUNCE;
         velocityY *= BOUNCE;
@@ -730,9 +678,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         syncMotion();
     }
 
-    /**
-     * Sticks in a block.
-     */
+    /// Sticks in a block.
     protected void stickInto(final BlockPosition block) {
         stuck = true;
         stuckIn = block;
@@ -794,9 +740,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         return Hitboxes.overlap(grown, Hitboxes.box(this, 0.0));
     }
 
-    /**
-     * {@return {@code true} if a player may take this projectile}
-     */
+    /// {@return {@code true} if a player may take this projectile}
     protected boolean canBePickedUpBy(final ServerPlayer player) {
         return switch (pickup) {
             case ANY_PLAYER -> true;
@@ -826,9 +770,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         moveWithin(world, from.with(x, y, z));
     }
 
-    /**
-     * Turns this projectile to face where it flies.
-     */
+    /// Turns this projectile to face where it flies.
     protected final void faceVelocity() {
         final double horizontal = Math.sqrt(velocityX * velocityX + velocityZ * velocityZ);
         if (horizontal < 1.0E-7 && Math.abs(velocityY) < 1.0E-7) {
@@ -840,9 +782,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         setLocation(at.with(at.x(), at.y(), at.z(), yaw, pitch));
     }
 
-    /**
-     * Removes this projectile from its world.
-     */
+    /// Removes this projectile from its world.
     public final void discard() {
         if (!isRemoved()) {
             server().entities().despawn(this);
@@ -884,9 +824,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
                 new PositionData.VelocityVec3D(velocityX, velocityY, velocityZ)));
     }
 
-    /**
-     * {@return the data of this projectile the viewers render it with}
-     */
+    /// {@return the data of this projectile the viewers render it with}
     protected ClientboundSetEntityMetadataPacket metadata() {
         return ClientboundSetEntityMetadataPacket.of(entityId(), metadataEntries().toArray(ClientboundSetEntityMetadataPacket.Entry[]::new));
     }

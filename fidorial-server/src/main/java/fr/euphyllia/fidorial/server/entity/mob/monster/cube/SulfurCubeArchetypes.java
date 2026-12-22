@@ -26,30 +26,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * What the block swallowed by a sulfur cube makes of it, as the entries of the
- * {@code minecraft:sulfur_cube_archetype} registry describe it: each entry names the items it
- * covers, the attributes it changes, whether the cube floats, how hard a hit sends it, the sounds it
- * makes, the damage it deals by touch and whether it explodes.
- */
+/// What the block swallowed by a sulfur cube makes of it, as the entries of the
+/// `minecraft:sulfur_cube_archetype` registry describe it: each entry names the items it
+/// covers, the attributes it changes, whether the cube floats, how hard a hit sends it, the sounds it
+/// makes, the damage it deals by touch and whether it explodes.
 final class SulfurCubeArchetypes {
 
-    /**
-     * How hard a hit sends a sulfur cube whose block no entry covers.
-     */
+    /// How hard a hit sends a sulfur cube whose block no entry covers.
     static final Knockback DEFAULT_KNOCKBACK = new Knockback(0.33f, 0.06f);
-    /**
-     * The sounds of a sulfur cube whose block no entry covers.
-     */
+    /// The sounds of a sulfur cube whose block no entry covers.
     static final Sounds DEFAULT_SOUNDS = new Sounds(Optional.of(SoundEventKeys.ENTITY_SULFUR_CUBE_REGULAR_HIT),
             Optional.of(SoundEventKeys.ENTITY_SULFUR_CUBE_REGULAR_PUSH), 0.2f, 0.5f);
 
     private SulfurCubeArchetypes() {
     }
 
-    /**
-     * {@return the entries covering an item}, in the order of the registry; none for an empty stack
-     */
+    /// {@return the entries covering an item}, in the order of the registry; none for an empty stack
     static List<Archetype> matching(final ItemStack stack) {
         if (stack.isEmpty()) {
             return List.of();
@@ -67,10 +59,8 @@ final class SulfurCubeArchetypes {
         return found;
     }
 
-    /**
-     * {@return {@code true} if a set of items holds one}: a tag ({@code #...}), an item or a list of
-     * items
-     */
+    /// {@return {@code true} if a set of items holds one}: a tag (`#...`), an item or a list of
+    /// items
     private static boolean covers(final ServerRegistry<Item> items, final @Nullable JsonElement set, final TypedKey<Item> item) {
         if (set == null) {
             return false;
@@ -180,49 +170,39 @@ final class SulfurCubeArchetypes {
         return value != null && value.isJsonPrimitive() ? value.getAsFloat() : fallback;
     }
 
-    /**
-     * One entry of the registry, as a sulfur cube uses it.
-     *
-     * @param id            the key of the entry, in the registry
-     * @param modifiers     the attributes it changes
-     * @param buoyant       {@code true} if the cube floats in water and lava
-     * @param knockback     how hard a hit sends the cube
-     * @param sounds        the sounds the cube makes
-     * @param contactDamage the damage the cube deals what touches it, {@code null} for none
-     * @param explosion     how the cube explodes, {@code null} if it does not
-     */
+    /// One entry of the registry, as a sulfur cube uses it.
+    ///
+    /// @param id            the key of the entry, in the registry
+    /// @param modifiers     the attributes it changes
+    /// @param buoyant`true` if the cube floats in water and lava
+    /// @param knockback     how hard a hit sends the cube
+    /// @param sounds        the sounds the cube makes
+    /// @param contactDamage the damage the cube deals what touches it, `null` for none
+    /// @param explosion     how the cube explodes, `null` if it does not
     record Archetype(Key id, List<Modifier> modifiers, boolean buoyant, Knockback knockback, Sounds sounds,
                      @Nullable ContactDamage contactDamage, @Nullable Explosion explosion) {
     }
 
-    /**
-     * A change to an attribute of the cube, under its own id.
-     */
+    /// A change to an attribute of the cube, under its own id.
     record Modifier(Key attribute, Key id, double amount, MobAttribute.Operation operation) {
     }
 
-    /**
-     * How hard a hit sends the cube, across and up.
-     */
+    /// How hard a hit sends the cube, across and up.
     record Knockback(float horizontalPower, float verticalPower) {
     }
 
-    /**
-     * The sounds of a hit and of a push, the latter only for a push hard enough and not too soon
-     * after the last one.
-     *
-     * @param pushImpulseThreshold how fast a push has to send the cube for it to sound
-     * @param pushCooldown         how long the cube keeps quiet after a push sounded, in seconds
-     */
+    /// The sounds of a hit and of a push, the latter only for a push hard enough and not too soon
+    /// after the last one.
+    ///
+    /// @param pushImpulseThreshold how fast a push has to send the cube for it to sound
+    /// @param pushCooldown         how long the cube keeps quiet after a push sounded, in seconds
     record Sounds(Optional<Reference<SoundEventDefinition>> hit, Optional<Reference<SoundEventDefinition>> push,
                   float pushImpulseThreshold, float pushCooldown) {
     }
 
-    /**
-     * The damage the cube deals what touches it.
-     *
-     * @param attributeToSource {@code true} if the cube itself deals it; it always does to a player
-     */
+    /// The damage the cube deals what touches it.
+    ///
+    /// @param attributeToSource`true` if the cube itself deals it; it always does to a player
     record ContactDamage(TypedKey<DamageType> type, float min, float max, boolean attributeToSource) {
 
         float sample() {
@@ -230,11 +210,9 @@ final class SulfurCubeArchetypes {
         }
     }
 
-    /**
-     * How the cube explodes once lit.
-     *
-     * @param fuse how long it burns before it explodes, in ticks
-     */
+    /// How the cube explodes once lit.
+    ///
+    /// @param fuse how long it burns before it explodes, in ticks
     record Explosion(int power, boolean causesFire, int fuse) {
     }
 }

@@ -11,19 +11,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * An inventory made by a plugin, shown in {@link CustomInventoryMenu}s, to players of any region.
- */
+/// An inventory made by a plugin, shown in [CustomInventoryMenu]s, to players of any region.
 public final class ServerCustomInventory extends SharedContainer implements CustomInventory {
 
     private final int rows;
     private final Component title;
     private final Set<ServerPlayer> viewers = ConcurrentHashMap.newKeySet();
 
-    /**
-     * @param rows  from {@code 1} to {@value CustomInventory#MAX_ROWS}
-     * @param title the title of its windows
-     */
+    /// @param rows  from `1` to {@value CustomInventory#MAX\_ROWS}
+    /// @param title the title of its windows
     public ServerCustomInventory(final int rows, final Component title) {
         super(checkRows(rows) * ROW_SIZE);
         Preconditions.checkArgument(title != null, "The title of an inventory must not be null");

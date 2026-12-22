@@ -17,14 +17,12 @@ import net.kyori.adventure.text.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The window of a chest, three rows of slots, or of a large chest, six rows, its first half on top:
- * the slots of the chest then the player inventory.
- *
- * <p>The slots are read from and written to the block entities of the chests: players looking
- * into the same chest see each other's moves, and nothing waits for the window to close to be
- * saved. The lids open while anyone looks inside.</p>
- */
+/// The window of a chest, three rows of slots, or of a large chest, six rows, its first half on top:
+/// the slots of the chest then the player inventory.
+///
+/// The slots are read from and written to the block entities of the chests: players looking
+/// into the same chest see each other's moves, and nothing waits for the window to close to be
+/// saved. The lids open while anyone looks inside.
 public final class ChestMenu extends ContainerMenu {
 
     private final ServerWorld world;
@@ -33,13 +31,11 @@ public final class ChestMenu extends ContainerMenu {
     private final Container contents;
     private final Component title;
 
-    /**
-     * @param position where the chest used is
-     * @param block    the chest used
-     * @param halves   the chest alone, or both halves of its large chest, the first one first
-     * @param contents what the window shows, the slots of the halves in that order
-     * @param title    the title of the window
-     */
+    /// @param position where the chest used is
+    /// @param block    the chest used
+    /// @param halves   the chest alone, or both halves of its large chest, the first one first
+    /// @param contents what the window shows, the slots of the halves in that order
+    /// @param title    the title of the window
     public ChestMenu(final ServerPlayer player, final int windowId, final ServerWorld world, final BlockPosition position,
                      final ChestBlock block, final List<BlockPosition> halves, final Container contents,
                      final Component title) {
@@ -59,23 +55,19 @@ public final class ChestMenu extends ContainerMenu {
         this.title = title;
     }
 
-    /**
-     * {@return the window of a chest, or of the large chest it is half of, under its usual title}
-     *
-     * @param position where the chest used is
-     * @param block    the chest used
-     * @param halves   the chest alone, or both halves of its large chest, the first one first
-     * @param contents what the window shows, the slots of the halves in that order
-     */
+    /// {@return the window of a chest, or of the large chest it is half of, under its usual title}
+    ///
+    /// @param position where the chest used is
+    /// @param block    the chest used
+    /// @param halves   the chest alone, or both halves of its large chest, the first one first
+    /// @param contents what the window shows, the slots of the halves in that order
     public static ChestMenu of(final ServerPlayer player, final ServerWorld world, final BlockPosition position,
                                final ChestBlock block, final List<BlockPosition> halves, final Container contents) {
         return new ChestMenu(player, player.allocateWindowId(), world, position, block, halves, contents,
                 ChestBlocks.title(contents));
     }
 
-    /**
-     * {@return the chest alone, or both halves of the large chest, the first one first}
-     */
+    /// {@return the chest alone, or both halves of the large chest, the first one first}
     public List<BlockPosition> halves() {
         return halves;
     }
@@ -105,10 +97,8 @@ public final class ChestMenu extends ContainerMenu {
         return title;
     }
 
-    /**
-     * Valid while each half is still a chest of the family of the one used, a copper chest taking
-     * another oxidation included, and within reach; opened from afar, while both are there.
-     */
+    /// Valid while each half is still a chest of the family of the one used, a copper chest taking
+    /// another oxidation included, and within reach; opened from afar, while both are there.
     @Override
     public boolean stillValid() {
         if (openedFromAfar()) {

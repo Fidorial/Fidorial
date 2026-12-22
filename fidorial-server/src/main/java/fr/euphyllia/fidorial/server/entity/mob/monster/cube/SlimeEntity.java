@@ -28,14 +28,12 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * The slime: a green cube that goes after the players around, as long as they are no more than 4
- * blocks above or below it, and the iron golems. It hits as hard as it is big, but a tiny one does
- * not hurt; only a tiny one drops slime balls.
- *
- * <p>It spawns in the slime chunks below a height of 40, and in the swamps at night between the
- * heights of 50 and 70, the more often the fuller the moon.</p>
- */
+/// The slime: a green cube that goes after the players around, as long as they are no more than 4
+/// blocks above or below it, and the iron golems. It hits as hard as it is big, but a tiny one does
+/// not hurt; only a tiny one drops slime balls.
+///
+/// It spawns in the slime chunks below a height of 40, and in the swamps at night between the
+/// heights of 50 and 70, the more often the fuller the moon.
 public final class SlimeEntity extends AbstractCubeMob implements Slime {
 
     private static final double BASE_EYE_HEIGHT = 0.325;
@@ -48,15 +46,11 @@ public final class SlimeEntity extends AbstractCubeMob implements Slime {
     private static final int SLIME_CHUNK_MAX_Y = 40;
     private static final int SLIME_CHUNK_CHANCE = 10;
     private static final long SLIME_CHUNK_SALT = 987_234_911L;
-    /**
-     * How likely a slime is to spawn in a swamp for each phase of the moon, from the full moon on.
-     */
+    /// How likely a slime is to spawn in a swamp for each phase of the moon, from the full moon on.
     private static final float[] SURFACE_SPAWN_CHANCE = {0.5f, 0.375f, 0.25f, 0.125f, 0.0f, 0.125f, 0.25f, 0.375f};
     private static final int SURFACE_MAX_LIGHT = 8;
 
-    /**
-     * Creates a slime as one that spawns, with the random traits of one and a random size.
-     */
+    /// Creates a slime as one that spawns, with the random traits of one and a random size.
     public SlimeEntity(final int entityId, final Location location) {
         this(entityId, location, true);
     }
@@ -74,12 +68,10 @@ public final class SlimeEntity extends AbstractCubeMob implements Slime {
         return new SlimeEntity(entityId, location, false);
     }
 
-    /**
-     * {@return {@code true} if a slime may spawn on a block}, unless the world is peaceful: in a
-     * biome of the {@code minecraft:allows_surface_slime_spawns} tag between the heights of 50 and
-     * 70, depending on the moon and in a light of 7 at most, or else once in ten tries in a slime
-     * chunk below a height of 40; on a block it can stand on
-     */
+    /// {@return {@code true} if a slime may spawn on a block}, unless the world is peaceful: in a
+    /// biome of the `minecraft:allows_surface_slime_spawns` tag between the heights of 50 and
+    /// 70, depending on the moon and in a light of 7 at most, or else once in ten tries in a slime
+    /// chunk below a height of 40; on a block it can stand on
     public static boolean canSpawn(final ServerWorld world, final int x, final int y, final int z) {
         if (FidorialServer.getInstance().worlds().manager().levelData().difficulty == LocalDifficulty.PEACEFUL) {
             return false;
@@ -98,10 +90,8 @@ public final class SlimeEntity extends AbstractCubeMob implements Slime {
         return false;
     }
 
-    /**
-     * {@return {@code true} if a chunk is a slime chunk}: one chunk in ten, picked by the seed of the
-     * worlds
-     */
+    /// {@return {@code true} if a chunk is a slime chunk}: one chunk in ten, picked by the seed of the
+    /// worlds
     @SuppressFBWarnings(
             value = "DMI_RANDOM_USED_ONLY_ONCE",
             justification = "The first number of a Random seeded by the chunk is what makes it a slime chunk."
@@ -118,10 +108,8 @@ public final class SlimeEntity extends AbstractCubeMob implements Slime {
         return new Random(chunkSeed).nextInt(SLIME_CHUNK_CHANCE) == 0;
     }
 
-    /**
-     * {@return how likely a slime is to spawn in a swamp of a world}: in a world where the moon
-     * rises, from one in two at full moon to never at new moon; never elsewhere
-     */
+    /// {@return how likely a slime is to spawn in a swamp of a world}: in a world where the moon
+    /// rises, from one in two at full moon to never at new moon; never elsewhere
     private static float surfaceSpawnChance(final ServerWorld world) {
         return hasMoon(world) ? SURFACE_SPAWN_CHANCE[world.dayNightCycle().moonPhase()] : 0.0f;
     }

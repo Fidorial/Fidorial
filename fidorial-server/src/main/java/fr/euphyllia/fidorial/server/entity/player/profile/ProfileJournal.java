@@ -32,9 +32,7 @@ public final class ProfileJournal implements Closeable {
     private static final int MAGIC = 0x46445031; // FDP1
     private static final short VERSION = 1;
     private static final int HEADER_BYTES = 8;
-    /**
-     * type(1) + uuid(16) + firstSeen(8) + lastSeen(8) + nameLen(1)
-     */
+    /// type(1) + uuid(16) + firstSeen(8) + lastSeen(8) + nameLen(1)
     private static final int FIXED_BYTES = 34;
     private static final int MAX_NAME_BYTES = 255;
 
@@ -46,24 +44,20 @@ public final class ProfileJournal implements Closeable {
     private long totalRecords;
     private boolean dirty;
 
-    /**
-     * Creates a journal over the given file. The file is neither read nor created until
-     * {@link #open(Replay)} is called.
-     *
-     * @param file the log file
-     */
+    /// Creates a journal over the given file. The file is neither read nor created until
+    /// [#open(Replay)] is called.
+    ///
+    /// @param file the log file
     public ProfileJournal(final Path file) {
         this.file = file;
     }
 
-    /**
-     * Replays the log and opens it for appending.
-     *
-     * @param replay called once per record, in file order; the caller is responsible for applying
-     *               last write wins
-     * @throws IOException if the file cannot be read, or holds a log of an unrecognised format or
-     *                     version
-     */
+    /// Replays the log and opens it for appending.
+    ///
+    /// @param replay called once per record, in file order; the caller is responsible for applying
+    ///               last write wins
+    /// @throws IOException if the file cannot be read, or holds a log of an unrecognised format or
+    ///                     version
     public void open(final Replay replay) throws IOException {
         synchronized (lock) {
             final Path parent = file.getParent();
@@ -92,15 +86,13 @@ public final class ProfileJournal implements Closeable {
         }
     }
 
-    /**
-     * Replays a log without modifying it.
-     *
-     * @param file   the log file
-     * @param replay called once per intact record, in file order
-     * @return the outcome of the scan
-     * @throws IOException if the file cannot be read, or holds a log of an unrecognised format or
-     *                     version
-     */
+    /// Replays a log without modifying it.
+    ///
+    /// @param file   the log file
+    /// @param replay called once per intact record, in file order
+    /// @return the outcome of the scan
+    /// @throws IOException if the file cannot be read, or holds a log of an unrecognised format or
+    ///                     version
     public static Scan scan(final Path file, final Replay replay) throws IOException {
         final long size = Files.size(file);
         if (size < HEADER_BYTES) {
@@ -177,43 +169,35 @@ public final class ProfileJournal implements Closeable {
         return new Scan(count, good, size, torn);
     }
 
-    /**
-     * The outcome of a {@link #scan(Path, Replay)}.
-     *
-     * @param records    the number of intact records read
-     * @param validBytes the length of the intact prefix of the file, in bytes
-     * @param fileBytes  the total length of the file, in bytes
-     * @param truncated  {@code true} if the file ends with an incomplete or corrupt record
-     */
+    /// The outcome of a [#scan(Path, Replay)].
+    ///
+    /// @param records    the number of intact records read
+    /// @param validBytes the length of the intact prefix of the file, in bytes
+    /// @param fileBytes  the total length of the file, in bytes
+    /// @param truncated`true` if the file ends with an incomplete or corrupt record
     public record Scan(long records, long validBytes, long fileBytes, boolean truncated) {
 
-        /**
-         * Checks whether the whole file was readable.
-         *
-         * @return {@code true} if no trailing damage was found
-         */
+        /// Checks whether the whole file was readable.
+        ///
+        /// @return `true` if no trailing damage was found
         public boolean intact() {
             return !truncated;
         }
 
-        /**
-         * Gets the number of trailing bytes that no intact record accounts for.
-         *
-         * @return the number of unreadable trailing bytes
-         */
+        /// Gets the number of trailing bytes that no intact record accounts for.
+        ///
+        /// @return the number of unreadable trailing bytes
         public long danglingBytes() {
             return fileBytes - validBytes;
         }
     }
 
-    /**
-     * Appends a single record.
-     *
-     * @param entry   the entry to record
-     * @param removed {@code true} to record a removal rather than an insertion or replacement
-     * @throws IOException if the log is closed, the name exceeds the encodable length, or the write
-     *                     fails
-     */
+    /// Appends a single record.
+    ///
+    /// @param entry   the entry to record
+    /// @param removed`true` to record a removal rather than an insertion or replacement
+    /// @throws IOException if the log is closed, the name exceeds the encodable length, or the write
+    ///                     fails
     public void append(final ProfileEntry entry, final boolean removed) throws IOException {
         final byte[] record = encode(entry, removed);
         synchronized (lock) {
@@ -252,12 +236,10 @@ public final class ProfileJournal implements Closeable {
         return buf.array();
     }
 
-    /**
-     * Pushes buffered records to the operating system. Does nothing when no record has been
-     * appended since the last call.
-     *
-     * @throws IOException if the write fails
-     */
+    /// Pushes buffered records to the operating system. Does nothing when no record has been
+    /// appended since the last call.
+    ///
+    /// @throws IOException if the write fails
     public void flush() throws IOException {
         synchronized (lock) {
             if (dirty && out != null) {
@@ -267,24 +249,20 @@ public final class ProfileJournal implements Closeable {
         }
     }
 
-    /**
-     * Checks whether the log holds enough superseded records to be worth compacting.
-     *
-     * @param live the number of entries currently held in memory
-     * @return {@code true} if compaction would reclaim a worthwhile amount of the file
-     */
+    /// Checks whether the log holds enough superseded records to be worth compacting.
+    ///
+    /// @param live the number of entries currently held in memory
+    /// @return `true` if compaction would reclaim a worthwhile amount of the file
     public boolean shouldCompact(final int live) {
         synchronized (lock) {
             return totalRecords > 1024 && totalRecords > 2L * Math.max(live, 1);
         }
     }
 
-    /**
-     * Rewrites the log with a single record per entry and replaces the existing file.
-     *
-     * @param live the entries to retain
-     * @throws IOException if the replacement log cannot be written or moved into place
-     */
+    /// Rewrites the log with a single record per entry and replaces the existing file.
+    ///
+    /// @param live the entries to retain
+    /// @throws IOException if the replacement log cannot be written or moved into place
     public void compact(final Collection<ProfileEntry> live) throws IOException {
         synchronized (lock) {
             closeOut();
@@ -316,11 +294,9 @@ public final class ProfileJournal implements Closeable {
         }
     }
 
-    /**
-     * Flushes and closes the log. Further appends are rejected.
-     *
-     * @throws IOException if the final flush fails
-     */
+    /// Flushes and closes the log. Further appends are rejected.
+    ///
+    /// @throws IOException if the final flush fails
     @Override
     public void close() throws IOException {
         synchronized (lock) {
@@ -362,12 +338,10 @@ public final class ProfileJournal implements Closeable {
     @FunctionalInterface
     public interface Replay {
 
-        /**
-         * Accepts one replayed record.
-         *
-         * @param entry   the recorded entry
-         * @param removed {@code true} if the record is a removal
-         */
+        /// Accepts one replayed record.
+        ///
+        /// @param entry   the recorded entry
+        /// @param removed`true` if the record is a removal
         void accept(ProfileEntry entry, boolean removed);
     }
 }
