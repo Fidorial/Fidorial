@@ -16,8 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 
-/// The data of a level, as several threads save it.
+/// How the data of a level is saved.
 @SuppressWarnings("unused")
 public final class LevelDataTests {
 
@@ -82,5 +83,33 @@ public final class LevelDataTests {
                             "Every boss bar should be saved, got " + read.bossBars().size());
                 })
                 .build();
+    }
+
+    /// A world does not open with one of its files cut short, as a crash or a full disk leaves a file that is
+    /// written over.
+    @ScenarioTest
+    public static void aSaveLeavesThePreviousFilesAlone(final ScenarioTestHelper helper) throws IOException {
+        final Path directory = Files.createTempDirectory("fidorial-level-data");
+        final Path levelDat = directory.resolve("level.dat");
+        final LevelData data = new LevelData();
+        data.write(directory, levelDat);
+        final List<Path> files;
+        try (final Stream<Path> written = Files.walk(directory)) {
+            files = written.filter(Files::isRegularFile).toList();
+        }
+        helper.assertTrue(files.contains(levelDat) && files.contains(directory.resolve(LevelData.WORLD_GEN_SETTINGS_PATH)),
+                "The level data and the seed should be written, got " + files);
+        for (final Path file : files) {
+            // a second name for the file as it is: both stay the same file if it is written over
+            Files.createLink(previous(file), file);
+        }
+        data.write(directory, levelDat);
+        for (final Path file : files) {
+            helper.assertFalse(Files.isSameFile(previous(file), file), file.getFileName() + " should be replaced, not written over");
+        }
+    }
+
+    private static Path previous(final Path file) {
+        return file.resolveSibling(file.getFileName() + ".previous");
     }
 }

@@ -1,6 +1,5 @@
 package fr.euphyllia.fidorial.server.world.storage;
 
-import com.google.common.base.Preconditions;
 import com.mojang.serialization.Codec;
 import fr.euphyllia.fidorial.server.VersionConstants;
 import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
@@ -290,10 +289,6 @@ public final class LevelData {
     }
 
     private void writeLevelDat(final Path levelDat) throws IOException {
-        final Path parent = levelDat.getParent();
-        Preconditions.checkArgument(parent != null, "%s has no parent directory", levelDat);
-        Files.createDirectories(parent);
-
         final CompoundBinaryTag.Builder data = CompoundBinaryTag.builder();
         data.putInt("DataVersion", VersionConstants.DATA_VERSION);
 
@@ -355,7 +350,7 @@ public final class LevelData {
 
         final CompoundBinaryTag root = CompoundBinaryTag.builder().put("Data", data.build()).build();
 
-        BinaryTagIO.writer().writeNamed(Map.entry("", root), levelDat, BinaryTagIO.Compression.GZIP);
+        WorldDataFiles.writeRoot(levelDat, root);
     }
 
     private void writeWorldData(final Path dataDir) throws IOException {
