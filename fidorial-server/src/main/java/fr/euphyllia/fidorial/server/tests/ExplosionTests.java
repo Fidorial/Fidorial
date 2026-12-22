@@ -35,15 +35,11 @@ import static fr.euphyllia.fidorial.server.tests.BlockDropTests.set;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.state;
 import static fr.euphyllia.fidorial.server.tests.CombatTests.mob;
 
-/**
- * The blocks an explosion breaks, as its listeners leave them.
- */
+/// The blocks an explosion breaks, as its listeners leave them.
 @SuppressWarnings("unused")
 public final class ExplosionTests {
 
-    /**
-     * Under the creeper, which stands at the origin.
-     */
+    /// Under the creeper, which stands at the origin.
     private static final BlockPosition UNDER = Position.block(0, 64, 0);
     private static final List<BlockPosition> FLOOR = List.of(UNDER, Position.block(1, 64, 0), Position.block(-1, 64, 0),
             Position.block(0, 64, 1), Position.block(0, 64, -1));

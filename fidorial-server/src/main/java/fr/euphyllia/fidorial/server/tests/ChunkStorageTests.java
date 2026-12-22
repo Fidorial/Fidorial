@@ -21,20 +21,16 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
-/**
- * Chunks that cannot be read from their region file, as vanilla since 26.4-rc-1: they are generated again and saved
- * over the old data, which is copied first to {@code region/unreadable}. When that copy cannot be made, nothing is
- * overwritten and the chunk stays unloaded.
- *
- * <p>The chunks are in regions far away, written by hand: a frame announcing zlib data that is no zlib stream. Both
- * cases run in one test, one after the other: the second one replaces the {@code unreadable} directory by a file.</p>
- */
+/// Chunks that cannot be read from their region file, as vanilla since 26.4-rc-1: they are generated again and saved
+/// over the old data, which is copied first to `region/unreadable`. When that copy cannot be made, nothing is
+/// overwritten and the chunk stays unloaded.
+///
+/// The chunks are in regions far away, written by hand: a frame announcing zlib data that is no zlib stream. Both
+/// cases run in one test, one after the other: the second one replaces the `unreadable` directory by a file.
 @SuppressWarnings("unused")
 public final class ChunkStorageTests {
 
-    /**
-     * {@code [length = 5][compression = zlib][4 bytes that are no zlib stream]}.
-     */
+    /// `[length = 5][compression = zlib][4 bytes that are no zlib stream]`.
     private static final byte[] CORRUPTED_FRAME = {0, 0, 0, 5, RegionConstants.COMPRESSION_ZLIB,
             (byte) 0xDE, (byte) 0xAD, (byte) 0xBE, (byte) 0xEF};
 
@@ -109,9 +105,7 @@ public final class ChunkStorageTests {
         return future(loading).isDone();
     }
 
-    /**
-     * A region file holding one chunk, in the sector after the header: {@link #CORRUPTED_FRAME}.
-     */
+    /// A region file holding one chunk, in the sector after the header: [#CORRUPTED_FRAME].
     private static void writeRegion(final Path file, final int chunkX, final int chunkZ) {
         final ByteBuffer region = ByteBuffer.allocate(RegionConstants.HEADER_BYTES + RegionConstants.SECTOR_BYTES);
         region.putInt(RegionConstants.headerIndex(chunkX, chunkZ) * Integer.BYTES, RegionConstants.HEADER_SECTORS << 8 | 1);

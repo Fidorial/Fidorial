@@ -31,16 +31,12 @@ import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
-/**
- * The compression and encryption of the protocol, against a client that does them the way the
- * vanilla one does: AES/CFB8 from {@code javax.crypto}, zlib from {@code java.util.zip}.
- */
+/// The compression and encryption of the protocol, against a client that does them the way the
+/// vanilla one does: AES/CFB8 from `javax.crypto`, zlib from `java.util.zip`.
 public final class NetworkCodecTests {
 
     private static final int THRESHOLD = 256;
-    /**
-     * Around the threshold, across several deflate blocks, and close to the largest frame.
-     */
+    /// Around the threshold, across several deflate blocks, and close to the largest frame.
     private static final int[] SIZES = {0, 1, 255, 256, 257, 8192, 70_000, 2_000_000};
 
     private NetworkCodecTests() {
@@ -92,10 +88,8 @@ public final class NetworkCodecTests {
         }
     }
 
-    /**
-     * Every level the configuration accepts, -1 and 0 included: what the server sends inflates back with
-     * the client's zlib, and what the client sends still inflates on the server.
-     */
+    /// Every level the configuration accepts, -1 and 0 included: what the server sends inflates back with
+    /// the client's zlib, and what the client sends still inflates on the server.
     private static void compressAtEveryConfigurableLevel(final ScenarioTestHelper helper,
                                                          final CrumpleCompressorFactory compressors)
             throws DataFormatException {
@@ -165,10 +159,8 @@ public final class NetworkCodecTests {
         compressing.finishAndReleaseAll();
     }
 
-    /**
-     * Sends {@link #SIZES packets of every size} both ways, through the pipeline a server
-     * connection has once encrypted and compressed.
-     */
+    /// Sends [`packets of every size`][#SIZES] both ways, through the pipeline a server
+    /// connection has once encrypted and compressed.
     private static void exchange(final ScenarioTestHelper helper, final CrumpleCompressorFactory compressors,
                                  final CrumpleCipherFactory ciphers) throws GeneralSecurityException, DataFormatException {
         final Random random = new Random(42);
@@ -236,9 +228,7 @@ public final class NetworkCodecTests {
         channel.finishAndReleaseAll();
     }
 
-    /**
-     * A connection as {@code NettyServer} opens it, with a handler that keeps what it reads.
-     */
+    /// A connection as `NettyServer` opens it, with a handler that keeps what it reads.
     private static EmbeddedChannel channel(final List<ByteBuf> received) {
         final EmbeddedChannel channel = new EmbeddedChannel();
         channel.pipeline()
@@ -272,9 +262,7 @@ public final class NetworkCodecTests {
         return false;
     }
 
-    /**
-     * A frame as the vanilla client writes it once compression is on.
-     */
+    /// A frame as the vanilla client writes it once compression is on.
     private static byte[] clientFrame(final byte[] packet) {
         return packet.length < THRESHOLD
                 ? frame(1 + packet.length, 0, packet)
@@ -299,9 +287,7 @@ public final class NetworkCodecTests {
         }
     }
 
-    /**
-     * Reads the frames the server sent the way the vanilla client does.
-     */
+    /// Reads the frames the server sent the way the vanilla client does.
     private static List<byte[]> clientRead(final byte[] stream) throws DataFormatException {
         final ByteBuf in = Unpooled.wrappedBuffer(stream);
         try {
@@ -356,9 +342,7 @@ public final class NetworkCodecTests {
         return bytes;
     }
 
-    /**
-     * Text-like data, which compresses.
-     */
+    /// Text-like data, which compresses.
     private static byte[] pattern(final int length) {
         final byte[] bytes = new byte[length];
         for (int i = 0; i < length; i++) {

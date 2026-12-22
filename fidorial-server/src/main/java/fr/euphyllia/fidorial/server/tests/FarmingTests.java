@@ -65,31 +65,23 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/**
- * Farming: soil being tilled, wetted, dried and trampled, plants growing on random ticks and
- * breaking when what holds them goes, fertilizer, harvests, and what plugins can change of it all.
- *
- * <p>Every field stands on the cobblestone floor of the test world, in the middle of the chunk at
- * its origin, so that the thread running the test owns its blocks.</p>
- */
+/// Farming: soil being tilled, wetted, dried and trampled, plants growing on random ticks and
+/// breaking when what holds them goes, fertilizer, harvests, and what plugins can change of it all.
+///
+/// Every field stands on the cobblestone floor of the test world, in the middle of the chunk at
+/// its origin, so that the thread running the test owns its blocks.
 @SuppressWarnings("unused")
 public final class FarmingTests {
 
-    /**
-     * The top layer of the floor of the test worlds, where the soil of the fields goes: water put
-     * there stays where it is, held in by the floor around it.
-     */
+    /// The top layer of the floor of the test worlds, where the soil of the fields goes: water put
+    /// there stays where it is, held in by the floor around it.
     private static final int SOIL = -49;
 
-    /**
-     * The first layer of air above the floor, where plants grow.
-     */
+    /// The first layer of air above the floor, where plants grow.
     private static final int Y = SOIL + 1;
 
-    /**
-     * How many random ticks a plant is given at most to do what it does at random: far more than
-     * it needs, so that a test only fails when the plant never does it.
-     */
+    /// How many random ticks a plant is given at most to do what it does at random: far more than
+    /// it needs, so that a test only fails when the plant never does it.
     private static final int PATIENCE = 100_000;
 
     private FarmingTests() {
@@ -115,9 +107,7 @@ public final class FarmingTests {
         return Objects.requireNonNull(Objects.requireNonNull(Blocks.type(block), "unknown block").defaultData());
     }
 
-    /**
-     * Sets a block the way the server does for a player or a command, everything following up.
-     */
+    /// Sets a block the way the server does for a player or a command, everything following up.
     private static void set(final World world, final BlockPosition position, final BlockData state) {
         final BlockStateRegistry states = server().registries().blockStates();
         server().worlds().blockEdits().set((ServerWorld) world, position, states.toBlockState(state), true);
@@ -143,32 +133,24 @@ public final class FarmingTests {
         return at(world, position) instanceof final Farmland farmland ? farmland.getMoisture() : -1;
     }
 
-    /**
-     * Loads the chunk at the origin, and brings the sun to its highest: crops need its light.
-     */
+    /// Loads the chunk at the origin, and brings the sun to its highest: crops need its light.
     private static void prepare(final World world) {
         world.blockStateId(Position.block(8, Y, 8));
         world.dayNightCycle().setTime(6000);
     }
 
-    /**
-     * {@return {@code true} once the light of the field was worked out, and the sun reaches a block}
-     */
+    /// {@return {@code true} once the light of the field was worked out, and the sun reaches a block}
     private static boolean sunlit(final World world, final BlockPosition position) {
         final var column = ((ServerWorld) world).loadedColumn(position.chunkX(), position.chunkZ());
         return column != null && column.lightPopulated() && world.skyLight(position) == 15;
     }
 
-    /**
-     * Gives a block one random tick, as the engine does to the blocks it picks.
-     */
+    /// Gives a block one random tick, as the engine does to the blocks it picks.
     private static void randomTick(final World world, final BlockPosition position) {
         server().worlds().builtinFarming().randomTick((ServerWorld) world, position);
     }
 
-    /**
-     * Gives a block random ticks until a condition holds, and fails if it never does.
-     */
+    /// Gives a block random ticks until a condition holds, and fails if it never does.
     private static void randomTicksUntil(final ScenarioTestHelper helper, final BlockPosition position,
                                          final BooleanSupplier condition, final String message) {
         for (int tick = 0; tick < PATIENCE && !condition.getAsBoolean(); tick++) {
@@ -177,9 +159,7 @@ public final class FarmingTests {
         helper.assertTrue(condition.getAsBoolean(), message);
     }
 
-    /**
-     * {@return how many items of a kind lie on the ground of a world}
-     */
+    /// {@return how many items of a kind lie on the ground of a world}
     private static int dropped(final World world, final TypedKey<Item> item) {
         int count = 0;
         for (final Entity entity : world.entities()) {
@@ -198,10 +178,8 @@ public final class FarmingTests {
         return player;
     }
 
-    /**
-     * Subscribes to a farming event for the world of a test only: tests run side by side, each in
-     * its own world.
-     */
+    /// Subscribes to a farming event for the world of a test only: tests run side by side, each in
+    /// its own world.
     private static <E extends FarmingEvent> Subscription listen(final World world, final Class<E> type,
                                                                 final Consumer<E> listener) {
         return server().events().subscribe(type, event -> {

@@ -36,13 +36,11 @@ import java.util.concurrent.atomic.AtomicReference;
 @SuppressWarnings("unused")
 public final class ItemEntityTests {
 
-    /** Items rest on a stone floor whose top is at this height. */
+    /// Items rest on a stone floor whose top is at this height.
     private static final double FLOOR_TOP = 65.0;
     private static final int FLOOR_RADIUS = 4;
-    /**
-     * Middle of chunk (0, 0): far enough from x = 0 and z = 0, the border between region sections,
-     * for a randomly pushed item to stay in the same region as the player standing next to it.
-     */
+    /// Middle of chunk (0, 0): far enough from x = 0 and z = 0, the border between region sections,
+    /// for a randomly pushed item to stay in the same region as the player standing next to it.
     private static final int REGION_SAFE_CENTER = 8;
 
     private static FidorialServer server() {
@@ -80,9 +78,7 @@ public final class ItemEntityTests {
         helper.assertBlockAt(Position.block(center + FLOOR_RADIUS, (int) FLOOR_TOP - 1, center + FLOOR_RADIUS), BlockTypeKeys.STONE);
     }
 
-    /**
-     * Drops a stack at an exact spot, without the random push of {@link World#dropItem}.
-     */
+    /// Drops a stack at an exact spot, without the random push of [World#dropItem].
     private static ServerItemEntity dropStill(final World world, final double x, final double y, final double z,
                                               final ItemStack stack, final int pickupDelay) {
         return server().entities().dropItem((ServerWorld) world, x, y, z, stack, 0.0, 0.0, 0.0, pickupDelay, null);

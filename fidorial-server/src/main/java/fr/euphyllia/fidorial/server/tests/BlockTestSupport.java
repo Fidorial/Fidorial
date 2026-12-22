@@ -19,18 +19,14 @@ import fr.fidorial.world.redstone.RedstoneWorld;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
-/**
- * What the tests handling blocks share: setting, placing and reading them.
- *
- * <p>Blocks stand on the cobblestone floor of the test world, near its origin, so that the thread
- * running the test owns them.</p>
- */
+/// What the tests handling blocks share: setting, placing and reading them.
+///
+/// Blocks stand on the cobblestone floor of the test world, near its origin, so that the thread
+/// running the test owns them.
 @SuppressWarnings("unused")
 final class BlockTestSupport {
 
-    /**
-     * The first layer of air above the floor of the test worlds.
-     */
+    /// The first layer of air above the floor of the test worlds.
     static final int Y = -48;
 
     private BlockTestSupport() {
@@ -48,17 +44,13 @@ final class BlockTestSupport {
         return Objects.requireNonNull(Objects.requireNonNull(Blocks.type(block), "unknown block").defaultData());
     }
 
-    /**
-     * Sets a block the way the server does for a player or a command.
-     */
+    /// Sets a block the way the server does for a player or a command.
     static void set(final World world, final BlockPosition position, final BlockData state) {
         final BlockStateRegistry states = server().registries().blockStates();
         server().worlds().blockEdits().set((ServerWorld) world, position, states.toBlockState(state), true);
     }
 
-    /**
-     * Places a block the way a player clicking {@code clickedFace} of its neighbour does.
-     */
+    /// Places a block the way a player clicking `clickedFace` of its neighbour does.
     static BlockData place(final World world, final BlockPosition position, final TypedKey<BlockType> block,
                            final BlockFace clickedFace, final float yaw, final float pitch) {
         final BlockStateRegistry states = server().registries().blockStates();
@@ -75,16 +67,12 @@ final class BlockTestSupport {
         return Objects.requireNonNull(redstone(world).blockAt(position), () -> position + " is not loaded");
     }
 
-    /**
-     * Loads the chunk of a position.
-     */
+    /// Loads the chunk of a position.
     static void load(final World world, final BlockPosition position) {
         world.blockStateId(position);
     }
 
-    /**
-     * A wait counting the game ticks it took: its first try runs in the game tick of the step before.
-     */
+    /// A wait counting the game ticks it took: its first try runs in the game tick of the step before.
     static Runnable waitFor(final ScenarioTestHelper helper, final int[] tries, final BooleanSupplier condition,
                             final String message) {
         return () -> {

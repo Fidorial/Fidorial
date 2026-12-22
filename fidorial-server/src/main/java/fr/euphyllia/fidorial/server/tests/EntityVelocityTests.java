@@ -23,10 +23,8 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.Y;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 
-/**
- * The velocity of entities and the fall distance of players, which plugins read and set: stopping a
- * player and sparing them their fall after a teleport, or throwing an item.
- */
+/// The velocity of entities and the fall distance of players, which plugins read and set: stopping a
+/// player and sparing them their fall after a teleport, or throwing an item.
 @SuppressWarnings("unused")
 public final class EntityVelocityTests {
 

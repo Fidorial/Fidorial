@@ -36,46 +36,34 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * What the game does across the border of two sections, the squares the game stores its data by
- * and regions are made of: what works away from a border should work the same across it, as it
- * does in vanilla, which has none.
- *
- * <p>The border is the one at x = 0: the first block of the section the test runs in, x = -1 being
- * the last of the section west of it, whatever the size of the sections: these tests cross a border
- * at any size, and so run with every build. What is loaded on both sides, the region of the test
- * holds both sections, as the region of a player holds what is loaded around them.</p>
- */
+/// What the game does across the border of two sections, the squares the game stores its data by
+/// and regions are made of: what works away from a border should work the same across it, as it
+/// does in vanilla, which has none.
+///
+/// The border is the one at x = 0: the first block of the section the test runs in, x = -1 being
+/// the last of the section west of it, whatever the size of the sections: these tests cross a border
+/// at any size, and so run with every build. What is loaded on both sides, the region of the test
+/// holds both sections, as the region of a player holds what is loaded around them.
 @SuppressWarnings("unused")
 public final class SectionBorderTests {
 
-    /**
-     * Where the chests stand, as in {@link ChestTests}.
-     */
+    /// Where the chests stand, as in [ChestTests].
     private static final int AIR_Y = 65;
 
-    /**
-     * The yaw of a player looking north: the chests they place face south, toward them.
-     */
+    /// The yaw of a player looking north: the chests they place face south, toward them.
     private static final float LOOKING_NORTH = 180f;
 
-    /**
-     * The x of the first block of the section the test runs in.
-     */
+    /// The x of the first block of the section the test runs in.
     private static final int EAST = 0;
 
-    /**
-     * The x of the last block of the section west of the border.
-     */
+    /// The x of the last block of the section west of the border.
     private static final int WEST = -1;
 
     private SectionBorderTests() {
     }
 
-    /**
-     * Two chests side by side on both sides of the border join into a large chest, whose window
-     * puts what a player clicks into the half west of the border, and keeps it there.
-     */
+    /// Two chests side by side on both sides of the border join into a large chest, whose window
+    /// puts what a player clicks into the half west of the border, and keeps it there.
     @ScenarioTest(timeoutTicks = 80)
     public static void largeChestJoinsAcrossTheBorder(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -114,9 +102,7 @@ public final class SectionBorderTests {
                 .build();
     }
 
-    /**
-     * A player east of the border picks up an item lying just west of it, within their reach.
-     */
+    /// A player east of the border picks up an item lying just west of it, within their reach.
     @ScenarioTest(timeoutTicks = 100)
     public static void playerPicksUpAnItemAcrossTheBorder(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -135,9 +121,7 @@ public final class SectionBorderTests {
                 .build();
     }
 
-    /**
-     * Places a chest the way a player looking north does, on the block under it.
-     */
+    /// Places a chest the way a player looking north does, on the block under it.
     private static void placeChest(final World world, final BlockPosition position) {
         final BlockStateRegistry states = server().registries().blockStates();
         final BlockPlaceContext context = new ServerBlockPlaceContext(position, BlockFace.UP,
@@ -148,9 +132,7 @@ public final class SectionBorderTests {
         set(world, position, placed);
     }
 
-    /**
-     * Uses the block the way a right click does: through its behaviour.
-     */
+    /// Uses the block the way a right click does: through its behaviour.
     private static boolean use(final ServerPlayer player, final BlockPosition position) {
         final FidorialServer server = FidorialServer.getInstance();
         final BlockData data = server.registries().blocks().fromNetworkId(player.world().blockStateId(position));

@@ -38,45 +38,35 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-/**
- * What a block broken by a player drops: its loot table rolled with the tool in hand, and nothing
- * when the block needs a tool the player does not hold, in creative mode, or with the
- * {@code block_drops} game rule off; and what the listeners of the {@link BlockBreakEvent} make of
- * it.
- *
- * <p>The blocks are broken through the packets a client sends, so that the whole path a player
- * takes is tested. They stand on the floor of the test world, in the middle of the chunk at its
- * origin, so that the thread running the test owns them; the player stands within reach of them,
- * but far enough away not to pick up what drops. They mine at the speed of every player, so that a
- * bare hand takes seven seconds and a half to get through stone: what the server checks of that
- * time is what {@link MiningTests} looks at.</p>
- */
+/// What a block broken by a player drops: its loot table rolled with the tool in hand, and nothing
+/// when the block needs a tool the player does not hold, in creative mode, or with the
+/// `block_drops` game rule off; and what the listeners of the [BlockBreakEvent] make of
+/// it.
+///
+/// The blocks are broken through the packets a client sends, so that the whole path a player
+/// takes is tested. They stand on the floor of the test world, in the middle of the chunk at its
+/// origin, so that the thread running the test owns them; the player stands within reach of them,
+/// but far enough away not to pick up what drops. They mine at the speed of every player, so that a
+/// bare hand takes seven seconds and a half to get through stone: what the server checks of that
+/// time is what [MiningTests] looks at.
 @SuppressWarnings("unused")
 public final class BlockDropTests {
 
-    /**
-     * The first layer of air above the floor of the test worlds.
-     */
+    /// The first layer of air above the floor of the test worlds.
     static final int Y = -48;
 
     static final BlockPosition TARGET = Position.block(8, Y, 8);
     private static final BlockPosition OTHER_TARGET = Position.block(12, Y, 8);
 
-    /**
-     * The network id of the top face, the face the client says it mines: breaking ignores it.
-     */
+    /// The network id of the top face, the face the client says it mines: breaking ignores it.
     private static final int FACE_UP = 1;
 
-    /**
-     * How many ticks to wait after a break before checking that nothing dropped: an item dropped
-     * would have shown up long before.
-     */
+    /// How many ticks to wait after a break before checking that nothing dropped: an item dropped
+    /// would have shown up long before.
     static final int SETTLE_TICKS = 10;
 
-    /**
-     * The time given to the tests mining stone or ore without the tool that gets their drops: 150
-     * ticks of mining, then the wait for drops, with room left for a slow tick or two.
-     */
+    /// The time given to the tests mining stone or ore without the tool that gets their drops: 150
+    /// ticks of mining, then the wait for drops, with room left for a slow tick or two.
     private static final int SLOW_MINING_TIMEOUT_TICKS = 300;
 
     private BlockDropTests() {
@@ -104,10 +94,8 @@ public final class BlockDropTests {
         return player;
     }
 
-    /**
-     * Breaks a block the way a client does: at once in creative mode; in survival mode, by starting
-     * then finishing to mine it, the block breaking once the player has mined it.
-     */
+    /// Breaks a block the way a client does: at once in creative mode; in survival mode, by starting
+    /// then finishing to mine it, the block breaking once the player has mined it.
     private static void breakBlock(final ServerPlayer player, final BlockPosition position) {
         player.connection().mockReceive(new ServerboundPlayerActionPacket(
                 ServerboundPlayerActionPacket.START_DESTROY_BLOCK, position, FACE_UP, 0));
@@ -142,9 +130,7 @@ public final class BlockDropTests {
                 ItemEnchantments.EMPTY.with(EnchantmentKeys.SILK_TOUCH, 1));
     }
 
-    /**
-     * Listens to the block breaks of one world only: every test has its own, and the bus is shared.
-     */
+    /// Listens to the block breaks of one world only: every test has its own, and the bus is shared.
     private static Subscription listenToBreaks(final World world, final Consumer<BlockBreakEvent> listener) {
         return server().events().subscribe(BlockBreakEvent.class, event -> {
             if (event.world() == world) {

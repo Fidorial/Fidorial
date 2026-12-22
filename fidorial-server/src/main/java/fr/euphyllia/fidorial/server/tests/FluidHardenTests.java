@@ -27,19 +27,15 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * Water and lava hardening into blocks where they meet, which plugins may refuse or turn into
- * another block, as the ore generators of skyblock servers do.
- */
+/// Water and lava hardening into blocks where they meet, which plugins may refuse or turn into
+/// another block, as the ore generators of skyblock servers do.
 @SuppressWarnings("unused")
 public final class FluidHardenTests {
 
     private FluidHardenTests() {
     }
 
-    /**
-     * Flowing lava touching water hardens into cobblestone, which a listener turns into an ore.
-     */
+    /// Flowing lava touching water hardens into cobblestone, which a listener turns into an ore.
     @ScenarioTest(timeoutTicks = 100)
     public static void aListenerTurnsTheCobblestoneOfAGeneratorIntoAnOre(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -77,9 +73,7 @@ public final class FluidHardenTests {
                 .build();
     }
 
-    /**
-     * A listener refusing the hardening leaves the lava as it is.
-     */
+    /// A listener refusing the hardening leaves the lava as it is.
     @ScenarioTest(timeoutTicks = 100)
     public static void aRefusedHardeningLeavesTheLava(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -107,9 +101,7 @@ public final class FluidHardenTests {
                 .build();
     }
 
-    /**
-     * Lava falling onto a source of water hardens the water into stone.
-     */
+    /// Lava falling onto a source of water hardens the water into stone.
     @ScenarioTest(timeoutTicks = 200)
     public static void waterUnderFallingLavaHardensIntoStone(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -143,9 +135,7 @@ public final class FluidHardenTests {
         set(world, position, FluidBlockCodec.toBlock(FluidStateImpl.flowing(FluidType.LAVA, 6)).data());
     }
 
-    /**
-     * Hears the fluids of one world only: the bus is shared by every test.
-     */
+    /// Hears the fluids of one world only: the bus is shared by every test.
     private static Subscription listen(final World world, final Consumer<FluidHardenEvent> listener) {
         return server().events().subscribe(FluidHardenEvent.class, event -> {
             if (event.world() == world) {

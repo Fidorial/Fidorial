@@ -36,18 +36,14 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * Ender chests of one to six rows, chosen by the {@code fidorial.enderchest.rows.*} permissions,
- * and what becomes of the rows a player no longer sees: cleared, the default, or kept.
- */
+/// Ender chests of one to six rows, chosen by the `fidorial.enderchest.rows.*` permissions,
+/// and what becomes of the rows a player no longer sees: cleared, the default, or kept.
 @SuppressWarnings("unused")
 public final class EnderChestTests {
 
     private static final int AIR_Y = 65;
 
-    /**
-     * What grants the permissions in these tests.
-     */
+    /// What grants the permissions in these tests.
     private static final Plugin OWNER = new Plugin() {
     };
 
@@ -67,9 +63,7 @@ public final class EnderChestTests {
         return position;
     }
 
-    /**
-     * Uses the ender chest the way a right click does: through its behaviour.
-     */
+    /// Uses the ender chest the way a right click does: through its behaviour.
     private static EnderChestMenu open(final ServerPlayer player, final BlockPosition position) {
         final FidorialServer server = FidorialServer.getInstance();
         final BlockData data = server.registries().blocks().fromNetworkId(player.world().blockStateId(position));

@@ -22,10 +22,8 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.Y;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 
-/**
- * Tasks repeated on a region thread until they are cancelled, by themselves or from outside, or
- * retired with their source.
- */
+/// Tasks repeated on a region thread until they are cancelled, by themselves or from outside, or
+/// retired with their source.
 @SuppressWarnings("unused")
 public final class RepeatingTaskTests {
 

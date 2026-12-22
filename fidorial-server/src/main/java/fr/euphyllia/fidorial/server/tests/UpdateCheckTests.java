@@ -14,10 +14,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/**
- * The update checker: reading the releases GitHub lists, and telling a newer build for the same Minecraft version
- * apart from a build for a newer Minecraft version. Nothing here reaches GitHub.
- */
+/// The update checker: reading the releases GitHub lists, and telling a newer build for the same Minecraft version
+/// apart from a build for a newer Minecraft version. Nothing here reaches GitHub.
 @SuppressWarnings("unused")
 public final class UpdateCheckTests {
 

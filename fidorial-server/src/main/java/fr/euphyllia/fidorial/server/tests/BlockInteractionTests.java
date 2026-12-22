@@ -28,17 +28,13 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * The right clicks of players on blocks, which plugins may refuse before anything comes of them.
- */
+/// The right clicks of players on blocks, which plugins may refuse before anything comes of them.
 @SuppressWarnings("unused")
 public final class BlockInteractionTests {
 
     private static final BlockPosition GUARDED_BUSH = Position.block(8, Y, 8);
     private static final BlockPosition FREE_BUSH = Position.block(10, Y, 8);
-    /**
-     * The floor a block is placed on, in a guarded spot.
-     */
+    /// The floor a block is placed on, in a guarded spot.
     private static final BlockPosition GUARDED_FLOOR = Position.block(6, Y - 1, 8);
     private static final int MAIN_HAND = 0;
     private static final int FACE_UP = 1;
@@ -91,9 +87,7 @@ public final class BlockInteractionTests {
                 .build();
     }
 
-    /**
-     * Plants a ripe bush, which a right click picks.
-     */
+    /// Plants a ripe bush, which a right click picks.
     private static void plant(final World world, final BlockPosition position) {
         set(world, position.relative(BlockFace.DOWN), defaults(BlockTypeKeys.DIRT));
         set(world, position, defaults(BlockTypeKeys.SWEET_BERRY_BUSH).with(BlockProperties.AGE_0_3, 3));

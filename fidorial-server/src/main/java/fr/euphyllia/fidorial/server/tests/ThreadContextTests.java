@@ -109,9 +109,7 @@ public final class ThreadContextTests {
         return runOnForeignThread(action) instanceof ThreadContexts.ThreadViolationException;
     }
 
-    /**
-     * {@return what {@code action} threw on another thread}, {@code null} if nothing
-     */
+    /// {@return what {@code action} threw on another thread}, `null` if nothing
     private static @Nullable Throwable runOnForeignThread(final Runnable action) {
         final AtomicReference<@Nullable Throwable> thrown = new AtomicReference<>();
         final CountDownLatch done = new CountDownLatch(1);

@@ -49,16 +49,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.TARGET;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.Y;
 
-/**
- * The border of a world: its edges, its size changing over game ticks, how it is saved, what it
- * keeps players from doing, and the borders plugins show players in its place.
- */
+/// The border of a world: its edges, its size changing over game ticks, how it is saved, what it
+/// keeps players from doing, and the borders plugins show players in its place.
 @SuppressWarnings("unused")
 public final class WorldBorderTests {
 
-    /**
-     * Next to {@link BlockDropTests#TARGET}, inside the borders that leave it out.
-     */
+    /// Next to [BlockDropTests#TARGET], inside the borders that leave it out.
     private static final BlockPosition INSIDE = Position.block(11, Y, 8);
     private static final int MAIN_HAND = 0;
     private static final int FACE_UP = 1;
@@ -66,10 +62,8 @@ public final class WorldBorderTests {
     private WorldBorderTests() {
     }
 
-    /**
-     * Leaves {@link BlockDropTests#TARGET} out of the border and {@link #INSIDE} in it: x from 10 to
-     * 16, z from 5 to 11.
-     */
+    /// Leaves [BlockDropTests#TARGET] out of the border and [#INSIDE] in it: x from 10 to
+    /// 16, z from 5 to 11.
     private static void leaveTargetOut(final WorldBorder border) {
         border.setCenter(13.0, 8.0);
         border.setSize(6.0);
@@ -393,10 +387,8 @@ public final class WorldBorderTests {
                 .build();
     }
 
-    /**
-     * The client reads an {@code auto_center} flag after a {@code minecraft:vec2}: without it, the
-     * whole command tree of an operator fails to decode and the client disconnects.
-     */
+    /// The client reads an `auto_center` flag after a `minecraft:vec2`: without it, the
+    /// whole command tree of an operator fails to decode and the client disconnects.
     @ScenarioTest
     public static void centreArgumentIsSentWithItsAutoCenterFlag(final ScenarioTestHelper helper) {
         final Vec2Argument.Info info = new Vec2Argument.Info();

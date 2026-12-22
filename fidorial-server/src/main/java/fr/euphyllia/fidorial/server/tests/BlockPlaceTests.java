@@ -27,24 +27,18 @@ import static fr.euphyllia.fidorial.server.tests.BlockDropTests.player;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.server;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.set;
 
-/**
- * What placing a block takes out of the stack it comes from: one item in survival mode, the fluid
- * of a bucket, nothing in creative mode, and nothing when no block is placed.
- *
- * <p>The blocks are placed through the packet a client sends, on the top face of the floor of the
- * test world, at the position {@link BlockDropTests} breaks its blocks.</p>
- */
+/// What placing a block takes out of the stack it comes from: one item in survival mode, the fluid
+/// of a bucket, nothing in creative mode, and nothing when no block is placed.
+///
+/// The blocks are placed through the packet a client sends, on the top face of the floor of the
+/// test world, at the position [BlockDropTests] breaks its blocks.
 @SuppressWarnings("unused")
 public final class BlockPlaceTests {
 
-    /**
-     * The block of the floor under {@link BlockDropTests#TARGET}, clicked to place a block there.
-     */
+    /// The block of the floor under [BlockDropTests#TARGET], clicked to place a block there.
     private static final BlockPosition FLOOR = TARGET.relative(BlockFace.DOWN);
 
-    /**
-     * The network ids of the main hand and of the top face.
-     */
+    /// The network ids of the main hand and of the top face.
     private static final int MAIN_HAND = 0;
     private static final int FACE_UP = 1;
     private static final int FACE_WEST = 4;
@@ -52,10 +46,8 @@ public final class BlockPlaceTests {
     private BlockPlaceTests() {
     }
 
-    /**
-     * Right-clicks the top face of a block with the main hand, the way a client does to place a
-     * block on it.
-     */
+    /// Right-clicks the top face of a block with the main hand, the way a client does to place a
+    /// block on it.
     private static void placeOnTopOf(final ServerPlayer player, final BlockPosition clicked) {
         player.connection().mockReceive(new ServerboundUseItemOnPacket(MAIN_HAND, clicked, FACE_UP, 0.5f, 1.0f, 0.5f, false, 0));
     }
@@ -159,10 +151,8 @@ public final class BlockPlaceTests {
                 .build();
     }
 
-    /**
-     * A block placed against a face on the edge of a section goes into the next section, which the
-     * region of the player holds as well: the block is placed at once, from the stack in hand.
-     */
+    /// A block placed against a face on the edge of a section goes into the next section, which the
+    /// region of the player holds as well: the block is placed at once, from the stack in hand.
     @ScenarioTest
     public static void placingIntoTheNextSectionPlacesTheBlock(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -187,11 +177,9 @@ public final class BlockPlaceTests {
                 .build();
     }
 
-    /**
-     * A client changes the slot it holds, then clicks a block across the border of the section the
-     * player stands in: the block placed comes from the new slot. Both packets are read on the thread
-     * of the player, in the order the client sent them.
-     */
+    /// A client changes the slot it holds, then clicks a block across the border of the section the
+    /// player stands in: the block placed comes from the new slot. Both packets are read on the thread
+    /// of the player, in the order the client sent them.
     @ScenarioTest
     public static void slotChangedBeforeAClickAcrossASectionBorderIsSeenByTheClick(final ScenarioTestHelper helper) {
         final World world = helper.world();

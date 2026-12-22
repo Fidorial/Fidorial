@@ -38,13 +38,11 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.place;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * Barrels against vanilla: placed with their opening toward the player, {@code open} while looked
- * into, spilled when broken, read by comparators; and the rows the configuration of their world
- * gives, the rows no longer shown being cleared or kept.
- *
- * <p>Every barrel stands in the region of the origin, so that the thread running the test owns it.</p>
- */
+/// Barrels against vanilla: placed with their opening toward the player, `open` while looked
+/// into, spilled when broken, read by comparators; and the rows the configuration of their world
+/// gives, the rows no longer shown being cleared or kept.
+///
+/// Every barrel stands in the region of the origin, so that the thread running the test owns it.
 @SuppressWarnings("unused")
 public final class BarrelTests {
 
@@ -66,9 +64,7 @@ public final class BarrelTests {
         return position;
     }
 
-    /**
-     * Uses the barrel the way a right click does: through its behaviour.
-     */
+    /// Uses the barrel the way a right click does: through its behaviour.
     private static BarrelMenu open(final ServerPlayer player, final BlockPosition position) {
         final FidorialServer server = FidorialServer.getInstance();
         final BlockData data = server.registries().blocks().fromNetworkId(player.world().blockStateId(position));

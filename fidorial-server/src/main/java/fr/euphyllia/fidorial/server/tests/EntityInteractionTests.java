@@ -28,9 +28,7 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.Y;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 
-/**
- * The right clicks of players on entities, which plugins may refuse before anything comes of them.
- */
+/// The right clicks of players on entities, which plugins may refuse before anything comes of them.
 @SuppressWarnings("unused")
 public final class EntityInteractionTests {
 

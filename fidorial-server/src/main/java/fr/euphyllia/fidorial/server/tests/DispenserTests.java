@@ -55,30 +55,24 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.redstone;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * Dispensers and droppers against vanilla: where they face, the pulse they act on four game ticks
- * later and once only, quasi-connectivity, the behaviour each item names in the
- * {@code minecraft:dispense_behavior} registry (dropping, shooting arrows and ice balls, shearing,
- * putting armour on), a dropper filling the container it faces, hoppers filling them, and the
- * event plugins cancel them with.
- *
- * <p>Every block stands in the region of the origin, on the floor of the test world, so that the
- * thread running the test owns it.</p>
- */
+/// Dispensers and droppers against vanilla: where they face, the pulse they act on four game ticks
+/// later and once only, quasi-connectivity, the behaviour each item names in the
+/// `minecraft:dispense_behavior` registry (dropping, shooting arrows and ice balls, shearing,
+/// putting armour on), a dropper filling the container it faces, hoppers filling them, and the
+/// event plugins cancel them with.
+///
+/// Every block stands in the region of the origin, on the floor of the test world, so that the
+/// thread running the test owns it.
 @SuppressWarnings("unused")
 public final class DispenserTests {
 
-    /**
-     * The yaw of a player looking west: a dispenser placed by them faces east, toward them.
-     */
+    /// The yaw of a player looking west: a dispenser placed by them faces east, toward them.
     private static final float LOOKING_WEST = 90f;
 
     private DispenserTests() {
     }
 
-    /**
-     * Places a dispenser or a dropper facing east, the way a player looking west places it.
-     */
+    /// Places a dispenser or a dropper facing east, the way a player looking west places it.
     private static BlockPosition facingEast(final World world, final int x, final int z, final TypedKey<BlockType> block) {
         final BlockPosition position = Position.block(x, Y, z);
         load(world, position);
@@ -95,10 +89,8 @@ public final class DispenserTests {
         return at(world, position).get(BlockProperties.TRIGGERED);
     }
 
-    /**
-     * Has the dispensers and droppers next to a position act, as a pulse there would: no redstone
-     * triggers them.
-     */
+    /// Has the dispensers and droppers next to a position act, as a pulse there would: no redstone
+    /// triggers them.
     private static void trigger(final World world, final BlockPosition position) {
         for (final BlockFace face : BlockFace.values()) {
             final BlockPosition beside = position.relative(face);
@@ -121,10 +113,8 @@ public final class DispenserTests {
         return count;
     }
 
-    /**
-     * {@return the entities of a kind in the world, in a box from {@code (minX, minZ)} to
-     * {@code (maxX, maxZ)}}
-     */
+    /// {@return the entities of a kind in the world, in a box from {@code (minX, minZ)} to
+    /// {@code (maxX, maxZ)}}
     private static <T> List<T> entities(final World world, final Class<T> kind, final double minX, final double maxX,
                                         final double minZ, final double maxZ) {
         final List<T> found = new ArrayList<>();
@@ -139,10 +129,8 @@ public final class DispenserTests {
         return found;
     }
 
-    /**
-     * A wait that passes once {@code ticks} game ticks went by since the step before: long enough for
-     * a pulse to be due.
-     */
+    /// A wait that passes once `ticks` game ticks went by since the step before: long enough for
+    /// a pulse to be due.
     private static Runnable waitTicks(final ScenarioTestHelper helper, final int ticks) {
         final int[] waited = new int[1];
         return () -> {

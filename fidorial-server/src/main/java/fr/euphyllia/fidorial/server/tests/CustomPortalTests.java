@@ -33,23 +33,19 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.fidorial.world.block.BlockProperties.LEVEL_0_15;
 import static fr.fidorial.world.block.BlockProperties.WATERLOGGED;
 
-/**
- * Portal types put together with the builder of the API: the pieces it checks, the states of a block
- * set aside as portal blocks, a frame opened by the water a player pours from a bucket, and the
- * registrations of plugins stacking on top of the types of the server and going away with their owner.
- *
- * <p>The types are made of blocks given one at a time: a tag changing once the server started sends
- * every player back to the configuration phase. The types of the test plugin are driven through its
- * own tests.</p>
- */
+/// Portal types put together with the builder of the API: the pieces it checks, the states of a block
+/// set aside as portal blocks, a frame opened by the water a player pours from a bucket, and the
+/// registrations of plugins stacking on top of the types of the server and going away with their owner.
+///
+/// The types are made of blocks given one at a time: a tag changing once the server started sends
+/// every player back to the configuration phase. The types of the test plugin are driven through its
+/// own tests.
 @SuppressWarnings("unused")
 public final class CustomPortalTests {
 
     private static final Key GATE = Key.key("fidorial_tests", "gate");
 
-    /**
-     * A frame opened by water, as a plugin may build one, for the test pouring a bucket into it.
-     */
+    /// A frame opened by water, as a plugin may build one, for the test pouring a bucket into it.
     private static final Key POOL = Key.key("fidorial_tests", "pool");
 
     private CustomPortalTests() {
@@ -68,11 +64,9 @@ public final class CustomPortalTests {
         return server().registries().portals();
     }
 
-    /**
-     * {@return a builder of a complete type}: a square of bookshelves around a block of the portal,
-     * leading nowhere. No test lays bookshelves, so that the type standing in effect for a moment
-     * changes nothing elsewhere.
-     */
+    /// {@return a builder of a complete type}: a square of bookshelves around a block of the portal,
+    /// leading nowhere. No test lays bookshelves, so that the type standing in effect for a moment
+    /// changes nothing elsewhere.
     private static PortalType.Builder gate() {
         final BlockData air = defaults(BlockTypeKeys.AIR);
         return registry().builder(GATE)
@@ -86,9 +80,7 @@ public final class CustomPortalTests {
                         .portal(defaults(BlockTypeKeys.BOOKSHELF)));
     }
 
-    /**
-     * {@return {@code true} if building throws an exception of a kind}
-     */
+    /// {@return {@code true} if building throws an exception of a kind}
     private static boolean throwsOn(final Class<? extends RuntimeException> kind, final Runnable building) {
         try {
             building.run();

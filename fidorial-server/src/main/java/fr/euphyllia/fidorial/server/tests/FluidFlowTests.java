@@ -21,19 +21,15 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.Y;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 
-/**
- * The flow of water and lava from one block to the next, which plugins may refuse block by block.
- */
+/// The flow of water and lava from one block to the next, which plugins may refuse block by block.
 @SuppressWarnings("unused")
 public final class FluidFlowTests {
 
     private FluidFlowTests() {
     }
 
-    /**
-     * Water spreads on the floor around its source, except into the one block a listener keeps dry,
-     * whichever side it comes from.
-     */
+    /// Water spreads on the floor around its source, except into the one block a listener keeps dry,
+    /// whichever side it comes from.
     @ScenarioTest(timeoutTicks = 200)
     public static void aRefusedFlowLeavesTheBlockAsItIs(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -71,9 +67,7 @@ public final class FluidFlowTests {
                 .build();
     }
 
-    /**
-     * A source of water in the air falls; a listener refusing the fall keeps the block under it empty.
-     */
+    /// A source of water in the air falls; a listener refusing the fall keeps the block under it empty.
     @ScenarioTest(timeoutTicks = 100)
     public static void aRefusedFallKeepsTheBlockUnderTheSourceEmpty(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -106,9 +100,7 @@ public final class FluidFlowTests {
                 .build();
     }
 
-    /**
-     * Hears the flows of one world only: the bus is shared by every test.
-     */
+    /// Hears the flows of one world only: the bus is shared by every test.
     private static Subscription listen(final World world, final Consumer<FluidFlowEvent> listener) {
         return server().events().subscribe(FluidFlowEvent.class, event -> {
             if (event.world() == world) {

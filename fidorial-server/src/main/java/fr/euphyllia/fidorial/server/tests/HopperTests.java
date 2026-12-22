@@ -51,15 +51,13 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.tookTicks;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.waitFor;
 
-/**
- * Hoppers against vanilla: where their spout points, pushing into the container they face and
- * pulling from the one above at the pace of their cooldown, picking up the items above them,
- * locked by redstone, read by comparators, spreading items over a crafter; and the cooldown and
- * the items moved at once the configuration of their world gives.
- *
- * <p>Every hopper stands in the region of the origin, so that the thread running the test owns it,
- * and ticks before the steps of the test in each game tick.</p>
- */
+/// Hoppers against vanilla: where their spout points, pushing into the container they face and
+/// pulling from the one above at the pace of their cooldown, picking up the items above them,
+/// locked by redstone, read by comparators, spreading items over a crafter; and the cooldown and
+/// the items moved at once the configuration of their world gives.
+///
+/// Every hopper stands in the region of the origin, so that the thread running the test owns it,
+/// and ticks before the steps of the test in each game tick.
 @SuppressWarnings("unused")
 public final class HopperTests {
 
@@ -68,10 +66,8 @@ public final class HopperTests {
     private HopperTests() {
     }
 
-    /**
-     * Places a hopper the way a player clicking {@code clickedFace} of the block it is placed
-     * against does.
-     */
+    /// Places a hopper the way a player clicking `clickedFace` of the block it is placed
+    /// against does.
     private static BlockPosition hopper(final World world, final int x, final int y, final int z, final BlockFace clickedFace) {
         final BlockPosition position = Position.block(x, y, z);
         load(world, position);
@@ -79,9 +75,7 @@ public final class HopperTests {
         return position;
     }
 
-    /**
-     * Places a hopper on top of the block below it, its spout pointing down.
-     */
+    /// Places a hopper on top of the block below it, its spout pointing down.
     private static BlockPosition hopper(final World world, final int x, final int y, final int z) {
         return hopper(world, x, y, z, BlockFace.UP);
     }
@@ -115,9 +109,7 @@ public final class HopperTests {
         return at(world, position) instanceof final Hopper hopper && hopper.isEnabled();
     }
 
-    /**
-     * Drops a stack at an exact spot, without the random push of {@link World#dropItem}.
-     */
+    /// Drops a stack at an exact spot, without the random push of [World#dropItem].
     private static ServerItemEntity dropStill(final World world, final double x, final double y, final double z,
                                               final ItemStack stack) {
         return server().entities().dropItem((ServerWorld) world, x, y, z, stack, 0.0, 0.0, 0.0, 40, null);
@@ -133,9 +125,7 @@ public final class HopperTests {
         return count;
     }
 
-    /**
-     * A wait that passes once {@code ticks} game ticks went by since the step before.
-     */
+    /// A wait that passes once `ticks` game ticks went by since the step before.
     private static Runnable waitTicks(final ScenarioTestHelper helper, final int ticks) {
         final int[] waited = new int[1];
         return () -> {
@@ -144,9 +134,7 @@ public final class HopperTests {
         };
     }
 
-    /**
-     * Gives the hoppers of a world another cooldown and another number of items moved at once.
-     */
+    /// Gives the hoppers of a world another cooldown and another number of items moved at once.
     private static void configure(final World world, final int transferCooldown, final int itemsPerTransfer) {
         final ServerWorld serverWorld = (ServerWorld) world;
         final WorldConfiguration configuration = serverWorld.configuration();
@@ -155,9 +143,7 @@ public final class HopperTests {
                 new WorldConfiguration.Hopper(transferCooldown, itemsPerTransfer))));
     }
 
-    /**
-     * Subscribes a listener seeing only the events of one world.
-     */
+    /// Subscribes a listener seeing only the events of one world.
     private static <E extends HopperEvent> Subscription listen(final World world, final Class<E> type, final Consumer<E> listener) {
         return server().events().subscribe(type, event -> {
             if (event.world() == world) {

@@ -7,6 +7,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundRespawnPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetHeldSlotPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundUpdateMobEffectPacket;
+import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.item.ItemStack;
@@ -47,10 +48,8 @@ public final class PlayerTests {
                 .build();
     }
 
-    /**
-     * The respawn packet of a change of world gives the client a new player, empty: what it forgot is
-     * sent again after it, the inventory, the slot held and the effects.
-     */
+    /// The respawn packet of a change of world gives the client a new player, empty: what it forgot is
+    /// sent again after it, the inventory, the slot held and the effects.
     @ScenarioTest(timeoutTicks = 60)
     public static void crossWorldTeleportResendsWhatTheClientForgets(final ScenarioTestHelper helper) {
         final World destinationWorld = crossWorldDestination();
@@ -83,6 +82,38 @@ public final class PlayerTests {
                             "The effects should be sent again after the respawn packet");
                 })
                 .build();
+    }
+
+    /// A player going back from another world gives up all it held there: the region it stood in would
+    /// otherwise tick for nobody until the server stops.
+    @ScenarioTest(timeoutTicks = 200)
+    public static void crossWorldTeleportLeavesNoTicketBehind(final ScenarioTestHelper helper) {
+        // a world of its own, as the players of the other tests hold tickets in the one they share
+        final World visited = FidorialServer.getInstance().worlds().createWorldSilent(
+                WorldSpec.builder(Key.key("scenario_test", "visited")).build());
+        // the middle of a section: farming holds tickets around a player close to a border
+        final double middle = ThreadedRegionRegionizer.sectionSize() * 8.0;
+        final Location there = Location.of(visited, middle, 70, middle, 0f, 0f);
+        final Location home = Location.of(helper.world(), 0.5, 65, 0.5, 0f, 0f);
+        final Player player = helper.summonPlayer("Visitor", home, GameMode.SURVIVAL);
+        final AtomicReference<CompletableFuture<Boolean>> teleport = new AtomicReference<>();
+        helper.sequence()
+                .execute(() -> teleport.set(player.teleport(there)))
+                .waitUntil(() -> teleport.get().isDone(), "Expected teleport to complete")
+                .execute(() -> helper.assertTrue(teleport.get().join(), "Expected teleport to succeed"))
+                .waitUntil(() -> tickets(there) > 0, "A player should hold a ticket where it stands")
+                .execute(() -> teleport.set(player.teleport(home)))
+                .waitUntil(() -> teleport.get().isDone(), "Expected the teleport back to complete")
+                .execute(() -> helper.assertTrue(teleport.get().join(), "Expected the teleport back to succeed"))
+                .waitUntil(() -> tickets(there) == 0, "A player should leave no ticket behind")
+                .build();
+    }
+
+    /// {@return how many tickets the region of a location holds, {@code -1} until it is measured}
+    private static int tickets(final Location location) {
+        final ThreadedRegionRegionizer.RegionTpsSnapshot region = FidorialServer.getInstance().workers().regionizer()
+                .snapshotAt(location.world().key(), location.chunk());
+        return region == null ? -1 : region.tickets();
     }
 
     private static int indexOf(final List<ClientboundPacket<?>> packets, final Class<?> type) {

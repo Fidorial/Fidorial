@@ -21,10 +21,8 @@ import java.util.function.Consumer;
 
 import static fr.euphyllia.fidorial.server.tests.PlayerTests.crossWorldDestination;
 
-/**
- * The teleports of players, which plugins hear of with their cause before the player leaves, and may
- * refuse or send elsewhere.
- */
+/// The teleports of players, which plugins hear of with their cause before the player leaves, and may
+/// refuse or send elsewhere.
 @SuppressWarnings("unused")
 public final class PlayerTeleportTests {
 
@@ -135,9 +133,7 @@ public final class PlayerTeleportTests {
                 .build();
     }
 
-    /**
-     * Hears the teleports of one player only: the bus is shared by every test.
-     */
+    /// Hears the teleports of one player only: the bus is shared by every test.
     static Subscription listen(final Player player, final Consumer<PlayerTeleportEvent> listener) {
         return BlockTestSupport.server().events().subscribe(PlayerTeleportEvent.class, event -> {
             if (event.player() == player) {

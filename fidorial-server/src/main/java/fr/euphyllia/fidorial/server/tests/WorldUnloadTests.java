@@ -21,19 +21,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-/**
- * Worlds the server unloads.
- */
+/// Worlds the server unloads.
 @SuppressWarnings("unused")
 public final class WorldUnloadTests {
 
     private WorldUnloadTests() {
     }
 
-    /**
-     * A world is unloaded from a thread owning none of its entities, and saved with them: they are
-     * there again once it is loaded back.
-     */
+    /// A world is unloaded from a thread owning none of its entities, and saved with them: they are
+    /// there again once it is loaded back.
     @ScenarioTest(timeoutTicks = 400)
     public static void anUnloadedWorldKeepsItsEntities(final ScenarioTestHelper helper) {
         final FidorialServer server = FidorialServer.getInstance();
@@ -70,9 +66,7 @@ public final class WorldUnloadTests {
         return (ServerWorld) server.worlds().createWorldSilent(WorldSpec.builder(key).build());
     }
 
-    /**
-     * Runs a task on the thread owning the chunk at the origin of a world, once it is loaded.
-     */
+    /// Runs a task on the thread owning the chunk at the origin of a world, once it is loaded.
     private static void onChunk(final ServerWorld world, final Consumer<ServerWorld> task) {
         world.scheduler().execute(world.key(), new ChunkPos(0, 0), () -> {
             try {

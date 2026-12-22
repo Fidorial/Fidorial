@@ -21,31 +21,23 @@ import static fr.euphyllia.fidorial.server.tests.BlockDropTests.dropped;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.player;
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.set;
 
-/**
- * What the server checks of the mining a client says it did: a block only breaks within the reach
- * of the player, once they started mining that very block, and once they have mined it long enough
- * with what they hold; a block no player in survival mode breaks never does.
- *
- * <p>The blocks are mined through the packets a client sends, where {@link BlockDropTests} breaks
- * its own, by its players.</p>
- */
+/// What the server checks of the mining a client says it did: a block only breaks within the reach
+/// of the player, once they started mining that very block, and once they have mined it long enough
+/// with what they hold; a block no player in survival mode breaks never does.
+///
+/// The blocks are mined through the packets a client sends, where [BlockDropTests] breaks
+/// its own, by its players.
 @SuppressWarnings("unused")
 public final class MiningTests {
 
-    /**
-     * The network id of the top face, the face the client says it mines.
-     */
+    /// The network id of the top face, the face the client says it mines.
     private static final int FACE_UP = 1;
 
-    /**
-     * In the chunk the test owns, but out of the reach of the players of {@link BlockDropTests}.
-     */
+    /// In the chunk the test owns, but out of the reach of the players of [BlockDropTests].
     private static final BlockPosition OUT_OF_REACH = Position.block(8, Y, 14);
 
-    /**
-     * How many ticks a client may say it mined stone with a wooden pickaxe while the block is still
-     * there: the player needs more than a second.
-     */
+    /// How many ticks a client may say it mined stone with a wooden pickaxe while the block is still
+    /// there: the player needs more than a second.
     private static final int TOO_SOON_TICKS = 5;
 
     private MiningTests() {

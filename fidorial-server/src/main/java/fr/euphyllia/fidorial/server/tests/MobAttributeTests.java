@@ -9,9 +9,7 @@ import net.kyori.adventure.nbt.CompoundBinaryTag;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * The attributes of mobs, as other threads read them.
- */
+/// The attributes of mobs, as other threads read them.
 @SuppressWarnings("unused")
 public final class MobAttributeTests {
 

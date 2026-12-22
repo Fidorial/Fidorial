@@ -28,10 +28,8 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.defaults;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * A chunk generated again: back to what its generator gives it, its entities but players gone, and
- * sent again to the players who see it.
- */
+/// A chunk generated again: back to what its generator gives it, its entities but players gone, and
+/// sent again to the players who see it.
 @SuppressWarnings("unused")
 public final class ChunkRegenerationTests {
 
@@ -39,9 +37,7 @@ public final class ChunkRegenerationTests {
     private static final BlockPosition BUILT = Position.block(2, Y, 2);
     private static final BlockPosition DUG = Position.block(2, Y - 1, 2);
     private static final BlockPosition CHEST = Position.block(5, Y, 5);
-    /**
-     * Just outside the chunk: it is not to change.
-     */
+    /// Just outside the chunk: it is not to change.
     private static final BlockPosition NEXT_DOOR = Position.block(16, Y, 2);
 
     private ChunkRegenerationTests() {

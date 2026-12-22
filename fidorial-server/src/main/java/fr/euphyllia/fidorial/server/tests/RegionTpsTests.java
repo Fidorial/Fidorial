@@ -13,9 +13,7 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.Y;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 
-/**
- * The tick performance of the region owning a place, as a plugin shows the TPS of an island.
- */
+/// The tick performance of the region owning a place, as a plugin shows the TPS of an island.
 @SuppressWarnings("unused")
 public final class RegionTpsTests {
 

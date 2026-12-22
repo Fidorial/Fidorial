@@ -37,10 +37,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/**
- * The vanilla combat rules: weapons, cooldown, critical hits, sweeps, armor, effects, shields,
- * totems, maces, bows, crossbows and tridents.
- */
+/// The vanilla combat rules: weapons, cooldown, critical hits, sweeps, armor, effects, shields,
+/// totems, maces, bows, crossbows and tridents.
 @SuppressWarnings("unused")
 public final class CombatTests {
 

@@ -15,17 +15,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Regions forming around what is loaded: two areas lying apart tick apart, each on its own thread,
- * and come together in one region, ticked by one thread, once what is loaded between them joins
- * them.
- *
- * <p>The areas are held by tickets, as players and mobs hold theirs; the test runs in the region of
- * the origin, which its own ticket holds. Splitting again takes a minute of nothing held between
- * the areas, longer than a test.</p>
- *
- * <p>The regions of a world the server unloads stop with it.</p>
- */
+/// Regions forming around what is loaded: two areas lying apart tick apart, each on its own thread,
+/// and come together in one region, ticked by one thread, once what is loaded between them joins
+/// them.
+///
+/// The areas are held by tickets, as players and mobs hold theirs; the test runs in the region of
+/// the origin, which its own ticket holds. Splitting again takes a minute of nothing held between
+/// the areas, longer than a test.
+///
+/// The regions of a world the server unloads stop with it.
 @SuppressWarnings("unused")
 public final class RegionGroupingTests {
 
@@ -69,11 +67,9 @@ public final class RegionGroupingTests {
                 .build();
     }
 
-    /**
-     * A world the server unloads stops its regions: none of them ticks any longer, and its sections
-     * are forgotten. A world with no level, held by a ticket alone, stands for it: unloading a real
-     * world sends every player back to configuration, the players of the other tests included.
-     */
+    /// A world the server unloads stops its regions: none of them ticks any longer, and its sections
+    /// are forgotten. A world with no level, held by a ticket alone, stands for it: unloading a real
+    /// world sends every player back to configuration, the players of the other tests included.
     @ScenarioTest(timeoutTicks = 60)
     public static void regionsOfAForgottenWorldStop(final ScenarioTestHelper helper) {
         final ThreadedRegionRegionizer regionizer = FidorialServer.getInstance().workers().regionizer();

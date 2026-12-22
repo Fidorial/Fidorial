@@ -14,9 +14,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static fr.euphyllia.fidorial.server.tests.BlockMenuTests.player;
 
-/**
- * Players leaving the game.
- */
+/// Players leaving the game.
 @SuppressWarnings("unused")
 public final class PlayerLeaveTests {
 

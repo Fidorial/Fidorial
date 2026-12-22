@@ -26,19 +26,15 @@ import fr.fidorial.world.block.data.type.Slab;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * How mobs move among blocks that are not whole: grass they walk through, slabs they step onto,
- * fences they cannot climb. Built on the cobblestone floor of the test worlds, whose surface is the
- * air block at {@value #SURFACE}.
- */
+/// How mobs move among blocks that are not whole: grass they walk through, slabs they step onto,
+/// fences they cannot climb. Built on the cobblestone floor of the test worlds, whose surface is the
+/// air block at {@value #SURFACE}.
 @SuppressWarnings("unused")
 public final class MovementTests {
 
     private static final int SURFACE = -48;
     private static final int FLOOR = SURFACE - 1;
-    /**
-     * On the scale of vanilla's movement speed: a brisk walk, about 4 blocks per second.
-     */
+    /// On the scale of vanilla's movement speed: a brisk walk, about 4 blocks per second.
     private static final double WALK_SPEED = 0.3;
 
     private static FidorialServer server() {
@@ -80,9 +76,7 @@ public final class MovementTests {
         return cow;
     }
 
-    /**
-     * Walks a mob to a place, and nowhere else.
-     */
+    /// Walks a mob to a place, and nowhere else.
     private static void walkTo(final AbstractMovingMob mob, final Location destination) {
         mob.goals().clear();
         mob.goals().add(new WalkTo(mob, destination));
@@ -251,9 +245,7 @@ public final class MovementTests {
                 .build();
     }
 
-    /**
-     * Keeps a mob walking towards a place.
-     */
+    /// Keeps a mob walking towards a place.
     private static final class WalkTo implements Goal {
 
         private final Mob mob;

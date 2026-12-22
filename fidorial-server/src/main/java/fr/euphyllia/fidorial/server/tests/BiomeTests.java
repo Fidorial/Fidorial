@@ -22,10 +22,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static fr.euphyllia.fidorial.server.tests.BlockDropTests.Y;
 
-/**
- * The biomes of a world changed while it runs: block by block, by box, by whole chunk, sent to the
- * players who see them, and through {@code /fillbiome}.
- */
+/// The biomes of a world changed while it runs: block by block, by box, by whole chunk, sent to the
+/// players who see them, and through `/fillbiome`.
 @SuppressWarnings("unused")
 public final class BiomeTests {
 
@@ -36,9 +34,7 @@ public final class BiomeTests {
         return world.biomeAt(Position.block(x, y, z)).orElseThrow();
     }
 
-    /**
-     * {@return a biome other than the one at the origin of the test world}
-     */
+    /// {@return a biome other than the one at the origin of the test world}
     private static TypedKey<BiomeDefinition> otherThanAtOrigin(final World world, final TypedKey<BiomeDefinition> wanted) {
         return biomeAt(world, 0, Y, 0).equals(wanted) ? BiomeKeys.SNOWY_PLAINS : wanted;
     }

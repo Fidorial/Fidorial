@@ -17,9 +17,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * The data of a level, as several threads save it.
- */
+/// The data of a level, as several threads save it.
 @SuppressWarnings("unused")
 public final class LevelDataTests {
 

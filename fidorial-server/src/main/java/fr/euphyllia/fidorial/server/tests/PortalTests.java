@@ -49,42 +49,30 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.set;
 
-/**
- * The built-in {@code fidorial:nether} portal: frames found, opened and closed, the
- * events around them, the game rules it reads, and entities going through to the Nether and back.
- *
- * <p>Each test builds its portals in its own world, where the ignition of the type opens no frame:
- * they are opened through the engine. Those portals lead to the Nether, shared by every test, so
- * listeners only look at their own test.</p>
- */
+/// The built-in `fidorial:nether` portal: frames found, opened and closed, the
+/// events around them, the game rules it reads, and entities going through to the Nether and back.
+///
+/// Each test builds its portals in its own world, where the ignition of the type opens no frame:
+/// they are opened through the engine. Those portals lead to the Nether, shared by every test, so
+/// listeners only look at their own test.
 @SuppressWarnings("unused")
 public final class PortalTests {
 
-    /**
-     * The key of the type under test.
-     */
+    /// The key of the type under test.
     static final Key NETHER = Key.key("fidorial", "nether");
 
-    /**
-     * The name its portal blocks are recorded under.
-     */
+    /// The name its portal blocks are recorded under.
     private static final String POI = "minecraft:nether_portal";
 
-    /**
-     * Where the round trip goes in, along Z: the frames of the other tests lead to the same corner
-     * of the Nether, which they all share, and the traveller is to come out in a portal of its own.
-     */
+    /// Where the round trip goes in, along Z: the frames of the other tests lead to the same corner
+    /// of the Nether, which they all share, and the traveller is to come out in a portal of its own.
     private static final int ROUND_TRIP_Z = 450;
 
-    /**
-     * The height of the lowest block inside the portal waiting in the Nether for the round trip.
-     */
+    /// The height of the lowest block inside the portal waiting in the Nether for the round trip.
     private static final int ROUND_TRIP_NETHER_BOTTOM = 70;
 
-    /**
-     * How long an entity may take to come out on the other side: the chunks of the Nether around its
-     * exit may have to be generated.
-     */
+    /// How long an entity may take to come out on the other side: the chunks of the Nether around its
+    /// exit may have to be generated.
     private static final int TRAVEL_TICKS = 600;
 
     private PortalTests() {
@@ -98,17 +86,13 @@ public final class PortalTests {
         return server().registries().portals().type(NETHER).orElseThrow();
     }
 
-    /**
-     * Builds an obsidian frame, its corners left out, the lowest block of its inside at {@code (x, Y + 1, z)}.
-     */
+    /// Builds an obsidian frame, its corners left out, the lowest block of its inside at `(x, Y + 1, z)`.
     private static void frame(final World world, final Orientable.Axis axis, final int x, final int z, final int width,
                               final int height) {
         frame(world, axis, x, Y + 1, z, width, height);
     }
 
-    /**
-     * Builds an obsidian frame, its corners left out, the lowest block of its inside at {@code (x, bottom, z)}.
-     */
+    /// Builds an obsidian frame, its corners left out, the lowest block of its inside at `(x, bottom, z)`.
     private static void frame(final World world, final Orientable.Axis axis, final int x, final int bottom, final int z,
                               final int width, final int height) {
         load(world, Position.block(x, bottom - 1, z));
@@ -136,12 +120,10 @@ public final class PortalTests {
                 : Position.block(x, bottom + up, z + along);
     }
 
-    /**
-     * Opens a portal of 2 by 3 in the Nether along X, the lowest block of its inside at
-     * {@code (x, ROUND_TRIP_NETHER_BOTTOM, z)}, what stands there cleared first: on the thread owning it.
-     *
-     * @return when it is open, or could not be
-     */
+    /// Opens a portal of 2 by 3 in the Nether along X, the lowest block of its inside at
+    /// `(x, ROUND_TRIP_NETHER_BOTTOM, z)`, what stands there cleared first: on the thread owning it.
+    ///
+    /// @return when it is open, or could not be
     private static CompletableFuture<Boolean> openNetherFrame(final World nether, final int x, final int z) {
         final CompletableFuture<Boolean> opened = new CompletableFuture<>();
         final BlockPosition bottom = Position.block(x, ROUND_TRIP_NETHER_BOTTOM, z);
@@ -377,9 +359,7 @@ public final class PortalTests {
                 .build();
     }
 
-    /**
-     * A portal tells plugins it teleports a player: refusing the teleport keeps the player on this side.
-     */
+    /// A portal tells plugins it teleports a player: refusing the teleport keeps the player on this side.
     @ScenarioTest(timeoutTicks = TRAVEL_TICKS)
     public static void refusedTeleportKeepsPlayersOnThisSideOfThePortal(final ScenarioTestHelper helper) {
         final World world = helper.world();
@@ -408,10 +388,8 @@ public final class PortalTests {
                 .build();
     }
 
-    /**
-     * A player in creative mode walks into a portal and comes out in the Nether, out of a portal built
-     * for them; sent back, they come out of the portal they went in through.
-     */
+    /// A player in creative mode walks into a portal and comes out in the Nether, out of a portal built
+    /// for them; sent back, they come out of the portal they went in through.
     @ScenarioTest(timeoutTicks = 2 * TRAVEL_TICKS)
     public static void playerTravelsToTheNetherAndBack(final ScenarioTestHelper helper) {
         final World world = helper.world();

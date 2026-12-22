@@ -39,9 +39,7 @@ import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.defaults;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.load;
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
 
-/**
- * The mobs coming anew into a world, which plugins may keep out.
- */
+/// The mobs coming anew into a world, which plugins may keep out.
 @SuppressWarnings("unused")
 public final class MobSpawnTests {
 
@@ -205,9 +203,7 @@ public final class MobSpawnTests {
                 .build();
     }
 
-    /**
-     * Hears the mobs coming into one world only: the bus is shared by every test.
-     */
+    /// Hears the mobs coming into one world only: the bus is shared by every test.
     private static Subscription listen(final World world, final Consumer<MobSpawnEvent> listener) {
         return server().events().subscribe(MobSpawnEvent.class, event -> {
             if (event.mob().world() == world) {

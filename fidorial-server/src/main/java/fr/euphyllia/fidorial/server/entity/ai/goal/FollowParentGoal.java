@@ -3,7 +3,6 @@ package fr.euphyllia.fidorial.server.entity.ai.goal;
 import com.google.common.util.concurrent.AtomicDouble;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractAgeableMob;
-import fr.euphyllia.fidorial.server.entity.mob.AbstractAnimal;
 import fr.fidorial.entity.ai.Goal;
 import fr.fidorial.math.Location;
 import org.jspecify.annotations.Nullable;

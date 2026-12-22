@@ -1564,7 +1564,6 @@ public final class PlayPacketHandler implements PlayPacketListener {
                     teleporting.sendWorldBorder();
                     server.worlds().gameRules().syncTo(target, teleporting.entityId(), connection::send);
                     server.entities().tracker().update(teleporting, server.players().online());
-                    server.workers().regionizer().addTicket(target.dimension().id(), destChunk);
                     server.debug().gameEvents().emit(target, GameEventKeys.TELEPORT, location);
                     result.complete(true);
                 } catch (final Exception exception) {
