@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.moderation;
 import com.google.common.base.Preconditions;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import fr.euphyllia.fidorial.server.configuration.exception.InvalidConfigurationException;
 import fr.euphyllia.fidorial.server.util.AtomicFiles;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.moderation.WhitelistManager;
@@ -14,8 +15,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -41,27 +42,33 @@ public final class FidorialWhitelist implements WhitelistManager {
         if (!Files.exists(file)) {
             return;
         }
+        final Model model;
+        final Map<UUID, PlayerProfile> read = new HashMap<>();
         try (final Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            final Model model = GSON.fromJson(reader, Model.class);
-            entries.clear();
-            if (model != null) {
-                this.enabled = model.enabled();
-                if (model.entries() != null) {
-                    for (final PlayerProfile entry : model.entries()) {
-                        if (entry != null && entry.uuid() != null) {
-                            entries.put(entry.uuid(), entry);
-                        }
+            model = GSON.fromJson(reader, Model.class);
+            if (model != null && model.entries() != null) {
+                for (final Entry entry : model.entries()) {
+                    if (entry != null) { // left by a comma after the last one
+                        final PlayerProfile profile = entry.profile();
+                        read.put(profile.uuid(), profile);
                     }
                 }
             }
-            LOGGER.debug("Whitelist {} with {} entries", enabled ? "enabled" : "disabled", entries.size());
-        } catch (final Exception e) {
-            LOGGER.error("Unable to read {}", file, e);
+        } catch (final IOException | RuntimeException e) {
+            throw InvalidConfigurationException.unreadable(file, e);
         }
+        if (model == null) {
+            LOGGER.warn("{} is empty: nobody is listed, and the whitelist is {}", file, enabled ? "enabled" : "disabled");
+        } else {
+            this.enabled = model.enabled();
+        }
+        entries.clear();
+        entries.putAll(read);
+        LOGGER.debug("Whitelist {} with {} entries", enabled ? "enabled" : "disabled", entries.size());
     }
 
     public synchronized void save() {
-        final String json = GSON.toJson(new Model(enabled, new ArrayList<>(entries.values())));
+        final String json = GSON.toJson(new Model(enabled, entries.values().stream().map(Entry::new).toList()));
         try {
             AtomicFiles.write(file, json.getBytes(StandardCharsets.UTF_8));
         } catch (final IOException e) {
@@ -121,6 +128,20 @@ public final class FidorialWhitelist implements WhitelistManager {
         return entries.size();
     }
 
-    private record Model(boolean enabled, @Nullable List<PlayerProfile> entries) {
+    private record Model(boolean enabled, @Nullable List<Entry> entries) {
+    }
+
+    /// A player in the file. Whoever adds one by hand leaves its properties out.
+    private record Entry(@Nullable UUID uuid, @Nullable String name, @Nullable List<PlayerProfile.Property> properties) {
+
+        private Entry(final PlayerProfile profile) {
+            this(profile.uuid(), profile.name(), profile.properties());
+        }
+
+        private PlayerProfile profile() {
+            Preconditions.checkArgument(uuid != null, "The player %s has no uuid", name);
+            Preconditions.checkArgument(name != null, "The player %s has no name", uuid);
+            return new PlayerProfile(uuid, name, properties == null ? List.of() : properties);
+        }
     }
 }

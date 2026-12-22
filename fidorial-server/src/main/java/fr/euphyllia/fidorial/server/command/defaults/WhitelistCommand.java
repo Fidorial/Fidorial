@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.configuration.exception.InvalidConfigurationException;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.command.argument.resolvers.PlayerProfilesResolver;
@@ -136,7 +137,13 @@ public final class WhitelistCommand {
     }
 
     private static int reload(final CommandContext<CommandSource> context) {
-        server().players().whitelist().load();
+        try {
+            server().players().whitelist().load();
+        } catch (final InvalidConfigurationException e) {
+            context.getSource().sendMessage(Component.translatable(
+                    "command.whitelist.reload.failed", Component.text(String.join(", ", e.problems()))));
+            return 0;
+        }
 
         context.getSource().sendMessage(Component.translatable("commands.whitelist.reloaded"));
 

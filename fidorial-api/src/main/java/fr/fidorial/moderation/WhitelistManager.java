@@ -11,7 +11,9 @@ import java.util.stream.Stream;
 /// @since 0.1.0
 public interface WhitelistManager {
 
-    /// Loads the whitelist.
+    /// Loads the whitelist from its file, if there is one.
+    ///
+    /// @throws RuntimeException if the file cannot be read, in which case the whitelist stays as it was
     void load();
 
     /// Checks whether the whitelist is being enforced.

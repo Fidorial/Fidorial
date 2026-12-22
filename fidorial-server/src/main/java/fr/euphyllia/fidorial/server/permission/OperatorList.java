@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import fr.euphyllia.fidorial.server.configuration.exception.InvalidConfigurationException;
 import fr.euphyllia.fidorial.server.util.AtomicFiles;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
@@ -40,12 +41,15 @@ public class OperatorList {
             operators.clear();
             if (entries != null) {
                 for (final Entry entry : entries) {
-                    operators.put(entry.uuid, entry);
+                    if (entry != null) { // left by a comma after the last one
+                        Preconditions.checkArgument(entry.uuid() != null, "The operator %s has no uuid", entry.name());
+                        operators.put(entry.uuid(), entry);
+                    }
                 }
             }
             LOGGER.debug("There are currently {} op", operators.size());
-        } catch (final Exception e) {
-            LOGGER.error("Unable to read {}", file, e);
+        } catch (final IOException | RuntimeException e) {
+            throw InvalidConfigurationException.unreadable(file, e);
         }
     }
 

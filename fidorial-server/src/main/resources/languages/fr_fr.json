@@ -267,6 +267,7 @@
   "commands.whitelist.list": "<arg:0> joueur(s) dans la whitelist : <arg:1>",
   "commands.whitelist.none": "Aucun joueur dans la whitelist",
   "commands.whitelist.reloaded": "Whitelist rechargée",
+  "command.whitelist.reload.failed": "<red>La whitelist n'a pas été rechargée, la précédente reste appliquée : <arg:0>",
   "commands.whitelist.kicked": "<arg:0> joueur(s) déconnecté(s), la whitelist ne les autorise plus",
 
   "commands.forceload.added.single": "Le chunk <arg:0> de <arg:1> sera chargé de force",

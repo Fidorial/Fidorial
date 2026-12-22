@@ -8,8 +8,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import fr.euphyllia.fidorial.server.configuration.exception.InvalidConfigurationException;
 import fr.euphyllia.fidorial.server.util.AtomicFiles;
 import fr.fidorial.moderation.BanEntry;
 import fr.fidorial.moderation.BanManager;
@@ -24,9 +26,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -229,14 +233,19 @@ public final class FidorialBanManager implements BanManager {
                 return;
             }
         } catch (final IOException e) {
-            LOGGER.error("Unable to read {}", file, e);
-            return;
+            throw InvalidConfigurationException.unreadable(file, e);
         }
 
+        final List<String> problems = new ArrayList<>();
         try (final JsonReader in = new JsonReader(Files.newBufferedReader(file, StandardCharsets.UTF_8))) {
+            in.setStrictness(Strictness.LENIENT); // as Gson reads the other lists
             in.beginArray();
 
             while (in.hasNext()) {
+                if (in.peek() == JsonToken.NULL) {
+                    in.nextNull(); // left by a comma after the last one
+                    continue;
+                }
                 final RawEntry raw = readEntry(in);
                 try {
                     final E entry = reader.apply(raw);
@@ -245,12 +254,15 @@ public final class FidorialBanManager implements BanManager {
                         sink.accept(entry);
                     }
                 } catch (final RuntimeException e) {
-                    LOGGER.warn("Skipping malformed entry in {}", file, e);
+                    problems.add(InvalidConfigurationException.problem(e)); // the bans that follow may have some too
                 }
             }
             in.endArray();
         } catch (final IOException | RuntimeException e) {
-            LOGGER.error("Unable to read {}", file, e);
+            throw InvalidConfigurationException.unreadable(file, e);
+        }
+        if (!problems.isEmpty()) {
+            throw new InvalidConfigurationException(file, problems);
         }
     }
 
