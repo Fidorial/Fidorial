@@ -1,20 +1,20 @@
 package fr.euphyllia.fidorial.server.permission;
 
+import com.google.common.base.Preconditions;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import fr.euphyllia.fidorial.server.util.AtomicFiles;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -27,7 +27,8 @@ public class OperatorList {
     private final Map<UUID, Entry> operators = new ConcurrentHashMap<>();
 
     public OperatorList(final Path file) {
-        this.file = Objects.requireNonNull(file, "file");
+        Preconditions.checkArgument(file != null, "The file of the operators must not be null");
+        this.file = file;
     }
 
     public void load() {
@@ -49,8 +50,9 @@ public class OperatorList {
     }
 
     public synchronized void save() {
-        try (final Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            GSON.toJson(new ArrayList<>(operators.values()), writer);
+        final String json = GSON.toJson(new ArrayList<>(operators.values()));
+        try {
+            AtomicFiles.write(file, json.getBytes(StandardCharsets.UTF_8));
         } catch (final IOException e) {
             LOGGER.error("Unable to save {}", file, e);
         }
@@ -61,7 +63,7 @@ public class OperatorList {
     }
 
     public boolean setOp(final UUID uuid, final String name, final boolean value) {
-        Objects.requireNonNull(uuid, "uuid");
+        Preconditions.checkArgument(uuid != null, "The UUID of an operator must not be null");
         final boolean changed;
         if (value) {
             changed = operators.putIfAbsent(uuid, new Entry(uuid, name)) == null;

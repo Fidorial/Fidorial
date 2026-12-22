@@ -1,7 +1,9 @@
 package fr.euphyllia.fidorial.server.moderation;
 
+import com.google.common.base.Preconditions;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import fr.euphyllia.fidorial.server.util.AtomicFiles;
 import fr.fidorial.entity.player.profile.PlayerProfile;
 import fr.fidorial.moderation.WhitelistManager;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -9,7 +11,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +18,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -32,7 +32,8 @@ public final class FidorialWhitelist implements WhitelistManager {
     private volatile boolean enabled;
 
     public FidorialWhitelist(final Path file) {
-        this.file = Objects.requireNonNull(file, "file");
+        Preconditions.checkArgument(file != null, "The file of the whitelist must not be null");
+        this.file = file;
     }
 
     @Override
@@ -60,8 +61,9 @@ public final class FidorialWhitelist implements WhitelistManager {
     }
 
     public synchronized void save() {
-        try (final Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            GSON.toJson(new Model(enabled, new ArrayList<>(entries.values())), writer);
+        final String json = GSON.toJson(new Model(enabled, new ArrayList<>(entries.values())));
+        try {
+            AtomicFiles.write(file, json.getBytes(StandardCharsets.UTF_8));
         } catch (final IOException e) {
             LOGGER.error("Unable to save {}", file, e);
         }
@@ -89,7 +91,7 @@ public final class FidorialWhitelist implements WhitelistManager {
 
     @Override
     public boolean add(final PlayerProfile profile) {
-        Objects.requireNonNull(profile, "profile");
+        Preconditions.checkArgument(profile != null, "The profile passed to WhitelistManager.add() must not be null");
 
         if (entries.putIfAbsent(profile.uuid(), profile) != null) {
             return false;
@@ -100,7 +102,7 @@ public final class FidorialWhitelist implements WhitelistManager {
 
     @Override
     public boolean remove(final UUID uuid) {
-        Objects.requireNonNull(uuid, "uuid");
+        Preconditions.checkArgument(uuid != null, "The UUID passed to WhitelistManager.remove() must not be null");
         if (entries.remove(uuid) == null) {
             return false;
         }

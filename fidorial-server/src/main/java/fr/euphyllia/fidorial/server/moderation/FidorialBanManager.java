@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.moderation;
 
+import com.google.common.base.Preconditions;
 import com.google.common.net.InetAddresses;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -9,6 +10,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import fr.euphyllia.fidorial.server.util.AtomicFiles;
 import fr.fidorial.moderation.BanEntry;
 import fr.fidorial.moderation.BanManager;
 import net.kyori.adventure.text.Component;
@@ -17,7 +19,6 @@ import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
-import java.io.Writer;
 import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -27,7 +28,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -47,8 +47,10 @@ public final class FidorialBanManager implements BanManager {
     private final Map<InetAddress, BanEntry.Address> addresses = new ConcurrentHashMap<>();
 
     public FidorialBanManager(final Path profileFile, final Path addressFile) {
-        this.profileFile = Objects.requireNonNull(profileFile, "profileFile");
-        this.addressFile = Objects.requireNonNull(addressFile, "addressFile");
+        Preconditions.checkArgument(profileFile != null, "The file of the banned players must not be null");
+        Preconditions.checkArgument(addressFile != null, "The file of the banned addresses must not be null");
+        this.profileFile = profileFile;
+        this.addressFile = addressFile;
     }
 
     public void load() {
@@ -95,7 +97,7 @@ public final class FidorialBanManager implements BanManager {
 
     @Override
     public boolean ban(final BanEntry entry) {
-        Objects.requireNonNull(entry, "entry");
+        Preconditions.checkArgument(entry != null, "The ban passed to BanManager.ban() must not be null");
 
         final boolean isNew = switch (entry) {
             case final BanEntry.Profile profile -> store(profiles, profile.uuid(), profile);
@@ -109,12 +111,14 @@ public final class FidorialBanManager implements BanManager {
 
     @Override
     public boolean pardon(final UUID uuid) {
-        return lift(profiles, Objects.requireNonNull(uuid, "uuid"));
+        Preconditions.checkArgument(uuid != null, "The UUID passed to BanManager.pardon() must not be null");
+        return lift(profiles, uuid);
     }
 
     @Override
     public boolean pardon(final InetAddress address) {
-        return lift(addresses, Objects.requireNonNull(address, "address"));
+        Preconditions.checkArgument(address != null, "The address passed to BanManager.pardon() must not be null");
+        return lift(addresses, address);
     }
 
     @Override
@@ -134,7 +138,7 @@ public final class FidorialBanManager implements BanManager {
 
     @Override
     public Component disconnectMessage(final BanEntry entry) {
-        Objects.requireNonNull(entry, "entry");
+        Preconditions.checkArgument(entry != null, "The ban passed to BanManager.disconnectMessage() must not be null");
 
         final String key = switch (entry) {
             case BanEntry.Profile _ -> "multiplayer.disconnect.banned";
@@ -148,9 +152,9 @@ public final class FidorialBanManager implements BanManager {
         return entry.permanent()
                 ? reason
                 : reason.appendNewline()
-                  .append(Component.translatable(
-                          key + ".expiration",
-                          Component.text(entry.expiresLabel())));
+                .append(Component.translatable(
+                        key + ".expiration",
+                        Component.text(entry.expiresLabel())));
     }
 
     @Override
@@ -287,31 +291,35 @@ public final class FidorialBanManager implements BanManager {
         final JsonArray array = new JsonArray();
         entries.forEach(entry -> array.add(writer.apply(entry)));
 
-        try (final Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            GSON.toJson(array, out);
+        try {
+            AtomicFiles.write(file, GSON.toJson(array).getBytes(StandardCharsets.UTF_8));
         } catch (final IOException e) {
             LOGGER.error("Unable to save {}", file, e);
         }
     }
 
     private static BanEntry.Profile readProfile(final RawEntry raw) {
+        Preconditions.checkArgument(raw.uuid() != null, "The ban of a player has no uuid");
+        Preconditions.checkArgument(raw.created() != null, "The ban of %s has no creation date", raw.uuid());
         return new BanEntry.Profile(
-                UUID.fromString(Objects.requireNonNull(raw.uuid(), "uuid")),
+                UUID.fromString(raw.uuid()),
                 raw.name(),
                 reason(raw.reason()),
                 uuid(raw.source()),
-                Instant.parse(Objects.requireNonNull(raw.created(), "created")),
+                Instant.parse(raw.created()),
                 instant(raw.expires())
         );
     }
 
     private static BanEntry.Address readAddress(final RawEntry raw) {
+        Preconditions.checkArgument(raw.ip() != null, "The ban of an address has no ip");
+        Preconditions.checkArgument(raw.created() != null, "The ban of %s has no creation date", raw.ip());
         return new BanEntry.Address(
-                InetAddresses.forString(Objects.requireNonNull(raw.ip(), "ip")),
+                InetAddresses.forString(raw.ip()),
                 raw.name(),
                 reason(raw.reason()),
                 uuid(raw.source()),
-                Instant.parse(Objects.requireNonNull(raw.created(), "created")),
+                Instant.parse(raw.created()),
                 instant(raw.expires()));
     }
 
