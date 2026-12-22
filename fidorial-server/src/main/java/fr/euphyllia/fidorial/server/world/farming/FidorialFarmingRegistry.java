@@ -21,20 +21,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiPredicate;
 
-/**
- * The server's {@link FarmingRegistry}.
- *
- * <p>Each thing declared, the behaviour of a block type, the plant of a seed, a fertilizer, a hoe,
- * the tillage of a soil, is a stack of declarations under one key: the built-in one at the bottom,
- * then those of plugins in the order they came. The one on top is in effect, and is what the
- * region threads read, without a lock.</p>
- */
+/// The server's [FarmingRegistry].
+///
+/// Each thing declared, the behaviour of a block type, the plant of a seed, a fertilizer, a hoe,
+/// the tillage of a soil, is a stack of declarations under one key: the built-in one at the bottom,
+/// then those of plugins in the order they came. The one on top is in effect, and is what the
+/// region threads read, without a lock.
 public final class FidorialFarmingRegistry implements FarmingRegistry {
 
     private final Declarations<TypedKey<BlockType>, FarmingBehaviour> behaviours = new Declarations<>();
-    /**
-     * Bumped after every change to {@link #behaviours}, so that what is worked out from them can be kept.
-     */
+    /// Bumped after every change to [#behaviours], so that what is worked out from them can be kept.
     private final AtomicInteger behavioursVersion = new AtomicInteger();
     private final Declarations<TypedKey<Item>, TypedKey<BlockType>> seeds = new Declarations<>();
     private final Declarations<TypedKey<Item>, Boolean> fertilizers = new Declarations<>();
@@ -45,21 +41,17 @@ public final class FidorialFarmingRegistry implements FarmingRegistry {
     private volatile BiPredicate<TypedKey<BlockType>, TagKey<BlockType>> blockTags = (_, _) -> false;
     private volatile @Nullable TagKey<Item> hoeTag;
 
-    /**
-     * Sets how to tell whether a block type belongs to a tag, for the soils declared as a tag.
-     *
-     * @param tags how to tell whether a block type belongs to a tag
-     */
+    /// Sets how to tell whether a block type belongs to a tag, for the soils declared as a tag.
+    ///
+    /// @param tags how to tell whether a block type belongs to a tag
     public void blockTags(final BiPredicate<TypedKey<BlockType>, TagKey<BlockType>> tags) {
         this.blockTags = tags;
     }
 
-    /**
-     * Makes the items of a tag hoes, without each being declared.
-     *
-     * @param tags how to tell whether an item belongs to a tag
-     * @param tag  the tag of the hoes
-     */
+    /// Makes the items of a tag hoes, without each being declared.
+    ///
+    /// @param tags how to tell whether an item belongs to a tag
+    /// @param tag  the tag of the hoes
     public void hoeTag(final BiPredicate<TypedKey<Item>, TagKey<Item>> tags, final TagKey<Item> tag) {
         this.itemTags = tags;
         this.hoeTag = tag;
@@ -74,10 +66,8 @@ public final class FidorialFarmingRegistry implements FarmingRegistry {
         behavioursVersion.incrementAndGet();
     }
 
-    /**
-     * Sets the built-in behaviour of a block type: in effect while no plugin attached one, and again
-     * once they all detached theirs.
-     */
+    /// Sets the built-in behaviour of a block type: in effect while no plugin attached one, and again
+    /// once they all detached theirs.
     public void attachBuiltin(final TypedKey<BlockType> block, final FarmingBehaviour behaviour) {
         behaviours.declare(block, behaviour, null);
         behavioursVersion.incrementAndGet();
@@ -108,20 +98,16 @@ public final class FidorialFarmingRegistry implements FarmingRegistry {
         return Optional.ofNullable(behaviours.get(block));
     }
 
-    /**
-     * {@return the behaviour in effect for a block type, {@code null} for a block taking no part in
-     * farming}: what the engine reads on every random tick, without wrapping it
-     */
+    /// {@return the behaviour in effect for a block type, {@code null} for a block taking no part in
+    /// farming}: what the engine reads on every random tick, without wrapping it
     public @Nullable FarmingBehaviour behaviourOrNull(final TypedKey<BlockType> block) {
         return behaviours.get(block);
     }
 
-    /**
-     * {@return a number that changes after every change to the behaviours in effect}
-     * <p>
-     * What is worked out from the behaviours, read after this number, stays right for as long as it
-     * does not change.
-     */
+    /// {@return a number that changes after every change to the behaviours in effect}
+    ///
+    /// What is worked out from the behaviours, read after this number, stays right for as long as it
+    /// does not change.
     public int behavioursVersion() {
         return behavioursVersion.get();
     }
@@ -139,9 +125,7 @@ public final class FidorialFarmingRegistry implements FarmingRegistry {
         seeds.declare(item, plant, owner);
     }
 
-    /**
-     * Declares a built-in seed.
-     */
+    /// Declares a built-in seed.
     public void seedBuiltin(final TypedKey<Item> item, final TypedKey<BlockType> plant) {
         seeds.declare(item, plant, null);
     }
@@ -158,9 +142,7 @@ public final class FidorialFarmingRegistry implements FarmingRegistry {
         fertilizers.declare(item, Boolean.TRUE, owner);
     }
 
-    /**
-     * Declares a built-in fertilizer.
-     */
+    /// Declares a built-in fertilizer.
     public void fertilizerBuiltin(final TypedKey<Item> item) {
         fertilizers.declare(item, Boolean.TRUE, null);
     }
@@ -194,17 +176,13 @@ public final class FidorialFarmingRegistry implements FarmingRegistry {
         tillages.declare(soil, tillage, owner);
     }
 
-    /**
-     * Declares what a hoe does to a built-in block type.
-     */
+    /// Declares what a hoe does to a built-in block type.
     public void tillableBuiltin(final TypedKey<BlockType> soil, final Tillage tillage) {
         tillages.declare(soil, tillage, null);
     }
 
-    /**
-     * Declares what a hoe does to every block type of a tag, whatever the tag holds when the hoe
-     * is used. A block type declared on its own comes first, and among tags the first declared.
-     */
+    /// Declares what a hoe does to every block type of a tag, whatever the tag holds when the hoe
+    /// is used. A block type declared on its own comes first, and among tags the first declared.
     public void tillableTagBuiltin(final TagKey<BlockType> soils, final Tillage tillage) {
         taggedTillages.add(new TaggedTillage(soils, tillage));
     }
@@ -224,21 +202,17 @@ public final class FidorialFarmingRegistry implements FarmingRegistry {
         return Optional.empty();
     }
 
-    /**
-     * The declarations made under each key, and the one in effect for each.
-     *
-     * @param <K> what is declared about
-     * @param <V> what is declared
-     */
+    /// The declarations made under each key, and the one in effect for each.
+    ///
+    /// @param <K> what is declared about
+    /// @param <V> what is declared
     private static final class Declarations<K, V> {
 
         private final Map<K, V> active = new ConcurrentHashMap<>();
         private final Map<K, List<Declared<V>>> stacks = new ConcurrentHashMap<>();
 
-        /**
-         * @param owner the plugin declaring, {@code null} for a built-in declaration, which stays at
-         *              the bottom of the stack whenever it is made
-         */
+        /// @param owner the plugin declaring, `null` for a built-in declaration, which stays at
+        ///              the bottom of the stack whenever it is made
         void declare(final K key, final V value, final @Nullable Plugin owner) {
             stacks.compute(key, (_, stack) -> {
                 final List<Declared<V>> declared = stack == null ? new ArrayList<>(1) : stack;

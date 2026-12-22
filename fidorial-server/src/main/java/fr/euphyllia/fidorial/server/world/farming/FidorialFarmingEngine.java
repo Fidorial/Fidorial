@@ -37,42 +37,34 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-/**
- * The server's {@link FarmingEngine}.
- *
- * <p>On every game tick of a region, it gives random ticks to the chunks of that region standing
- * within {@value #TICK_DISTANCE} chunks of a player, and to its force-loaded chunks: in each of
- * their sections, as many blocks as the {@code random_tick_speed} game rule says are picked at
- * random, and those whose {@link FarmingBehaviour} asks for it are ticked. Which chunks tick is
- * worked out again every second. A section whose palette holds no block with a behaviour, such as
- * one of stone underground, is skipped without picking any block, and each chunk remembers which of
- * its sections are left, so that a chunk with nothing to farm costs a single check.</p>
- *
- * <p>A region only ticks while something keeps it awake, and a player only keeps awake the region
- * they stand in. So that a field lying across the border of two regions grows evenly, the engine
- * keeps awake the regions a player reaches without standing in them, for as long as the player
- * stays that close.</p>
- *
- * <p>It drives the behaviours of the {@link FidorialFarmingRegistry}, and writes blocks through the
- * {@link BlockEditService}, so that players, light, fluids and redstone follow every change it
- * makes.</p>
- */
+/// The server's [FarmingEngine].
+///
+/// On every game tick of a region, it gives random ticks to the chunks of that region standing
+/// within {@value #TICK_DISTANCE} chunks of a player, and to its force-loaded chunks: in each of
+/// their sections, as many blocks as the `random_tick_speed` game rule says are picked at
+/// random, and those whose [FarmingBehaviour] asks for it are ticked. Which chunks tick is
+/// worked out again every second. A section whose palette holds no block with a behaviour, such as
+/// one of stone underground, is skipped without picking any block, and each chunk remembers which of
+/// its sections are left, so that a chunk with nothing to farm costs a single check.
+///
+/// A region only ticks while something keeps it awake, and a player only keeps awake the region
+/// they stand in. So that a field lying across the border of two regions grows evenly, the engine
+/// keeps awake the regions a player reaches without standing in them, for as long as the player
+/// stays that close.
+///
+/// It drives the behaviours of the [FidorialFarmingRegistry], and writes blocks through the
+/// [BlockEditService], so that players, light, fluids and redstone follow every change it
+/// makes.
 public final class FidorialFarmingEngine implements FarmingEngine {
 
-    /**
-     * How far from a player chunks get random ticks, in chunks.
-     */
+    /// How far from a player chunks get random ticks, in chunks.
     public static final int TICK_DISTANCE = 8;
 
-    /**
-     * How often a region works out again which of its chunks tick, in game ticks.
-     */
+    /// How often a region works out again which of its chunks tick, in game ticks.
     static final int REFRESH_INTERVAL = 20;
 
-    /**
-     * How long a region is kept awake after the last player came close to it, in nanoseconds:
-     * several refreshes, so that one late tick does not send it to sleep.
-     */
+    /// How long a region is kept awake after the last player came close to it, in nanoseconds:
+    /// several refreshes, so that one late tick does not send it to sleep.
     private static final long LEASE_NANOS = 5_000_000_000L;
 
     private static final long[] NO_CHUNKS = new long[0];
@@ -89,14 +81,10 @@ public final class FidorialFarmingEngine implements FarmingEngine {
     private final Map<Key, ServerFarmingWorld> views = new ConcurrentHashMap<>();
     private final Map<RegionKey, TickingChunks> regions = new ConcurrentHashMap<>();
     private final Map<RegionKey, Lease> leases = new ConcurrentHashMap<>();
-    /**
-     * One instance, so that the sections remember what it answered for them.
-     */
+    /// One instance, so that the sections remember what it answered for them.
     private final Predicate<BlockState> farmable;
 
-    /**
-     * @param players the players online, whatever their world
-     */
+    /// @param players the players online, whatever their world
     public FidorialFarmingEngine(
             final ServerWorldManager worlds,
             final ThreadedRegionRegionizer regionizer,
@@ -124,11 +112,9 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         return view(serverWorld);
     }
 
-    /**
-     * {@return the farming view of a world, created on first use}
-     *
-     * @param world the world
-     */
+    /// {@return the farming view of a world, created on first use}
+    ///
+    /// @param world the world
     public ServerFarmingWorld view(final ServerWorld world) {
         final ServerFarmingWorld cached = views.get(world.key());
         if (cached != null && cached.serverWorld() == world) {
@@ -140,18 +126,27 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         return created;
     }
 
-    /**
-     * Forgets what this engine holds about a region, and lets go of what it kept awake there: what
-     * the server calls instead of {@link #tick} while a plugin provides the engine in effect.
-     *
-     * @param worldKey the key of the world of the region
-     * @param sectionX the X coordinate of the region, in regions
-     * @param sectionZ the Z coordinate of the region, in regions
-     */
+    /// Forgets what this engine holds about a region, and lets go of what it kept awake there: what
+    /// the server calls instead of [#tick] while a plugin provides the engine in effect.
+    ///
+    /// @param worldKey the key of the world of the region
+    /// @param sectionX the X coordinate of the region, in regions
+    /// @param sectionZ the Z coordinate of the region, in regions
     public void releaseRegion(final Key worldKey, final int sectionX, final int sectionZ) {
         final RegionKey key = new RegionKey(worldKey, sectionX, sectionZ);
         regions.remove(key);
         release(key);
+    }
+
+    /// Forgets what this engine holds about a world the server unloaded. The tickets keeping its
+    /// regions awake went with them: given back later, they would be those of others in the world
+    /// loaded again under the same key.
+    ///
+    /// @param world the key of the world, whose regions stopped
+    public void forget(final Key world) {
+        views.remove(world);
+        regions.keySet().removeIf(region -> region.world().equals(world));
+        leases.keySet().removeIf(region -> region.world().equals(world));
     }
 
     @Override
@@ -164,7 +159,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
             return;
         }
         TickingChunks ticking = regions.get(key);
-        if (ticking == null || currentTick - ticking.refreshedAt() >= REFRESH_INTERVAL) {
+        if (ticking == null || ticking.isOutdated(currentTick)) {
             ticking = new TickingChunks(tickingChunks(world, key), currentTick);
             regions.put(key, ticking);
             expire(key);
@@ -188,11 +183,9 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         }
     }
 
-    /**
-     * Works out which chunks of a region get random ticks: its loaded chunks close enough to a
-     * player, and those that are force-loaded. The regions the players standing in this one reach
-     * are kept awake on the way.
-     */
+    /// Works out which chunks of a region get random ticks: its loaded chunks close enough to a
+    /// player, and those that are force-loaded. The regions the players standing in this one reach
+    /// are kept awake on the way.
     private long[] tickingChunks(final ServerWorld world, final RegionKey region) {
         final int shift = ThreadedRegionRegionizer.sectionShift();
         final int minX = region.sectionX() << shift;
@@ -229,10 +222,8 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         return chunks.isEmpty() ? NO_CHUNKS : chunks.toLongArray();
     }
 
-    /**
-     * Keeps awake the regions a player reaches without standing in them: those of the four corners
-     * of the square of chunks ticking around the player.
-     */
+    /// Keeps awake the regions a player reaches without standing in them: those of the four corners
+    /// of the square of chunks ticking around the player.
     private void keepNeighboursAwake(final RegionKey own, final ChunkPos center) {
         final long expiry = System.nanoTime() + LEASE_NANOS;
         for (int corner = 0; corner < 4; corner++) {
@@ -253,9 +244,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         }
     }
 
-    /**
-     * Lets a region go back to sleep once no player came close to it for a while.
-     */
+    /// Lets a region go back to sleep once no player came close to it for a while.
     private void expire(final RegionKey region) {
         final long now = System.nanoTime();
         leases.computeIfPresent(region, (_, lease) -> {
@@ -286,9 +275,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         }
     }
 
-    /**
-     * @param farmed the indices of the sections of the column that may hold a block to farm
-     */
+    /// @param farmed the indices of the sections of the column that may hold a block to farm
     private void randomTicks(final ServerFarmingWorld view, final ChunkColumn column, final int[] farmed,
                              final int speed) {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -331,14 +318,12 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         }
     }
 
-    /**
-     * Gives one block a random tick, as if it had been picked: what a command or a test growing a
-     * plant on purpose needs.
-     *
-     * @param world    the world of the block
-     * @param position the block, owned by the calling thread
-     * @return {@code true} if the block has a behaviour that took the tick
-     */
+    /// Gives one block a random tick, as if it had been picked: what a command or a test growing a
+    /// plant on purpose needs.
+    ///
+    /// @param world    the world of the block
+    /// @param position the block, owned by the calling thread
+    /// @return `true` if the block has a behaviour that took the tick
     public boolean randomTick(final ServerWorld world, final BlockPosition position) {
         final ServerFarmingWorld view = view(world);
         final BlockData data = view.blockAt(position);
@@ -374,9 +359,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         return registries.registry(RegistryKey.BLOCK).isTagged(block, tag);
     }
 
-    /**
-     * {@return {@code true} if rain or snow may fall where a block is, going by its biome}
-     */
+    /// {@return {@code true} if rain or snow may fall where a block is, going by its biome}
     boolean hasPrecipitation(final ServerWorld world, final BlockPosition position) {
         if (world.loadedColumn(position.chunkX(), position.chunkZ()) == null) {
             return false;
@@ -398,9 +381,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         return blockStates;
     }
 
-    /**
-     * {@return the registry holding the behaviours this engine drives}
-     */
+    /// {@return the registry holding the behaviours this engine drives}
     public FidorialFarmingRegistry registry() {
         return registry;
     }
@@ -417,15 +398,17 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         }
     }
 
-    /**
-     * The chunks of a region getting random ticks, as worked out on one of its game ticks.
-     */
+    /// The chunks of a region getting random ticks, as worked out on one of its game ticks.
     private record TickingChunks(long[] chunks, long refreshedAt) {
+
+        /// {@return whether they are to be worked out again}: a second later, or as soon as the clock
+        /// went back, another region having taken the place of the one they were worked out in
+        boolean isOutdated(final long currentTick) {
+            return currentTick < refreshedAt || currentTick - refreshedAt >= REFRESH_INTERVAL;
+        }
     }
 
-    /**
-     * What keeps awake a region no player stands in: the ticket taken on it, and until when.
-     */
+    /// What keeps awake a region no player stands in: the ticket taken on it, and until when.
     private record Lease(ChunkPos ticket, long expiresAt) {
     }
 }

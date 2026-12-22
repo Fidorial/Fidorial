@@ -39,13 +39,11 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
 
-/**
- * The farming of one world, as {@link FidorialFarmingEngine} drives it.
- *
- * <p>Reads only look at loaded chunks. Writes and behaviour calls happen on the thread owning the
- * block: a change reaching a plant of another region is handed over to that region, and dropped
- * when its chunk is not loaded.</p>
- */
+/// The farming of one world, as [FidorialFarmingEngine] drives it.
+///
+/// Reads only look at loaded chunks. Writes and behaviour calls happen on the thread owning the
+/// block: a change reaching a plant of another region is handed over to that region, and dropped
+/// when its chunk is not loaded.
 public final class ServerFarmingWorld implements FarmingWorld {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ServerFarmingWorld.class);
@@ -54,15 +52,11 @@ public final class ServerFarmingWorld implements FarmingWorld {
 
     private static final int MAX_LIGHT = 15;
 
-    /**
-     * How much light the sky loses at midnight.
-     */
+    /// How much light the sky loses at midnight.
     private static final int NIGHT_DARKENING = 11;
 
-    /**
-     * How deep the plants around a change may break one another before the rest is put off to a
-     * later task of the region, so that a long row of plants never exhausts the stack.
-     */
+    /// How deep the plants around a change may break one another before the rest is put off to a
+    /// later task of the region, so that a long row of plants never exhausts the stack.
     private static final int MAX_CASCADE_DEPTH = 256;
 
     private static final ThreadLocal<int[]> CASCADE_DEPTH = ThreadLocal.withInitial(() -> new int[1]);
@@ -84,9 +78,7 @@ public final class ServerFarmingWorld implements FarmingWorld {
         return world;
     }
 
-    /**
-     * {@return the state of air, what a block that can no longer stand leaves behind}
-     */
+    /// {@return the state of air, what a block that can no longer stand leaves behind}
     public BlockData air() {
         return air;
     }
@@ -130,21 +122,17 @@ public final class ServerFarmingWorld implements FarmingWorld {
         return Math.max(block, world.skyLightAt(x, y, z) - skyDarkening());
     }
 
-    /**
-     * {@return {@code true} once the light of the chunk of a block was worked out}: until then a
-     * plant is taken to stand in full light, rather than uprooted for a darkness that is only the
-     * light engine running late
-     */
+    /// {@return {@code true} once the light of the chunk of a block was worked out}: until then a
+    /// plant is taken to stand in full light, rather than uprooted for a darkness that is only the
+    /// light engine running late
     private boolean isLightKnown(final BlockPosition position) {
         final ChunkColumn column = world.loadedColumn(position.chunkX(), position.chunkZ());
         return column != null && column.lightPopulated();
     }
 
-    /**
-     * {@return how much light the sky loses right now, from {@code 0} at noon under a clear sky to
-     * {@value #NIGHT_DARKENING} at midnight}: the sun gives its full light for most of the day,
-     * fades over dusk and dawn, and rain then thunder dim it further
-     */
+    /// {@return how much light the sky loses right now, from {@code 0} at noon under a clear sky to
+    /// {@value #NIGHT\_DARKENING} at midnight}: the sun gives its full light for most of the day,
+    /// fades over dusk and dawn, and rain then thunder dim it further
     private int skyDarkening() {
         final double dayFraction = world.dayNightCycle().timeOfDay() / (double) DayNightCycle.DAY_LENGTH;
         // the sun is at its highest a quarter of a day after it rises
@@ -296,18 +284,16 @@ public final class ServerFarmingWorld implements FarmingWorld {
         return FarmingEvents.harvest(world, position, state, player, tool, drops);
     }
 
-    /**
-     * Drops a harvest once its {@link fr.fidorial.event.farming.HarvestEvent} was fired: what
-     * {@link #harvest} does with the drops of a behaviour, and what a block picked without being
-     * broken does with its fruits.
-     *
-     * @param position where the block is
-     * @param state    the state giving the harvest
-     * @param player   the player harvesting, {@code null} for none
-     * @param tool     what the block is harvested with
-     * @param drops    what the block gives
-     * @return {@code true} if at least one stack was dropped
-     */
+    /// Drops a harvest once its [fr.fidorial.event.farming.HarvestEvent] was fired: what
+    /// [#harvest] does with the drops of a behaviour, and what a block picked without being
+    /// broken does with its fruits.
+    ///
+    /// @param position where the block is
+    /// @param state    the state giving the harvest
+    /// @param player   the player harvesting, `null` for none
+    /// @param tool     what the block is harvested with
+    /// @param drops    what the block gives
+    /// @return `true` if at least one stack was dropped
     public boolean dropHarvest(final BlockPosition position, final BlockData state, final @Nullable Player player,
                                final ItemStack tool, final List<ItemStack> drops) {
         final List<ItemStack> dropped = FarmingEvents.harvest(world, position, state, player, tool, drops);
@@ -350,10 +336,8 @@ public final class ServerFarmingWorld implements FarmingWorld {
         }
     }
 
-    /**
-     * Tells one block that its neighbour on one side changed: it breaks if it can no longer stand,
-     * and follows the change otherwise.
-     */
+    /// Tells one block that its neighbour on one side changed: it breaks if it can no longer stand,
+    /// and follows the change otherwise.
     private void neighborChanged(final BlockPosition position, final BlockFace direction, final BlockData neighbor) {
         if (!owns(position)) {
             handOver(position, () -> neighborChanged(position, direction, neighbor));
@@ -414,10 +398,8 @@ public final class ServerFarmingWorld implements FarmingWorld {
         return false;
     }
 
-    /**
-     * Feeds a plant with a fertilizer a dispenser dispenses: like a player does, the event fired
-     * having no player, the particles shown when the plant took it.
-     */
+    /// Feeds a plant with a fertilizer a dispenser dispenses: like a player does, the event fired
+    /// having no player, the particles shown when the plant took it.
     @Override
     public boolean fertilize(final BlockPosition position, final ItemStack fertilizer) {
         if (fertilizer.isEmpty() || !owns(position) || !engine.registry().isFertilizer(fertilizer.id())) {
@@ -524,19 +506,15 @@ public final class ServerFarmingWorld implements FarmingWorld {
         }
     }
 
-    /**
-     * {@return {@code true} if the current thread owns a block, and may change it}
-     *
-     * @param position the block
-     */
+    /// {@return {@code true} if the current thread owns a block, and may change it}
+    ///
+    /// @param position the block
     public boolean owns(final BlockPosition position) {
         return engine.regionizer().isOwnedByCurrentThread(world.key(), position.chunk());
     }
 
-    /**
-     * Hands a task over to the region owning {@code position}, unless its chunk is not loaded:
-     * there is nothing to update there.
-     */
+    /// Hands a task over to the region owning `position`, unless its chunk is not loaded:
+    /// there is nothing to update there.
     private void handOver(final BlockPosition position, final Runnable task) {
         if (world.loadedColumn(position.chunkX(), position.chunkZ()) != null) {
             engine.regionizer().execute(world.key(), position.chunk(), task);

@@ -27,13 +27,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * Posts the {@linkplain fr.fidorial.event.farming farming events} for the engine and the built-in
- * farming blocks.
- *
- * <p>Random ticks reach a great many plants, so an event is only built when a listener would
- * receive it: with no plugin listening, each call costs one lookup in the bus.</p>
- */
+/// Posts the [farming events][fr.fidorial.event.farming] for the engine and the built-in
+/// farming blocks.
+///
+/// Random ticks reach a great many plants, so an event is only built when a listener would
+/// receive it: with no plugin listening, each call costs one lookup in the bus.
 public final class FarmingEvents {
 
     private FarmingEvents() {
@@ -47,18 +45,16 @@ public final class FarmingEvents {
         return FidorialServer.getInstance().events() instanceof final SimpleEventBus bus && bus.hasListeners(type) ? bus : null;
     }
 
-    /**
-     * Fires a {@link PlantGrowEvent}.
-     *
-     * @param world      the world of the plant
-     * @param position   where the plant is
-     * @param block      the state of the plant, before it grows
-     * @param target     where the grown state is about to be written
-     * @param grown      the state the plant chose
-     * @param fertilized {@code true} if a fertilizer causes the growth
-     * @return the state to write: {@code grown} unless a listener changed it, {@code null} if a
-     *         listener cancelled the growth
-     */
+    /// Fires a [PlantGrowEvent].
+    ///
+    /// @param world      the world of the plant
+    /// @param position   where the plant is
+    /// @param block      the state of the plant, before it grows
+    /// @param target     where the grown state is about to be written
+    /// @param grown      the state the plant chose
+    /// @param fertilized`true` if a fertilizer causes the growth
+    /// @return the state to write: `grown` unless a listener changed it, `null` if a
+    ///         listener cancelled the growth
     public static @Nullable BlockData grow(final World world, final BlockPosition position, final BlockData block,
                                            final BlockPosition target, final BlockData grown, final boolean fertilized) {
         final SimpleEventBus bus = listened(PlantGrowEventImpl.class);
@@ -69,34 +65,30 @@ public final class FarmingEvents {
         return event.isCancelled() ? null : event.grown();
     }
 
-    /**
-     * Fires a {@link PlantFertilizeEvent}.
-     *
-     * @param world      the world of the block
-     * @param position   where the block is
-     * @param block      the state of the block, before it is fed
-     * @param player     the player using the fertilizer, {@code null} for none
-     * @param fertilizer the stack the fertilizer is taken from
-     * @return {@code true} if the fertilizer may be used, {@code false} if a listener cancelled it
-     */
+    /// Fires a [PlantFertilizeEvent].
+    ///
+    /// @param world      the world of the block
+    /// @param position   where the block is
+    /// @param block      the state of the block, before it is fed
+    /// @param player     the player using the fertilizer, `null` for none
+    /// @param fertilizer the stack the fertilizer is taken from
+    /// @return `true` if the fertilizer may be used, `false` if a listener cancelled it
     public static boolean fertilize(final World world, final BlockPosition position, final BlockData block,
                                     final @Nullable Player player, final ItemStack fertilizer) {
         final SimpleEventBus bus = listened(PlantFertilizeEventImpl.class);
         return bus == null || !bus.post(new PlantFertilizeEventImpl(world, position, block, player, fertilizer)).isCancelled();
     }
 
-    /**
-     * Fires a {@link SoilTillEvent}.
-     *
-     * @param world    the world of the soil
-     * @param position where the soil is
-     * @param block    the state of the soil, before it is tilled
-     * @param player   the player tilling
-     * @param tool     the hoe
-     * @param tilled   the state the soil is about to turn into
-     * @return the state to write: {@code tilled} unless a listener changed it, {@code null} if a
-     *         listener cancelled the tilling
-     */
+    /// Fires a [SoilTillEvent].
+    ///
+    /// @param world    the world of the soil
+    /// @param position where the soil is
+    /// @param block    the state of the soil, before it is tilled
+    /// @param player   the player tilling
+    /// @param tool     the hoe
+    /// @param tilled   the state the soil is about to turn into
+    /// @return the state to write: `tilled` unless a listener changed it, `null` if a
+    ///         listener cancelled the tilling
     public static @Nullable BlockData till(final World world, final BlockPosition position, final BlockData block,
                                            final Player player, final ItemStack tool, final BlockData tilled) {
         final SimpleEventBus bus = listened(SoilTillEventImpl.class);
@@ -107,31 +99,27 @@ public final class FarmingEvents {
         return event.isCancelled() ? null : event.tilled();
     }
 
-    /**
-     * Fires a {@link SoilMoistureEvent}.
-     *
-     * @param world     the world of the soil
-     * @param position  where the soil is
-     * @param block     the state of the soil, with the moisture it has
-     * @param moistened the state of the soil, with the moisture it is about to have
-     * @return {@code true} if the moisture may change, {@code false} if a listener cancelled it
-     */
+    /// Fires a [SoilMoistureEvent].
+    ///
+    /// @param world     the world of the soil
+    /// @param position  where the soil is
+    /// @param block     the state of the soil, with the moisture it has
+    /// @param moistened the state of the soil, with the moisture it is about to have
+    /// @return `true` if the moisture may change, `false` if a listener cancelled it
     public static boolean moisture(final World world, final BlockPosition position, final BlockData block,
                                    final BlockData moistened) {
         final SimpleEventBus bus = listened(SoilMoistureEventImpl.class);
         return bus == null || !bus.post(new SoilMoistureEventImpl(world, position, block, moistened)).isCancelled();
     }
 
-    /**
-     * Fires a {@link SoilRevertEvent}.
-     *
-     * @param world    the world of the soil
-     * @param position where the soil is
-     * @param block    the state of the soil, still tilled
-     * @param reverted the state the soil is about to turn into
-     * @return the state to write: {@code reverted} unless a listener changed it, {@code null} if a
-     *         listener cancelled the event
-     */
+    /// Fires a [SoilRevertEvent].
+    ///
+    /// @param world    the world of the soil
+    /// @param position where the soil is
+    /// @param block    the state of the soil, still tilled
+    /// @param reverted the state the soil is about to turn into
+    /// @return the state to write: `reverted` unless a listener changed it, `null` if a
+    ///         listener cancelled the event
     public static @Nullable BlockData revert(final World world, final BlockPosition position, final BlockData block,
                                              final BlockData reverted) {
         final SimpleEventBus bus = listened(SoilRevertEventImpl.class);
@@ -142,18 +130,16 @@ public final class FarmingEvents {
         return event.isCancelled() ? null : event.reverted();
     }
 
-    /**
-     * Fires a {@link SoilTrampleEvent}.
-     *
-     * @param world        the world of the soil
-     * @param position     where the soil is
-     * @param block        the state of the soil, still tilled
-     * @param reverted     the state the soil is about to turn into
-     * @param entity       the entity that landed on the soil
-     * @param fallDistance how far it fell, in blocks
-     * @return the state to write: {@code reverted} unless a listener changed it, {@code null} if a
-     *         listener cancelled the event
-     */
+    /// Fires a [SoilTrampleEvent].
+    ///
+    /// @param world        the world of the soil
+    /// @param position     where the soil is
+    /// @param block        the state of the soil, still tilled
+    /// @param reverted     the state the soil is about to turn into
+    /// @param entity       the entity that landed on the soil
+    /// @param fallDistance how far it fell, in blocks
+    /// @return the state to write: `reverted` unless a listener changed it, `null` if a
+    ///         listener cancelled the event
     public static @Nullable BlockData trample(final World world, final BlockPosition position, final BlockData block,
                                               final BlockData reverted, final Entity entity, final double fallDistance) {
         final SimpleEventBus bus = listened(SoilTrampleEventImpl.class);
@@ -165,18 +151,16 @@ public final class FarmingEvents {
         return event.isCancelled() ? null : event.reverted();
     }
 
-    /**
-     * Fires a {@link HarvestEvent}.
-     *
-     * @param world    the world of the block
-     * @param position where the block is
-     * @param block    the state giving the harvest
-     * @param player   the player harvesting, {@code null} when the block breaks on its own
-     * @param tool     what the block is harvested with
-     * @param drops    what the behaviour of the block gives
-     * @return the stacks to drop: {@code drops} unless a listener changed them, empty if a listener
-     *         cancelled the event
-     */
+    /// Fires a [HarvestEvent].
+    ///
+    /// @param world    the world of the block
+    /// @param position where the block is
+    /// @param block    the state giving the harvest
+    /// @param player   the player harvesting, `null` when the block breaks on its own
+    /// @param tool     what the block is harvested with
+    /// @param drops    what the behaviour of the block gives
+    /// @return the stacks to drop: `drops` unless a listener changed them, empty if a listener
+    ///         cancelled the event
     public static List<ItemStack> harvest(final World world, final BlockPosition position, final BlockData block,
                                           final @Nullable Player player, final ItemStack tool, final List<ItemStack> drops) {
         final SimpleEventBus bus = listened(HarvestEventImpl.class);

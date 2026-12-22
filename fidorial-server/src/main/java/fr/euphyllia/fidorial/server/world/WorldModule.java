@@ -80,12 +80,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * The worlds and everything that runs on them: weather, day/night cycle, light, fluids, redstone,
- * farming, portals, block edits, structures, game rules and boss bars.
- *
- * <p>This is the server's implementation of the {@link WorldManager} API.</p>
- */
+/// The worlds and everything that runs on them: weather, day/night cycle, light, fluids, redstone,
+/// farming, portals, block edits, structures, game rules and boss bars.
+///
+/// This is the server's implementation of the [WorldManager] API.
 public final class WorldModule implements ServerModule, WorldManager {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(WorldModule.class);
@@ -171,6 +169,7 @@ public final class WorldModule implements ServerModule, WorldManager {
         });
         manager.setBlockEntityListener(tickingBlockEntities::placed);
         manager.setTicks(ticks);
+        manager.setUnloadListener(farming::forget);
         ticks.setBlockRunner(this::runBlockTick);
         ticks.setFluidRunner(fluids::tick);
         manager.setEntityBridge(entities.ids()::allocate, entities.spawnBridge());
@@ -198,10 +197,8 @@ public final class WorldModule implements ServerModule, WorldManager {
         }, () -> manager.levelData().seed);
     }
 
-    /**
-     * {@return the generator of the overworld when no plugin provides one: the noise settings saved with the world,
-     * the default ones for a new world, or the flat cobblestone of a world saved flat}
-     */
+    /// {@return the generator of the overworld when no plugin provides one: the noise settings saved with the world,
+    /// the default ones for a new world, or the flat cobblestone of a world saved flat}
     private ChunkGenerator overworldGenerator() {
         final Key overworld = Dimension.OVERWORLD.id();
         if (ChunkGeneratorTypeKeys.FLAT.equals(manager.levelData().savedGeneratorType(overworld))) {
@@ -210,13 +207,11 @@ public final class WorldModule implements ServerModule, WorldManager {
         return noiseGenerator(overworld, NoiseTerrainService.OVERWORLD, NoiseTerrainService.OVERWORLD);
     }
 
-    /**
-     * {@return the generator of a dimension made from noise}: the noise settings and biome preset saved for it when
-     * this server knows them, the given ones otherwise
-     *
-     * @param defaultSettings the noise settings of a new save
-     * @param defaultPreset   the biome preset of a new save
-     */
+    /// {@return the generator of a dimension made from noise}: the noise settings and biome preset saved for it when
+    /// this server knows them, the given ones otherwise
+    ///
+    /// @param defaultSettings the noise settings of a new save
+    /// @param defaultPreset   the biome preset of a new save
     private ChunkGenerator noiseGenerator(final Key dimension, final Key defaultSettings, final Key defaultPreset) {
         final LevelData saved = manager.levelData();
         Key settings = defaultSettings;
@@ -315,9 +310,7 @@ public final class WorldModule implements ServerModule, WorldManager {
         return manager.createWorld(spec.key(), spec.seed(), spec.generator().orElse(null), false);
     }
 
-    /**
-     * Creates a world without sending the players back to the configuration phase.
-     */
+    /// Creates a world without sending the players back to the configuration phase.
     public World createWorldSilent(final WorldSpec spec) {
         return manager.createWorld(spec.key(), spec.seed(), spec.generator().orElse(null), true);
     }
@@ -337,10 +330,8 @@ public final class WorldModule implements ServerModule, WorldManager {
         return ServerWorldBorder.detached(this::detachedBorderClock);
     }
 
-    /**
-     * {@return the game time the borders made for players change their size with}: the one of the
-     * overworld, of the default world while there is no overworld
-     */
+    /// {@return the game time the borders made for players change their size with}: the one of the
+    /// overworld, of the default world while there is no overworld
     private long detachedBorderClock() {
         ServerWorld clock = manager.dimension(Dimension.OVERWORLD);
         if (clock == null) {
@@ -392,9 +383,7 @@ public final class WorldModule implements ServerModule, WorldManager {
         return fluids;
     }
 
-    /**
-     * {@return the ticks scheduled in every world}
-     */
+    /// {@return the ticks scheduled in every world}
     public ScheduledTickEngine ticks() {
         return ticks;
     }
@@ -428,44 +417,32 @@ public final class WorldModule implements ServerModule, WorldManager {
         return blockEdits;
     }
 
-    /**
-     * {@return the block entities ticked on every game tick, such as hoppers}
-     */
+    /// {@return the block entities ticked on every game tick, such as hoppers}
     public TickingBlockEntities tickingBlockEntities() {
         return tickingBlockEntities;
     }
 
-    /**
-     * {@return the redstone engine in effect: the one a plugin provides, the server's otherwise}
-     */
+    /// {@return the redstone engine in effect: the one a plugin provides, the server's otherwise}
     public RedstoneEngine redstone() {
         return services.find(RedstoneEngine.class).orElse(redstone);
     }
 
-    /**
-     * {@return the farming engine in effect: the one a plugin provides, the server's otherwise}
-     */
+    /// {@return the farming engine in effect: the one a plugin provides, the server's otherwise}
     public FarmingEngine farming() {
         return services.find(FarmingEngine.class).orElse(farming);
     }
 
-    /**
-     * {@return the farming engine of the server, whether or not a plugin provides another one}
-     */
+    /// {@return the farming engine of the server, whether or not a plugin provides another one}
     public FidorialFarmingEngine builtinFarming() {
         return farming;
     }
 
-    /**
-     * {@return the portal engine in effect: the one a plugin provides, the server's otherwise}
-     */
+    /// {@return the portal engine in effect: the one a plugin provides, the server's otherwise}
     public PortalEngine portals() {
         return services.find(PortalEngine.class).orElse(portals);
     }
 
-    /**
-     * {@return the portal engine of the server, whether or not a plugin provides another one}
-     */
+    /// {@return the portal engine of the server, whether or not a plugin provides another one}
     public FidorialPortalEngine builtInPortals() {
         return portals;
     }
@@ -481,10 +458,8 @@ public final class WorldModule implements ServerModule, WorldManager {
         engine.tick(world, sectionX, sectionZ, currentTick);
     }
 
-    /**
-     * Runs a due block tick: the tick of the redstone behaviour of the block, in the redstone of
-     * the engine in effect, then that of its farming behaviour, if it has either.
-     */
+    /// Runs a due block tick: the tick of the redstone behaviour of the block, in the redstone of
+    /// the engine in effect, then that of its farming behaviour, if it has either.
     private void runBlockTick(final ServerWorld world, final BlockPosition pos, final TypedKey<BlockType> block) {
         final RedstoneWorld redstoneWorld = redstone().world(world);
         final BlockData state = redstoneWorld.blockAt(pos);
@@ -505,10 +480,8 @@ public final class WorldModule implements ServerModule, WorldManager {
         }
     }
 
-    /**
-     * Tells the engines in effect that a block changed, once redstone followed up on it: the plants
-     * around stand or fall, then the portals around open or close.
-     */
+    /// Tells the engines in effect that a block changed, once redstone followed up on it: the plants
+    /// around stand or fall, then the portals around open or close.
     private void blockChanged(final ServerWorld world, final BlockPosition pos, final BlockState previous,
                               final BlockState current) {
         farming().world(world).blockChanged(pos, previous.data(), current.data());

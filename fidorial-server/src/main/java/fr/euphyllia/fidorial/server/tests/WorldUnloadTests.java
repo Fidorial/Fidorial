@@ -5,8 +5,12 @@ import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.mob.AbstractMob;
 import fr.euphyllia.fidorial.server.entity.mob.MobFactories;
+import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.farming.FidorialFarmingEngine;
 import fr.euphyllia.fidorial.server.world.tick.ScheduledTickEngine;
+import fr.fidorial.entity.GameMode;
+import fr.fidorial.entity.player.Player;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
@@ -115,6 +119,53 @@ public final class WorldUnloadTests {
                 .execute(() -> unloaded.set(server.worlds().unload(key, false)))
                 .waitUntil(() -> unloaded.get().isDone(), "The world should be unloaded again")
                 .build();
+    }
+
+    /// Farming keeps awake the regions a player reaches from across a border, for a while after the
+    /// player left. These tickets go with the world: given back once it is loaded again, they would be
+    /// those of a mob or a player.
+    @ScenarioTest(timeoutTicks = 400)
+    public static void anUnloadedWorldTakesTheTicketsOfFarmingWithIt(final ScenarioTestHelper helper) {
+        final FidorialServer server = FidorialServer.getInstance();
+        final ThreadedRegionRegionizer regionizer = server.workers().regionizer();
+        final Key key = Key.key("scenario_test", "unloaded_" + UUID.randomUUID());
+        // the last chunk before a border, and one reached from there across it
+        final ChunkPos edge = new ChunkPos(ThreadedRegionRegionizer.sectionSize() - 1, 0);
+        final ChunkPos reached = new ChunkPos(edge.x() + FidorialFarmingEngine.TICK_DISTANCE, FidorialFarmingEngine.TICK_DISTANCE);
+        final Location home = Location.of(helper.world(), 0.5, 65, 0.5, 0f, 0f);
+        final Player player = helper.summonPlayer("border_farmer", home, GameMode.SURVIVAL);
+        final AtomicReference<CompletableFuture<Boolean>> done = new AtomicReference<>(new CompletableFuture<>());
+        helper.sequence()
+                .execute(() -> done.set(player.teleport(Location.of(load(server, key), edge.x() * 16 + 8.5, 65, 8.5, 0f, 0f))))
+                .waitUntil(() -> done.get().isDone() && tickets(key, edge) > 0, "The region of the player should tick")
+                .execute(() -> done.set(player.teleport(home)))
+                .waitUntil(() -> done.get().isDone(), "The player should leave the world to unload")
+                .execute(() -> {
+                    helper.assertTrue(tickets(key, reached) > 0, "Farming should keep the region across the border awake for a while");
+                    done.set(server.worlds().unload(key, false));
+                })
+                .waitUntil(() -> done.get().isDone(), "The world should be unloaded")
+                .execute(() -> {
+                    load(server, key);
+                    // as a mob standing there does
+                    regionizer.addTicket(key, reached);
+                })
+                .waitUntil(() -> tickets(key, reached) == 1, "Only the ticket of the mob should be held in the world loaded back")
+                .execute(() -> {
+                    server.worlds().builtinFarming().releaseRegion(key, ThreadedRegionRegionizer.chunkToSection(reached.x()),
+                            ThreadedRegionRegionizer.chunkToSection(reached.z()));
+                    helper.assertTrue(tickets(key, reached) == 1, "Farming should not give back the ticket of the mob");
+                    done.set(server.worlds().unload(key, false));
+                })
+                .waitUntil(() -> done.get().isDone(), "The world should be unloaded again")
+                .build();
+    }
+
+    /// {@return how many tickets the region of a chunk holds, `-1` until it is measured}
+    private static int tickets(final Key world, final ChunkPos chunk) {
+        final ThreadedRegionRegionizer.RegionTpsSnapshot region = FidorialServer.getInstance().workers().regionizer()
+                .snapshotAt(world, chunk);
+        return region == null ? -1 : region.tickets();
     }
 
     private static ServerWorld load(final FidorialServer server, final Key key) {

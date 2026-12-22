@@ -53,6 +53,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
@@ -79,6 +80,7 @@ public final class ServerWorldManager implements AutoCloseable {
     private volatile Supplier<PortalPois> portalPois = () -> PortalPois.NONE;
     private volatile ServerWorld.@Nullable BlockEntityListener blockEntityListener;
     private volatile @Nullable ScheduledTickEngine ticks;
+    private volatile Consumer<Key> unloadListener = _ -> {};
     private final BlockStateRegistry blockStates;
     private volatile @Nullable ChunkGenerator defaultGenerator;
     private volatile @Nullable AsyncChunkLoader chunkLoader;
@@ -391,6 +393,14 @@ public final class ServerWorldManager implements AutoCloseable {
         }
     }
 
+    /// Sets what is told of each world unloaded, by its key, to forget it: once its regions stopped and
+    /// it is saved, and before another world can be loaded under that key.
+    ///
+    /// @param listener called with the key of the world, by a thread owning no region
+    public void setUnloadListener(final Consumer<Key> listener) {
+        this.unloadListener = listener;
+    }
+
     public void setStructureService(final StructureService structures) {
         this.structures = structures;
     }
@@ -528,6 +538,7 @@ public final class ServerWorldManager implements AutoCloseable {
         if (worldTicks != null) {
             worldTicks.forget(key);
         }
+        unloadListener.accept(key);
         worlds.remove(key);
         configurations.unloadWorld(key);
         reassignDefaultWorld();

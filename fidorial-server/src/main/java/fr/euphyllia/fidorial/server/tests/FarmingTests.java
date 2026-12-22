@@ -869,6 +869,33 @@ public final class FarmingTests {
                 .build();
     }
 
+    /// The clock of a region starts over when everyone was away long enough for the server to let go of the
+    /// region, or when its world is loaded again: the chunks to tick are then worked out at once, not
+    /// once the new clock caught up with the one before.
+    @ScenarioTest(timeoutTicks = 400)
+    public static void plantsGrowAfterTheClockOfTheirRegionStartedOver(final ScenarioTestHelper helper) {
+        final World world = helper.world();
+        final BlockPosition soil = Position.block(8, SOIL, 8);
+        final BlockPosition wart = soil.relative(BlockFace.UP);
+        helper.sequence()
+                .execute(() -> {
+                    prepare(world);
+                    // the last time the region before looked for chunks to tick, hours later on its clock:
+                    // there was none
+                    server().worlds().builtinFarming().tick(world.key(), 0, 0, 1_000_000L);
+                    set(world, soil, "minecraft:soul_sand");
+                    set(world, wart, "minecraft:nether_wart");
+                    world.gameRules().setInt(GameRuleKeys.RANDOM_TICK_SPEED, 4096);
+                    world.setChunkForceLoaded(0, 0, true);
+                })
+                .waitUntil(() -> age(world, wart) == 3, "Nether wart should ripen whatever the clock of the region before it")
+                .execute(() -> {
+                    world.setChunkForceLoaded(0, 0, false);
+                    world.gameRules().setInt(GameRuleKeys.RANDOM_TICK_SPEED, 0);
+                })
+                .build();
+    }
+
     @ScenarioTest(timeoutTicks = 200)
     public static void noRandomTicksWithoutAPlayerNorAForcedChunk(final ScenarioTestHelper helper) {
         final World world = helper.world();
