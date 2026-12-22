@@ -2,10 +2,14 @@ package fr.euphyllia.fidorial.server.tests;
 
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.entity.EntityTypes;
+import fr.euphyllia.fidorial.server.entity.mob.AbstractMovingMob;
+import fr.euphyllia.fidorial.server.entity.mob.MobFactories;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.inventory.ChestMenu;
 import fr.euphyllia.fidorial.server.inventory.ContainerMenu;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundContainerClickPacket;
+import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.BlockStateRegistry;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.ServerBlockPlaceContext;
@@ -23,6 +27,7 @@ import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.BlockFace;
+import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockPlaceContext;
@@ -119,6 +124,40 @@ public final class SectionBorderTests {
                 .waitUntil(() -> count(player.get(), ItemKeys.OAK_LOG) == 3,
                         "The player should pick up the item lying across the border")
                 .build();
+    }
+
+    /// A mob going across the border takes its only ticket along: one more would keep the region
+    /// ticking for nobody once the mob is gone. It comes from the west, as the ticket of the test, east
+    /// of the border, would make up for one taken too many.
+    @ScenarioTest(timeoutTicks = 100)
+    public static void mobTakesItsTicketAcrossTheBorder(final ScenarioTestHelper helper) {
+        final World world = helper.world();
+        final AtomicReference<AbstractMovingMob> pig = new AtomicReference<>();
+        helper.sequence()
+                .waitUntil(() -> holdsTickets(helper, 1, "Before the pig comes"))
+                .execute(() -> {
+                    load(world, Position.block(EAST, Y, 8));
+                    load(world, Position.block(WEST, Y, 8));
+                    pig.set((AbstractMovingMob) MobFactories.create(EntityTypes.PIG, server().entities().ids().allocate(),
+                            Location.of(world, WEST + 0.5, Y, 8.5, 0f, 0f)));
+                    pig.get().goals().clear();
+                    server().entities().spawn(pig.get());
+                    pig.get().setVelocity(1.0, 0.0, 0.0);
+                })
+                .waitUntil(() -> pig.get().location().x() > EAST, "The pig should slide across the border")
+                .waitUntil(() -> holdsTickets(helper, 2, "Once the pig crossed the border"))
+                .execute(() -> server().entities().despawn(pig.get()))
+                .waitUntil(() -> holdsTickets(helper, 1, "Once the pig is gone"))
+                .build();
+    }
+
+    /// Checks how many tickets the region of the test holds, its own included.
+    private static void holdsTickets(final ScenarioTestHelper helper, final int expected, final String when) {
+        final ThreadedRegionRegionizer.RegionTpsSnapshot region = server().workers().regionizer()
+                .snapshotAt(helper.world().key(), new ChunkPos(0, 0));
+        helper.assertTrue(region != null, "The region of the test should be measured");
+        helper.assertTrue(region.tickets() == expected,
+                when + " the region should hold " + expected + " ticket(s), holds " + region.tickets());
     }
 
     /// Places a chest the way a player looking north does, on the block under it.

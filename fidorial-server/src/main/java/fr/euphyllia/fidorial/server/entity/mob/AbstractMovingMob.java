@@ -852,7 +852,6 @@ public abstract class AbstractMovingMob extends AbstractMob implements Mob {
         final ChunkPos toChunk = after.chunk();
         if (!fromChunk.equals(toChunk)) {
             serverWorld().entityMoved(this, fromChunk, toChunk);
-            server().workers().regionizer().moveTicket(serverWorld().dimension().id(), fromChunk, toChunk);
         }
     }
 
