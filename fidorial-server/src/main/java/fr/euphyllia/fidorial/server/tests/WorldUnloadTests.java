@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -29,7 +30,7 @@ public final class WorldUnloadTests {
     }
 
     /// A world is unloaded from a thread owning none of its entities, and saved with them: they are
-    /// there again once it is loaded back.
+    /// there again once it is loaded back, and tick as they did.
     @ScenarioTest(timeoutTicks = 400)
     public static void anUnloadedWorldKeepsItsEntities(final ScenarioTestHelper helper) {
         final FidorialServer server = FidorialServer.getInstance();
@@ -37,14 +38,18 @@ public final class WorldUnloadTests {
         final AtomicReference<@Nullable AbstractMob> pig = new AtomicReference<>();
         final AtomicReference<@Nullable AbstractEntity> reloaded = new AtomicReference<>();
         final AtomicReference<CompletableFuture<Boolean>> unloaded = new AtomicReference<>(new CompletableFuture<>());
+        final AtomicInteger ticks = new AtomicInteger();
+        final AtomicInteger ticksOnceReloaded = new AtomicInteger();
         helper.sequence()
                 .execute(() -> onChunk(load(server, key), world -> {
                     final AbstractMob spawned = MobFactories.create(EntityTypes.PIG, server.entities().ids().allocate(),
                             Location.of(world, 8.5, -59.0, 8.5, 0f, 0f));
                     server.entities().spawn(spawned);
+                    spawned.executeRepeating(_ -> ticks.incrementAndGet(), 1L, 1L);
                     pig.set(spawned);
                 }))
                 .waitUntil(() -> pig.get() != null, "A pig should be spawned in the world to unload")
+                .waitUntil(() -> ticks.get() > 0, "The pig should tick")
                 .execute(() -> unloaded.set(server.worlds().unload(key, true)))
                 .waitUntil(() -> unloaded.get().isDone(), "The world should be unloaded")
                 .execute(() -> {
@@ -53,10 +58,14 @@ public final class WorldUnloadTests {
                     final AbstractMob spawned = pig.get();
                     helper.assertTrue(spawned != null && spawned.isRemoved(), "The entities of an unloaded world should be released");
                 })
-                .execute(() -> onChunk(load(server, key), world -> reloaded.set(world.entityManager().all().stream()
+                .execute(() -> onChunk(load(server, key), world -> world.entityManager().all().stream()
                         .filter(entity -> pig.get() != null && entity.uuid().equals(pig.get().uuid()))
-                        .findFirst().orElse(null))))
+                        .findFirst().ifPresent(entity -> {
+                            entity.executeRepeating(_ -> ticksOnceReloaded.incrementAndGet(), 1L, 1L);
+                            reloaded.set(entity);
+                        })))
                 .waitUntil(() -> reloaded.get() != null, "The pig should be saved with the world, and be back once it is loaded")
+                .waitUntil(() -> ticksOnceReloaded.get() > 0, "The pig should tick again in the world loaded back")
                 .execute(() -> unloaded.set(server.worlds().unload(key, false)))
                 .waitUntil(() -> unloaded.get().isDone(), "The world should be unloaded again")
                 .build();
