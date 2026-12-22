@@ -51,6 +51,7 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
     private boolean codeOfConductPending = false;
     private volatile boolean awaitingCodeOfConduct = false;
     private volatile boolean awaitingKnownPacks = false;
+    private volatile boolean awaitingFinish = false;
 
     public ConfigurationPacketHandler(final ClientConnection connection) {
         this.connection = connection;
@@ -192,6 +193,7 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
             connection.sendPostEffects(connection.activePostEffects());
         }
          */
+        awaitingFinish = true;
         connection.send(new ClientboundFinishConfigurationPacket());
     }
 
@@ -229,6 +231,12 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
 
     @Override
     public void handleFinishConfiguration(final ServerboundFinishConfigurationPacket packet) {
+        if (!awaitingFinish) {
+            // the code of conduct, a required resource pack or the registries are still to come
+            LOGGER.debug("{} finished its configuration before the server did; ignored.", connection.username());
+            return;
+        }
+        awaitingFinish = false;
         connection.setState(ConnectionState.PLAY);
     }
 

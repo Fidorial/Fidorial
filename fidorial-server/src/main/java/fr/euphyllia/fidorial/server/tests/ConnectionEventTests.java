@@ -3,6 +3,9 @@ package fr.euphyllia.fidorial.server.tests;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.player.PlayerSlots;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
+import fr.euphyllia.fidorial.server.network.connection.ConnectionState;
+import fr.euphyllia.fidorial.server.network.protocol.catalog.ConfigurationClientboundPacketIds;
+import fr.euphyllia.fidorial.server.network.protocol.catalog.ConfigurationServerboundPacketIds;
 import fr.euphyllia.fidorial.server.network.protocol.catalog.LoginClientboundPacketIds;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.entity.player.profile.PlayerProfile;
@@ -255,6 +258,40 @@ public final class ConnectionEventTests {
         } finally {
             channel.finishAndReleaseAll();
         }
+    }
+
+    /// A client says that its configuration is finished in answer to the server saying so. Were it taken at
+    /// its word before that, it would enter the game past the code of conduct or a required resource pack.
+    @ScenarioTest
+    public static void aClientOnlyFinishesItsConfigurationAfterTheServer(final ScenarioTestHelper helper) {
+        final ClientConnection connection = new ClientConnection(server());
+        final EmbeddedChannel channel = new EmbeddedChannel(connection);
+        try {
+            connection.setState(ConnectionState.CONFIGURATION);
+            settle(channel);
+            channel.writeInbound(configurationPacket(ConfigurationServerboundPacketIds.FINISH_CONFIGURATION_ID));
+            settle(channel);
+            helper.assertTrue(connection.state() == ConnectionState.CONFIGURATION,
+                    "A client should not leave its configuration before the server finished it, it is in " + connection.state());
+            final List<Integer> before = sentPacketIds(channel);
+            helper.assertFalse(before.contains(ConfigurationClientboundPacketIds.FINISH_CONFIGURATION_ID),
+                    "The server should wait for the known packs of the client, it sent " + before);
+
+            final ByteBuf noKnownPack = configurationPacket(ConfigurationServerboundPacketIds.SELECT_KNOWN_PACKS_ID).writeByte(0);
+            channel.writeInbound(noKnownPack);
+            settle(channel);
+            final List<Integer> after = sentPacketIds(channel);
+            helper.assertTrue(after.contains(ConfigurationClientboundPacketIds.FINISH_CONFIGURATION_ID),
+                    "The configuration should go on as if nothing happened, the server sent " + after);
+        } finally {
+            channel.finishAndReleaseAll();
+        }
+    }
+
+    private static ByteBuf configurationPacket(final int id) {
+        final PacketBuffer buf = new PacketBuffer(Unpooled.buffer());
+        buf.writeVarInt(id);
+        return buf.nettyBuf();
     }
 
     @ScenarioTest
