@@ -88,6 +88,7 @@ public class ServerboundPackets {
         on(ConnectionState.CONFIGURATION)
                 .register(ConfigurationServerboundPackets.SELECT_KNOWN_PACKS, ServerboundSelectKnownPacksPacket.DECODER)
                 .register(ConfigurationServerboundPackets.CLIENT_INFORMATION, ServerboundClientInformationPacket.DECODER)
+                .register(ConfigurationServerboundPackets.KEEP_ALIVE, ServerboundKeepAlivePacket.DECODER)
                 .register(ConfigurationServerboundPackets.CUSTOM_CLICK_ACTION, ServerboundCustomClickActionPacket.DECODER)
                 .register(ConfigurationServerboundPackets.RESOURCE_PACK, ServerboundResourcePackPacket.DECODER)
                 .register(ConfigurationServerboundPackets.FINISH_CONFIGURATION, ServerboundFinishConfigurationPacket.DECODER)

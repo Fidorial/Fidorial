@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.S
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundAcceptCodeOfConductPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundFinishConfigurationPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundSelectKnownPacksPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundKeepAlivePacket;
 import fr.fidorial.protocol.PacketListener;
 
 public interface ConfigurationPacketListener extends PacketListener {
@@ -20,6 +21,8 @@ public interface ConfigurationPacketListener extends PacketListener {
     void handleResourcePackResponse(ServerboundResourcePackPacket packet);
 
     void handleClientInformation(ServerboundClientInformationPacket packet);
+
+    void handleKeepAlive(ServerboundKeepAlivePacket packet);
 
     void handleAcceptCodeOfConduct(ServerboundAcceptCodeOfConductPacket packet);
 

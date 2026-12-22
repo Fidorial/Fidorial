@@ -513,7 +513,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         LOGGER.debug("Switching player {}, uuid {} from PLAY -> CONFIGURATION phase", player.name(), player.uuid());
         connection.addExemptPacket(ServerboundAcknowledgeConfigurationPacket.class);
         connection.setRejectedState(ConnectionState.PLAY);
-        connection.pauseKeepAlive();
+        connection.awaitPhaseChange();
         // removes the player fully and creates a new one, so we do the same
         return leave(false).thenApplyAsync(_ -> {
             connection.send(new ClientboundStartConfigurationPacket(), true);

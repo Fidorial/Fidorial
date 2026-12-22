@@ -25,14 +25,18 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.common.S
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundAcceptCodeOfConductPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundFinishConfigurationPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.configuration.ServerboundSelectKnownPacksPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundKeepAlivePacket;
 import fr.euphyllia.fidorial.server.registry.ServerRegistry;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
+import net.kyori.adventure.resource.ResourcePackStatus;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
+import org.jspecify.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -45,7 +49,9 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
 
     private final ClientConnection connection;
     private final FidorialServer server;
-    private volatile boolean awaitingResourcePackResponse = false;
+    private final @Nullable ResourcePackRequest resourcePack;
+    /// The packs sent to the client that it has yet to answer or, when they are required, to load.
+    private final Set<UUID> awaitedPacks = new HashSet<>();
     private final Object codeOfConductLock = new Object();
     private boolean clientInformationReceived = false;
     private boolean codeOfConductPending = false;
@@ -54,8 +60,16 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
     private volatile boolean awaitingFinish = false;
 
     public ConfigurationPacketHandler(final ClientConnection connection) {
+        this(connection, connection.server().config().resourcePack());
+    }
+
+    /// Sends another resource pack than the one of the server; used by scenario tests
+    /// @param connection   the connection of the client
+    /// @param resourcePack the pack to send, `null` for none
+    public ConfigurationPacketHandler(final ClientConnection connection, final @Nullable ResourcePackRequest resourcePack) {
         this.connection = connection;
         this.server = connection.server();
+        this.resourcePack = resourcePack;
     }
 
     @Override
@@ -70,9 +84,8 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
         }
         connection.send(new ClientboundBrandPacket(server.brandName()));
         proceedToCommands();
-        if (sendResourcePackIfConfigured()) {
-            awaitingResourcePackResponse = true;
-        } else {
+        sendResourcePackIfConfigured();
+        if (awaitedPacks.isEmpty()) {
             proceedToCodeOfConduct();
         }
     }
@@ -150,20 +163,21 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
     @Override
     public void handleResourcePackResponse(final ServerboundResourcePackPacket packet) {
         connection.notifyResourcePackResponse(packet.id(), packet.status());
-
-        final boolean terminalFailure = switch (packet.status()) {
-            case SUCCESSFULLY_LOADED, ACCEPTED, DOWNLOADED -> false;
-            default -> true;
-        };
-
-        final ResourcePackRequest pack = server.config().resourcePack();
-        if (terminalFailure && pack != null && pack.required()) {
-            connection.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
-            return;
+        if (!awaitedPacks.contains(packet.id())) {
+            return; // sent by a plugin, or already answered
         }
-
-        if (awaitingResourcePackResponse) {
-            awaitingResourcePackResponse = false;
+        if (resourcePack != null && resourcePack.required()) {
+            if (packet.status().intermediate()) {
+                return; // accepted, but the client has yet to download and load it
+            }
+            if (packet.status() != ResourcePackStatus.SUCCESSFULLY_LOADED) {
+                connection.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
+                return;
+            }
+            connection.setRequiredPackLoaded(packet.id());
+        }
+        awaitedPacks.remove(packet.id());
+        if (awaitedPacks.isEmpty()) {
             proceedToCodeOfConduct();
         }
     }
@@ -194,6 +208,7 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
         }
          */
         awaitingFinish = true;
+        connection.awaitPhaseChange();
         connection.send(new ClientboundFinishConfigurationPacket());
     }
 
@@ -212,21 +227,28 @@ public final class ConfigurationPacketHandler implements ConfigurationPacketList
         connection.send(new ClientboundUpdateTagsPacket(server.registries().serverRegistries().all()));
     }
 
-    private boolean sendResourcePackIfConfigured() {
-        final ResourcePackRequest request = server.config().resourcePack();
-        if (request == null) {
-            return false;
+    private void sendResourcePackIfConfigured() {
+        if (resourcePack == null) {
+            return;
         }
-        for (final ResourcePackInfo pack : request.packs()) {
+        for (final ResourcePackInfo pack : resourcePack.packs()) {
+            if (connection.hasLoadedRequiredPack(pack.id())) {
+                continue; // the client kept it when it came back from the game
+            }
+            awaitedPacks.add(pack.id());
             connection.send(new ClientboundResourcePackPushPacket(
                     pack.id(),
                     pack.uri().toString(),
                     pack.hash(),
-                    request.required(),
-                    request.prompt(),
+                    resourcePack.required(),
+                    resourcePack.prompt(),
                     ConfigurationClientboundPackets.RESOURCE_PACK_PUSH));
         }
-        return true;
+    }
+
+    @Override
+    public void handleKeepAlive(final ServerboundKeepAlivePacket packet) {
+        connection.acknowledgeKeepAlive(packet.id());
     }
 
     @Override

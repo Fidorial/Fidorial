@@ -125,7 +125,15 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private static final int MAX_PACKETS_PER_DRAIN = 1024;
 
     private static final int KEEP_ALIVE_INTERVAL_SECONDS = 10;
-    private static final int LOGIN_TIMEOUT_SECONDS = 30;
+    // How many keep-alives in a row a client may leave unanswered. It may leave more of them during the
+    // configuration, where loading a resource pack may keep it busy.
+    private static final int MISSED_KEEP_ALIVES_IN_PLAY = 1;
+    private static final int MISSED_KEEP_ALIVES_IN_CONFIGURATION = 3;
+    // For what only takes a client a few exchanges: logging in, or confirming that it changes phase.
+    private static final int EXCHANGE_TIMEOUT_SECONDS = 30;
+    // For what takes a player some time: reading the code of conduct and downloading the resource pack,
+    // which may weigh up to 250 MiB.
+    private static final int CONFIGURATION_TIMEOUT_SECONDS = 600;
     private static final int LATENCY_SMOOTHING = 3;
     private static final Key BRAND_CHANNEL = Key.key("brand");
     private static final int MAX_BRAND_LENGTH = 256;
@@ -173,7 +181,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private final Map<ConnectionAttribute<?>, Object> attributes = new ConcurrentHashMap<>();
     private Locale locale = BuiltInTranslationStore.DEFAULT_LOCALE;
     private @Nullable ScheduledFuture<?> keepAliveTask;
-    private @Nullable ScheduledFuture<?> loginTimeout;
+    private @Nullable ScheduledFuture<?> phaseTimeout;
     private @Nullable UUID reservedUuid;
     private volatile @Nullable SignedChatSession chatSession;
     private volatile @Nullable SignedMessageChain chatChain;
@@ -186,6 +194,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     private volatile @Nullable String clientBrand;
 
     private volatile long pendingKeepAliveId;
+    private int missedKeepAlives;
     private volatile int latencyMillis;
 
     /// Packets sent from outside the event loop, written in one go and flushed once, instead of one
@@ -205,24 +214,34 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     @Override
     public void channelActive(final ChannelHandlerContext ctx) throws Exception {
         this.ctx = ctx;
-        // A connection that never reaches the play phase is closed, so a client cannot hold a channel
-        // (and its slot in handshake/login/configuration) open forever to exhaust the server.
-        this.loginTimeout = ctx.channel().eventLoop().schedule(() -> {
-            if (!isInPlayState()) {
-                LOGGER.debug("Closing {} which did not reach the play phase within {}s",
-                        username == null ? "<unknown>" : username, LOGIN_TIMEOUT_SECONDS);
-                close();
-            }
-        }, LOGIN_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        startPhaseTimeout(EXCHANGE_TIMEOUT_SECONDS, this::close);
         super.channelActive(ctx);
     }
 
-    private void cancelLoginTimeout() {
-        final ScheduledFuture<?> timeout = this.loginTimeout;
+    /// Gives the client `seconds` from now to go on to its next phase, so that it cannot hold a channel (and
+    /// its slot in handshake/login/configuration) open forever to exhaust the server.
+    private void startPhaseTimeout(final int seconds, final Runnable expired) {
+        cancelPhaseTimeout();
+        this.phaseTimeout = eventLoop().schedule(() -> {
+            LOGGER.debug("Closing {}, still in the {} phase after {}s",
+                    username == null ? "<unknown>" : username, state, seconds);
+            expired.run();
+        }, seconds, TimeUnit.SECONDS);
+    }
+
+    private void cancelPhaseTimeout() {
+        final ScheduledFuture<?> timeout = this.phaseTimeout;
         if (timeout != null) {
             timeout.cancel(false);
-            this.loginTimeout = null;
+            this.phaseTimeout = null;
         }
+    }
+
+    /// Called as the client is told to change phase: all it has left to do is to confirm it, and a keep-alive
+    /// would reach it in the wrong phase.
+    public void awaitPhaseChange() {
+        stopKeepAlive();
+        startPhaseTimeout(EXCHANGE_TIMEOUT_SECONDS, this::close);
     }
 
     @Override
@@ -320,13 +339,17 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     }
 
     public void setState(final ConnectionState newState) {
-        if (newState == ConnectionState.PLAY) {
-            cancelLoginTimeout();
-        }
         this.state = newState;
         this.rejectedState = null;
         this.exemptPackets = null;
         this.listener = createListener(newState);
+        if (newState == ConnectionState.PLAY) {
+            cancelPhaseTimeout();
+        } else if (newState == ConnectionState.CONFIGURATION) {
+            startPhaseTimeout(CONFIGURATION_TIMEOUT_SECONDS,
+                    () -> disconnect(Component.translatable("multiplayer.disconnect.slow_login", "Took too long to log in")));
+            startKeepAlive();
+        }
         this.listener.onEnter();
     }
 
@@ -525,21 +548,29 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         PacketCodecs.installCompression(context().pipeline(), Crumple.compress().factory(), threshold, level);
     }
 
+    /// Sends keep-alives from now on, unless the client left in the meantime.
     public void startKeepAlive() {
-        keepAliveTask = context().channel()
-                .eventLoop()
-                .scheduleAtFixedRate(
-                        this::sendKeepAlive,
-                        KEEP_ALIVE_INTERVAL_SECONDS,
-                        KEEP_ALIVE_INTERVAL_SECONDS,
-                        TimeUnit.SECONDS);
+        // the event loop also closes the connection: started from another thread, they could outlive it
+        if (!eventLoop().inEventLoop()) {
+            execute(this::startKeepAlive);
+            return;
+        }
+        stopKeepAlive();
+        if (isActive()) {
+            keepAliveTask = eventLoop().scheduleAtFixedRate(
+                    this::sendKeepAlive,
+                    KEEP_ALIVE_INTERVAL_SECONDS,
+                    KEEP_ALIVE_INTERVAL_SECONDS,
+                    TimeUnit.SECONDS);
+        }
     }
 
     private void sendKeepAlive() {
-        if (pendingKeepAliveId != 0L) {
+        if (missedKeepAlives >= (isInPlayState() ? MISSED_KEEP_ALIVES_IN_PLAY : MISSED_KEEP_ALIVES_IN_CONFIGURATION)) {
             disconnect(Component.translatable("disconnect.timeout"));
             return;
         }
+        missedKeepAlives++;
         final long id = System.currentTimeMillis();
         pendingKeepAliveId = id;
         send(new ClientboundKeepAlivePacket(id));
@@ -550,6 +581,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
             return;
         }
         pendingKeepAliveId = 0L;
+        missedKeepAlives = 0;
 
         final long sample = Math.clamp(System.currentTimeMillis() - id, 0L, Integer.MAX_VALUE);
         final int previous = latencyMillis;
@@ -558,11 +590,14 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
                 : (int) ((previous * (long) LATENCY_SMOOTHING + sample) / (LATENCY_SMOOTHING + 1));
     }
 
-    public void pauseKeepAlive() {
+    private void stopKeepAlive() {
         if (keepAliveTask != null) {
             keepAliveTask.cancel(false);
             keepAliveTask = null;
         }
+        // the last one may stay unanswered: the client was changing phase as it came
+        pendingKeepAliveId = 0L;
+        missedKeepAlives = 0;
     }
 
     public int ping() {
@@ -647,12 +682,10 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
 
     @Override
     public void handlerRemoved(final ChannelHandlerContext ctx) {
-        cancelLoginTimeout();
+        cancelPhaseTimeout();
+        stopKeepAlive();
         releaseHeldPackets();
         releaseReservedUuid();
-        if (keepAliveTask != null) {
-            keepAliveTask.cancel(false);
-        }
         cancelCookieRequests();
         CompletableFuture<@Nullable Void> left = CompletableFuture.completedFuture(null);
         try {
@@ -945,6 +978,7 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
         final ClientConnection connection = new ClientConnection(server);
         final ConnectionState state = ConnectionState.MOCK_PLAY;
         new EmbeddedChannel(connection);
+        connection.cancelPhaseTimeout();
         connection.state = state;
         connection.listener = connection.createListener(state);
         return connection;
@@ -1012,6 +1046,16 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     }
 
     private final Map<UUID, ResourcePackCallback> pendingResourcePacks = new ConcurrentHashMap<>();
+    // The required packs the client loaded, which it keeps when it goes back to the configuration.
+    private final Set<UUID> loadedRequiredPacks = ConcurrentHashMap.newKeySet();
+
+    public boolean hasLoadedRequiredPack(final UUID id) {
+        return loadedRequiredPacks.contains(id);
+    }
+
+    public void setRequiredPackLoaded(final UUID id) {
+        loadedRequiredPacks.add(id);
+    }
 
     @Override
     public void sendResourcePacks(final ResourcePackRequest request) {
@@ -1050,6 +1094,11 @@ public final class ClientConnection extends SimpleChannelInboundHandler<ByteBuf>
     }
 
     private void popPack(final @Nullable UUID id) {
+        if (id == null) {
+            loadedRequiredPacks.clear();
+        } else {
+            loadedRequiredPacks.remove(id);
+        }
         final Key popName = isInPlayState()
                 ? PlayClientboundPackets.RESOURCE_PACK_POP
                 : ConfigurationClientboundPackets.RESOURCE_PACK_POP;
