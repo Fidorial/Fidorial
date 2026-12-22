@@ -110,7 +110,7 @@ public final class PlayerTests {
     }
 
     /// {@return how many tickets the region of a location holds, {@code -1} until it is measured}
-    private static int tickets(final Location location) {
+    static int tickets(final Location location) {
         final ThreadedRegionRegionizer.RegionTpsSnapshot region = FidorialServer.getInstance().workers().regionizer()
                 .snapshotAt(location.world().key(), location.chunk());
         return region == null ? -1 : region.tickets();

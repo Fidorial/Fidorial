@@ -218,8 +218,12 @@ public final class PlayPacketHandler implements PlayPacketListener {
     private final ServerConfiguration config;
 
     private @Nullable ServerPlayer player;
+    /// What the player sees, and what keeps its region ticking. Only opened and closed on the thread of
+    /// the player.
     private @Nullable ChunkViewTracker chunkView;
     private @Nullable ChunkPos ticket;
+    /// Completes once the player left the game; `null` until it has to. Only touched on the event loop.
+    private @Nullable CompletableFuture<@Nullable Void> left;
 
     private int creativeDropsLeft = CREATIVE_DROP_BURST;
     private long creativeDropsRefilledAt = System.nanoTime();
@@ -297,22 +301,13 @@ public final class PlayPacketHandler implements PlayPacketListener {
         leave(true);
     }
 
-    /// Takes the player out of the game. What the connection holds goes right away; the player goes
-    /// on its own thread, which ticks it: its window closes, [PlayerQuitEvent] fires while it is
-    /// still in its world and online, it leaves them, then what it carries is saved.
+    /// Takes the player out of the game, on its own thread, which ticks it: its chunk view and its window
+    /// close, [PlayerQuitEvent] fires while it is still in its world and online, it leaves them, then
+    /// what it carries is saved. A player still on its way to a world leaves as it arrives.
     ///
     /// @param disconnecting whether the connection closes, rather than going back to the configuration
     /// @return when the player left and its files were saved
     public CompletableFuture<@Nullable Void> leave(final boolean disconnecting) {
-        if (chunkView != null) {
-            chunkView.close();
-            chunkView.world().removeViewer(chunkView);
-            chunkView = null;
-        }
-        if (ticket != null) {
-            server.workers().regionizer().removeTicket(worldId(), ticket);
-            ticket = null;
-        }
         final ServerPlayer leaving = player;
         if (leaving == null) {
             if (disconnecting) {
@@ -320,11 +315,17 @@ public final class PlayPacketHandler implements PlayPacketListener {
             }
             return CompletableFuture.completedFuture(null);
         }
+        if (this.left != null) {
+            // it went back to the configuration, and the connection closed before the client confirmed it
+            return disconnecting ? this.left.whenComplete((_, _) -> server.players().disconnect(connection)) : this.left;
+        }
         server.debug().subscribers().clear(leaving);
         final CompletableFuture<@Nullable Void> left = new CompletableFuture<>();
+        this.left = left;
         final Runnable leave = () -> {
             try {
                 try {
+                    closeChunkView();
                     leaving.doCloseContainer(InventoryCloseEvent.Reason.DISCONNECT);
                     server.events().post(new PlayerQuitEventImpl(leaving));
                 } finally {
@@ -489,6 +490,18 @@ public final class PlayPacketHandler implements PlayPacketListener {
         world.addViewer(chunkView);
         server.workers().regionizer().addTicket(worldId(), ticket);
         chunkView.init(spawnChunk);
+    }
+
+    private void closeChunkView() {
+        if (chunkView != null) {
+            chunkView.close();
+            chunkView.world().removeViewer(chunkView);
+            chunkView = null;
+        }
+        if (ticket != null) {
+            server.workers().regionizer().removeTicket(worldId(), ticket);
+            ticket = null;
+        }
     }
 
     private void spawnPlayer(final Location spawn) {
@@ -1526,15 +1539,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final ServerPlayer teleporting = playerOrThrow();
         final ChunkPos destChunk = location.chunk();
         try {
-            if (chunkView != null) {
-                chunkView.close();
-                from.removeViewer(chunkView);
-                chunkView = null;
-            }
-            if (ticket != null) {
-                server.workers().regionizer().removeTicket(from.dimension().id(), ticket);
-                ticket = null;
-            }
+            closeChunkView();
             from.removeEntity(teleporting);
             server.entities().tracker().untrack(teleporting);
 
@@ -1911,15 +1916,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 return;
             }
 
-            if (chunkView != null) {
-                chunkView.close();
-                from.removeViewer(chunkView);
-                chunkView = null;
-            }
-            if (ticket != null) {
-                server.workers().regionizer().removeTicket(from.dimension().id(), ticket);
-                ticket = null;
-            }
+            closeChunkView();
             from.removeEntity(respawning);
             server.entities().tracker().untrack(respawning);
 
