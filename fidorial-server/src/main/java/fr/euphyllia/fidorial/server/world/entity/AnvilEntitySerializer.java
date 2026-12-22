@@ -39,14 +39,10 @@ public class AnvilEntitySerializer {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(AnvilEntitySerializer.class);
 
-    /**
-     * The age vanilla saves for an item that never despawns.
-     */
+    /// The age vanilla saves for an item that never despawns.
     private static final short UNLIMITED_ITEM_AGE = Short.MIN_VALUE;
 
-    /**
-     * How many game ticks the entity still waits before a portal takes it.
-     */
+    /// How many game ticks the entity still waits before a portal takes it.
     private static final String PORTAL_COOLDOWN = "PortalCooldown";
 
     private final int dataVersion;
@@ -156,7 +152,11 @@ public class AnvilEntitySerializer {
         return new UUID(msb, lsb);
     }
 
-    public CompoundBinaryTag toChunkNbt(final int chunkX, final int chunkZ, final Collection<? extends AbstractEntity> entities) {
+    /// {@return the data of the entities of a chunk}
+    ///
+    /// @param unread the data of those that could not be read, see [ChunkEntities]
+    public CompoundBinaryTag toChunkNbt(final int chunkX, final int chunkZ, final Collection<? extends AbstractEntity> entities,
+                                        final Collection<CompoundBinaryTag> unread) {
         final CompoundBinaryTag.Builder root = CompoundBinaryTag.builder();
         root.putInt("DataVersion", dataVersion);
         root.putIntArray("Position", new int[]{chunkX, chunkZ});
@@ -171,6 +171,7 @@ public class AnvilEntitySerializer {
                 entitiesTag.add(nbt);
             }
         }
+        entitiesTag.add(unread);
         root.put("Entities", entitiesTag.build());
         return root.build();
     }
@@ -183,18 +184,23 @@ public class AnvilEntitySerializer {
         final Location loc = entity.location();
         c.put("Pos", doubleList(loc.x(), loc.y(), loc.z()));
 
-        if (entity instanceof final AbstractPathfinderMob mob) {
-            c.put("Motion", doubleList(mob.velocityX(), mob.velocityY(), mob.velocityZ()));
-            c.putBoolean("OnGround", mob.onGround());
-        } else if (entity instanceof final ServerItemEntity item) {
-            c.put("Motion", doubleList(item.velocityX(), item.velocityY(), item.velocityZ()));
-            c.putBoolean("OnGround", item.onGround());
-        } else if (entity instanceof final ServerExperienceOrb orb) {
-            c.put("Motion", doubleList(orb.velocityX(), orb.velocityY(), orb.velocityZ()));
-            c.putBoolean("OnGround", orb.onGround());
-        } else {
-            c.put("Motion", doubleList(0.0, 0.0, 0.0));
-            c.putBoolean("OnGround", false);
+        switch (entity) {
+            case final AbstractPathfinderMob mob -> {
+                c.put("Motion", doubleList(mob.velocityX(), mob.velocityY(), mob.velocityZ()));
+                c.putBoolean("OnGround", mob.onGround());
+            }
+            case final ServerItemEntity item -> {
+                c.put("Motion", doubleList(item.velocityX(), item.velocityY(), item.velocityZ()));
+                c.putBoolean("OnGround", item.onGround());
+            }
+            case final ServerExperienceOrb orb -> {
+                c.put("Motion", doubleList(orb.velocityX(), orb.velocityY(), orb.velocityZ()));
+                c.putBoolean("OnGround", orb.onGround());
+            }
+            default -> {
+                c.put("Motion", doubleList(0.0, 0.0, 0.0));
+                c.putBoolean("OnGround", false);
+            }
         }
         c.put("Rotation", floatList(loc.yaw(), loc.pitch()));
 
@@ -221,20 +227,40 @@ public class AnvilEntitySerializer {
         return c.build();
     }
 
-    public List<AbstractEntity> fromChunkNbt(final CompoundBinaryTag root, final World world, final IntSupplier idAllocator) {
-        final List<AbstractEntity> result = new ArrayList<>();
+    /// The entities of a chunk.
+    ///
+    /// @param read   those that can be read
+    /// @param unread the data of the others, not valid or of a type the server does not have: saved again as it is, so
+    ///               that they are not lost
+    public record ChunkEntities(List<AbstractEntity> read, List<CompoundBinaryTag> unread) {
+    }
 
-        final ListBinaryTag entities = root.getList("Entities");
-
-        for (final BinaryTag tag : entities) {
+    /// Reads the entities of a chunk, each on its own: one that cannot be read does not cost the others.
+    public ChunkEntities fromChunkNbt(final CompoundBinaryTag root, final World world, final IntSupplier idAllocator) {
+        final List<AbstractEntity> read = new ArrayList<>();
+        final List<CompoundBinaryTag> unread = new ArrayList<>();
+        for (final BinaryTag tag : root.getList("Entities")) {
             if (tag instanceof final CompoundBinaryTag entry) {
-                final AbstractEntity entity = fromNbt(entry, world, idAllocator);
+                final AbstractEntity entity = fromNbtOrNull(entry, world, idAllocator);
                 if (entity != null) {
-                    result.add(entity);
+                    read.add(entity);
+                } else {
+                    unread.add(entry);
                 }
             }
         }
-        return result;
+        return new ChunkEntities(read, List.copyOf(unread));
+    }
+
+    private @Nullable AbstractEntity fromNbtOrNull(final CompoundBinaryTag c, final World world, final IntSupplier idAllocator) {
+        try {
+            return fromNbt(c, world, idAllocator);
+        } catch (final RuntimeException invalid) {
+            final ListBinaryTag pos = c.getList("Pos");
+            LOGGER.error("Failed to load the entity {} at {}, {}, {} in {}: it is left out, its data stays saved",
+                    c.getString("id"), doubleAt(pos, 0), doubleAt(pos, 1), doubleAt(pos, 2), world.key(), invalid);
+            return null;
+        }
     }
 
     @SuppressWarnings("PatternValidation")

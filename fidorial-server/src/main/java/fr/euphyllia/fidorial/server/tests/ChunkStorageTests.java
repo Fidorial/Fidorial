@@ -1,17 +1,25 @@
 package fr.euphyllia.fidorial.server.tests;
 
+import fr.euphyllia.fidorial.server.VersionConstants;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.anvil.RegionCompression;
 import fr.euphyllia.fidorial.server.world.anvil.RegionConstants;
+import fr.euphyllia.fidorial.server.world.anvil.RegionFile;
 import fr.euphyllia.fidorial.server.world.chunk.AnvilChunkSerializer;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
 import fr.euphyllia.fidorial.server.world.storage.ChunkStorage;
 import fr.euphyllia.fidorial.server.world.storage.WorldPathsImpl;
+import fr.euphyllia.fidorial.server.world.storage.util.BinaryTags;
 import fr.fidorial.registry.keys.BiomeKeys;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.Chunk;
+import fr.fidorial.world.ChunkPos;
+import net.kyori.adventure.nbt.BinaryTagTypes;
+import net.kyori.adventure.nbt.CompoundBinaryTag;
+import net.kyori.adventure.nbt.ListBinaryTag;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -22,6 +30,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicReference;
@@ -30,7 +39,7 @@ import java.util.stream.Stream;
 
 /// Chunks that cannot be read from their region file, as vanilla since 26.4-rc-1: they are generated again and saved
 /// over the old data, which is copied first to `region/unreadable`. When that copy cannot be made, nothing is
-/// overwritten and the chunk stays unloaded.
+/// overwritten and the chunk stays unloaded. It is the same for their entities, in `entities/unreadable`.
 ///
 /// The chunks are in regions far away, written by hand: a frame announcing zlib data that is no zlib stream. Both
 /// cases run in one test, one after the other: the second one replaces the `unreadable` directory by a file.
@@ -46,8 +55,17 @@ public final class ChunkStorageTests {
 
     @ScenarioTest(timeoutTicks = 200)
     public static void unreadableChunksAreCopiedBeforeBeingGeneratedAgain(final ScenarioTestHelper helper) {
+        assertCopiedBeforeBeingLost(helper, "region");
+    }
+
+    @ScenarioTest(timeoutTicks = 200)
+    public static void unreadableEntitiesAreCopiedBeforeTheChunkGoesWithoutThem(final ScenarioTestHelper helper) {
+        assertCopiedBeforeBeingLost(helper, "entities");
+    }
+
+    private static void assertCopiedBeforeBeingLost(final ScenarioTestHelper helper, final String regions) {
         final ServerWorld world = (ServerWorld) helper.world();
-        final Path regionDir = world.paths().directory().resolve("region");
+        final Path regionDir = world.paths().directory().resolve(regions);
         final Path unreadable = regionDir.resolve(ChunkStorage.UNREADABLE_DIRECTORY);
         final Path kept = regionDir.resolve(ChunkStorage.UNREADABLE_DIRECTORY + "-kept-by-test");
 
@@ -66,10 +84,10 @@ public final class ChunkStorageTests {
                     writeRegion(regionDir.resolve(RegionConstants.fileName(regionX, regionZ)), copiedX, copiedZ);
                     loading.set(world.chunkAsync(copiedX, copiedZ));
                 })
-                .waitUntil(() -> done(loading), "The unreadable chunk should be generated again")
+                .waitUntil(() -> done(loading), "Loading the unreadable chunk should end")
                 .execute(() -> {
                     helper.assertFalse(future(loading).isCompletedExceptionally(),
-                            "The unreadable chunk should load, generated again");
+                            "The chunk should load without what is unreadable");
                     final List<Path> copies = copiesOf(unreadable, copiedX, copiedZ);
                     helper.assertTrue(copies.size() == 1, "One copy of the unreadable chunk should be kept, found " + copies);
                     final byte[] copy = read(copies.getFirst());
@@ -78,7 +96,7 @@ public final class ChunkStorageTests {
                     helper.assertTrue(Arrays.equals(copy, 0, CORRUPTED_FRAME.length, CORRUPTED_FRAME, 0, CORRUPTED_FRAME.length),
                             "The copy should start with the frame of the chunk as it was stored");
 
-                    // the copy can no longer be made: the chunk must not be generated over its data
+                    // the copy can no longer be made: nothing may be saved over the data
                     move(unreadable, kept);
                     write(unreadable, new byte[0]);
                     writeRegion(keptRegion, keptX, keptZ);
@@ -89,7 +107,7 @@ public final class ChunkStorageTests {
                 .execute(() -> {
                     try {
                         helper.assertTrue(future(loading).isCompletedExceptionally(),
-                                "A chunk that cannot be copied should not be generated again");
+                                "A chunk that cannot be copied should not load");
                         helper.assertTrue(world.chunkIfLoaded(keptX, keptZ).isEmpty(),
                                 "A chunk that cannot be copied should stay unloaded");
                         helper.assertTrue(Arrays.equals(read(keptRegion), keptBytes.get()),
@@ -98,6 +116,55 @@ public final class ChunkStorageTests {
                         delete(unreadable);
                         move(kept, unreadable);
                     }
+                })
+                .build();
+    }
+
+    /// Entities the server cannot read, invalid or of a type it does not have, cost neither the others of their
+    /// chunk nor their own data: they are saved as they were, until the chunk is generated again.
+    @ScenarioTest(timeoutTicks = 200)
+    public static void entitiesThatCannotBeReadAreSavedAsTheyWere(final ScenarioTestHelper helper) {
+        final ServerWorld world = (ServerWorld) helper.world();
+        final int regionX = 4000 + ThreadLocalRandom.current().nextInt(1000);
+        final int regionZ = 6000 + ThreadLocalRandom.current().nextInt(1000);
+        final int chunkX = regionX * RegionConstants.REGION_SIZE + 5;
+        final int chunkZ = regionZ * RegionConstants.REGION_SIZE + 7;
+        final Path file = world.paths().directory().resolve("entities").resolve(RegionConstants.fileName(regionX, regionZ));
+        final List<CompoundBinaryTag> stored = Stream.of("minecraft:cow", "not an id", "minecraft:armor_stand", "plugin:gone", "minecraft:pig")
+                .map(id -> entity(id, chunkX, chunkZ))
+                .toList();
+
+        final AtomicReference<@Nullable CompletableFuture<Chunk>> loading = new AtomicReference<>();
+        final AtomicReference<@Nullable CompletableFuture<Void>> generating = new AtomicReference<>();
+        final AtomicReference<@Nullable CompletableFuture<Boolean>> unloading = new AtomicReference<>();
+        helper.sequence()
+                .execute(() -> {
+                    writeEntities(file, chunkX, chunkZ, stored);
+                    loading.set(world.chunkAsync(chunkX, chunkZ));
+                })
+                .waitUntil(() -> done(loading), "The chunk should load")
+                .execute(() -> {
+                    helper.assertFalse(future(loading).isCompletedExceptionally(), "The chunk should load without the entities that cannot be read");
+                    final List<String> types = world.entityManager().inChunk(new ChunkPos(chunkX, chunkZ)).stream()
+                            .map(entity -> entity.type().key().key().asString()).sorted().toList();
+                    helper.assertTrue(types.equals(List.of("minecraft:cow", "minecraft:pig")),
+                            "The entities that can be read should be in the world, found " + types);
+                    unloading.set(world.unloadChunkAsync(chunkX, chunkZ));
+                })
+                .waitUntil(() -> done(unloading), "The chunk should unload")
+                .execute(() -> {
+                    final List<CompoundBinaryTag> saved = readEntities(file, chunkX, chunkZ);
+                    helper.assertTrue(saved.size() == stored.size(), "Every entity should be saved, found " + saved);
+                    helper.assertTrue(saved.containsAll(stored.subList(1, 4)),
+                            "The entities that cannot be read should be saved as they were, found " + saved);
+                    generating.set(world.regenerateChunk(new ChunkPos(chunkX, chunkZ)));
+                })
+                .waitUntil(() -> done(generating), "The chunk should be generated again")
+                .execute(() -> unloading.set(world.unloadChunkAsync(chunkX, chunkZ)))
+                .waitUntil(() -> done(unloading), "The chunk generated again should unload")
+                .execute(() -> {
+                    final List<CompoundBinaryTag> saved = readEntities(file, chunkX, chunkZ);
+                    helper.assertTrue(saved.isEmpty(), "A chunk generated again should have none of its entities left, found " + saved);
                 })
                 .build();
     }
@@ -133,14 +200,48 @@ public final class ChunkStorageTests {
                 .build();
     }
 
-    private static CompletableFuture<Chunk> future(final AtomicReference<@Nullable CompletableFuture<Chunk>> loading) {
-        final CompletableFuture<Chunk> future = loading.get();
-        if (future == null) throw new IllegalStateException("No chunk is being loaded");
+    private static <T> CompletableFuture<T> future(final AtomicReference<@Nullable CompletableFuture<T>> pending) {
+        final CompletableFuture<T> future = pending.get();
+        if (future == null) throw new IllegalStateException("No chunk is being loaded or unloaded");
         return future;
     }
 
-    private static boolean done(final AtomicReference<@Nullable CompletableFuture<Chunk>> loading) {
-        return future(loading).isDone();
+    private static <T> boolean done(final AtomicReference<@Nullable CompletableFuture<T>> pending) {
+        return future(pending).isDone();
+    }
+
+    /// The data of an entity in the middle of a chunk.
+    private static CompoundBinaryTag entity(final String id, final int chunkX, final int chunkZ) {
+        return CompoundBinaryTag.builder()
+                .putString("id", id)
+                .putIntArray("UUID", AnvilEntitySerializer.uuidToInts(UUID.randomUUID()))
+                .put("Pos", BinaryTags.doubleList(chunkX * 16 + 8.5, 100.0, chunkZ * 16 + 8.5))
+                .build();
+    }
+
+    private static void writeEntities(final Path file, final int chunkX, final int chunkZ, final List<CompoundBinaryTag> entities) {
+        final CompoundBinaryTag chunk = CompoundBinaryTag.builder()
+                .putInt("DataVersion", VersionConstants.DATA_VERSION)
+                .putIntArray("Position", new int[] {chunkX, chunkZ})
+                .put("Entities", ListBinaryTag.builder(BinaryTagTypes.COMPOUND).add(entities).build())
+                .build();
+        try {
+            Files.createDirectories(file.getParent());
+            try (final RegionFile region = new RegionFile(file)) {
+                region.writeChunk(chunkX, chunkZ, chunk, RegionCompression.ZLIB);
+            }
+        } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static List<CompoundBinaryTag> readEntities(final Path file, final int chunkX, final int chunkZ) {
+        try (final RegionFile region = new RegionFile(file)) {
+            final RegionFile.ChunkRead read = region.read(chunkX, chunkZ);
+            return read == null ? List.of() : read.tag().getList("Entities").stream().map(CompoundBinaryTag.class::cast).toList();
+        } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /// A region file holding one chunk, in the sector after the header: [#CORRUPTED_FRAME].

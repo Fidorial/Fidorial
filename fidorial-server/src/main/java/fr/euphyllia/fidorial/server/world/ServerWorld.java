@@ -27,6 +27,7 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkSection;
 import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer;
+import fr.euphyllia.fidorial.server.world.entity.AnvilEntitySerializer.ChunkEntities;
 import fr.euphyllia.fidorial.server.world.gamerule.GameRuleOverrides;
 import fr.euphyllia.fidorial.server.world.gamerule.GameRuleValues;
 import fr.euphyllia.fidorial.server.world.generation.NoiseChunkGenerator;
@@ -146,6 +147,9 @@ public final class ServerWorld implements World {
     private final ConcurrentLongSet dirty = new ConcurrentLongSet(1024);
     private final ConcurrentLongSet entitiesDirty = new ConcurrentLongSet();
     private final ConcurrentLongSet entitiesLoaded = new ConcurrentLongSet(1024);
+    // the entities of the loaded chunks that cannot be read: their data, saved again as it is
+    private final ConcurrentChainedLong2ReferenceHashTable<List<CompoundBinaryTag>> unreadEntities =
+            new ConcurrentChainedLong2ReferenceHashTable<>();
 
     private final COWArrayList<ChunkViewSource> viewers = new COWArrayList<>(ChunkViewSource.class);
     private volatile @Nullable AsyncChunkLoader chunkLoader;
@@ -480,11 +484,13 @@ public final class ServerWorld implements World {
             column = generator.generate(chunkX, chunkZ);
             dirty.add(key);
         }
+        // read first: when this fails, the chunk stays unloaded
+        final CompoundBinaryTag savedEntities = readEntitiesFromDisk(chunkX, chunkZ);
         // the region around takes the chunk in before anything can find it loaded, and unload it
         scheduler.addChunk(key(), chunkX, chunkZ);
         loaded.put(key, column);
         portalIndex.chunkLoaded(column);
-        ensureEntitiesLoaded(chunkX, chunkZ);
+        loadEntities(chunkX, chunkZ, savedEntities);
         ensureLight(column, chunkX, chunkZ);
         final ChunkLoadListener listener = chunkLoadListener;
         if (listener != null) {
@@ -517,6 +523,33 @@ public final class ServerWorld implements World {
                         chunkX, chunkZ, key(), copy, failure);
             } else {
                 LOGGER.error("Failed to load chunk {},{} in {}: generating it again", chunkX, chunkZ, key(), failure);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Reads the data of the entities of a chunk from its region file. What cannot be read is copied like a chunk
+     * ({@link #readFromDisk}), as the entities to come in the chunk are saved over it.
+     *
+     * @return the data, or {@code null} if there is none that can be read
+     */
+    private @Nullable CompoundBinaryTag readEntitiesFromDisk(final int chunkX, final int chunkZ) throws IOException {
+        try {
+            return entityStorage.load(dimension, chunkX, chunkZ);
+        } catch (final IOException | RuntimeException failure) {
+            final Path copy;
+            try {
+                copy = entityStorage.backupUnreadable(dimension, chunkX, chunkZ);
+            } catch (final IOException | RuntimeException backupFailure) {
+                failure.addSuppressed(backupFailure);
+                throw failure;
+            }
+            if (copy != null) {
+                LOGGER.error("Failed to load the entities of chunk {},{} in {}: it is loaded without them, their data was copied to {}",
+                        chunkX, chunkZ, key(), copy, failure);
+            } else {
+                LOGGER.error("Failed to load the entities of chunk {},{} in {}: it is loaded without them", chunkX, chunkZ, key(), failure);
             }
             return null;
         }
@@ -618,33 +651,27 @@ public final class ServerWorld implements World {
         }
     }
 
-    private void ensureEntitiesLoaded(final int chunkX, final int chunkZ) {
-        final long k = ChunkPos.chunkKey(chunkX, chunkZ);
-        if (!entitiesLoaded.add(k)) {
-            return;
-        }
+    private void loadEntities(final int chunkX, final int chunkZ, final @Nullable CompoundBinaryTag saved) {
         final IntSupplier idSupplier = this.entityIdSupplier;
         if (idSupplier == null) {
-            entitiesLoaded.remove(k);
             return;
         }
-        try {
-            final CompoundBinaryTag root = entityStorage.load(dimension, chunkX, chunkZ);
-            if (root == null) {
-                return;
-            }
-            final List<AbstractEntity> restored = entitySerializer.fromChunkNbt(root, this, idSupplier);
-            final EntitySpawnBridge bridge = this.entityBridge;
-            for (final AbstractEntity entity : restored) {
-                entities.add(entity);
+        final ChunkEntities restored = saved == null ? null : entitySerializer.fromChunkNbt(saved, this, idSupplier);
+        final long k = ChunkPos.chunkKey(chunkX, chunkZ);
+        // only once they are all read: from now on, the entities of the chunk are saved over those of its region file
+        if (!entitiesLoaded.add(k) || restored == null) {
+            return;
+        }
+        if (!restored.unread().isEmpty()) {
+            unreadEntities.put(k, restored.unread());
+        }
+        final EntitySpawnBridge bridge = this.entityBridge;
+        for (final AbstractEntity entity : restored.read()) {
+            entities.add(entity);
 
-                if (bridge != null) {
-                    bridge.onEntityAppear(entity);
-                }
+            if (bridge != null) {
+                bridge.onEntityAppear(entity);
             }
-        } catch (final IOException e) {
-            entitiesLoaded.remove(k);
-            throw new UncheckedIOException("Unable to load entities for chunk " + chunkX + "," + chunkZ, e);
         }
     }
 
@@ -652,7 +679,8 @@ public final class ServerWorld implements World {
         if (inChunk.isEmpty() && !entityStorage.hasChunk(dimension, chunkX, chunkZ)) {
             return;
         }
-        final CompoundBinaryTag root = entitySerializer.toChunkNbt(chunkX, chunkZ, inChunk);
+        final List<CompoundBinaryTag> unread = unreadEntities.getOrDefault(ChunkPos.chunkKey(chunkX, chunkZ), List.of());
+        final CompoundBinaryTag root = entitySerializer.toChunkNbt(chunkX, chunkZ, inChunk, unread);
         entityStorage.save(dimension, chunkX, chunkZ, root);
     }
 
@@ -686,6 +714,7 @@ public final class ServerWorld implements World {
         }
         final List<AbstractEntity> inChunk = persistableEntities(chunkX, chunkZ);
         saveChunkEntities(chunkX, chunkZ, inChunk);
+        unreadEntities.remove(k);
         entitiesDirty.remove(k);
 
         final EntitySpawnBridge bridge = this.entityBridge;
@@ -1195,6 +1224,7 @@ public final class ServerWorld implements World {
                 FidorialServer.getInstance().entities().despawn(entity);
             }
         }
+        unreadEntities.remove(ChunkPos.chunkKey(pos));
         markEntitiesDirty(pos.x(), pos.z());
 
         portalIndex.chunkReplaced(column);

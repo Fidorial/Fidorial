@@ -26,7 +26,7 @@ public final class ChunkStorage implements AutoCloseable {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ChunkStorage.class);
 
-    /// The directory, in the `region` directory of a dimension, holding the chunks that could not be read.
+    /// The directory, in the `region` and `entities` directories of a dimension, holding what could not be read there.
     public static final String UNREADABLE_DIRECTORY = "unreadable";
 
     private final WorldPathsImpl paths;
@@ -72,7 +72,7 @@ public final class ChunkStorage implements AutoCloseable {
     }
 
     /// Copies what the region file holds for a chunk, as is, to
-    /// `region/`{@value #UNREADABLE\_DIRECTORY}`/c.<x>.<z>.<millis>.bin`, so that a chunk that cannot be
+    /// `region/`{@value #UNREADABLE_DIRECTORY}`/c.<x>.<z>.<millis>.bin`, so that a chunk that cannot be
     /// read is kept before a new one is saved over it. The copy starts with the frame of the chunk:
     /// `[length][compression byte][name, if custom][compressed data]`.
     ///
@@ -80,8 +80,13 @@ public final class ChunkStorage implements AutoCloseable {
     /// @throws IOException if the region file cannot be read or the copy cannot be written
     public @Nullable Path backupUnreadable(final Dimension dim, final int chunkX, final int chunkZ) throws IOException {
         final byte[] sectors = withRegion(dim, chunkX, chunkZ, rf -> rf.rawSectors(chunkX, chunkZ));
+        return copyUnreadable(paths.regionDir(dim), chunkX, chunkZ, sectors);
+    }
+
+    static @Nullable Path copyUnreadable(final Path regions, final int chunkX, final int chunkZ,
+                                         final byte @Nullable [] sectors) throws IOException {
         if (sectors == null) return null;
-        final Path directory = paths.regionDir(dim).resolve(UNREADABLE_DIRECTORY);
+        final Path directory = regions.resolve(UNREADABLE_DIRECTORY);
         Files.createDirectories(directory);
         final Path copy = directory.resolve("c." + chunkX + "." + chunkZ + "." + System.currentTimeMillis() + ".bin");
         Files.write(copy, sectors, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);

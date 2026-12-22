@@ -11,6 +11,7 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.function.Function;
 
 public final class EntityRegionStorage implements AutoCloseable {
@@ -27,7 +28,7 @@ public final class EntityRegionStorage implements AutoCloseable {
     }
 
     private <R extends @Nullable Object> R withRegion(final Dimension dim, final int chunkX, final int chunkZ,
-                             final RegionFileCache.RegionAction<R> action) throws IOException {
+                                                      final RegionFileCache.RegionAction<R> action) throws IOException {
         final int rx = RegionConstants.chunkToRegion(chunkX);
         final int rz = RegionConstants.chunkToRegion(chunkZ);
         return regions.with(dim.id(), rx, rz, paths.entitiesDir(dim).resolve(RegionConstants.fileName(rx, rz)), action);
@@ -47,6 +48,16 @@ public final class EntityRegionStorage implements AutoCloseable {
         });
         if (read == null) return null;
         return DataFixersRegistry.update(DataFixerType.ENTITY, read.tag(), true);
+    }
+
+    /// Copies what the region file holds for the entities of a chunk, as [ChunkStorage#backupUnreadable] does for the
+    /// chunk, to `entities/`{@value ChunkStorage#UNREADABLE_DIRECTORY}.
+    ///
+    /// @return the copy, or `null` if the region file holds nothing for the chunk
+    /// @throws IOException if the region file cannot be read or the copy cannot be written
+    public @Nullable Path backupUnreadable(final Dimension dim, final int chunkX, final int chunkZ) throws IOException {
+        final byte[] sectors = withRegion(dim, chunkX, chunkZ, rf -> rf.rawSectors(chunkX, chunkZ));
+        return ChunkStorage.copyUnreadable(paths.entitiesDir(dim), chunkX, chunkZ, sectors);
     }
 
     /// Rewrites entities stored with another compression than the configured one; see [ChunkStorage].
