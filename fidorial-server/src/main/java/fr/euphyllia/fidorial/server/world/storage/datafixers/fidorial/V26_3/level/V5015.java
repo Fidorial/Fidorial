@@ -4,11 +4,9 @@ import ca.spottedleaf.converter.DataConverter;
 import ca.spottedleaf.converter.types.MapType;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Migrates the old flat spawn/difficulty layout to the nested
- * {@code spawn} / {@code difficulty_settings} compounds.
- * <a href="https://github.com/Fidorial/Fidorial/pull/95/changes/5d01b818cb9780b222e75d615b09eb9419dafaa4">the PR commit making this change</a>
- */
+/// Migrates the old flat spawn/difficulty layout to the nested
+/// `spawn` / `difficulty_settings` compounds.
+/// [the PR commit making this change](https://github.com/Fidorial/Fidorial/pull/95/changes/5d01b818cb9780b222e75d615b09eb9419dafaa4)
 public final class V5015 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 5015;

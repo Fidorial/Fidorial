@@ -23,32 +23,26 @@ public final class DataFixerBuilder {
         return this;
     }
 
-    /**
-     * @param type   the compound's type
-     * @param walker the walker to run after {@code type}'s fixer chain
-     */
+    /// @param type   the compound's type
+    /// @param walker the walker to run after `type`'s fixer chain
     public DataFixerBuilder addWalker(final DataFixerType type, final DataWalker<MapType> walker) {
         walkers.computeIfAbsent(type, _ -> new ArrayList<>())
                 .add(Objects.requireNonNull(walker, "walker"));
         return this;
     }
 
-    /**
-     * @param type       the containing compound's type
-     * @param key        the list field's name
-     * @param nestedType the type of each element in that list
-     */
+    /// @param type       the containing compound's type
+    /// @param key        the list field's name
+    /// @param nestedType the type of each element in that list
     public DataFixerBuilder nestList(final DataFixerType type, final String key, final DataFixerType nestedType) {
         nesting.computeIfAbsent(type, _ -> new ArrayList<>())
                 .add(new NestedType(Objects.requireNonNull(key, "key"), Objects.requireNonNull(nestedType, "nestedType")));
         return this;
     }
 
-    /**
-     * @param type       the containing compound's type
-     * @param key        the map field's name
-     * @param nestedType the type of the compound stored under {@code key}
-     */
+    /// @param type       the containing compound's type
+    /// @param key        the map field's name
+    /// @param nestedType the type of the compound stored under `key`
     public DataFixerBuilder nestMap(final DataFixerType type, final String key, final DataFixerType nestedType) {
         nestedMaps.computeIfAbsent(type, _ -> new ArrayList<>())
                 .add(new NestedType(Objects.requireNonNull(key), Objects.requireNonNull(nestedType)));

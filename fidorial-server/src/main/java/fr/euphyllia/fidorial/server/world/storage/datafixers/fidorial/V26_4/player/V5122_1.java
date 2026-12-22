@@ -4,10 +4,8 @@ import ca.spottedleaf.converter.DataConverter;
 import ca.spottedleaf.converter.types.MapType;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Moves player data to the vanilla keys: {@code playerGameModeId} to {@code playerGameType}, and the flat
- * {@code Spawn*} keys into the {@code respawn} compound.
- */
+/// Moves player data to the vanilla keys: `playerGameModeId` to `playerGameType`, and the flat
+/// `Spawn*` keys into the `respawn` compound.
 public final class V5122_1 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 5122;

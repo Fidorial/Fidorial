@@ -1,8 +1,14 @@
 package fr.euphyllia.fidorial.server.tests;
 
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.anvil.RegionCompression;
 import fr.euphyllia.fidorial.server.world.anvil.RegionConstants;
+import fr.euphyllia.fidorial.server.world.chunk.AnvilChunkSerializer;
+import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.storage.ChunkStorage;
+import fr.euphyllia.fidorial.server.world.storage.WorldPathsImpl;
+import fr.fidorial.registry.keys.BiomeKeys;
+import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.Chunk;
@@ -19,6 +25,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /// Chunks that cannot be read from their region file, as vanilla since 26.4-rc-1: they are generated again and saved
@@ -91,6 +98,37 @@ public final class ChunkStorageTests {
                         delete(unreadable);
                         move(kept, unreadable);
                     }
+                })
+                .build();
+    }
+
+    /// Threads reading chunks from more region files than a storage keeps open: it closes some while others are
+    /// in use, and no read fails meanwhile. One that fails has a chunk in good order generated again.
+    @ScenarioTest(timeoutTicks = 600)
+    public static void readingFromManyRegionFilesAtOnceNeverFails(final ScenarioTestHelper helper) {
+        final ServerWorld world = (ServerWorld) helper.world();
+        final ChunkStorage storage = new ChunkStorage(
+                new WorldPathsImpl(world.paths().directory().resolve("many-regions")), new AnvilChunkSerializer(),
+                BlockState.defaultOf(BlockTypeKeys.AIR), BiomeKeys.PLAINS, _ -> RegionCompression.ZLIB);
+        final int regions = 400;
+        final CompletableFuture<Void> reading = CompletableFuture.allOf(IntStream.range(0, 4)
+                .mapToObj(_ -> CompletableFuture.runAsync(() -> {
+                    for (int read = 0; read < 60_000; read++) {
+                        final int region = ThreadLocalRandom.current().nextInt(regions);
+                        try {
+                            storage.load(world.dimension(), region * RegionConstants.REGION_SIZE, 0, world.minY(), world.height());
+                        } catch (final IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
+                    }
+                }, reader -> Thread.ofPlatform().start(reader)))
+                .toArray(CompletableFuture<?>[]::new));
+        helper.sequence()
+                .waitUntil(reading::isDone, "The chunks should be read")
+                .execute(() -> {
+                    storage.close();
+                    helper.assertFalse(reading.isCompletedExceptionally(),
+                            "No read should fail, one did: " + (reading.isCompletedExceptionally() ? reading.exceptionNow() : ""));
                 })
                 .build();
     }

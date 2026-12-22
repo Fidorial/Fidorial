@@ -49,9 +49,7 @@ public final class EntityRegionStorage implements AutoCloseable {
         return DataFixersRegistry.update(DataFixerType.ENTITY, read.tag(), true);
     }
 
-    /**
-     * Rewrites entities stored with another compression than the configured one; see {@link ChunkStorage}.
-     */
+    /// Rewrites entities stored with another compression than the configured one; see [ChunkStorage].
     private void convertIfNeeded(final RegionFile rf, final Dimension dim, final int chunkX, final int chunkZ,
                                  final RegionFile.ChunkRead read) {
         final RegionCompression target = compression.apply(dim.id());
@@ -66,10 +64,8 @@ public final class EntityRegionStorage implements AutoCloseable {
         }
     }
 
-    /**
-     * Rewrites in {@code target} the entities of {@code dim} stored with another compression; see
-     * {@link ChunkStorage#convertAll}.
-     */
+    /// Rewrites in `target` the entities of `dim` stored with another compression; see
+    /// [ChunkStorage#convertAll].
     RegionRecompressor.Result convertAll(final Dimension dim, final RegionCompression target) throws IOException {
         return RegionRecompressor.convertDirectory(paths.entitiesDir(dim), target,
                 (rx, rz) -> regions.peek(dim.id(), rx, rz));

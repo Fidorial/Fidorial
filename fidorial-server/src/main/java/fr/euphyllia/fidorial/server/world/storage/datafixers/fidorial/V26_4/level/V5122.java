@@ -4,9 +4,7 @@ import ca.spottedleaf.converter.DataConverter;
 import ca.spottedleaf.converter.types.MapType;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Rewrites a numeric {@code difficulty_settings.difficulty} as the vanilla string id.
- */
+/// Rewrites a numeric `difficulty_settings.difficulty` as the vanilla string id.
 public final class V5122 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 5122;

@@ -6,15 +6,13 @@ import ca.spottedleaf.converter.util.RenameHelper;
 
 import java.util.List;
 
-/**
- * This collapses two datafixers related to game rules:
- * <p>
- * - 25w44a: game rules have been moved into the {@code minecraft:game_rule} registry. The level's {@code GameRules}
- * compound becomes {@code game_rules}, camelCase string values become registry keys holding typed
- * values, and integer rules are clamped to the new vanilla bounds.
- * <p>
- * - 25w45a: max_entity_cramming min bound has been changed from 1 to 0 compared to 25w44a
- */
+/// This collapses two datafixers related to game rules:
+///
+/// - 25w44a: game rules have been moved into the `minecraft:game_rule` registry. The level's `GameRules`
+/// compound becomes `game_rules`, camelCase string values become registry keys holding typed
+/// values, and integer rules are clamped to the new vanilla bounds.
+///
+/// - 25w45a: max\_entity\_cramming min bound has been changed from 1 to 0 compared to 25w44a
 public final class V4660 extends DataConverter<MapType, MapType> {
 
     private static final int VERSION = 4660;

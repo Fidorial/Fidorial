@@ -20,24 +20,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/**
- * Rewrites the saved chunks and entities of a dimension when {@code storage.region-compression} changes.
- * <p>
- * The compression every chunk of a dimension is known to be in is recorded in {@code data/fidorial/region-compression},
- * next to its {@code fidorial-world.yaml}; a dimension without this file is in {@link RegionCompression#DEFAULT}, the
- * only compression Fidorial wrote before the setting existed. When the world loads with another compression
- * configured, the file is first set to {@code mixed}, since chunks are rewritten as they load from then on. Then every
- * chunk stored with a different compression is rewritten, and the file is set to the new compression. A world left
- * {@code mixed}, because {@code convert-existing-chunks} is off or some chunks could not be converted, is scanned
- * again in full the next time it loads with the conversion enabled, whatever compression is configured then.
- * <p>
- * Chunks already in the target compression are skipped (only their header is read), so an interrupted
- * conversion resumes where it stopped. A chunk that cannot be read is left as it is, and the conversion is tried
- * again the next time the world loads.
- * <p>
- * Regardless of this, {@link ChunkStorage} and {@link EntityRegionStorage} rewrite any chunk they load that is stored
- * with another compression than the configured one.
- */
+/// Rewrites the saved chunks and entities of a dimension when `storage.region-compression` changes.
+///
+/// The compression every chunk of a dimension is known to be in is recorded in `data/fidorial/region-compression`,
+/// next to its `fidorial-world.yaml`; a dimension without this file is in [RegionCompression#DEFAULT], the
+/// only compression Fidorial wrote before the setting existed. When the world loads with another compression
+/// configured, the file is first set to `mixed`, since chunks are rewritten as they load from then on. Then every
+/// chunk stored with a different compression is rewritten, and the file is set to the new compression. A world left
+/// `mixed`, because `convert-existing-chunks` is off or some chunks could not be converted, is scanned
+/// again in full the next time it loads with the conversion enabled, whatever compression is configured then.
+///
+/// Chunks already in the target compression are skipped (only their header is read), so an interrupted
+/// conversion resumes where it stopped. A chunk that cannot be read is left as it is, and the conversion is tried
+/// again the next time the world loads.
+///
+/// Regardless of this, [ChunkStorage] and [EntityRegionStorage] rewrite any chunk they load that is stored
+/// with another compression than the configured one.
 public final class RegionRecompressor {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(RegionRecompressor.class);
@@ -46,9 +44,7 @@ public final class RegionRecompressor {
     private static final Pattern REGION_FILE = Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.mca");
     private static final long PROGRESS_INTERVAL = TimeUnit.SECONDS.toNanos(10);
 
-    /**
-     * Gives the {@link RegionFile} already open for a region, or {@code null} if it is not cached.
-     */
+    /// Gives the [RegionFile] already open for a region, or `null` if it is not cached.
     @FunctionalInterface
     interface OpenRegions {
         @Nullable RegionFile cached(int regionX, int regionZ);
@@ -66,13 +62,11 @@ public final class RegionRecompressor {
     private RegionRecompressor() {
     }
 
-    /**
-     * Rewrites the chunks of {@code dim} in {@code target} if it changed since the last time. Must be called before
-     * the dimension is loaded: no chunk of it may be read or written during the call.
-     *
-     * @param convertExisting {@code false} to only convert chunks as they load
-     * @throws IllegalStateException if {@code target} cannot be used on this machine
-     */
+    /// Rewrites the chunks of `dim` in `target` if it changed since the last time. Must be called before
+    /// the dimension is loaded: no chunk of it may be read or written during the call.
+    ///
+    /// @param convertExisting`false` to only convert chunks as they load
+    /// @throws IllegalStateException if `target` cannot be used on this machine
     public static void convertIfChanged(final WorldPathsImpl paths, final Dimension dim, final ChunkStorage chunks,
                                         final EntityRegionStorage entities, final RegionCompression target, final boolean convertExisting) {
         target.checkAvailable();
@@ -111,10 +105,8 @@ public final class RegionRecompressor {
         }
     }
 
-    /**
-     * Converts every region file of {@code directory}. No other file of this directory may be opened during the call;
-     * the files already open ({@code open}) are reused.
-     */
+    /// Converts every region file of `directory`. No other file of this directory may be opened during the call;
+    /// the files already open (`open`) are reused.
     static Result convertDirectory(final Path directory, final RegionCompression target, final OpenRegions open) throws IOException {
         if (!Files.isDirectory(directory)) {
             return Result.EMPTY;
@@ -173,10 +165,8 @@ public final class RegionRecompressor {
         return new Result(1, converted, failed);
     }
 
-    /**
-     * {@return the compression recorded in {@code file}, {@link RegionCompression#DEFAULT} if there is no file, or
-     * {@code null} if the chunks may be in several compressions, which forces a full conversion}
-     */
+    /// {@return the compression recorded in {@code file}, {@link RegionCompression#DEFAULT} if there is no file, or
+    /// {@code null} if the chunks may be in several compressions, which forces a full conversion}
     private static @Nullable RegionCompression readCompression(final Path file) {
         if (!Files.isRegularFile(file)) {
             return RegionCompression.DEFAULT;

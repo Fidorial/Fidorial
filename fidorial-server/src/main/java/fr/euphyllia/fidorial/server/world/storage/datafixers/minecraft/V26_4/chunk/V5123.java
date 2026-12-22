@@ -7,16 +7,14 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
-/**
- * Renames the flowing fluids, gone from the fluid registry in 26.4 (data version 5123): a fluid
- * tick scheduled for {@code minecraft:flowing_water} or {@code minecraft:flowing_lava} is now
- * scheduled for {@code minecraft:water} or {@code minecraft:lava}.
- *
- * <p>Vanilla renames the fluids wherever a chunk names one: its {@code fluid_ticks}, and the
- * {@code neighbor_fluid_ticks} its {@code UpgradeData} keeps for the chunks around it. Without this,
- * the ticks of an older world would name an unknown fluid and be dropped, leaving its flowing
- * water and lava still until a neighbour changed.</p>
- */
+/// Renames the flowing fluids, gone from the fluid registry in 26.4 (data version 5123): a fluid
+/// tick scheduled for `minecraft:flowing_water` or `minecraft:flowing_lava` is now
+/// scheduled for `minecraft:water` or `minecraft:lava`.
+///
+/// Vanilla renames the fluids wherever a chunk names one: its `fluid_ticks`, and the
+/// `neighbor_fluid_ticks` its `UpgradeData` keeps for the chunks around it. Without this,
+/// the ticks of an older world would name an unknown fluid and be dropped, leaving its flowing
+/// water and lava still until a neighbour changed.
 public final class V5123 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 5123;
@@ -48,13 +46,11 @@ public final class V5123 extends DataConverter<MapType, MapType> {
         return chunk;
     }
 
-    /**
-     * Renames the fluid of every tick of a list.
-     *
-     * @param holder the compound holding the list
-     * @param key    the name of the list
-     * @return {@code true} if a tick was renamed, and the list written back into {@code holder}
-     */
+    /// Renames the fluid of every tick of a list.
+    ///
+    /// @param holder the compound holding the list
+    /// @param key    the name of the list
+    /// @return `true` if a tick was renamed, and the list written back into `holder`
     private static boolean renameTicks(final MapType holder, final String key) {
         final ListType ticks = holder.getListUnchecked(key, null);
         if (ticks == null) {

@@ -46,9 +46,7 @@ public final class WorldFileFixer {
         LOGGER.info("Moved Fidorial world clocks to {}", target);
     }
 
-    /**
-     * {@code player/} to {@code players/}, and {@code players/data/<uuid>} to {@code <uuid>.dat}.
-     */
+    /// `player/` to `players/`, and `players/data/<uuid>` to `<uuid>.dat`.
     private static void movePlayerFiles(final Path worldRoot) throws IOException {
         final Path legacy = worldRoot.resolve("player");
         if (Files.isDirectory(legacy)) {

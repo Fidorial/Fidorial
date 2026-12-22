@@ -6,11 +6,9 @@ import ca.spottedleaf.converter.types.MapType;
 import fr.euphyllia.fidorial.server.world.chunk.BitPacking;
 import org.jspecify.annotations.Nullable;
 
-/**
- * <p>Vanilla moves the old 4x4x4 section biomes to {@code noise_biomes} and schedules a retrogen of the
- * {@code minecraft:biomes} status to rebuild per-block biomes. The chunk-level renames
- * ({@code Status} to {@code status}, {@code below_zero_retrogen} to {@code retrogen}) follow vanilla.</p>
- */
+/// Vanilla moves the old 4x4x4 section biomes to `noise_biomes` and schedules a retrogen of the
+/// `minecraft:biomes` status to rebuild per-block biomes. The chunk-level renames
+/// (`Status` to `status`, `below_zero_retrogen` to `retrogen`) follow vanilla.
 public final class V5119 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 5119;
@@ -53,10 +51,8 @@ public final class V5119 extends DataConverter<MapType, MapType> {
         return chunk;
     }
 
-    /**
-     * Turns a 4x4x4 biome container (vanilla {@code noise_biomes} layout) into a per-block one.
-     * The palette is kept; only {@code data} is re-packed.
-     */
+    /// Turns a 4x4x4 biome container (vanilla `noise_biomes` layout) into a per-block one.
+    /// The palette is kept; only `data` is re-packed.
     public static MapType expandNoiseBiomes(final MapType biomes) {
         final ListType palette = biomes.getListUnchecked("palette", null);
         final long[] data = biomes.getLongs("data", null);

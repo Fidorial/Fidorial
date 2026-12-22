@@ -5,14 +5,12 @@ import ca.spottedleaf.converter.types.ListType;
 import ca.spottedleaf.converter.types.MapType;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Writes the default sounds of the {@code minecraft:equippable} and {@code minecraft:consumable}
- * components when a stored item leaves them out, so that items upgraded from an older world keep
- * them (MC-312783, fixed in 26.4 Snapshot 6 at data version 5125).
- *
- * <p>Items nested in a {@code minecraft:container} or a {@code minecraft:bundle_contents} are
- * upgraded too.</p>
- */
+/// Writes the default sounds of the `minecraft:equippable` and `minecraft:consumable`
+/// components when a stored item leaves them out, so that items upgraded from an older world keep
+/// them (MC-312783, fixed in 26.4 Snapshot 6 at data version 5125).
+///
+/// Items nested in a `minecraft:container` or a `minecraft:bundle_contents` are
+/// upgraded too.
 public final class V5125 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 5125;
@@ -40,15 +38,13 @@ public final class V5125 extends DataConverter<MapType, MapType> {
         return itemStack;
     }
 
-    /**
-     * Upgrades a stored item stack in place.
-     *
-     * <p>The maps and lists read out of a stack are copies: whatever changed in them is written back
-     * into the stack, level by level.</p>
-     *
-     * @param itemStack the stack, {@code null} is ignored
-     * @return {@code true} if the stack changed
-     */
+    /// Upgrades a stored item stack in place.
+    ///
+    /// The maps and lists read out of a stack are copies: whatever changed in them is written back
+    /// into the stack, level by level.
+    ///
+    /// @param itemStack the stack, `null` is ignored
+    /// @return `true` if the stack changed
     public static boolean upgrade(final @Nullable MapType itemStack) {
         if (itemStack == null) {
             return false;
@@ -118,9 +114,7 @@ public final class V5125 extends DataConverter<MapType, MapType> {
         return changed;
     }
 
-    /**
-     * {@return {@code true} if the field was missing, and is now set to the sound}
-     */
+    /// {@return {@code true} if the field was missing, and is now set to the sound}
     private static boolean setIfAbsent(final MapType component, final String field, final String sound) {
         if (component.hasKey(field)) {
             return false;

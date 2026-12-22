@@ -26,9 +26,7 @@ public final class ChunkStorage implements AutoCloseable {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ChunkStorage.class);
 
-    /**
-     * The directory, in the {@code region} directory of a dimension, holding the chunks that could not be read.
-     */
+    /// The directory, in the `region` directory of a dimension, holding the chunks that could not be read.
     public static final String UNREADABLE_DIRECTORY = "unreadable";
 
     private final WorldPathsImpl paths;
@@ -73,15 +71,13 @@ public final class ChunkStorage implements AutoCloseable {
         return serializer.fromNbt(nbt, minY, height, defaultBlock, defaultBiome);
     }
 
-    /**
-     * Copies what the region file holds for a chunk, as is, to
-     * {@code region/}{@value #UNREADABLE_DIRECTORY}{@code /c.<x>.<z>.<millis>.bin}, so that a chunk that cannot be
-     * read is kept before a new one is saved over it. The copy starts with the frame of the chunk:
-     * {@code [length][compression byte][name, if custom][compressed data]}.
-     *
-     * @return the copy, or {@code null} if the region file holds nothing for the chunk
-     * @throws IOException if the region file cannot be read or the copy cannot be written
-     */
+    /// Copies what the region file holds for a chunk, as is, to
+    /// `region/`{@value #UNREADABLE\_DIRECTORY}`/c.<x>.<z>.<millis>.bin`, so that a chunk that cannot be
+    /// read is kept before a new one is saved over it. The copy starts with the frame of the chunk:
+    /// `[length][compression byte][name, if custom][compressed data]`.
+    ///
+    /// @return the copy, or `null` if the region file holds nothing for the chunk
+    /// @throws IOException if the region file cannot be read or the copy cannot be written
     public @Nullable Path backupUnreadable(final Dimension dim, final int chunkX, final int chunkZ) throws IOException {
         final byte[] sectors = withRegion(dim, chunkX, chunkZ, rf -> rf.rawSectors(chunkX, chunkZ));
         if (sectors == null) return null;
@@ -92,11 +88,9 @@ public final class ChunkStorage implements AutoCloseable {
         return copy;
     }
 
-    /**
-     * Rewrites a chunk stored with another compression than the configured one (after
-     * {@code storage.region-compression} changed). The original NBT is written back as is; a failure does not prevent
-     * the chunk from loading.
-     */
+    /// Rewrites a chunk stored with another compression than the configured one (after
+    /// `storage.region-compression` changed). The original NBT is written back as is; a failure does not prevent
+    /// the chunk from loading.
     private void convertIfNeeded(final RegionFile rf, final Dimension dim, final int chunkX, final int chunkZ,
                                  final RegionFile.ChunkRead read) {
         final RegionCompression target = compression.apply(dim.id());
@@ -109,23 +103,19 @@ public final class ChunkStorage implements AutoCloseable {
         }
     }
 
-    /**
-     * Rewrites in {@code target} every chunk of {@code dim} stored with another compression. Must be called while the
-     * world is not loaded, so that no other region file of the dimension is opened during the conversion.
-     */
+    /// Rewrites in `target` every chunk of `dim` stored with another compression. Must be called while the
+    /// world is not loaded, so that no other region file of the dimension is opened during the conversion.
     RegionRecompressor.Result convertAll(final Dimension dim, final RegionCompression target) throws IOException {
         return RegionRecompressor.convertDirectory(paths.regionDir(dim), target,
                 (rx, rz) -> regions.peek(dim.id(), rx, rz));
     }
 
-    /**
-     * Writes a chunk to its region file.
-     *
-     * @param dim       the dimension of the chunk
-     * @param chunk     the chunk
-     * @param scheduled the ticks scheduled for its blocks and fluids
-     * @throws IOException if the region file cannot be written
-     */
+    /// Writes a chunk to its region file.
+    ///
+    /// @param dim       the dimension of the chunk
+    /// @param chunk     the chunk
+    /// @param scheduled the ticks scheduled for its blocks and fluids
+    /// @throws IOException if the region file cannot be written
     public void save(final Dimension dim, final ChunkColumn chunk, final ChunkTicks scheduled) throws IOException {
         chunk.setLastUpdate(System.currentTimeMillis() / 50L);
         final CompoundBinaryTag nbt = serializer.toNbt(chunk, scheduled);

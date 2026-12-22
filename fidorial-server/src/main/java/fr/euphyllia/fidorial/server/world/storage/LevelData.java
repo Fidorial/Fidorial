@@ -129,9 +129,7 @@ public final class LevelData {
         }
     }
 
-    /**
-     * {@return the custom boss bars saved, in the order they were added}
-     */
+    /// {@return the custom boss bars saved, in the order they were added}
     public synchronized Map<Key, BossBarData> bossBars() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(bossBars));
     }
@@ -285,9 +283,7 @@ public final class LevelData {
         }
     }
 
-    /**
-     * Writes the level data, one thread at a time: two writing the same files at once would mix them.
-     */
+    /// Writes the level data, one thread at a time: two writing the same files at once would mix them.
     public synchronized void write(final Path dataDir, final Path levelDat) throws IOException {
         writeLevelDat(levelDat);
         writeWorldData(dataDir);
@@ -432,9 +428,7 @@ public final class LevelData {
         return root.build();
     }
 
-    /**
-     * {@return the generator type saved for a dimension, or {@code null} when none is saved}
-     */
+    /// {@return the generator type saved for a dimension, or {@code null} when none is saved}
     public @Nullable TypedKey<ChunkGeneratorType> savedGeneratorType(final Key dimension) {
         return savedKey(ServerRegistryKey.CHUNK_GENERATOR, worldGenSettings.getCompound(DIMENSIONS)
                 .getCompound(dimension.asString())
@@ -442,10 +436,8 @@ public final class LevelData {
                 .getString("type"));
     }
 
-    /**
-     * {@return the noise settings saved for a dimension generated from noise, e.g. {@code minecraft:amplified}, or
-     * {@code null} when none is saved}
-     */
+    /// {@return the noise settings saved for a dimension generated from noise, e.g. {@code minecraft:amplified}, or
+    /// {@code null} when none is saved}
     public @Nullable Key savedNoiseSettings(final Key dimension) {
         return savedKey(worldGenSettings.getCompound(DIMENSIONS)
                 .getCompound(dimension.asString())
@@ -453,10 +445,8 @@ public final class LevelData {
                 .getString("settings"));
     }
 
-    /**
-     * {@return the biome preset saved for a dimension generated from noise, e.g. {@code minecraft:overworld}, or
-     * {@link EndBiomes#PRESET} for the biome source of the End, or {@code null} when none is saved}
-     */
+    /// {@return the biome preset saved for a dimension generated from noise, e.g. {@code minecraft:overworld}, or
+    /// {@link EndBiomes#PRESET} for the biome source of the End, or {@code null} when none is saved}
     public @Nullable Key savedBiomePreset(final Key dimension) {
         final CompoundBinaryTag source = worldGenSettings.getCompound(DIMENSIONS)
                 .getCompound(dimension.asString())

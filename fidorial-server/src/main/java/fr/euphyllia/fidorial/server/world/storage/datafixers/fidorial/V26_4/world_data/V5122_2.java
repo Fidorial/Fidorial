@@ -6,9 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * Wraps a saved-data payload written at the file root under {@code data}.
- */
+/// Wraps a saved-data payload written at the file root under `data`.
 public final class V5122_2 extends DataConverter<MapType, MapType> {
 
     public static final int TO_VERSION = 5122;
