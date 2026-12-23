@@ -611,8 +611,9 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
     }
 
     /// Turns this mob into another, once the plugins agreed through a [MobConvertEvent]: the
-    /// new one takes its place with its speed, its fire, its effects, its age if both grow up, and
-    /// whether a player hit it; it starts at full health. This mob is gone afterwards.
+    /// new one takes its place with its speed, its fire, its effects, its age if both grow up, whether
+    /// a player hit it, and what its data holds that the server does not manage, such as its name; it
+    /// starts at full health. This mob is gone afterwards.
     ///
     /// @param replacement the new mob, created where this one stands and not yet in the world
     /// @return `false` if a plugin kept this mob as it is
@@ -623,6 +624,7 @@ public abstract class AbstractPathfinderMob extends AbstractMovingMob {
         replacement.copyHurtByPlayerFrom(this);
         replacement.setAbsorptionAmount(absorptionAmount());
         replacement.setInvulnerableTicks(invulnerableTicks());
+        replacement.setUnmanagedData(unmanagedData());
         if (isPersistenceRequired()) {
             replacement.setPersistenceRequired(true);
         }

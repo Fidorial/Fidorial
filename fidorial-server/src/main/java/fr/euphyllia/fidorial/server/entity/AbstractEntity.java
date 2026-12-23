@@ -21,6 +21,7 @@ import fr.fidorial.math.Location;
 import fr.fidorial.scheduler.ScheduledTask;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
+import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -46,6 +47,8 @@ public abstract class AbstractEntity implements Entity {
     private UUID uuid;
     private volatile Location location;
     private volatile int portalCooldown;
+    /// What the data this entity was read from holds that the server does not manage, to be saved again as it is.
+    private volatile CompoundBinaryTag unmanagedData = CompoundBinaryTag.empty();
     /// What the built-in portal engine keeps of this entity going through a portal, `null`
     /// while it stands in none; only touched by the thread owning the entity.
     private @Nullable PortalProgress portalProgress;
@@ -100,6 +103,14 @@ public abstract class AbstractEntity implements Entity {
 
     public void setLocation(final Location location) {
         this.location = location;
+    }
+
+    public final CompoundBinaryTag unmanagedData() {
+        return unmanagedData;
+    }
+
+    public final void setUnmanagedData(final CompoundBinaryTag unmanagedData) {
+        this.unmanagedData = unmanagedData;
     }
 
     /// Moves this entity within its world, and tells the world when it changed chunk.

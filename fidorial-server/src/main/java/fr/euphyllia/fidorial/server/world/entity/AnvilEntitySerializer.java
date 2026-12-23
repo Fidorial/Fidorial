@@ -45,6 +45,9 @@ public class AnvilEntitySerializer {
     /// How many game ticks the entity still waits before a portal takes it.
     private static final String PORTAL_COOLDOWN = "PortalCooldown";
 
+    /// The name of the fall distance before 1.21.5, under which the server used to save it.
+    private static final String OLD_FALL_DISTANCE = "FallDistance";
+
     private final int dataVersion;
 
     public AnvilEntitySerializer() {
@@ -177,6 +180,10 @@ public class AnvilEntitySerializer {
     }
 
     public CompoundBinaryTag toNbt(final AbstractEntity entity) {
+        return UnmanagedData.merge(entity.unmanagedData(), managedData(entity));
+    }
+
+    private CompoundBinaryTag managedData(final AbstractEntity entity) {
         final CompoundBinaryTag.Builder c = CompoundBinaryTag.builder();
         c.putString("id", entity.type().key().key().asString());
         c.putIntArray("UUID", uuidToInts(entity.uuid()));
@@ -204,7 +211,7 @@ public class AnvilEntitySerializer {
         }
         c.put("Rotation", floatList(loc.yaw(), loc.pitch()));
 
-        c.putFloat("FallDistance", 0f);
+        c.putDouble("fall_distance", 0.0);
         c.putShort("Fire", (short) -20);
         c.putShort("Air", (short) 300);
         c.putInt(PORTAL_COOLDOWN, entity.portalCooldown());
@@ -295,6 +302,7 @@ public class AnvilEntitySerializer {
         }
         if (entity != null) {
             entity.setPortalCooldown(Math.max(0, c.getInt(PORTAL_COOLDOWN, 0)));
+            entity.setUnmanagedData(UnmanagedData.of(c.remove(OLD_FALL_DISTANCE), managedData(entity)));
         }
         return entity;
     }
