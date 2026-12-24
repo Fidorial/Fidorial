@@ -38,9 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * The features hidden underground: dungeons with their spawner and chests, and geodes.
- */
+/// The features hidden underground: dungeons with their spawner and chests, and geodes.
 final class CaveKinds {
 
     private static final List<TypedKey<EntityType>> DUNGEON_MOBS = List.of(EntityTypeKeys.SKELETON, EntityTypeKeys.ZOMBIE,
@@ -56,9 +54,7 @@ final class CaveKinds {
         }
     }
 
-    /**
-     * A geode, as the data describes it.
-     */
+    /// A geode, as the data describes it.
     record GeodeConfig(Blocks blocks, Layers layers, Crack crack, double usePotentialPlacementsChance, double useAlternateLayer0Chance,
                        boolean placementsRequireLayer0Alternate, IntProvider outerWallDistance, IntProvider distributionPoints,
                        IntProvider pointOffset, int minGenOffset, int maxGenOffset, double noiseMultiplier, int invalidBlocksThreshold)
@@ -226,9 +222,7 @@ final class CaveKinds {
         return region.set(x, y, z, state);
     }
 
-    /**
-     * {@return a chest turned away from the one wall it stands against, or toward the most open side}
-     */
+    /// {@return a chest turned away from the one wall it stands against, or toward the most open side}
     static char facingAway(final DecorationRegion region, final int x, final int y, final int z, final char state) {
         final StateFlags states = region.states();
         int wall = -1;
@@ -269,10 +263,8 @@ final class CaveKinds {
         return region.has(x + Facing.DX[side], y, z + Facing.DZ[side], StateFlags.FULL_COLLISION);
     }
 
-    /**
-     * A hollow ball of nested shells around a few random points, its innermost shell growing crystals, often
-     * cracked open on one side.
-     */
+    /// A hollow ball of nested shells around a few random points, its innermost shell growing crystals, often
+    /// cracked open on one side.
     private static final class Geode implements Feature {
 
         private static final Map<Long, OctaveStack> NOISES = new ConcurrentHashMap<>();
@@ -335,10 +327,8 @@ final class CaveKinds {
             this.invalidThreshold = config.invalidBlocksThreshold();
         }
 
-        /**
-         * {@return the noise that roughens the shells: one octave, scaled as the older single-octave noises were,
-         * seeded by the world}
-         */
+        /// {@return the noise that roughens the shells: one octave, scaled as the older single-octave noises were,
+        /// seeded by the world}
         private static OctaveStack noise(final long seed) {
             return NOISES.computeIfAbsent(seed, key -> {
                 // one octave at 1/16, with the weight that gives it the spread of the older noises

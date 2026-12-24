@@ -14,28 +14,22 @@ import fr.fidorial.world.dimension.IntProvider;
 
 import java.util.List;
 
-/**
- * The crowns of the trees: rows of leaves stacked over each point the trunk leaves for them, each kind with its
- * own outline.
- */
+/// The crowns of the trees: rows of leaves stacked over each point the trunk leaves for them, each kind with its
+/// own outline.
 final class CrownShapes {
 
     private CrownShapes() {
     }
 
-    /**
-     * {@return the difference of two draws below a bound, the first minus the second}: from {@code 1 - bound} to
-     * {@code bound - 1}, most often near zero
-     */
+    /// {@return the difference of two draws below a bound, the first minus the second}: from `1 - bound` to
+    /// `bound - 1`, most often near zero
     private static int spread(final BitRandom random, final int bound) {
         final int first = random.nextInt(bound);
         final int second = random.nextInt(bound);
         return first - second;
     }
 
-    /**
-     * How wide a crown is, and how far above its point it starts.
-     */
+    /// How wide a crown is, and how far above its point it starts.
     record Size(IntProvider radius, IntProvider offset) {
         static final MapCodec<Size> CODEC = RecordCodec.builder(Size.class)
                 .required("radius", Size::radius, IntSource.codec(0, 16))
@@ -43,9 +37,7 @@ final class CrownShapes {
                 .buildMap();
     }
 
-    /**
-     * A crown, as the data describes it.
-     */
+    /// A crown, as the data describes it.
     sealed interface Definition {
 
         Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.FOLIAGE_PLACER_TYPE, List.of(
@@ -150,9 +142,7 @@ final class CrownShapes {
         }
     }
 
-    /**
-     * A kind of crown.
-     */
+    /// A kind of crown.
     abstract static class Shape {
 
         final IntSource radius;
@@ -163,9 +153,7 @@ final class CrownShapes {
             this.offset = IntSource.of(size.offset());
         }
 
-        /**
-         * Grows a crown on one point, its offset drawn for it.
-         */
+        /// Grows a crown on one point, its offset drawn for it.
         final void create(final Trees.Build build, final int treeHeight, final Trees.Attachment attachment,
                           final int foliageHeight, final int leafRadius) {
             create(build, treeHeight, attachment, foliageHeight, leafRadius, offset.sample(build.random));
@@ -179,9 +167,7 @@ final class CrownShapes {
             return radius.sample(random);
         }
 
-        /**
-         * {@return {@code true} if a block of a row stays empty}, given its distances from the centre
-         */
+        /// {@return {@code true} if a block of a row stays empty}, given its distances from the centre
         abstract boolean skip(BitRandom random, int dx, int y, int dz, int currentRadius, boolean doubleTrunk);
 
         boolean skipSigned(final BitRandom random, final int dx, final int y, final int dz, final int currentRadius,
@@ -198,9 +184,7 @@ final class CrownShapes {
             return skip(random, ax, y, az, currentRadius, doubleTrunk);
         }
 
-        /**
-         * Lays a square row of leaves around a centre, minus the blocks the outline leaves out.
-         */
+        /// Lays a square row of leaves around a centre, minus the blocks the outline leaves out.
         void row(final Trees.Build build, final int x, final int y, final int z, final int currentRadius, final int dy,
                  final boolean doubleTrunk) {
             final int extra = doubleTrunk ? 1 : 0;
@@ -213,9 +197,7 @@ final class CrownShapes {
             }
         }
 
-        /**
-         * Lays a row, then lets leaves hang under its rim, sometimes two blocks down.
-         */
+        /// Lays a row, then lets leaves hang under its rim, sometimes two blocks down.
         final void rowWithHangingLeaves(final Trees.Build build, final int x, final int y, final int z, final int currentRadius,
                                         final int dy, final boolean doubleTrunk, final float hangingChance,
                                         final float extensionChance) {
@@ -643,9 +625,7 @@ final class CrownShapes {
         }
     }
 
-    /**
-     * A tall narrow crown in the shape of a rhombus, a few of its leaves replaced by sideways logs inside.
-     */
+    /// A tall narrow crown in the shape of a rhombus, a few of its leaves replaced by sideways logs inside.
     private static final class Poplar extends Shape {
 
         private final IntSource height;

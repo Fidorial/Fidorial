@@ -14,12 +14,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * {@code minecraft:nether_fossil}: a skeleton on the first floor found going down from a random height, above the
- * lava sea.
- *
- * @param height where the search for a floor begins
- */
+/// `minecraft:nether_fossil`: a skeleton on the first floor found going down from a random height, above the
+/// lava sea.
+///
+/// @param height where the search for a floor begins
 public record NetherFossilLayout(HeightSource height) implements StructureLayout {
 
     private static final int FOSSILS = 14;

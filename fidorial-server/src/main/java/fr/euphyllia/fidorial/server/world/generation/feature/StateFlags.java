@@ -31,13 +31,11 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.IntPredicate;
 
-/**
- * What the decorations ask about the block states of a {@link StatePalette}, cached per state number. Nothing is
- * decided here: the fluids come from the fluid model of the server, the categories from the block tags, the
- * shapes from the collision and support data of the blocks.
- *
- * <p>Thread-safe: the flags of a state are worked out by whoever first asks, the result is always the same.</p>
- */
+/// What the decorations ask about the block states of a [StatePalette], cached per state number. Nothing is
+/// decided here: the fluids come from the fluid model of the server, the categories from the block tags, the
+/// shapes from the collision and support data of the blocks.
+///
+/// Thread-safe: the flags of a state are worked out by whoever first asks, the result is always the same.
 public final class StateFlags {
 
     public static final long AIR = 1L;
@@ -45,28 +43,20 @@ public final class StateFlags {
     public static final long WATER_SOURCE = 1L << 2;
     public static final long LAVA = 1L << 3;
     public static final long LAVA_SOURCE = 1L << 4;
-    /**
-     * The block is a fluid itself, not a block holding one.
-     */
+    /// The block is a fluid itself, not a block holding one.
     public static final long LIQUID_BLOCK = 1L << 5;
     public static final long REPLACEABLE = 1L << 6;
-    /**
-     * The block is solid, as {@link BlockSolidity} tells.
-     */
+    /// The block is solid, as [BlockSolidity] tells.
     public static final long SOLID = 1L << 7;
     public static final long MOTION = 1L << 8;
     public static final long MOTION_NO_LEAVES = 1L << 9;
     public static final long LEAVES = 1L << 10;
     public static final long PROTECTED = 1L << 11;
     public static final long LOG = 1L << 12;
-    /**
-     * Something stands on the top of the collision shape, however small.
-     */
+    /// Something stands on the top of the collision shape, however small.
     public static final long TOP_SURFACE = 1L << 13;
     public static final long FULL_COLLISION = 1L << 14;
-    /**
-     * A plant two blocks tall, set as a lower and an upper half.
-     */
+    /// A plant two blocks tall, set as a lower and an upper half.
     public static final long TWO_BLOCKS_TALL = 1L << 15;
     private static final int FULL_FACES = 16;
     private static final int CENTER_FACES = 22;
@@ -97,9 +87,7 @@ public final class StateFlags {
         return blocks;
     }
 
-    /**
-     * {@return every flag of a state}
-     */
+    /// {@return every flag of a state}
     public long flags(final char id) {
         final long[] known = flags;
         if (id < known.length) {
@@ -142,9 +130,7 @@ public final class StateFlags {
         };
     }
 
-    /**
-     * {@return the fluid a state holds: water, lava, or none}
-     */
+    /// {@return the fluid a state holds: water, lava, or none}
     public TypedKey<Fluid> fluid(final char id) {
         final long value = flags(id);
         if ((value & WATER) != 0L) {
@@ -153,30 +139,22 @@ public final class StateFlags {
         return (value & LAVA) != 0L ? FluidKeys.LAVA : FluidKeys.EMPTY;
     }
 
-    /**
-     * {@return {@code true} for a block of water itself, still or flowing, not a block holding water}
-     */
+    /// {@return {@code true} for a block of water itself, still or flowing, not a block holding water}
     public boolean isWaterBlock(final char id) {
         return (flags(id) & (LIQUID_BLOCK | WATER)) == (LIQUID_BLOCK | WATER);
     }
 
-    /**
-     * {@return {@code true} for a block of lava itself, still or flowing}
-     */
+    /// {@return {@code true} for a block of lava itself, still or flowing}
     public boolean isLavaBlock(final char id) {
         return (flags(id) & (LIQUID_BLOCK | LAVA)) == (LIQUID_BLOCK | LAVA);
     }
 
-    /**
-     * {@return {@code true} if a face of the state can hold something across its whole surface}
-     */
+    /// {@return {@code true} if a face of the state can hold something across its whole surface}
     public boolean sturdy(final char id, final BlockFace face) {
         return has(id, 1L << (FULL_FACES + faceIndex(face)));
     }
 
-    /**
-     * {@return {@code true} if a face of the state can hold something by its middle}
-     */
+    /// {@return {@code true} if a face of the state can hold something by its middle}
     public boolean sturdyCenter(final char id, final BlockFace face) {
         return has(id, 1L << (CENTER_FACES + faceIndex(face)));
     }
@@ -249,10 +227,8 @@ public final class StateFlags {
         return value;
     }
 
-    /**
-     * {@return {@code true} for a plant two blocks tall}: every state of the block is an upper or a lower half, as
-     * for doors, which are no plants
-     */
+    /// {@return {@code true} for a plant two blocks tall}: every state of the block is an upper or a lower half, as
+    /// for doors, which are no plants
     private boolean isTwoBlocksTall(final BlockState state) {
         final BlockProperty<Bisected.Half> half = state.matching(BlockProperties.DOUBLE_BLOCK_HALF);
         if (half == null || blocks.is(state, BlockTypeTagKeys.DOORS)) {
@@ -261,10 +237,8 @@ public final class StateFlags {
         return TWO_HALVES.containsAll(half.values());
     }
 
-    /**
-     * {@return the number of a state with one property changed; the same state when it has no such property or does
-     * not accept the value}
-     */
+    /// {@return the number of a state with one property changed; the same state when it has no such property or does
+    /// not accept the value}
     public <T> char with(final char id, final BlockProperty<T> property, final T value) {
         final Edit edit = new Edit(id, property, value);
         final Character known = edits.get(edit);
@@ -278,46 +252,34 @@ public final class StateFlags {
         return result;
     }
 
-    /**
-     * {@return the value of a property of a state, {@code null} when it has none}
-     */
+    /// {@return the value of a property of a state, {@code null} when it has none}
     public <T> @Nullable T get(final char id, final BlockProperty<T> property) {
         return palette.state(id).find(property);
     }
 
-    /**
-     * {@return {@code true} if a state is of the given block}
-     */
+    /// {@return {@code true} if a state is of the given block}
     public boolean is(final char id, final TypedKey<BlockType> block) {
         return palette.state(id).name().equals(block);
     }
 
-    /**
-     * {@return {@code true} if a state belongs to a block tag}
-     */
+    /// {@return {@code true} if a state belongs to a block tag}
     public boolean isTagged(final char id, final TagKey<BlockType> tag) {
         return membership(tag).test(id);
     }
 
-    /**
-     * {@return a test of the states of a block tag, which remembers its answers}
-     */
+    /// {@return a test of the states of a block tag, which remembers its answers}
     public Membership membership(final TagKey<BlockType> tag) {
         return memberships.computeIfAbsent(tag, key -> new Membership(id -> blocks.is(palette.state((char) id), key)));
     }
 
-    /**
-     * {@return a test of the states of some blocks, which remembers its answers}
-     */
+    /// {@return a test of the states of some blocks, which remembers its answers}
     public Membership membership(final Set<TypedKey<BlockType>> members) {
         return new Membership(id -> members.contains(palette.state((char) id).name()));
     }
 
     private final Map<TagKey<BlockType>, Membership> memberships = new ConcurrentHashMap<>();
 
-    /**
-     * Whether states belong to a set, remembered per state number.
-     */
+    /// Whether states belong to a set, remembered per state number.
     public static final class Membership {
 
         private final IntPredicate source;

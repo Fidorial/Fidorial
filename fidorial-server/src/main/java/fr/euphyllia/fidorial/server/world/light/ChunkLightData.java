@@ -20,11 +20,9 @@ public class ChunkLightData {
     private final int[] heightmap;
     private int skyFullFromY = Integer.MAX_VALUE;
 
-    /**
-     * The sections whose light changed since the last light update sent for this chunk: light
-     * workers mark them, {@link LightBroadcaster} takes them, so that a light update carries only
-     * those sections, as in vanilla, instead of the whole column.
-     */
+    /// The sections whose light changed since the last light update sent for this chunk: light
+    /// workers mark them, [LightBroadcaster] takes them, so that a light update carries only
+    /// those sections, as in vanilla, instead of the whole column.
     private final SectionMask blockChanges;
     private final SectionMask skyChanges;
 
@@ -77,11 +75,9 @@ public class ChunkLightData {
                 sectionIndexForY(Math.min(previous, y) + 1), sectionIndexForY(Math.max(previous, y)));
     }
 
-    /**
-     * Gives the lowest and the highest tops of the opaque blocks among the columns of this chunk.
-     *
-     * @return the tops
-     */
+    /// Gives the lowest and the highest tops of the opaque blocks among the columns of this chunk.
+    ///
+    /// @return the tops
     public ColumnTops columnTops() {
         int lowest = Integer.MAX_VALUE;
         int highest = Integer.MIN_VALUE;
@@ -184,14 +180,12 @@ public class ChunkLightData {
         }
     }
 
-    /**
-     * Gives the sky light the client is to see in a section: full above the top of each column,
-     * stored below it.
-     *
-     * @param sectionIndex the section, counted from the bottom of the world
-     * @param tops         {@link #columnTops()}, worked out once for all the sections of a packet
-     * @return the light of the section, or {@code null} if it is dark
-     */
+    /// Gives the sky light the client is to see in a section: full above the top of each column,
+    /// stored below it.
+    ///
+    /// @param sectionIndex the section, counted from the bottom of the world
+    /// @param tops         [#columnTops()], worked out once for all the sections of a packet
+    /// @return the light of the section, or `null` if it is dark
     public byte @Nullable [] materializeSkySection(final int sectionIndex, final ColumnTops tops) {
         if (sectionIndex < 0 || sectionIndex >= sectionCount) return null;
         final byte[] stored = skyLight[sectionIndex];
@@ -230,11 +224,9 @@ public class ChunkLightData {
         skyChanges.markAll();
     }
 
-    /**
-     * Takes the sections whose light changed since the last call.
-     *
-     * @return the sections that changed
-     */
+    /// Takes the sections whose light changed since the last call.
+    ///
+    /// @return the sections that changed
     public LightChanges takeChanges() {
         return new LightChanges(skyChanges.take(), blockChanges.take());
     }
@@ -250,12 +242,10 @@ public class ChunkLightData {
         return true;
     }
 
-    /**
-     * The lowest and the highest tops of the opaque blocks among the columns of a chunk.
-     *
-     * @param lowest  the lowest top
-     * @param highest the highest top
-     */
+    /// The lowest and the highest tops of the opaque blocks among the columns of a chunk.
+    ///
+    /// @param lowest  the lowest top
+    /// @param highest the highest top
     public record ColumnTops(int lowest, int highest) {
     }
 }

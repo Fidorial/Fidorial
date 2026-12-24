@@ -19,19 +19,15 @@ import fr.fidorial.world.dimension.IntProvider;
 
 import java.util.List;
 
-/**
- * One step of the placement of a feature: turns a position into none, one or several positions, moved,
- * repeated or filtered.
- */
+/// One step of the placement of a feature: turns a position into none, one or several positions, moved,
+/// repeated or filtered.
 @FunctionalInterface
 public interface Placement {
 
     Placement NONE = (_, _, _, _, _, _) -> {
     };
 
-    /**
-     * Where the results go, as packed positions.
-     */
+    /// Where the results go, as packed positions.
     @FunctionalInterface
     interface Sink {
         void accept(int x, int y, int z);
@@ -115,11 +111,9 @@ public interface Placement {
             }
         }
 
-        /**
-         * A step that spreads positions over the floors of a column, layer after layer: each round draws
-         * positions in the chunk and keeps those whose column has a floor of that layer, counting down from the top;
-         * the rounds stop at the first one that finds no floor. The count is drawn again before every attempt.
-         */
+        /// A step that spreads positions over the floors of a column, layer after layer: each round draws
+        /// positions in the chunk and keeps those whose column has a floor of that layer, counting down from the top;
+        /// the rounds stop at the first one that finds no floor. The count is drawn again before every attempt.
         record CountOnEveryLayer(IntProvider count) implements Definition {
             static final MapCodec<CountOnEveryLayer> CODEC = RecordCodec.builder(CountOnEveryLayer.class)
                     .required("count", CountOnEveryLayer::count, IntSource.codec(0, 256))
@@ -426,11 +420,9 @@ public interface Placement {
             }
         }
 
-        /**
-         * {@return the height just above a floor of a column}: going down from a height, a floor is a block that is
-         * neither empty nor bedrock with an empty block above it, and the layers count the floors met;
-         * {@link Integer#MAX_VALUE} when the column has fewer floors
-         */
+        /// {@return the height just above a floor of a column}: going down from a height, a floor is a block that is
+        /// neither empty nor bedrock with an empty block above it, and the layers count the floors met;
+        /// [Integer#MAX_VALUE] when the column has fewer floors
         private static int floorOfLayer(final DecorationRegion region, final int x, final int top, final int z, final int layer) {
             final StateFlags states = region.states();
             int floors = 0;
@@ -448,9 +440,7 @@ public interface Placement {
             return Integer.MAX_VALUE;
         }
 
-        /**
-         * {@return {@code true} for air and for the blocks of water and lava themselves}
-         */
+        /// {@return {@code true} for air and for the blocks of water and lava themselves}
         private static boolean isEmpty(final StateFlags states, final char id) {
             return states.isAir(id) || states.isWaterBlock(id) || states.isLavaBlock(id);
         }

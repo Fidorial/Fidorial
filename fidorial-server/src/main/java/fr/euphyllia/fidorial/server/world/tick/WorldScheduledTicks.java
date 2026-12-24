@@ -6,8 +6,8 @@ import fr.euphyllia.fidorial.server.world.fluid.FluidType;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Fluid;
+import fr.fidorial.scheduler.TickPriority;
 import fr.fidorial.world.block.BlockType;
-import fr.fidorial.world.redstone.TickPriority;
 import fr.fidorial.world.tick.ScheduledTicks;
 
 /// The scheduled ticks of one world.

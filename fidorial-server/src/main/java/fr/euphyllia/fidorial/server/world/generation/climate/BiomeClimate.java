@@ -3,12 +3,10 @@ package fr.euphyllia.fidorial.server.world.generation.climate;
 import fr.euphyllia.fidorial.server.world.generation.noise.SimplexNoise;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 
-/**
- * The temperature of a biome at a given block: frozen biomes have warmer patches, and the air gets colder with
- * the height above the snow line. Decides where water freezes, where snow falls and where icebergs melt a little.
- *
- * <p>The noises come from fixed seeds: the same block is always as cold, whatever the world. Immutable.</p>
- */
+/// The temperature of a biome at a given block: frozen biomes have warmer patches, and the air gets colder with
+/// the height above the snow line. Decides where water freezes, where snow falls and where icebergs melt a little.
+///
+/// The noises come from fixed seeds: the same block is always as cold, whatever the world. Immutable.
 public final class BiomeClimate {
 
     private static final float SNOW_BELOW = 0.15F;
@@ -30,9 +28,7 @@ public final class BiomeClimate {
         this.patchEdge = new SimplexNoise(new LegacyRandom(2345L), 0.0);
     }
 
-    /**
-     * {@return the noise of the frozen patches: three octaves, the widest weighing the most}
-     */
+    /// {@return the noise of the frozen patches: three octaves, the widest weighing the most}
     private float patches(final double x, final double z) {
         float value = 0.0F;
         value += 0.14285715F * patchWide.sample(x, z);
@@ -53,9 +49,7 @@ public final class BiomeClimate {
         return biome.temperature();
     }
 
-    /**
-     * {@return the temperature of a biome at a block}
-     */
+    /// {@return the temperature of a biome at a block}
     public float temperature(final BiomeInfo biome, final int x, final int y, final int z, final int seaLevel) {
         final float base = baseTemperature(biome, x, z);
         final int snowLine = seaLevel + SNOW_LINE_ABOVE_SEA;
@@ -66,24 +60,18 @@ public final class BiomeClimate {
         return base;
     }
 
-    /**
-     * {@return {@code true} where snow falls rather than rain}
-     */
+    /// {@return {@code true} where snow falls rather than rain}
     public boolean coldEnoughToSnow(final BiomeInfo biome, final int x, final int y, final int z, final int seaLevel) {
         return temperature(biome, x, y, z, seaLevel) < SNOW_BELOW;
     }
 
-    /**
-     * {@return the noise that groups vegetation into patches: the same noise as the edge of the frozen patches,
-     * read at any scale}
-     */
+    /// {@return the noise that groups vegetation into patches: the same noise as the edge of the frozen patches,
+    /// read at any scale}
     public double vegetationNoise(final double x, final double z) {
         return patchEdge.sample(x, z);
     }
 
-    /**
-     * {@return {@code true} where icebergs are lowered a little}
-     */
+    /// {@return {@code true} where icebergs are lowered a little}
     public boolean meltsIcebergs(final BiomeInfo biome, final int x, final int z, final int seaLevel) {
         return temperature(biome, x, seaLevel, z, seaLevel) > ICEBERG_MELTS_ABOVE;
     }

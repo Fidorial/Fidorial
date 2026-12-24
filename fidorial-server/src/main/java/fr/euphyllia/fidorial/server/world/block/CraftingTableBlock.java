@@ -12,10 +12,8 @@ import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.block.Blocks;
 
-/**
- * The crafting table: using it opens a 3×3 crafting grid. The grid belongs to the player, not to
- * the block, and goes back to the inventory when the window closes.
- */
+/// The crafting table: using it opens a 3×3 crafting grid. The grid belongs to the player, not to
+/// the block, and goes back to the inventory when the window closes.
 public final class CraftingTableBlock implements BlockBehaviour {
 
     public static final CraftingTableBlock INSTANCE = new CraftingTableBlock();

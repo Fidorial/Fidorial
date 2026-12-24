@@ -89,8 +89,8 @@ public final class DispenserTests {
         return at(world, position).get(BlockProperties.TRIGGERED);
     }
 
-    /// Has the dispensers and droppers next to a position act, as a pulse there would: no redstone
-    /// triggers them.
+    /// Has the dispensers and droppers next to a position act at once, as they do some time after a pulse
+    /// there.
     private static void trigger(final World world, final BlockPosition position) {
         for (final BlockFace face : BlockFace.values()) {
             final BlockPosition beside = position.relative(face);

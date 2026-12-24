@@ -13,9 +13,7 @@ import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 
 import java.util.List;
 
-/**
- * A float drawn from a stream: a constant, a uniform pick, a trapezoid or a clamped normal value.
- */
+/// A float drawn from a stream: a constant, a uniform pick, a trapezoid or a clamped normal value.
 public sealed interface FloatSource {
 
     Codec<FloatSource> CODEC = Codec.lazyInitialized(() -> {

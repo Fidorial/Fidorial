@@ -31,31 +31,23 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * What decorates a tree once it stands: vines, cocoa, a bee nest, mushrooms on its bark, propagules hanging from
- * its leaves, a ring of podzol, moss.
- */
+/// What decorates a tree once it stands: vines, cocoa, a bee nest, mushrooms on its bark, propagules hanging from
+/// its leaves, a ring of podzol, moss.
 final class TreeDecorations {
 
     private TreeDecorations() {
     }
 
-    /**
-     * A decoration of a tree.
-     */
+    /// A decoration of a tree.
     @FunctionalInterface
     interface Decoration {
         void place(Context context);
     }
 
-    /**
-     * What a decoration sees of the tree: its blocks sorted by height, and a way to add blocks to it.
-     */
+    /// What a decoration sees of the tree: its blocks sorted by height, and a way to add blocks to it.
     static final class Context {
 
-        /**
-         * Where the blocks of the decorations go.
-         */
+        /// Where the blocks of the decorations go.
         @FunctionalInterface
         interface Setter {
             void set(int x, int y, int z, char state);
@@ -96,9 +88,7 @@ final class TreeDecorations {
             set(x, y, z, states.with(region.id(region.blocks().state(BlockTypeKeys.VINE)), face, true));
         }
 
-        /**
-         * {@return the lowest blocks of the tree: its logs, its roots, or both when they start at the same height}
-         */
+        /// {@return the lowest blocks of the tree: its logs, its roots, or both when they start at the same height}
         List<PlantKinds.Spot> lowest() {
             final List<PlantKinds.Spot> result = new ArrayList<>();
             if (roots.isEmpty()) {
@@ -113,9 +103,7 @@ final class TreeDecorations {
         }
     }
 
-    /**
-     * A decoration, as the data describes it.
-     */
+    /// A decoration, as the data describes it.
     sealed interface Definition {
 
         Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.TREE_DECORATOR_TYPE, List.of(

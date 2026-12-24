@@ -20,6 +20,7 @@ adventure-nbt-dfu = "0.1.2"
 spark = "1.10.202-SNAPSHOT"
 spark-api = "0.1-SNAPSHOT"
 leafpile = "1.3.3"
+jna = "5.17.0"
 configurate = "4.3.0-SNAPSHOT"
 configurate-geyser = "4.3.0-GeyserMC"
 lz4 = "1.15.0"
@@ -70,6 +71,7 @@ spark-api = { module = "me.lucko:spark-api", version.ref = "spark-api" }
 leafpile-common = { module = "ca.spottedleaf.leafpile:common", version.ref = "leafpile" }
 leafpile-converter = { module = "ca.spottedleaf.leafpile:converter", version.ref = "leafpile" }
 leafpile-concurrentutil = { module = "ca.spottedleaf.leafpile:concurrentutil", version.ref = "leafpile" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate-geyser" }
 configurate-extra-dfu = { module = "org.spongepowered:configurate-extra-dfu7", version.ref = "configurate" }
 lz4-java = { module = "at.yawk.lz4:lz4-java", version.ref = "lz4" }
@@ -104,6 +106,5 @@ adventure = [
 
 leafpile = [
     "leafpile-common",
-    "leafpile-converter",
-    "leafpile-concurrentutil"
+    "leafpile-converter"
 ]

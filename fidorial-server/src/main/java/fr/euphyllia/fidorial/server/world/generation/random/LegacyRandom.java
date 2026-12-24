@@ -2,10 +2,8 @@ package fr.euphyllia.fidorial.server.world.generation.random;
 
 import java.util.List;
 
-/**
- * The 48-bit linear congruential generator behind structures and the legacy world generation streams.
- * Not thread-safe.
- */
+/// The 48-bit linear congruential generator behind structures and the legacy world generation streams.
+/// Not thread-safe.
 public final class LegacyRandom extends BitRandom {
 
     private static final long MULTIPLIER = 0x5DEECE66DL;
@@ -28,9 +26,7 @@ public final class LegacyRandom extends BitRandom {
         dropSpareGaussian();
     }
 
-    /**
-     * {@return a legacy factory of streams tied to positions or names, seeded from the next output of this stream}
-     */
+    /// {@return a legacy factory of streams tied to positions or names, seeded from the next output of this stream}
     @Override
     public PositionalRandom splitPositional() {
         return new PositionalRandom.Legacy(nextLong());

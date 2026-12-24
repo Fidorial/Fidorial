@@ -16,36 +16,32 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-/**
- * Frames as upright rectangles of any size within bounds, standing along X or along Z, edged on their
- * four sides by frame blocks, their corners left free: {@link fr.fidorial.world.portal.PortalType.Builder#frame}.
- *
- * <p>The inside of a frame holds only {@code replaceable} blocks or portal blocks of its type; it
- * opens when it holds no portal block, filled with the portal block of the way it stands. With
- * {@code closesWithFrame}, the portal closes once a block of its frame breaks.</p>
- *
- * @param frame           the blocks that may edge a frame
- * @param replaceable     the blocks the inside may hold besides portal blocks
- * @param portalBlocks    the portal blocks of the type
- * @param minWidth        the narrowest the inside may be
- * @param maxWidth        the widest the inside may be
- * @param minHeight       the lowest the inside may be
- * @param maxHeight       the highest the inside may be
- * @param fill            the portal blocks put inside
- * @param closesWithFrame whether the portal closes once its frame no longer stands
- */
+/// Frames as upright rectangles of any size within bounds, standing along X or along Z, edged on their
+/// four sides by frame blocks, their corners left free: [fr.fidorial.world.portal.PortalType.Builder#frame].
+///
+/// The inside of a frame holds only `replaceable` blocks or portal blocks of its type; it
+/// opens when it holds no portal block, filled with the portal block of the way it stands. With
+/// `closesWithFrame`, the portal closes once a block of its frame breaks.
+///
+/// @param frame           the blocks that may edge a frame
+/// @param replaceable     the blocks the inside may hold besides portal blocks
+/// @param portalBlocks    the portal blocks of the type
+/// @param minWidth        the narrowest the inside may be
+/// @param maxWidth        the widest the inside may be
+/// @param minHeight       the lowest the inside may be
+/// @param maxHeight       the highest the inside may be
+/// @param fill            the portal blocks put inside
+/// @param closesWithFrame whether the portal closes once its frame no longer stands
 record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable, Predicate<BlockState> portalBlocks,
                   int minWidth, int maxWidth, int minHeight, int maxHeight, Fill fill,
                   boolean closesWithFrame) implements PortalShape {
 
-    /**
-     * The portal blocks a frame opens with, one for each way it may stand.
-     *
-     * @param alongX the portal block of a frame standing along X
-     * @param alongZ the portal block of a frame standing along Z
-     * @param tellsZ what a portal block standing along Z has that one standing along X has not: the
-     *               values its properties differ in, by name, when both are of one block
-     */
+    /// The portal blocks a frame opens with, one for each way it may stand.
+    ///
+    /// @param alongX the portal block of a frame standing along X
+    /// @param alongZ the portal block of a frame standing along Z
+    /// @param tellsZ what a portal block standing along Z has that one standing along X has not: the
+    ///               values its properties differ in, by name, when both are of one block
     record Fill(BlockData alongX, BlockData alongZ, Map<String, String> tellsZ) {
 
         Fill {
@@ -65,23 +61,17 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
             return new Fill(alongX, alongZ, tellsZ);
         }
 
-        /**
-         * {@return {@code true} if the portal block is the same whatever way the frame stands}
-         */
+        /// {@return {@code true} if the portal block is the same whatever way the frame stands}
         boolean isOneWay() {
             return alongX.equals(alongZ);
         }
 
-        /**
-         * {@return the portal block of a frame standing along an axis}
-         */
+        /// {@return the portal block of a frame standing along an axis}
         BlockData along(final Orientable.Axis axis) {
             return axis == Orientable.Axis.Z ? alongZ : alongX;
         }
 
-        /**
-         * {@return the axis a portal block stands along}, {@link Orientable.Axis#X} when it tells none
-         */
+        /// {@return the axis a portal block stands along}, [Orientable.Axis#X] when it tells none
         Orientable.Axis axisOf(final BlockData block) {
             if (isOneWay()) {
                 return Orientable.Axis.X;
@@ -123,18 +113,14 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
                 && current.height() == rectangle.height() ? current : null;
     }
 
-    /**
-     * Every block an empty frame may hold gives way quietly: it takes no room.
-     */
+    /// Every block an empty frame may hold gives way quietly: it takes no room.
     @Override
     public boolean replacesQuietly(final BlockState inside) {
         return replaceable.test(inside);
     }
 
-    /**
-     * The portal blocks of one frame join along its axis, and up and down; along every side when
-     * they tell no axis.
-     */
+    /// The portal blocks of one frame join along its axis, and up and down; along every side when
+    /// they tell no axis.
     @Override
     public List<BlockFace> joinSides(final BlockState portal) {
         if (fill.isOneWay()) {
@@ -155,11 +141,9 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return frame.test(state);
     }
 
-    /**
-     * A change across the portal never closes it; any other one closes it once its frame no longer
-     * stands. A portal is left open when a block its frame is made of is not loaded: nothing can be
-     * told of the frame then.
-     */
+    /// A change across the portal never closes it; any other one closes it once its frame no longer
+    /// stands. A portal is left open when a block its frame is made of is not loaded: nothing can be
+    /// told of the frame then.
     @Override
     public boolean closes(final BuiltPortalType type, final ServerWorld world, final BlockPosition portal, final BlockState state,
                           final @Nullable BlockFace side, final BlockPosition changed) {
@@ -181,9 +165,7 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return frame != null && !frame.isOpen();
     }
 
-    /**
-     * Every block edging a frame lies next to its inside: the blocks on its sides are enough.
-     */
+    /// Every block edging a frame lies next to its inside: the blocks on its sides are enough.
     @Override
     public List<BlockPosition> portalsHeldBy(final BuiltPortalType type, final ServerWorld world, final BlockPosition frame) {
         return List.of();
@@ -194,9 +176,7 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return Math.max(maxWidth, maxHeight);
     }
 
-    /**
-     * {@return the axis a portal block spreads along}, {@link Orientable.Axis#X} when it tells none
-     */
+    /// {@return the axis a portal block spreads along}, [Orientable.Axis#X] when it tells none
     Orientable.Axis axisOf(final BlockData block) {
         return fill.axisOf(block);
     }
@@ -205,21 +185,17 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return axisOf(state.data());
     }
 
-    /**
-     * Works out the frame holding a block along an axis, whatever its inside holds.
-     *
-     * @return the frame, {@linkplain FramePortal#isValid() invalid} when the blocks make none
-     */
+    /// Works out the frame holding a block along an axis, whatever its inside holds.
+    ///
+    /// @return the frame, [invalid][FramePortal#isValid()] when the blocks make none
     FramePortal findAny(final BuiltPortalType type, final ServerWorld world, final BlockPosition position, final Orientable.Axis axis) {
         return find(type, world, new Reader(world), position, axis);
     }
 
-    /**
-     * Works out the frame holding a block along an axis, as long as every block looked at is
-     * loaded.
-     *
-     * @return the frame, {@code null} when a block it looked at is not loaded
-     */
+    /// Works out the frame holding a block along an axis, as long as every block looked at is
+    /// loaded.
+    ///
+    /// @return the frame, `null` when a block it looked at is not loaded
     @Nullable FramePortal findAnyLoaded(final BuiltPortalType type, final ServerWorld world, final BlockPosition position,
                                         final Orientable.Axis axis) {
         final Reader reader = new Reader(world);
@@ -245,10 +221,8 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return new FramePortal(type, world, this, axis, minCorner, width, height, portals[0]);
     }
 
-    /**
-     * {@return {@code true} if a block takes no room in a frame}: a replaceable block, or a portal
-     * block of the type
-     */
+    /// {@return {@code true} if a block takes no room in a frame}: a replaceable block, or a portal
+    /// block of the type
     private boolean isEmpty(final @Nullable BlockState state) {
         return state != null && (replaceable.test(state) || portalBlocks.test(state));
     }
@@ -257,10 +231,8 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return state != null && frame.test(state);
     }
 
-    /**
-     * The first block of the bottom row: down through what takes no room, then back along the row
-     * until the frame.
-     */
+    /// The first block of the bottom row: down through what takes no room, then back along the row
+    /// until the frame.
     private @Nullable BlockPosition firstOfBottomRow(final int minY, final Reader reader, final BlockFace towards,
                                                      final BlockPosition position) {
         final int lowest = Math.max(minY, position.blockY() - maxHeight);
@@ -274,18 +246,14 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return edge < 0 ? null : bottom.offset(back.dx() * edge, 0, back.dz() * edge);
     }
 
-    /**
-     * {@return how wide the bottom row is, {@code 0} when it is too narrow or too wide}
-     */
+    /// {@return how wide the bottom row is, {@code 0} when it is too narrow or too wide}
     private int width(final Reader reader, final BlockPosition first, final BlockFace towards) {
         final int width = distanceToEdge(reader, first, towards);
         return width >= minWidth && width <= maxWidth ? width : 0;
     }
 
-    /**
-     * {@return how far along a direction the frame closing a row is, every block on the way taking
-     * no room and standing on the frame; {@code 0} when there is no such frame}
-     */
+    /// {@return how far along a direction the frame closing a row is, every block on the way taking
+    /// no room and standing on the frame; {@code 0} when there is no such frame}
     private int distanceToEdge(final Reader reader, final BlockPosition from, final BlockFace direction) {
         for (int i = 0; i <= maxWidth; i++) {
             final int x = from.blockX() + direction.dx() * i;
@@ -304,11 +272,9 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return 0;
     }
 
-    /**
-     * {@return how high the inside is, {@code 0} when it is too low, too high, or not closed on top}
-     *
-     * @param portals receives how many portal blocks the rows hold
-     */
+    /// {@return how high the inside is, {@code 0} when it is too low, too high, or not closed on top}
+    ///
+    /// @param portals receives how many portal blocks the rows hold
     private int height(final Reader reader, final BlockPosition first, final BlockFace towards, final int width,
                        final int[] portals) {
         final int height = distanceToTop(reader, first, towards, width, portals);
@@ -347,9 +313,7 @@ record FrameShape(Predicate<BlockState> frame, Predicate<BlockState> replaceable
         return true;
     }
 
-    /**
-     * Reads the loaded blocks of a world, and remembers whether it was asked for one that is not.
-     */
+    /// Reads the loaded blocks of a world, and remembers whether it was asked for one that is not.
     private static final class Reader {
 
         private final ServerWorld world;

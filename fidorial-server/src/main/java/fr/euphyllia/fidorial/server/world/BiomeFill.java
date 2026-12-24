@@ -19,32 +19,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Changes the biomes of a box of a world, for {@code /fillbiome} and for plugins.
- *
- * <p>Every block has its own biome: every block of the box changes, the box being cut to the height
- * of the world. Each chunk is read off the region threads first, then changed on the thread of the
- * region owning it, which sends its new biomes to the players who see it. A section the box covers
- * whole is given a single biome at once rather than block by block.</p>
- */
+/// Changes the biomes of a box of a world, for `/fillbiome` and for plugins.
+///
+/// Every block has its own biome: every block of the box changes, the box being cut to the height
+/// of the world. Each chunk is read off the region threads first, then changed on the thread of the
+/// region owning it, which sends its new biomes to the players who see it. A section the box covers
+/// whole is given a single biome at once rather than block by block.
 public final class BiomeFill {
 
     private BiomeFill() {
         throw new UnsupportedOperationException("BiomeFill cannot be instantiated.");
     }
 
-    /**
-     * Sets the biome of every block of the box between two corners.
-     *
-     * @param world  the world
-     * @param from   a corner of the box, in any order with {@code to}
-     * @param to     the opposite corner
-     * @param biome  the biome to give the blocks
-     * @param filter only the blocks of this biome change, {@code null} for every block
-     * @return a future completing with the number of blocks that changed, or exceptionally when a
-     * chunk could not be read
-     * @throws IllegalArgumentException if a biome is not registered
-     */
+    /// Sets the biome of every block of the box between two corners.
+    ///
+    /// @param world  the world
+    /// @param from   a corner of the box, in any order with `to`
+    /// @param to     the opposite corner
+    /// @param biome  the biome to give the blocks
+    /// @param filter only the blocks of this biome change, `null` for every block
+    /// @return a future completing with the number of blocks that changed, or exceptionally when a
+    /// chunk could not be read
+    /// @throws IllegalArgumentException if a biome is not registered
     public static CompletableFuture<Integer> fill(final ServerWorld world, final Position from, final Position to,
                                                   final TypedKey<BiomeDefinition> biome,
                                                   final @Nullable TypedKey<BiomeDefinition> filter) {
@@ -75,9 +71,7 @@ public final class BiomeFill {
                 .thenApply(_ -> chunks.stream().mapToInt(CompletableFuture::join).sum());
     }
 
-    /**
-     * {@return {@code true} if {@code biome} is a biome of the server}
-     */
+    /// {@return {@code true} if {@code biome} is a biome of the server}
     public static boolean isRegistered(final TypedKey<BiomeDefinition> biome) {
         return FidorialServer.getInstance().registries().registry(RegistryKey.BIOME).contains(biome);
     }
@@ -102,10 +96,8 @@ public final class BiomeFill {
         return changed;
     }
 
-    /**
-     * Changes the blocks of the box in one chunk, on the thread owning it, and sends the chunk its new
-     * biomes when one changed.
-     */
+    /// Changes the blocks of the box in one chunk, on the thread owning it, and sends the chunk its new
+    /// biomes when one changed.
     private static int fillChunk(final ServerWorld world, final ChunkPos chunk, final Box box,
                                  final TypedKey<BiomeDefinition> biome,
                                  final @Nullable TypedKey<BiomeDefinition> filter) throws IOException {
@@ -153,11 +145,9 @@ public final class BiomeFill {
         return changed;
     }
 
-    /**
-     * Gives a whole section a single biome, its blocks staying as they are.
-     *
-     * @return the number of blocks whose biome changed
-     */
+    /// Gives a whole section a single biome, its blocks staying as they are.
+    ///
+    /// @return the number of blocks whose biome changed
     private static int fillSection(final ChunkColumn column, final ChunkSection section, final TypedKey<BiomeDefinition> biome) {
         final int changed = ChunkSection.BIOME_COUNT - section.biomes().count(biome::equals);
         if (changed > 0) {

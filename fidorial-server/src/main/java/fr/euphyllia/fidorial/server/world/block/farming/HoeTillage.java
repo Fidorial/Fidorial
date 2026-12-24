@@ -22,15 +22,13 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-/**
- * What hoes do to the built-in blocks, read from the {@code minecraft:hoe} entry of the
- * {@code minecraft:block_transformer} registry: a list of transformations, each a set of rules
- * turning the blocks matching a condition into a state, and optionally a loot table rolled when
- * the transformation happens.
- *
- * <p>The rules understood are those matching a block, a list of blocks or a tag of blocks, alone or
- * together with the condition that the block right above is air. Any other rule is left out.</p>
- */
+/// What hoes do to the built-in blocks, read from the `minecraft:hoe` entry of the
+/// `minecraft:block_transformer` registry: a list of transformations, each a set of rules
+/// turning the blocks matching a condition into a state, and optionally a loot table rolled when
+/// the transformation happens.
+///
+/// The rules understood are those matching a block, a list of blocks or a tag of blocks, alone or
+/// together with the condition that the block right above is air. Any other rule is left out.
 final class HoeTillage {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(HoeTillage.class);
@@ -39,13 +37,11 @@ final class HoeTillage {
         throw new UnsupportedOperationException("HoeTillage cannot be instantiated.");
     }
 
-    /**
-     * Declares every rule of the definition as a built-in tillage.
-     *
-     * @param registry   where to declare them
-     * @param definition the definition of the hoe, {@code null} when the registry has none
-     * @return how many rules were declared
-     */
+    /// Declares every rule of the definition as a built-in tillage.
+    ///
+    /// @param registry   where to declare them
+    /// @param definition the definition of the hoe, `null` when the registry has none
+    /// @return how many rules were declared
     static int declare(final FidorialFarmingRegistry registry, final @Nullable JsonElement definition) {
         if (definition == null || !definition.isJsonArray()) {
             LOGGER.warn("No definition of what hoes do: no block can be tilled");
@@ -92,9 +88,7 @@ final class HoeTillage {
         return true;
     }
 
-    /**
-     * {@return the state a rule names: a block and the values of some of its properties}
-     */
+    /// {@return the state a rule names: a block and the values of some of its properties}
     private static @Nullable BlockData state(final @Nullable JsonObject definition) {
         if (definition == null) {
             return null;
@@ -102,9 +96,7 @@ final class HoeTillage {
         return BlockStateCodecs.STATE.parse(JsonOps.INSTANCE, definition).result().orElse(null);
     }
 
-    /**
-     * {@return what a rule asks of the block, {@code null} for a condition that is not understood}
-     */
+    /// {@return what a rule asks of the block, {@code null} for a condition that is not understood}
     private static @Nullable Condition condition(final @Nullable JsonElement definition) {
         if (definition == null || !definition.isJsonObject()) {
             return null;
@@ -172,16 +164,12 @@ final class HoeTillage {
         return colon < 0 ? id : id.substring(colon + 1);
     }
 
-    /**
-     * What a rule asks of the block a hoe is used on: belonging to a tag, or being one of some
-     * blocks, and maybe having air above.
-     */
+    /// What a rule asks of the block a hoe is used on: belonging to a tag, or being one of some
+    /// blocks, and maybe having air above.
     private record Condition(@Nullable TagKey<BlockType> tag, List<TypedKey<BlockType>> blocks, boolean needsRoom) {
     }
 
-    /**
-     * A tillage read from the data: what falls out of the block comes from a loot table.
-     */
+    /// A tillage read from the data: what falls out of the block comes from a loot table.
     private record DataTillage(BlockData tilled, boolean needsRoom, @Nullable Key loot) implements Tillage {
 
         @Override

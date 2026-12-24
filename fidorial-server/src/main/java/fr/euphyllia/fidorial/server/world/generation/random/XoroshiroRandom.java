@@ -15,10 +15,8 @@ public final class XoroshiroRandom extends BitRandom {
         dropSpareGaussian();
     }
 
-    /**
-     * Restarts the stream from a seed but keeps the normal value left by {@link #nextGaussian()}: the decorations of
-     * a chunk share it from one feature to the next.
-     */
+    /// Restarts the stream from a seed but keeps the normal value left by [#nextGaussian()]: the decorations of
+    /// a chunk share it from one feature to the next.
     private void reseed(final long seed) {
         final long unmixedLow = seed ^ Seeds.SILVER_RATIO_64;
         final long unmixedHigh = unmixedLow + Seeds.GOLDEN_RATIO_64;
@@ -30,17 +28,13 @@ public final class XoroshiroRandom extends BitRandom {
         }
     }
 
-    /**
-     * {@return a factory of positional streams seeded from the next two raw outputs}
-     */
+    /// {@return a factory of positional streams seeded from the next two raw outputs}
     @Override
     public PositionalRandom splitPositional() {
         return new PositionalRandom.Xoroshiro(nextRaw(), nextRaw());
     }
 
-    /**
-     * {@return an independent stream seeded from the next two raw outputs}
-     */
+    /// {@return an independent stream seeded from the next two raw outputs}
     public XoroshiroSource split() {
         return new XoroshiroSource(nextRaw(), nextRaw());
     }
@@ -60,14 +54,12 @@ public final class XoroshiroRandom extends BitRandom {
         return (int) (nextRaw() >>> (64 - bits));
     }
 
-    /**
-     * Seeds the stream for the decorations of the chunk whose minimum block is given.
-     *
-     * @param seed   the world seed
-     * @param blockX the minimum block X of the chunk
-     * @param blockZ the minimum block Z of the chunk
-     * @return the decoration seed, to derive the per-feature seeds from
-     */
+    /// Seeds the stream for the decorations of the chunk whose minimum block is given.
+    ///
+    /// @param seed   the world seed
+    /// @param blockX the minimum block X of the chunk
+    /// @param blockZ the minimum block Z of the chunk
+    /// @return the decoration seed, to derive the per-feature seeds from
     public long setDecorationSeed(final long seed, final int blockX, final int blockZ) {
         reseed(seed);
         final long xScale = nextLong() | 1L;
@@ -77,13 +69,11 @@ public final class XoroshiroRandom extends BitRandom {
         return result;
     }
 
-    /**
-     * Seeds the stream for one decoration of a chunk.
-     *
-     * @param decorationSeed the seed returned by {@link #setDecorationSeed(long, int, int)}
-     * @param index          the decoration index within its step
-     * @param step           the generation step
-     */
+    /// Seeds the stream for one decoration of a chunk.
+    ///
+    /// @param decorationSeed the seed returned by [#setDecorationSeed(long, int, int)]
+    /// @param index          the decoration index within its step
+    /// @param step           the generation step
     public void setFeatureSeed(final long decorationSeed, final int index, final int step) {
         reseed(decorationSeed + index + 10000L * step);
     }

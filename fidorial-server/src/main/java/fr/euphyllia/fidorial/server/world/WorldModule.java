@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.configuration.ServerConfiguration;
 import fr.euphyllia.fidorial.server.configuration.WorldConfigurationContainer;
 import fr.euphyllia.fidorial.server.debug.DebugModule;
 import fr.euphyllia.fidorial.server.entity.EntityModule;
+import fr.euphyllia.fidorial.server.entity.EntityTickHandler;
 import fr.euphyllia.fidorial.server.entity.player.PlayerList;
 import fr.euphyllia.fidorial.server.entity.player.PlayerModule;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
@@ -20,7 +21,11 @@ import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.schedulers.WorkerModule;
 import fr.euphyllia.fidorial.server.schedulers.tick.ServerTickRates;
 import fr.euphyllia.fidorial.server.world.block.blockentity.TickingBlockEntities;
+import fr.euphyllia.fidorial.server.world.block.chest.TrappedChestBlock;
 import fr.euphyllia.fidorial.server.world.block.hopper.Hoppers;
+import fr.euphyllia.fidorial.server.world.block.redstone.DaylightDetectorBlock;
+import fr.euphyllia.fidorial.server.world.block.redstone.MovingBlock;
+import fr.euphyllia.fidorial.server.world.block.redstone.TorchBurnouts;
 import fr.euphyllia.fidorial.server.world.border.ServerWorldBorder;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.farming.FidorialFarmingEngine;
@@ -33,7 +38,7 @@ import fr.euphyllia.fidorial.server.world.generation.climate.EndBiomes;
 import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.euphyllia.fidorial.server.world.light.LightBroadcaster;
 import fr.euphyllia.fidorial.server.world.portal.FidorialPortalEngine;
-import fr.euphyllia.fidorial.server.world.redstone.InertRedstoneEngine;
+import fr.euphyllia.fidorial.server.world.redstone.FidorialRedstoneEngine;
 import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.euphyllia.fidorial.server.world.storage.LevelData;
 import fr.euphyllia.fidorial.server.world.structure.StructureService;
@@ -106,7 +111,8 @@ public final class WorldModule implements ServerModule, WorldManager {
     private final LightUpdateDispatcher light;
     private final BlockEditService blockEdits;
     private final ThreadedRegionRegionizer regionizer;
-    private final InertRedstoneEngine redstone;
+    private final FidorialRedstoneEngine redstone;
+    private final EntityTickHandler entityTicks;
     private final FidorialFarmingEngine farming;
     private final FidorialPortalEngine portals;
     private final TickingBlockEntities tickingBlockEntities;
@@ -148,10 +154,13 @@ public final class WorldModule implements ServerModule, WorldManager {
                         pos.chunk().key(), new ClientboundBlockUpdatePacket(pos, stateId)),
                 light::queueBlockChange);
         this.regionizer = scheduler.regionizer();
-        this.redstone = new InertRedstoneEngine(
+        this.redstone = new FidorialRedstoneEngine(
                 regionizer, registries.blockStates(), registries.redstone(), blockEdits);
+        this.entityTicks = entities.tickHandler(manager);
         this.tickingBlockEntities = new TickingBlockEntities(manager, regionizer);
+        tickingBlockEntities.register(BlockEntityTypeKeys.PISTON, MovingBlock.INSTANCE);
         tickingBlockEntities.register(BlockEntityTypeKeys.HOPPER, Hoppers.INSTANCE);
+        tickingBlockEntities.register(BlockEntityTypeKeys.DAYLIGHT_DETECTOR, DaylightDetectorBlock.INSTANCE);
         this.farming = new FidorialFarmingEngine(
                 manager, regionizer, registries.blockStates(), registries.farming(), blockEdits,
                 registries.serverRegistries(), online::players);
@@ -167,11 +176,16 @@ public final class WorldModule implements ServerModule, WorldManager {
             ticks.resume(world, column);
             tickingBlockEntities.resume(world, column);
         });
+        manager.setChunkUnloadListener(redstone::chunkUnloading);
         manager.setBlockEntityListener(tickingBlockEntities::placed);
         manager.setTicks(ticks);
-        manager.setUnloadListener(farming::forget);
+        manager.setUnloadListener(this::forget);
         ticks.setBlockRunner(this::runBlockTick);
-        ticks.setFluidRunner(fluids::tick);
+        ticks.setFluidRunner((world, position, fluid) -> {
+            fluids.tick(world, position, fluid);
+            return true;
+        });
+        ticks.setWaitingRunner((world, block) -> redstone.world(world).lookAgain(block));
         manager.setEntityBridge(entities.ids()::allocate, entities.spawnBridge());
         manager.setDefaultWorld(config.worlds().defaultWorld());
         manager.setDefaultGenerator(new ServiceBackedChunkGenerator(services, overworldGenerator()));
@@ -179,6 +193,12 @@ public final class WorldModule implements ServerModule, WorldManager {
         blockEdits.setDebugEvents(debug.gameEvents());
         blockEdits.setRedstoneNotifier(this::redstoneBlockChanged);
         blockEdits.setChangeListener(this::blockChanged);
+        players.blockViewers().setListener((world, position, _, _) -> {
+            final ServerWorld viewed = manager.world(world);
+            if (viewed != null) {
+                TrappedChestBlock.viewersChanged(viewed, position);
+            }
+        });
         gameRules.addListener(this::syncGameRule);
     }
 
@@ -256,8 +276,13 @@ public final class WorldModule implements ServerModule, WorldManager {
         bossBars.loadFromLevelData();
         // the order of a game tick: block ticks, then fluid ticks
         regionizer.registerTickHandler(ticks);
-        // then the block entities ticking on every game tick, such as hoppers
+        // then the block events: pistons start moving
+        regionizer.registerTickHandler(redstone);
+        // then the entities, which step on pressure plates
+        regionizer.registerTickHandler(entityTicks);
+        // then the block entities ticking on every game tick, such as hoppers and what pistons move
         regionizer.registerTickHandler(tickingBlockEntities);
+        regionizer.registerTickHandler(TorchBurnouts.INSTANCE);
         // once every block settled for this game tick: plants grow on a world at rest
         regionizer.registerTickHandler(this::tickFarming);
     }
@@ -458,16 +483,28 @@ public final class WorldModule implements ServerModule, WorldManager {
         engine.tick(world, sectionX, sectionZ, currentTick);
     }
 
+    /// Forgets what the engines of the server keep of a world it unloaded.
+    private void forget(final Key world) {
+        redstone.forget(world);
+        TorchBurnouts.INSTANCE.forget(world);
+        farming.forget(world);
+    }
+
     /// Runs a due block tick: the tick of the redstone behaviour of the block, in the redstone of
     /// the engine in effect, then that of its farming behaviour, if it has either.
-    private void runBlockTick(final ServerWorld world, final BlockPosition pos, final TypedKey<BlockType> block) {
+    ///
+    /// @return `false` if the block has to wait for a chunk nearby, the tick with it
+    private boolean runBlockTick(final ServerWorld world, final BlockPosition pos, final TypedKey<BlockType> block) {
         final RedstoneWorld redstoneWorld = redstone().world(world);
         final BlockData state = redstoneWorld.blockAt(pos);
         if (state == null || !state.key().equals(block)) {
-            return; // unloaded, or replaced since: the tick is dropped
+            return true; // unloaded, or replaced since: the tick is dropped
         }
         final RedstoneBehaviour behaviour = registries.redstone().behaviourOrNull(block);
         if (behaviour != null) {
+            if (redstoneWorld.waitsForSurroundings(pos)) {
+                return false;
+            }
             behaviour.tick(redstoneWorld, pos, state);
         }
         final FarmingBehaviour plant = registries.farming().behaviourOrNull(block);
@@ -478,6 +515,7 @@ public final class WorldModule implements ServerModule, WorldManager {
                 plant.tick(farmingWorld, pos, still);
             }
         }
+        return true;
     }
 
     /// Tells the engines in effect that a block changed, once redstone followed up on it: the plants

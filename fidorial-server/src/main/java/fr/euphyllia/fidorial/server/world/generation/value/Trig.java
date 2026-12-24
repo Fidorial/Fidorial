@@ -1,9 +1,7 @@
 package fr.euphyllia.fidorial.server.world.generation.value;
 
-/**
- * Sine and cosine read from a table of 65536 steps per turn, rounded to the nearest step: fast, and the same on
- * every machine, which the shapes built by the generation rely on.
- */
+/// Sine and cosine read from a table of 65536 steps per turn, rounded to the nearest step: fast, and the same on
+/// every machine, which the shapes built by the generation rely on.
 public final class Trig {
 
     private static final float[] SINE = new float[65536];

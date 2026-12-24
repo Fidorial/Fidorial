@@ -17,38 +17,34 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Predicate;
 
-/**
- * Frames as a fixed grid of blocks, each character of its rows standing for what its {@code key}
- * tells: {@link fr.fidorial.world.portal.PortalType.Builder#pattern}.
- *
- * <p>A space stands for any block. A character whose cell is a portal cell is a block the portal
- * fills, whatever it holds before; any other names the blocks it may be, with the properties they
- * must have to belong to the frame, and those they must have for the frame to be complete.</p>
- *
- * <p>Laid flat, the rows run from north to south and their characters from west to east; upright,
- * the rows run from the top down and their characters from west to east, or, turned a quarter, from
- * north to south. With {@code rotate}, the pattern is also tried turned by every quarter around the
- * vertical axis. A turned pattern turns the directions and the axes the properties of its key
- * name.</p>
- *
- * @param rows            the rows of the pattern
- * @param key             what each character stands for
- * @param vertical        whether the pattern stands upright rather than flat
- * @param rotate          whether every quarter turn is tried
- * @param portal          the portal block put in the cells of the portal
- * @param portalBlocks    the portal blocks of the type
- * @param closesWithFrame whether the portal closes once its frame no longer stands
- */
+/// Frames as a fixed grid of blocks, each character of its rows standing for what its `key`
+/// tells: [fr.fidorial.world.portal.PortalType.Builder#pattern].
+///
+/// A space stands for any block. A character whose cell is a portal cell is a block the portal
+/// fills, whatever it holds before; any other names the blocks it may be, with the properties they
+/// must have to belong to the frame, and those they must have for the frame to be complete.
+///
+/// Laid flat, the rows run from north to south and their characters from west to east; upright,
+/// the rows run from the top down and their characters from west to east, or, turned a quarter, from
+/// north to south. With `rotate`, the pattern is also tried turned by every quarter around the
+/// vertical axis. A turned pattern turns the directions and the axes the properties of its key
+/// name.
+///
+/// @param rows            the rows of the pattern
+/// @param key             what each character stands for
+/// @param vertical        whether the pattern stands upright rather than flat
+/// @param rotate          whether every quarter turn is tried
+/// @param portal          the portal block put in the cells of the portal
+/// @param portalBlocks    the portal blocks of the type
+/// @param closesWithFrame whether the portal closes once its frame no longer stands
 record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertical, boolean rotate, BlockData portal,
                     Predicate<BlockState> portalBlocks, boolean closesWithFrame) implements PortalShape {
 
-    /**
-     * What a character of the pattern stands for.
-     *
-     * @param blocks     the blocks it may be, {@code null} for a cell of the portal
-     * @param properties what a block must have to belong to the frame
-     * @param complete   what a block must have for the frame to be complete
-     */
+    /// What a character of the pattern stands for.
+    ///
+    /// @param blocks     the blocks it may be, `null` for a cell of the portal
+    /// @param properties what a block must have to belong to the frame
+    /// @param complete   what a block must have for the frame to be complete
     record Cell(@Nullable Predicate<BlockState> blocks, Map<String, String> properties, Map<String, String> complete) {
 
         Cell {
@@ -96,17 +92,13 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
         return null;
     }
 
-    /**
-     * Only an empty block gives way quietly: anything else breaks, dropping what it drops.
-     */
+    /// Only an empty block gives way quietly: anything else breaks, dropping what it drops.
     @Override
     public boolean replacesQuietly(final BlockState inside) {
         return inside.isAir();
     }
 
-    /**
-     * The portal blocks of one pattern join along every side.
-     */
+    /// The portal blocks of one pattern join along every side.
     @Override
     public List<BlockFace> joinSides(final BlockState portal) {
         return List.of(BlockFace.values());
@@ -148,10 +140,8 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
         return !placement.missed;
     }
 
-    /**
-     * The portal blocks within the size of the pattern, when the portal closes with its frame: a
-     * block of the frame may lie away from every block of the portal.
-     */
+    /// The portal blocks within the size of the pattern, when the portal closes with its frame: a
+    /// block of the frame may lie away from every block of the portal.
     @Override
     public List<BlockPosition> portalsHeldBy(final BuiltPortalType type, final ServerWorld world, final BlockPosition frame) {
         if (!closesWithFrame) {
@@ -181,10 +171,8 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
         return Math.max(width, rows.size());
     }
 
-    /**
-     * {@return the first placement of the pattern holding a block}: one standing, or one that may
-     * open, holding the block among its cells of the portal
-     */
+    /// {@return the first placement of the pattern holding a block}: one standing, or one that may
+    /// open, holding the block among its cells of the portal
     private @Nullable PatternPortal search(final BuiltPortalType type, final ServerWorld world, final BlockPosition position,
                                            final boolean openable) {
         final Placement placement = new Placement(world);
@@ -206,10 +194,8 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
         return null;
     }
 
-    /**
-     * {@return the quarter turns tried}: none for a flat pattern, a quarter more for an upright one,
-     * every quarter with {@link #rotate}
-     */
+    /// {@return the quarter turns tried}: none for a flat pattern, a quarter more for an upright one,
+    /// every quarter with [#rotate]
     private int[] turns() {
         if (rotate) {
             return new int[]{0, 1, 2, 3};
@@ -217,9 +203,7 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
         return vertical ? new int[]{0, 1} : new int[]{0};
     }
 
-    /**
-     * {@return where the first cell of the pattern lies}, for a cell of it to lie at a block
-     */
+    /// {@return where the first cell of the pattern lies}, for a cell of it to lie at a block
     private BlockPosition origin(final BlockPosition at, final int turn, final int column, final int row) {
         final BlockFace columns = turn(BlockFace.EAST, turn);
         final BlockFace down = vertical ? BlockFace.DOWN : turn(BlockFace.SOUTH, turn);
@@ -227,9 +211,7 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
                 -columns.dz() * column - down.dz() * row);
     }
 
-    /**
-     * {@return where a cell of the pattern lies}
-     */
+    /// {@return where a cell of the pattern lies}
     private BlockPosition cell(final BlockPosition origin, final int turn, final int column, final int row) {
         final BlockFace columns = turn(BlockFace.EAST, turn);
         final BlockFace down = vertical ? BlockFace.DOWN : turn(BlockFace.SOUTH, turn);
@@ -237,9 +219,7 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
                 columns.dz() * column + down.dz() * row);
     }
 
-    /**
-     * {@return a horizontal side turned by quarters clockwise, seen from above}
-     */
+    /// {@return a horizontal side turned by quarters clockwise, seen from above}
     private static BlockFace turn(final BlockFace face, final int quarters) {
         for (int i = 0; i < HORIZONTAL.length; i++) {
             if (HORIZONTAL[i] == face) {
@@ -249,10 +229,8 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
         return face;
     }
 
-    /**
-     * {@return the name of a value of a property once the pattern turned}: a side turns, an axis
-     * along X or Z swaps on every odd quarter, anything else stays
-     */
+    /// {@return the name of a value of a property once the pattern turned}: a side turns, an axis
+    /// along X or Z swaps on every odd quarter, anything else stays
     static String turned(final String value, final int quarters) {
         final String lower = value.toLowerCase(Locale.ROOT);
         for (int i = 0; i < HORIZONTAL.length; i++) {
@@ -279,9 +257,7 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
         return BlockStateCodecs.withNames(block, turned(BlockStateCodecs.names(block), quarters));
     }
 
-    /**
-     * Lays the pattern in a world, and remembers whether a block it looked at was not loaded.
-     */
+    /// Lays the pattern in a world, and remembers whether a block it looked at was not loaded.
     private static final class Placement {
 
         private final ServerWorld world;
@@ -291,10 +267,8 @@ record PatternShape(List<String> rows, Map<Character, Cell> key, boolean vertica
             this.world = world;
         }
 
-        /**
-         * {@return the frame the pattern makes laid from a corner}, {@code null} when the blocks do
-         * not match it
-         */
+        /// {@return the frame the pattern makes laid from a corner}, `null` when the blocks do
+        /// not match it
         @Nullable PatternPortal match(final BuiltPortalType type, final PatternShape shape, final BlockPosition origin,
                                       final int turn) {
             final List<BlockPosition> frame = new ArrayList<>();

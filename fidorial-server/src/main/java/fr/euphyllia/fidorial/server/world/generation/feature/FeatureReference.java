@@ -6,9 +6,7 @@ import fr.euphyllia.fidorial.server.codecs.ReferenceCodecs;
 import fr.euphyllia.fidorial.server.registry.ServerRegistryKey;
 import fr.fidorial.registry.TypedKey;
 
-/**
- * A feature named in the data, or written in place.
- */
+/// A feature named in the data, or written in place.
 public sealed interface FeatureReference {
 
     static Codec<FeatureReference> codec(final Codec<Feature.Definition> inline) {

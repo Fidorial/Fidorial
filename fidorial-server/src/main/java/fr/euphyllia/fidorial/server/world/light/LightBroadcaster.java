@@ -18,14 +18,12 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
-/**
- * Sends the light of the chunks that changed to their viewers, once a tick, as vanilla does.
- * <p>
- * Light workers only mark the chunks they changed, and each chunk keeps which of its sections
- * changed ({@link ChunkLightData#takeChanges()}): however many light tasks ran on a chunk during a
- * tick, one packet then carries the sections that changed. Sending the whole light of a chunk at
- * the end of each light task flooded the connections as soon as a redstone clock toggled lamps.
- */
+/// Sends the light of the chunks that changed to their viewers, once a tick, as vanilla does.
+///
+/// Light workers only mark the chunks they changed, and each chunk keeps which of its sections
+/// changed ([ChunkLightData#takeChanges()]): however many light tasks ran on a chunk during a
+/// tick, one packet then carries the sections that changed. Sending the whole light of a chunk at
+/// the end of each light task flooded the connections as soon as a redstone clock toggled lamps.
 public final class LightBroadcaster {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(LightBroadcaster.class);
@@ -45,12 +43,10 @@ public final class LightBroadcaster {
         ticker.scheduleWithFixedDelay(this::broadcast, INTERVAL_MILLIS, INTERVAL_MILLIS, TimeUnit.MILLISECONDS);
     }
 
-    /**
-     * Marks chunks whose light changed, to send at the next tick.
-     *
-     * @param world     the world of the chunks
-     * @param chunkKeys the chunks
-     */
+    /// Marks chunks whose light changed, to send at the next tick.
+    ///
+    /// @param world     the world of the chunks
+    /// @param chunkKeys the chunks
     public void markChanged(final Key world, final LongSet chunkKeys) {
         if (!chunkKeys.isEmpty()) {
             changedChunks.computeIfAbsent(world, _ -> new ConcurrentLongSet()).addAll(chunkKeys);

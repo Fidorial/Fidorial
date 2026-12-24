@@ -29,19 +29,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * What a dispenser does with an item: the {@code minecraft:dispense_behavior} the item names, read
- * from the {@code minecraft:dispense_behavior} registry as a list of {@linkplain DispenseAction
- * actions} tried in order.
- *
- * <p>A stack names a behaviour with its {@code minecraft:dispense_behavior} component; failing
- * that, its item names the one the {@code item_dispense.json} dataset written by the
- * {@code generateItemDispense} task gives it. A dropper ignores both and follows the
- * {@code minecraft:dropper} behaviour.</p>
- *
- * <p>The actions of an entry are read once, then again whenever its definition in the registry is
- * replaced.</p>
- */
+/// What a dispenser does with an item: the `minecraft:dispense_behavior` the item names, read
+/// from the `minecraft:dispense_behavior` registry as a list of [actions][DispenseAction] tried in order.
+///
+/// A stack names a behaviour with its `minecraft:dispense_behavior` component; failing
+/// that, its item names the one the `item_dispense.json` dataset written by the
+/// `generateItemDispense` task gives it. A dropper ignores both and follows the
+/// `minecraft:dropper` behaviour.
+///
+/// The actions of an entry are read once, then again whenever its definition in the registry is
+/// replaced.
 public final class DispenseBehaviors {
 
     public static final String RESOURCE = "/fidorial-data/item_dispense.json";
@@ -52,19 +49,15 @@ public final class DispenseBehaviors {
 
     private static volatile ItemBehaviours items = NO_DATASET;
 
-    /**
-     * The actions read out of each entry, with the definition they were read from.
-     */
+    /// The actions read out of each entry, with the definition they were read from.
     private static final Map<Key, Parsed> PARSED = new ConcurrentHashMap<>();
 
     private DispenseBehaviors() {
         throw new UnsupportedOperationException("DispenseBehaviors cannot be instantiated.");
     }
 
-    /**
-     * Reads the bundled dataset. Without it, every item follows the {@code minecraft:default}
-     * behaviour.
-     */
+    /// Reads the bundled dataset. Without it, every item follows the `minecraft:default`
+    /// behaviour.
     public static void bootstrap() {
         try (final InputStream input = DispenseBehaviors.class.getResourceAsStream(RESOURCE)) {
             if (input == null) {
@@ -103,12 +96,10 @@ public final class DispenseBehaviors {
         return TypedKey.withRegistry(RegistryKey.DISPENSE_BEHAVIOR, Key.key(key));
     }
 
-    /**
-     * {@return the behaviour a dispenser follows for a stack, empty when it names none}: the one its
-     * {@code minecraft:dispense_behavior} component names, the one of its item otherwise
-     *
-     * @param stack the stack
-     */
+    /// {@return the behaviour a dispenser follows for a stack, empty when it names none}: the one its
+    /// `minecraft:dispense_behavior` component names, the one of its item otherwise
+    ///
+    /// @param stack the stack
     public static Optional<TypedKey<DispenseBehavior>> behaviourOf(final ItemStack stack) {
         if (stack.isEmpty() || stack.components().isRemoved(DataComponentTypes.DISPENSE_BEHAVIOR)) {
             return Optional.empty();
@@ -120,11 +111,9 @@ public final class DispenseBehaviors {
         return Optional.ofNullable(items.of(stack.id()));
     }
 
-    /**
-     * {@return the actions a block tries, in order, to dispense a stack}: those of the
-     * {@code minecraft:dropper} behaviour for a dropper, those of the behaviour of the stack for a
-     * dispenser; none when the stack names no behaviour, or one the registry does not have
-     */
+    /// {@return the actions a block tries, in order, to dispense a stack}: those of the
+    /// `minecraft:dropper` behaviour for a dropper, those of the behaviour of the stack for a
+    /// dispenser; none when the stack names no behaviour, or one the registry does not have
     static List<DispenseAction> actions(final DispenserBlock block, final ItemStack stack) {
         if (block.isDropper()) {
             return actions(DispenseBehaviorKeys.DROPPER);
@@ -132,10 +121,8 @@ public final class DispenseBehaviors {
         return behaviourOf(stack).map(DispenseBehaviors::actions).orElse(List.of());
     }
 
-    /**
-     * {@return the actions of an entry of the {@code minecraft:dispense_behavior} registry, none
-     * when the registry does not have it}
-     */
+    /// {@return the actions of an entry of the {@code minecraft:dispense\_behavior} registry, none
+    /// when the registry does not have it}
     static List<DispenseAction> actions(final TypedKey<DispenseBehavior> behaviour) {
         if (!FidorialServer.isInitialized()) {
             return List.of();
@@ -155,9 +142,7 @@ public final class DispenseBehaviors {
         return parsed.actions();
     }
 
-    /**
-     * Reads the actions of a behaviour, leaving out those that cannot be read.
-     */
+    /// Reads the actions of a behaviour, leaving out those that cannot be read.
     private static List<DispenseAction> parse(final TypedKey<DispenseBehavior> behaviour, final JsonElement definition) {
         if (!definition.isJsonArray()) {
             LOGGER.warn("The dispense behaviour {} is not a list of actions: {}", behaviour, definition);
@@ -178,12 +163,10 @@ public final class DispenseBehaviors {
         return List.copyOf(actions);
     }
 
-    /**
-     * The behaviour of every item, from the dataset.
-     *
-     * @param common the behaviour of the items the dataset does not list
-     * @param items  the behaviour of the other items, {@code null} for an item that has none
-     */
+    /// The behaviour of every item, from the dataset.
+    ///
+    /// @param common the behaviour of the items the dataset does not list
+    /// @param items  the behaviour of the other items, `null` for an item that has none
     record ItemBehaviours(TypedKey<DispenseBehavior> common, Map<TypedKey<Item>, @Nullable TypedKey<DispenseBehavior>> items) {
 
         ItemBehaviours {
@@ -196,9 +179,7 @@ public final class DispenseBehaviors {
         }
     }
 
-    /**
-     * The actions read out of a definition.
-     */
+    /// The actions read out of a definition.
     private record Parsed(JsonElement definition, List<DispenseAction> actions) {
     }
 }

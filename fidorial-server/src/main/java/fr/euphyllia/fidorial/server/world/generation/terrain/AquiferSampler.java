@@ -10,17 +10,15 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 
-/**
- * Decides what fills the empty space under the ground: air, water or lava, and where a wall of stone separates two
- * bodies of fluid.
- *
- * <p>Underground space is split in cells of 16 by 12 by 16 blocks, each with a randomly placed centre and its own
- * fluid level, picked from the surface above it and a few noises: a flooded cell has the sea level, a dry one
- * nothing, a partly flooded one a level of its own. A block looks at the nearest centres; when two of them have
- * different levels, a barrier rises between them, thinner or thicker with a noise.</p>
- *
- * <p>One sampler serves one chunk and keeps what it learnt about the cells around it. Not thread-safe.</p>
- */
+/// Decides what fills the empty space under the ground: air, water or lava, and where a wall of stone separates two
+/// bodies of fluid.
+///
+/// Underground space is split in cells of 16 by 12 by 16 blocks, each with a randomly placed centre and its own
+/// fluid level, picked from the surface above it and a few noises: a flooded cell has the sea level, a dry one
+/// nothing, a partly flooded one a level of its own. A block looks at the nearest centres; when two of them have
+/// different levels, a barrier rises between them, thinner or thicker with a noise.
+///
+/// One sampler serves one chunk and keeps what it learnt about the cells around it. Not thread-safe.
 public final class AquiferSampler {
 
     private static final int CELL_WIDTH = 16;
@@ -56,39 +54,33 @@ public final class AquiferSampler {
     private final int skipAboveY;
     private boolean scheduleFlow;
 
-    /**
-     * The functions the aquifer reads.
-     *
-     * @param barrier      how thick the walls between bodies of fluid are
-     * @param floodedness  whether a cell is flooded, partly flooded or dry
-     * @param spread       how far the level of a partly flooded cell strays from the middle of its band
-     * @param lava         whether a deep cell holds lava rather than water
-     * @param exclusion    keeps a cell dry where it is positive
-     * @param surfaceLevel the height of the ground, roughly
-     */
+    /// The functions the aquifer reads.
+    ///
+    /// @param barrier      how thick the walls between bodies of fluid are
+    /// @param floodedness  whether a cell is flooded, partly flooded or dry
+    /// @param spread       how far the level of a partly flooded cell strays from the middle of its band
+    /// @param lava         whether a deep cell holds lava rather than water
+    /// @param exclusion    keeps a cell dry where it is positive
+    /// @param surfaceLevel the height of the ground, roughly
     public record Inputs(Density barrier, Density floodedness, Density spread, Density lava, Density exclusion, Density surfaceLevel) {
     }
 
-    /**
-     * The fluid of a place before any aquifer: the sea above some depth, lava below.
-     */
+    /// The fluid of a place before any aquifer: the sea above some depth, lava below.
     @FunctionalInterface
     public interface FluidPicker {
         FluidLevel at(int x, int y, int z);
     }
 
-    /**
-     * @param inputs the functions of the noise settings
-     * @param context the evaluation context of the current thread
-     * @param random the positional factory of the aquifers, named {@code minecraft:aquifer}
-     * @param global the fluid a dry world would have
-     * @param minX   the lowest block of the area served, along x
-     * @param minY   the lowest block along y
-     * @param minZ   the lowest block along z
-     * @param maxX   the highest block along x, included
-     * @param maxY   the highest block along y, included
-     * @param maxZ   the highest block along z, included
-     */
+    /// @param inputs the functions of the noise settings
+    /// @param context the evaluation context of the current thread
+    /// @param random the positional factory of the aquifers, named `minecraft:aquifer`
+    /// @param global the fluid a dry world would have
+    /// @param minX   the lowest block of the area served, along x
+    /// @param minY   the lowest block along y
+    /// @param minZ   the lowest block along z
+    /// @param maxX   the highest block along x, included
+    /// @param maxY   the highest block along y, included
+    /// @param maxZ   the highest block along z, included
     public AquiferSampler(final Inputs inputs, final DensityContext context, final PositionalRandom random, final FluidPicker global,
                           final BlockState air, final BlockState water, final BlockState lava,
                           final int minX, final int minY, final int minZ, final int maxX, final int maxY, final int maxZ) {
@@ -182,19 +174,15 @@ public final class AquiferSampler {
         return ((gridY - minGridY) * gridSizeZ + (gridZ - minGridZ)) * gridSizeX + (gridX - minGridX);
     }
 
-    /**
-     * {@return whether the last block handed out is fluid that should be told to flow}
-     */
+    /// {@return whether the last block handed out is fluid that should be told to flow}
     public boolean scheduleFlow() {
         return scheduleFlow;
     }
 
-    /**
-     * Decides a block.
-     *
-     * @param density the final density at the block; positive means solid ground
-     * @return {@code null} for solid ground, air, or the fluid filling the block
-     */
+    /// Decides a block.
+    ///
+    /// @param density the final density at the block; positive means solid ground
+    /// @return `null` for solid ground, air, or the fluid filling the block
     public @Nullable BlockState substance(final int x, final int y, final int z, final double density) {
         if (density > 0.0) {
             scheduleFlow = false;
@@ -323,9 +311,7 @@ public final class AquiferSampler {
         return fluid;
     }
 
-    /**
-     * {@return how strongly two bodies of fluid push a wall between them; water against lava always does}
-     */
+    /// {@return how strongly two bodies of fluid push a wall between them; water against lava always does}
     private double pressure(final int x, final int y, final int z, final double[] barrierNoise,
                             final FluidLevel first, final FluidLevel second) {
         final BlockState firstFluid = first.at(y, air);

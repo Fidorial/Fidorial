@@ -10,13 +10,11 @@ import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The world as one decoration sees it: the chunk being decorated and the eight around it. Blocks can be read and
- * set anywhere in those nine chunks; outside, reads give air and writes are refused.
- *
- * <p>Heights outside the dimension read as air too. Not thread-safe: one decoration at a time, holding the locks
- * of the nine chunks.</p>
- */
+/// The world as one decoration sees it: the chunk being decorated and the eight around it. Blocks can be read and
+/// set anywhere in those nine chunks; outside, reads give air and writes are refused.
+///
+/// Heights outside the dimension read as air too. Not thread-safe: one decoration at a time, holding the locks
+/// of the nine chunks.
 public final class DecorationRegion {
 
     private final DecorationContext context;
@@ -29,9 +27,7 @@ public final class DecorationRegion {
     private final char air;
     private @Nullable BitRandom ownRandom;
 
-    /**
-     * @param chunks the nine chunks, the one at offset {@code (dx, dz)} at index {@code (dx + 1) * 3 + dz + 1}
-     */
+    /// @param chunks the nine chunks, the one at offset `(dx, dz)` at index `(dx + 1) * 3 + dz + 1`
     DecorationRegion(final DecorationContext context, final int centerX, final int centerZ, final DecorationChunk[] chunks) {
         this.context = context;
         this.states = context.states();
@@ -75,9 +71,7 @@ public final class DecorationRegion {
         return minY;
     }
 
-    /**
-     * {@return the highest height of the dimension, included}
-     */
+    /// {@return the highest height of the dimension, included}
     public int maxY() {
         return maxY;
     }
@@ -86,9 +80,7 @@ public final class DecorationRegion {
         return context.generator().seed();
     }
 
-    /**
-     * {@return the stream of the region itself, the same for every decoration of the chunk}
-     */
+    /// {@return the stream of the region itself, the same for every decoration of the chunk}
     public BitRandom ownRandom() {
         if (ownRandom == null) {
             ownRandom = context.regionRandoms().at(centerX << 4, 0, centerZ << 4);
@@ -96,9 +88,7 @@ public final class DecorationRegion {
         return ownRandom;
     }
 
-    /**
-     * {@return one of the nine chunks, by its offset from the chunk being decorated}
-     */
+    /// {@return one of the nine chunks, by its offset from the chunk being decorated}
     DecorationChunk chunk(final int dx, final int dz) {
         return chunks[(dx + 1) * 3 + dz + 1];
     }
@@ -116,9 +106,7 @@ public final class DecorationRegion {
         return y < minY || y > maxY;
     }
 
-    /**
-     * {@return {@code true} if a block can be set: inside the nine chunks and the dimension}
-     */
+    /// {@return {@code true} if a block can be set: inside the nine chunks and the dimension}
     public boolean canWrite(final int x, final int y, final int z) {
         if (isOutsideHeight(y)) {
             return false;
@@ -127,9 +115,7 @@ public final class DecorationRegion {
         return chunk != null && !chunk.handedOver();
     }
 
-    /**
-     * {@return the number of the state at a block}
-     */
+    /// {@return the number of the state at a block}
     public char id(final int x, final int y, final int z) {
         if (isOutsideHeight(y)) {
             return air;
@@ -150,11 +136,9 @@ public final class DecorationRegion {
         return states.has(id(x, y, z), flag);
     }
 
-    /**
-     * Sets a block.
-     *
-     * @return {@code false} when the block is outside the region
-     */
+    /// Sets a block.
+    ///
+    /// @return `false` when the block is outside the region
     public boolean set(final int x, final int y, final int z, final char id) {
         if (isOutsideHeight(y)) {
             return false;
@@ -167,11 +151,9 @@ public final class DecorationRegion {
         return true;
     }
 
-    /**
-     * Sets a block without following it in the column heights, as ore veins do.
-     *
-     * @return {@code false} when the block is outside the region
-     */
+    /// Sets a block without following it in the column heights, as ore veins do.
+    ///
+    /// @return `false` when the block is outside the region
     public boolean setRaw(final int x, final int y, final int z, final char id) {
         if (isOutsideHeight(y)) {
             return false;
@@ -196,24 +178,18 @@ public final class DecorationRegion {
         return states.palette().state(id);
     }
 
-    /**
-     * {@return the first free height of a column}
-     */
+    /// {@return the first free height of a column}
     public int height(final Heightmap kind, final int x, final int z) {
         final DecorationChunk chunk = chunkAt(x, z);
         return chunk == null ? minY : chunk.height(kind, x & 15, z & 15);
     }
 
-    /**
-     * {@return {@code true} if a state can stay at a block}
-     */
+    /// {@return {@code true} if a state can stay at a block}
     public boolean canSurvive(final char id, final int x, final int y, final int z) {
         return context.survival().canSurvive(this, id, x, y, z);
     }
 
-    /**
-     * Keeps the extra data of the block entity at a block, which must already be set.
-     */
+    /// Keeps the extra data of the block entity at a block, which must already be set.
     public void putBlockEntity(final int x, final int y, final int z, final CompoundBinaryTag data) {
         final DecorationChunk chunk = chunkAt(x, z);
         if (chunk != null && !isOutsideHeight(y)) {
@@ -221,19 +197,15 @@ public final class DecorationRegion {
         }
     }
 
-    /**
-     * Has a block looked at again once its chunk is done: if it holds a fluid then, the fluid starts flowing.
-     */
+    /// Has a block looked at again once its chunk is done: if it holds a fluid then, the fluid starts flowing.
     public void markUpdate(final int x, final int y, final int z) {
         if (canWrite(x, y, z)) {
             chunkAt(x, z).blocks().markFluidUpdate(x & 15, y, z & 15);
         }
     }
 
-    /**
-     * Has the blocks resting on a block just changed looked at again, as {@link #markUpdate} does: the two above
-     * it, or fewer when air comes first.
-     */
+    /// Has the blocks resting on a block just changed looked at again, as [#markUpdate] does: the two above
+    /// it, or fewer when air comes first.
     public void markAbove(final int x, final int y, final int z) {
         for (int above = 1; above <= 2; above++) {
             if (isAir(x, y + above, z)) {
@@ -243,9 +215,7 @@ public final class DecorationRegion {
         }
     }
 
-    /**
-     * Lets a fluid set at a block start flowing once its chunk is loaded.
-     */
+    /// Lets a fluid set at a block start flowing once its chunk is loaded.
     public void scheduleFluid(final int x, final int y, final int z) {
         final DecorationChunk chunk = chunkAt(x, z);
         if (chunk == null || isOutsideHeight(y)) {
@@ -257,9 +227,7 @@ public final class DecorationRegion {
         }
     }
 
-    /**
-     * {@return the biome of a block}
-     */
+    /// {@return the biome of a block}
     public BiomeInfo biome(final int x, final int y, final int z) {
         final DecorationChunk chunk = chunkAt(x, z);
         if (chunk == null) {

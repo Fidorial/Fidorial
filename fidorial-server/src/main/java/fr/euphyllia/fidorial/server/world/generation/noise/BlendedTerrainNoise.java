@@ -2,13 +2,11 @@ package fr.euphyllia.fidorial.server.world.generation.noise;
 
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 
-/**
- * The base terrain of earlier world generators, still used as a source of detail: two wide noises, and a third,
- * smoother one that picks between them from place to place.
- *
- * <p>All three are stacks of {@linkplain SmearedOctave smeared octaves}. The two bounds have sixteen octaves, the
- * selector eight; the selector is offset by a half and clamped to {@code [0, 1]} before it blends the bounds.</p>
- */
+/// The base terrain of earlier world generators, still used as a source of detail: two wide noises, and a third,
+/// smoother one that picks between them from place to place.
+///
+/// All three are stacks of [smeared octaves][SmearedOctave]. The two bounds have sixteen octaves, the
+/// selector eight; the selector is offset by a half and clamped to `[0, 1]` before it blends the bounds.
 public final class BlendedTerrainNoise {
 
     private static final double BASE_SCALE = 684.412;
@@ -27,14 +25,12 @@ public final class BlendedTerrainNoise {
     private final double selectorXz;
     private final double selectorY;
 
-    /**
-     * @param random               the stream the three stacks are drawn from, in order: lower, upper, selector
-     * @param xzScale              horizontal scale of the bounds
-     * @param yScale               vertical scale of the bounds
-     * @param xzFactor             how much smoother the selector is horizontally
-     * @param yFactor              how much smoother the selector is vertically
-     * @param smearScaleMultiplier the height of a smear step, in vertical scale units
-     */
+    /// @param random               the stream the three stacks are drawn from, in order: lower, upper, selector
+    /// @param xzScale              horizontal scale of the bounds
+    /// @param yScale               vertical scale of the bounds
+    /// @param xzFactor             how much smoother the selector is horizontally
+    /// @param yFactor              how much smoother the selector is vertically
+    /// @param smearScaleMultiplier the height of a smear step, in vertical scale units
     public BlendedTerrainNoise(final BitRandom random, final double xzScale, final double yScale,
                                final double xzFactor, final double yFactor, final double smearScaleMultiplier) {
         this.xzMultiplier = BASE_SCALE * xzScale;
@@ -47,10 +43,8 @@ public final class BlendedTerrainNoise {
         this.selectorY = yMultiplier / yFactor;
     }
 
-    /**
-     * Builds a stack whose octaves are drawn from the finest to the widest; each one is twice as wide as the
-     * previous and weighs twice as much, the weights summing to {@code totalWeight}.
-     */
+    /// Builds a stack whose octaves are drawn from the finest to the widest; each one is twice as wide as the
+    /// previous and weighs twice as much, the weights summing to `totalWeight`.
     private static OctaveStack stack(final BitRandom random, final int firstOctave, final double step, final double totalWeight) {
         final int count = -firstOctave + 1;
         double frequency = 1.0;
@@ -64,9 +58,7 @@ public final class BlendedTerrainNoise {
         return builder.build();
     }
 
-    /**
-     * {@return the noise at a block}
-     */
+    /// {@return the noise at a block}
     public float sample(final int x, final int y, final int z) {
         final float picked = selector.sample(x * selectorXz, y * selectorY, z * selectorXz) + SELECTOR_OFFSET;
         final float amount = Math.clamp(picked, 0.0F, 1.0F);
@@ -81,9 +73,7 @@ public final class BlendedTerrainNoise {
         return low + amount * (high - low);
     }
 
-    /**
-     * {@return the largest absolute value the noise can take}
-     */
+    /// {@return the largest absolute value the noise can take}
     public float bound() {
         return Math.max(lower.bound(), upper.bound());
     }

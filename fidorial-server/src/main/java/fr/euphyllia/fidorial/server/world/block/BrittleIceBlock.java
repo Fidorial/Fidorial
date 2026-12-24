@@ -4,7 +4,6 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.AbstractLivingEntity;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
-import fr.euphyllia.fidorial.server.world.farming.FarmingEffects;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
@@ -17,41 +16,33 @@ import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.redstone.RedstoneWorld;
 
-/**
- * Brittle ice, which water turns into next to blue ice: it cracks under the living entities that
- * walk on it, one step at most every {@value #TICK_DELAY} ticks, and gives way once cracked three
- * times, nothing left behind. Giving way, it cracks the brittle ice around it one step further.
- *
- * <p>Frostbites and strays, the entities of the {@code does_not_break_brittle_ice} tag, walk on it
- * safely; other mobs only crack it where the {@code mob_griefing} game rule lets them. A scheduled
- * tick of the block marks the time it rests between two cracks, and does nothing else.</p>
- */
+/// Brittle ice, which water turns into next to blue ice: it cracks under the living entities that
+/// walk on it, one step at most every {@value #TICK\_DELAY} ticks, and gives way once cracked three
+/// times, nothing left behind. Giving way, it cracks the brittle ice around it one step further.
+///
+/// Frostbites and strays, the entities of the `does_not_break_brittle_ice` tag, walk on it
+/// safely; other mobs only crack it where the `mob_griefing` game rule lets them. A scheduled
+/// tick of the block marks the time it rests between two cracks, and does nothing else.
 public final class BrittleIceBlock {
 
-    /**
-     * How many ticks brittle ice rests between two cracks.
-     */
+    /// How many ticks brittle ice rests between two cracks.
     public static final int TICK_DELAY = 24;
 
     private static final int MAX_AGE = 3;
 
-    /**
-     * The level event of brittle ice starting to crack: its particles, the data being the state of
-     * the block.
-     */
+    /// The level event of brittle ice starting to crack: its particles, the data being the state of
+    /// the block.
     private static final int FIRST_CRACK = 2014;
 
     private BrittleIceBlock() {
         throw new UnsupportedOperationException("BrittleIceBlock cannot be instantiated.");
     }
 
-    /**
-     * Cracks brittle ice a living entity walks on, unless the ice still rests from its last crack.
-     *
-     * @param world    the world of the ice
-     * @param position where the ice is, owned by the calling thread
-     * @param entity   the entity walking on it
-     */
+    /// Cracks brittle ice a living entity walks on, unless the ice still rests from its last crack.
+    ///
+    /// @param world    the world of the ice
+    /// @param position where the ice is, owned by the calling thread
+    /// @param entity   the entity walking on it
     public static void walkedOn(final ServerWorld world, final BlockPosition position, final AbstractLivingEntity entity) {
         if (!FidorialServer.isInitialized() || !cracksUnder(world, entity)
                 || world.ticks().hasBlockTick(position, BlockTypeKeys.BRITTLE_ICE)) {
@@ -76,10 +67,8 @@ public final class BrittleIceBlock {
         return entity instanceof ServerPlayer || world.gameRules().getBoolean(GameRuleKeys.MOB_GRIEFING);
     }
 
-    /**
-     * Cracks the brittle ice around a block that gave way one step further, letting each crack rest
-     * unless it gave way too.
-     */
+    /// Cracks the brittle ice around a block that gave way one step further, letting each crack rest
+    /// unless it gave way too.
     private static void crackAround(final ServerWorld world, final RedstoneWorld view, final BlockPosition position) {
         for (final BlockFace face : BlockFace.values()) {
             final BlockPosition neighbour = position.relative(face);
@@ -93,11 +82,9 @@ public final class BrittleIceBlock {
         }
     }
 
-    /**
-     * Cracks brittle ice one step, or breaks it when it cracked three times already.
-     *
-     * @return {@code true} if the ice gave way
-     */
+    /// Cracks brittle ice one step, or breaks it when it cracked three times already.
+    ///
+    /// @return `true` if the ice gave way
     private static boolean crack(final ServerWorld world, final RedstoneWorld view, final BlockPosition position,
                                  final BlockData state) {
         final int age = age(state);
@@ -106,11 +93,11 @@ public final class BrittleIceBlock {
             return true;
         }
         view.setBlock(position, state.with(BlockProperties.AGE_0_3, age + 1), RedstoneWorld.Update.SHAPES);
-        FarmingEffects.playSound(world, position, SoundEventKeys.BLOCK_BRITTLE_ICE_CRACK, 1.0f, 1.0f, null);
+        BlockEffects.sound(world, position, SoundEventKeys.BLOCK_BRITTLE_ICE_CRACK, 1.0f, 1.0f);
         if (age == 0) {
-            FarmingEffects.levelEvent(world, FIRST_CRACK, position, state.networkId());
+            BlockEffects.levelEvent(world, FIRST_CRACK, position, state.networkId());
         }
-        FarmingEffects.gameEvent(world, GameEventKeys.BLOCK_CHANGE, position);
+        BlockEffects.gameEvent(world, GameEventKeys.BLOCK_CHANGE, position);
         return false;
     }
 

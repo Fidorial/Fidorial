@@ -6,9 +6,7 @@ import net.kyori.adventure.key.Key;
 
 import java.util.Set;
 
-/**
- * A structure read from {@code worldgen/structure}: a jigsaw structure, or one of the types laid out from templates.
- */
+/// A structure read from `worldgen/structure`: a jigsaw structure, or one of the types laid out from templates.
 public interface StructureDefinition {
 
     Key id();

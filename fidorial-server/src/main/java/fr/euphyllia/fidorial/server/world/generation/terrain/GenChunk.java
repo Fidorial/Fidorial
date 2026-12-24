@@ -7,13 +7,11 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.function.Predicate;
 
-/**
- * A chunk while it is being generated: one {@code char} per block, numbered by the {@link StatePalette} of the
- * generator, the noise biomes around it, and the blocks whose fluid has to start flowing once the chunk is done.
- *
- * <p>A section that holds a single state keeps no array. Coordinates are local along x and z, absolute along y.
- * Not thread-safe while it is being written; read-only once handed to the decoration step.</p>
- */
+/// A chunk while it is being generated: one `char` per block, numbered by the [StatePalette] of the
+/// generator, the noise biomes around it, and the blocks whose fluid has to start flowing once the chunk is done.
+///
+/// A section that holds a single state keeps no array. Coordinates are local along x and z, absolute along y.
+/// Not thread-safe while it is being written; read-only once handed to the decoration step.
 public final class GenChunk {
 
     private static final int SECTION_VOLUME = 4096;
@@ -29,9 +27,7 @@ public final class GenChunk {
     private final BitSet fluidUpdates;
     private final short[] noiseSurface;
 
-    /**
-     * @param fill the state every block starts as
-     */
+    /// @param fill the state every block starts as
     public GenChunk(final int chunkX, final int chunkZ, final int minY, final int height, final StatePalette palette,
                     final BlockState fill, final NoiseBiomeGrid biomes) {
         this.chunkX = chunkX;
@@ -64,47 +60,37 @@ public final class GenChunk {
         this.noiseSurface = source.noiseSurface.clone();
     }
 
-    /**
-     * {@return a copy whose blocks and fluid updates can be changed without touching this chunk; the biomes are
-     * shared}
-     */
+    /// {@return a copy whose blocks and fluid updates can be changed without touching this chunk; the biomes are
+    /// shared}
     public GenChunk copy() {
         return new GenChunk(this);
     }
 
-    /**
-     * Asks for the fluid of a block to start flowing once the chunk is done, if the block still holds one then.
-     *
-     * @param x the block, local to the chunk
-     * @param y the same, absolute
-     * @param z the same, local to the chunk
-     */
+    /// Asks for the fluid of a block to start flowing once the chunk is done, if the block still holds one then.
+    ///
+    /// @param x the block, local to the chunk
+    /// @param y the same, absolute
+    /// @param z the same, local to the chunk
     public void markFluidUpdate(final int x, final int y, final int z) {
         fluidUpdates.set(((y - minY) << 8) | (z << 4) | x);
     }
 
-    /**
-     * Visits the blocks asked to start flowing, from the bottom of the chunk up.
-     *
-     * @param action what to do with each one, given in the coordinates of {@link #markFluidUpdate}
-     */
+    /// Visits the blocks asked to start flowing, from the bottom of the chunk up.
+    ///
+    /// @param action what to do with each one, given in the coordinates of [#markFluidUpdate]
     public void forEachFluidUpdate(final BlockAction action) {
         for (int index = fluidUpdates.nextSetBit(0); index >= 0; index = fluidUpdates.nextSetBit(index + 1)) {
             action.accept(index & 15, minY + (index >> 8), (index >> 4) & 15);
         }
     }
 
-    /**
-     * Something done to one block of the chunk.
-     */
+    /// Something done to one block of the chunk.
     @FunctionalInterface
     public interface BlockAction {
 
-        /**
-         * @param x the block, local to the chunk
-         * @param y the same, absolute
-         * @param z the same, local to the chunk
-         */
+        /// @param x the block, local to the chunk
+        /// @param y the same, absolute
+        /// @param z the same, local to the chunk
         void accept(int x, int y, int z);
     }
 
@@ -140,16 +126,12 @@ public final class GenChunk {
         return (y & 15) << 8 | z << 4 | x;
     }
 
-    /**
-     * {@return whether a height is inside the chunk}
-     */
+    /// {@return whether a height is inside the chunk}
     public boolean contains(final int y) {
         return y >= minY && y < minY + height;
     }
 
-    /**
-     * {@return the number of a block, or the air number outside the chunk}
-     */
+    /// {@return the number of a block, or the air number outside the chunk}
     public char id(final int x, final int y, final int z) {
         if (!contains(y)) {
             // the generator numbers air first
@@ -185,28 +167,22 @@ public final class GenChunk {
         setId(x, y, z, palette.id(state));
     }
 
-    /**
-     * {@return the section array of a section index, {@code null} when it holds a single state}
-     */
+    /// {@return the section array of a section index, {@code null} when it holds a single state}
     public char[] sectionData(final int section) {
         return sections[section];
     }
 
-    /**
-     * {@return the single state of a section that keeps no array}
-     */
+    /// {@return the single state of a section that keeps no array}
     public char uniformId(final int section) {
         return uniform[section];
     }
 
-    /**
-     * {@return the height of the highest block of a column the noise made solid or filled with a fluid, plus one}:
-     * the surface the terrain had before the material rules extended it and the carvers dug it, {@code minY} for a
-     * column of air
-     *
-     * @param x the column, local to the chunk
-     * @param z the same
-     */
+    /// {@return the height of the highest block of a column the noise made solid or filled with a fluid, plus one}:
+    /// the surface the terrain had before the material rules extended it and the carvers dug it, `minY` for a
+    /// column of air
+    ///
+    /// @param x the column, local to the chunk
+    /// @param z the same
     public int noiseSurface(final int x, final int z) {
         return noiseSurface[z << 4 | x];
     }
@@ -215,9 +191,7 @@ public final class GenChunk {
         noiseSurface[z << 4 | x] = (short) surface;
     }
 
-    /**
-     * {@return the height of the top block of a column matching a test, plus one; {@code minY} for none}
-     */
+    /// {@return the height of the top block of a column matching a test, plus one; {@code minY} for none}
     public int top(final int x, final int z, final Predicate<BlockState> occupies) {
         for (int section = sections.length - 1; section >= 0; section--) {
             final char[] blocks = sections[section];

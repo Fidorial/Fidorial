@@ -28,13 +28,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Compiles the material rules of a noise settings into evaluators bound to one {@link MaterialContext}. A rule
- * answers the block of the current position, or nothing; a sequence answers with its first rule that does.
- *
- * <p>Conditions that only depend on the column, or on the block, remember their answer until the context moves:
- * most of the tree is shared between the blocks of a column.</p>
- */
+/// Compiles the material rules of a noise settings into evaluators bound to one [MaterialContext]. A rule
+/// answers the block of the current position, or nothing; a sequence answers with its first rule that does.
+///
+/// Conditions that only depend on the column, or on the block, remember their answer until the context moves:
+/// most of the tree is shared between the blocks of a column.
 public final class MaterialRules {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(MaterialRules.class);
@@ -42,15 +40,11 @@ public final class MaterialRules {
     private static final Key CLAY_BANDS_RANDOM = Key.key("clay_bands");
     private static final Key ORE_RANDOM = Key.key("ore");
 
-    /**
-     * A compiled rule.
-     */
+    /// A compiled rule.
     @FunctionalInterface
     public interface Rule {
-        /**
-         * {@return the block at the current position of the context, or {@code null} when the rule does not
-         * apply there}
-         */
+        /// {@return the block at the current position of the context, or {@code null} when the rule does not
+        /// apply there}
         @Nullable BlockState apply();
     }
 
@@ -67,9 +61,7 @@ public final class MaterialRules {
     private final MaterialContext context;
     private final Set<String> warned = new HashSet<>();
 
-    /**
-     * @param context the context the compiled rules read
-     */
+    /// @param context the context the compiled rules read
     public MaterialRules(final WorldgenData data, final DensityProgram program, final BiomeClimate climate,
                          final PositionalRandom worldRandom, final MaterialContext context) {
         this.data = data;
@@ -80,9 +72,7 @@ public final class MaterialRules {
         this.context = context;
     }
 
-    /**
-     * {@return the layers of the badlands for a world, bottom first: terracotta with bands of colours}
-     */
+    /// {@return the layers of the badlands for a world, bottom first: terracotta with bands of colours}
     public static BlockState[] clayBands(final PositionalRandom random, final BlockLookup blocks) {
         final BitRandom draw = random.named(CLAY_BANDS_RANDOM);
         final BlockState plain = blocks.state(BlockTypeKeys.TERRACOTTA);
@@ -131,9 +121,7 @@ public final class MaterialRules {
         }
     }
 
-    /**
-     * {@return a rule: the identifier of a named rule, or an inline definition}
-     */
+    /// {@return a rule: the identifier of a named rule, or an inline definition}
     public Rule rule(final MaterialRuleDefinition definition) {
         try {
             return compile(definition);
@@ -210,9 +198,7 @@ public final class MaterialRules {
         };
     }
 
-    /**
-     * A condition that only depends on the column: computed once per column.
-     */
+    /// A condition that only depends on the column: computed once per column.
     private abstract class ColumnCondition implements Condition {
         private long stamp = -1;
         private boolean value;
@@ -229,9 +215,7 @@ public final class MaterialRules {
         abstract boolean compute();
     }
 
-    /**
-     * A condition that depends on the block: computed once per block.
-     */
+    /// A condition that depends on the block: computed once per block.
     private abstract class BlockCondition implements Condition {
         private long stamp = -1;
         private boolean value;

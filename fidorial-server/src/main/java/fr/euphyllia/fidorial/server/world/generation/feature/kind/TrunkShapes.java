@@ -23,18 +23,14 @@ import fr.fidorial.world.dimension.IntProvider;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The trunks of the trees: straight, leaning, forked, two by two, with branches, bent; each returns the points
- * where crowns grow.
- */
+/// The trunks of the trees: straight, leaning, forked, two by two, with branches, bent; each returns the points
+/// where crowns grow.
 final class TrunkShapes {
 
     private TrunkShapes() {
     }
 
-    /**
-     * How tall a trunk grows: a base height plus two random parts.
-     */
+    /// How tall a trunk grows: a base height plus two random parts.
     record Height(int baseHeight, int heightRandA, int heightRandB) {
         static final MapCodec<Height> CODEC = RecordCodec.builder(Height.class)
                 .required("base_height", Height::baseHeight, Codec.intRange(0, 32))
@@ -47,9 +43,7 @@ final class TrunkShapes {
         }
     }
 
-    /**
-     * A trunk, as the data describes it.
-     */
+    /// A trunk, as the data describes it.
     sealed interface Definition {
 
         Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.TRUNK_PLACER_TYPE, List.of(
@@ -136,9 +130,7 @@ final class TrunkShapes {
         }
     }
 
-    /**
-     * A kind of trunk.
-     */
+    /// A kind of trunk.
     abstract static class Shape {
 
         private final Height height;
@@ -376,9 +368,7 @@ final class TrunkShapes {
         }
     }
 
-    /**
-     * The large oak: a tall trunk with limbs reaching out to clusters of leaves around it.
-     */
+    /// The large oak: a tall trunk with limbs reaching out to clusters of leaves around it.
     private static final class Fancy extends Shape {
 
         private record Cluster(int x, int y, int z, int branchBase) {
@@ -439,9 +429,7 @@ final class TrunkShapes {
             return attachments;
         }
 
-        /**
-         * Walks a straight line between two blocks: checks it is free, or sets logs along it.
-         */
+        /// Walks a straight line between two blocks: checks it is free, or sets logs along it.
         private boolean limb(final Trees.Build build, final int sx, final int sy, final int sz, final int ex, final int ey,
                              final int ez, final boolean place) {
             if (!place && sx == ex && sy == ey && sz == ez) {

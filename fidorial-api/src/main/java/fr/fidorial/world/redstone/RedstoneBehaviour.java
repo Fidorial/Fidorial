@@ -47,6 +47,18 @@ public interface RedstoneBehaviour {
         return 0;
     }
 
+    /// Tells whether the conductors the block powers are only *weakly* powered, as those redstone
+    /// dust powers: they work the mechanisms, repeaters and comparators around them, but give
+    /// nothing to redstone dust. Dust does not read the signal of such a block either.
+    ///
+    /// @param state the state of the block
+    /// @return `false` by default: power components, repeaters and comparators power strongly
+    /// @see SignalGetter#signalToDust(BlockPosition, BlockFace)
+    /// @since 0.1.0
+    default boolean powersWeakly(final BlockData state) {
+        return false;
+    }
+
     /// Tells whether redstone dust next to the block connects to it.
     ///
     /// @param world     the world of the block
@@ -94,9 +106,9 @@ public interface RedstoneBehaviour {
     }
 
     /// Called once the block was replaced by another block type, to tell the blocks it powered: it is
-    /// no longer in the world. [BlockBehaviour#onRemove] ran before, while it still was. Like
-    /// vanilla, a replacement made with [RedstoneWorld.Update#SHAPES] or
-    /// [RedstoneWorld.Update#QUIET] does not call it.
+    /// no longer in the world. [BlockBehaviour#onRemove] ran before, while it still was. A
+    /// replacement made with [RedstoneWorld.Update#SHAPES] or [RedstoneWorld.Update#QUIET] does not
+    /// call it.
     ///
     /// @param world    the world of the block
     /// @param position where the block was
@@ -117,6 +129,19 @@ public interface RedstoneBehaviour {
                                  final TypedKey<BlockType> source) {
     }
 
+    /// Called to catch up with what changed around the block while a chunk nearby was not loaded: once the chunk
+    /// it [waited for][RedstoneWorld#waitsForSurroundings] is, or once its own is, for what changed beyond the
+    /// border meanwhile, or as a [block event][RedstoneWorld#blockEvent] was waiting when it went. By default, the
+    /// block is told that a neighbour changed.
+    ///
+    /// @param world    the world of the block
+    /// @param position where the block is
+    /// @param state    the state of the block
+    /// @since 0.1.0
+    default void surroundingsLoaded(final RedstoneWorld world, final BlockPosition position, final BlockData state) {
+        world.neighborChanged(position, state.key());
+    }
+
     /// Called when the block next to this one on one side changed, to let this one follow its shape:
     /// redstone dust reconnects, an observer fires, a lever whose support disappeared breaks.
     ///
@@ -133,7 +158,8 @@ public interface RedstoneBehaviour {
     }
 
     /// Called when the block was placed, changed or removed, to update the shape of blocks that are
-    /// not its direct neighbours, such as redstone dust one block lower or higher beside it.
+    /// not its direct neighbours, such as redstone dust one block lower or higher beside it. It runs
+    /// after its direct neighbours followed.
     ///
     /// @param world    the world of the block
     /// @param position where the block is, or was

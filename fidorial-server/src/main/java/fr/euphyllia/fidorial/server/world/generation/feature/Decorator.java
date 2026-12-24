@@ -23,30 +23,26 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongPredicate;
 
-/**
- * Decorates the chunks: every chunk runs the features of its biomes once, and they may write into the eight
- * chunks around it. A chunk is final once the nine chunks around it, itself included, are decorated.
- *
- * <p>The chunks waiting for their neighbours are kept here. A decoration locks the nine chunks it may touch, in a
- * fixed order, so that decorations far enough apart run in parallel. A decoration sees the decorations already
- * done around it, the order depending on which chunks are asked for first.</p>
- *
- * <p>A chunk asked for a second time, after it was handed over, is decorated again on its own, with its nine
- * decorations replayed in a private copy of the area.</p>
- */
+/// Decorates the chunks: every chunk runs the features of its biomes once, and they may write into the eight
+/// chunks around it. A chunk is final once the nine chunks around it, itself included, are decorated.
+///
+/// The chunks waiting for their neighbours are kept here. A decoration locks the nine chunks it may touch, in a
+/// fixed order, so that decorations far enough apart run in parallel. A decoration sees the decorations already
+/// done around it, the order depending on which chunks are asked for first.
+///
+/// A chunk asked for a second time, after it was handed over, is decorated again on its own, with its nine
+/// decorations replayed in a private copy of the area.
 public final class Decorator {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(Decorator.class);
     private static final int MAX_WAITING = 4096;
     private static final int MAX_REMEMBERED = 1 << 18;
 
-    /**
-     * A decorated chunk.
-     *
-     * @param chunk         the blocks
-     * @param blockEntities the extra data of the block entities, by {@code BlockEntity.positionKey}
-     * @param fluidTicks    the fluids that must start flowing: absolute x, y, z, then 1 for lava or 0 for water
-     */
+    /// A decorated chunk.
+    ///
+    /// @param chunk         the blocks
+    /// @param blockEntities the extra data of the block entities, by `BlockEntity.positionKey`
+    /// @param fluidTicks    the fluids that must start flowing: absolute x, y, z, then 1 for lava or 0 for water
     public record Result(GenChunk chunk, Map<Integer, CompoundBinaryTag> blockEntities, List<int[]> fluidTicks) {
     }
 
@@ -86,9 +82,7 @@ public final class Decorator {
         }
     }
 
-    /**
-     * {@return a chunk with its decorations and those of the chunks around it}
-     */
+    /// {@return a chunk with its decorations and those of the chunks around it}
     public Result decorate(final int chunkX, final int chunkZ) {
         prefetchTerrains(chunkX, chunkZ);
         for (int dx = -1; dx <= 1; dx++) {
@@ -112,14 +106,12 @@ public final class Decorator {
         return decorateAlone(chunkX, chunkZ);
     }
 
-    /**
-     * Builds the terrains the decoration of a chunk is about to wait for, those no other thread has started.
-     *
-     * <p>The decorations of neighbouring chunks need the same terrains, and ask for them in the same order: without
-     * this, the thread building the first one has every other thread waiting behind it, then the second one, and
-     * so on. Here each thread takes the terrains nobody is on, and only waits, later, for those another thread was
-     * already building. A terrain is only built if a decoration still to run will read it.</p>
-     */
+    /// Builds the terrains the decoration of a chunk is about to wait for, those no other thread has started.
+    ///
+    /// The decorations of neighbouring chunks need the same terrains, and ask for them in the same order: without
+    /// this, the thread building the first one has every other thread waiting behind it, then the second one, and
+    /// so on. Here each thread takes the terrains nobody is on, and only waits, later, for those another thread was
+    /// already building. A terrain is only built if a decoration still to run will read it.
     private void prefetchTerrains(final int chunkX, final int chunkZ) {
         // which of the nine decorations around the chunk are still to run
         final boolean[] pending = new boolean[9];
@@ -144,9 +136,7 @@ public final class Decorator {
         }
     }
 
-    /**
-     * {@return whether a pending decoration around the chunk reads the terrain at an offset from it}
-     */
+    /// {@return whether a pending decoration around the chunk reads the terrain at an offset from it}
     private static boolean readBy(final boolean[] pending, final int tx, final int tz) {
         for (int dx = Math.max(-1, tx - 1); dx <= Math.min(1, tx + 1); dx++) {
             for (int dz = Math.max(-1, tz - 1); dz <= Math.min(1, tz + 1); dz++) {
@@ -184,10 +174,8 @@ public final class Decorator {
         return created;
     }
 
-    /**
-     * Forgets the waiting chunks no decoration is using, the ones asked for longest ago first, but the one just
-     * made; they will be decorated again on their own if they are ever asked for.
-     */
+    /// Forgets the waiting chunks no decoration is using, the ones asked for longest ago first, but the one just
+    /// made; they will be decorated again on their own if they are ever asked for.
     private void trimWaiting(final long keep) {
         // the use times as they are now: other threads keep moving them, and a sort needs them to hold still
         final List<Use> oldestFirst = new ArrayList<>(waiting.size());
@@ -209,17 +197,15 @@ public final class Decorator {
     private record Use(long key, DecorationChunk chunk, long lastUse) {
     }
 
-    /**
-     * Forgets the waiting chunks no decoration asked for since a time: the edges of the areas players went
-     * through, which no player asked for, and would otherwise stay in memory until the next trim.
-     *
-     * <p>The chunks near a player stay: the decorations of the chunks the player is about to see write into them,
-     * and a chunk forgotten there would have its whole area rebuilt on its own as soon as the player moves.</p>
-     *
-     * @param unusedSince a {@link System#nanoTime()} value
-     * @param near        whether a chunk, by {@link ChunkPos#chunkKey}, is near a player
-     * @return how many chunks were forgotten
-     */
+    /// Forgets the waiting chunks no decoration asked for since a time: the edges of the areas players went
+    /// through, which no player asked for, and would otherwise stay in memory until the next trim.
+    ///
+    /// The chunks near a player stay: the decorations of the chunks the player is about to see write into them,
+    /// and a chunk forgotten there would have its whole area rebuilt on its own as soon as the player moves.
+    ///
+    /// @param unusedSince a [System#nanoTime()] value
+    /// @param near        whether a chunk, by [ChunkPos#chunkKey], is near a player
+    /// @return how many chunks were forgotten
     public int expire(final long unusedSince, final LongPredicate near) {
         int removed = 0;
         for (final Map.Entry<Long, DecorationChunk> entry : waiting.entrySet()) {
@@ -277,10 +263,8 @@ public final class Decorator {
         }
     }
 
-    /**
-     * Decorates a chunk again, away from the shared chunks: the area around it is rebuilt from the terrain and
-     * its nine decorations run there one after the other.
-     */
+    /// Decorates a chunk again, away from the shared chunks: the area around it is rebuilt from the terrain and
+    /// its nine decorations run there one after the other.
     private Result decorateAlone(final int chunkX, final int chunkZ) {
         final Map<Long, DecorationChunk> area = new HashMap<>();
         for (int dx = -2; dx <= 2; dx++) {
@@ -304,9 +288,7 @@ public final class Decorator {
         return new Result(chunk.blocks(), chunk.blockEntities(), chunk.fluidTicks());
     }
 
-    /**
-     * Runs the features of a chunk, step after step.
-     */
+    /// Runs the features of a chunk, step after step.
     private void run(final DecorationRegion region) {
         final int originX = region.centerX() << 4;
         final int originZ = region.centerZ() << 4;

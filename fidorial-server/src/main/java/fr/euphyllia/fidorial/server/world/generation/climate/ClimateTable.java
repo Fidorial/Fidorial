@@ -10,25 +10,21 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 
-/**
- * Picks a biome from a point of the climate: temperature, humidity, continentalness, erosion, depth and
- * weirdness. Each biome claims boxes of that six-dimensional space; the biome whose box is nearest to the point
- * wins, the offset of a box counting as a seventh, constant distance.
- *
- * <p>The boxes are indexed in a tree of bounding boxes, so a lookup visits a few dozen boxes instead of all of
- * them. Every coordinate is quantized to a ten-thousandth, and a box covers its lower bound but stops one step
- * short of its upper bound.</p>
- *
- * <p>The table is immutable; lookups go through a {@link Cursor}, which remembers the last answer to start the
- * next search from it and belongs to one thread.</p>
- *
- * @param <T> what a box points to, usually a biome key
- */
+/// Picks a biome from a point of the climate: temperature, humidity, continentalness, erosion, depth and
+/// weirdness. Each biome claims boxes of that six-dimensional space; the biome whose box is nearest to the point
+/// wins, the offset of a box counting as a seventh, constant distance.
+///
+/// The boxes are indexed in a tree of bounding boxes, so a lookup visits a few dozen boxes instead of all of
+/// them. Every coordinate is quantized to a ten-thousandth, and a box covers its lower bound but stops one step
+/// short of its upper bound.
+///
+/// The table is immutable; lookups go through a [Cursor], which remembers the last answer to start the
+/// next search from it and belongs to one thread.
+///
+/// @param <T> what a box points to, usually a biome key
 public final class ClimateTable<T> {
 
-    /**
-     * Temperature, humidity, continentalness, erosion, depth, weirdness, and the offset.
-     */
+    /// Temperature, humidity, continentalness, erosion, depth, weirdness, and the offset.
     static final int DIMENSIONS = 7;
     private static final int CHILDREN_PER_NODE = 19;
     private static final float QUANTUM = 10000.0F;
@@ -40,20 +36,16 @@ public final class ClimateTable<T> {
         this.root = root;
     }
 
-    /**
-     * {@return a climate coordinate in the units of the table}
-     */
+    /// {@return a climate coordinate in the units of the table}
     public static long quantize(final float value) {
         return (long) (value * QUANTUM);
     }
 
-    /**
-     * Reads a parameter list as the data generator reports it: a {@code biomes} array of objects holding a
-     * {@code biome} and its {@code parameters}.
-     *
-     * @param list    the report
-     * @param mapping turns a biome identifier into what the table points to
-     */
+    /// Reads a parameter list as the data generator reports it: a `biomes` array of objects holding a
+    /// `biome` and its `parameters`.
+    ///
+    /// @param list    the report
+    /// @param mapping turns a biome identifier into what the table points to
     public static <T> ClimateTable<T> fromReport(final JsonElement list, final Function<String, T> mapping) {
         final JsonArray entries = list.getAsJsonObject().getAsJsonArray("biomes");
         final List<Leaf<T>> leaves = new ArrayList<>(entries.size());
@@ -83,9 +75,7 @@ public final class ClimateTable<T> {
         return new ClimateTable<>(build(leaves));
     }
 
-    /**
-     * {@return how far a coordinate is from a range; the upper bound itself is already one step away}
-     */
+    /// {@return how far a coordinate is from a range; the upper bound itself is already one step away}
     static long distance(final long min, final long max, final long target) {
         final long above = target - max + 1L;
         final long below = min - target;
@@ -189,9 +179,7 @@ public final class ClimateTable<T> {
         return total;
     }
 
-    /**
-     * {@return an ordering by the centres of the boxes along one dimension, then along the following ones}
-     */
+    /// {@return an ordering by the centres of the boxes along one dimension, then along the following ones}
     private static <T> Comparator<Node<T>> byCenters(final int first, final boolean magnitude) {
         Comparator<Node<T>> order = null;
         for (int i = 0; i < DIMENSIONS; i++) {
@@ -205,10 +193,8 @@ public final class ClimateTable<T> {
         return order;
     }
 
-    /**
-     * Groups the nodes level by level: a level holds groups of up to {@value #CHILDREN_PER_NODE}. Along each
-     * dimension the nodes are sorted and cut into groups; the dimension where the groups are the smallest wins.
-     */
+    /// Groups the nodes level by level: a level holds groups of up to {@value #CHILDREN\_PER\_NODE}. Along each
+    /// dimension the nodes are sorted and cut into groups; the dimension where the groups are the smallest wins.
     private static <T> Node<T> build(final List<? extends Node<T>> nodes) {
         if (nodes.size() == 1) {
             return nodes.getFirst();
@@ -268,17 +254,13 @@ public final class ClimateTable<T> {
         return groups;
     }
 
-    /**
-     * {@return a new cursor over the table}
-     */
+    /// {@return a new cursor over the table}
     public Cursor<T> cursor() {
         return new Cursor<>(this);
     }
 
-    /**
-     * Looks values up in a table, starting each search from the previous answer: neighbouring points usually
-     * share their biome, so the search can discard most boxes at once. Belongs to one thread.
-     */
+    /// Looks values up in a table, starting each search from the previous answer: neighbouring points usually
+    /// share their biome, so the search can discard most boxes at once. Belongs to one thread.
     public static final class Cursor<T> {
         private final ClimateTable<T> table;
         private final long[] target = new long[DIMENSIONS];
@@ -288,9 +270,7 @@ public final class ClimateTable<T> {
             this.table = table;
         }
 
-        /**
-         * {@return what the box nearest to a climate point points to}; the coordinates are quantized already
-         */
+        /// {@return what the box nearest to a climate point points to}; the coordinates are quantized already
         public T find(final long temperature, final long humidity, final long continentalness,
                       final long erosion, final long depth, final long weirdness) {
             target[0] = temperature;

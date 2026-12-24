@@ -130,9 +130,10 @@ public final class ModuleManager {
             saver = autoSave;
         }
         if (saver != null) {
-            // wait for a save in progress, so that it does not race with close()
+            // wait for a save in progress, so that it does not race with close(): interrupted, it would close the region
+            // file it is writing to, and nothing more could be saved there
             Quietly.run("auto-save", () -> {
-                saver.shutdownNow();
+                saver.shutdown();
                 saver.awaitTermination(10, TimeUnit.SECONDS);
             });
         }

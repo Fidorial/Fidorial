@@ -63,9 +63,7 @@ public final class EnderChestBlock implements BlockBehaviour {
         return BlockLight.opacity(data);
     }
 
-    /**
-     * Opens the player's own ender chest, unless a solid block sits on the lid.
-     */
+    /// Opens the player's own ender chest, unless a solid block sits on the lid.
     @Override
     public boolean use(final Player player, final BlockPosition position, final BlockData data) {
         if (!(player instanceof final ServerPlayer serverPlayer) || !(player.world() instanceof final ServerWorld world)) {

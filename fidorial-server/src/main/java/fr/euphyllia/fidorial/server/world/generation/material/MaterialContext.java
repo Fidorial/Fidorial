@@ -10,13 +10,11 @@ import fr.euphyllia.fidorial.server.world.generation.random.PositionalRandom;
 import fr.euphyllia.fidorial.server.world.generation.terrain.NoiseBiomeGrid;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Where the material rules are evaluated: the column, the block, and what the rules know about them: how deep
- * the soil goes, how much stone lies above and below, where the water stands, which biome the block is in.
- *
- * <p>The terrain builder moves the context from column to column and from block to block. Each move bumps a
- * counter, which tells the conditions whether the value they remember still holds. One context per thread.</p>
- */
+/// Where the material rules are evaluated: the column, the block, and what the rules know about them: how deep
+/// the soil goes, how much stone lies above and below, where the water stands, which biome the block is in.
+///
+/// The terrain builder moves the context from column to column and from block to block. Each move bumps a
+/// counter, which tells the conditions whether the value they remember still holds. One context per thread.
 public final class MaterialContext {
 
     private static final int BUILD_BELOW_SURFACE = 8;
@@ -48,9 +46,7 @@ public final class MaterialContext {
         this.system = system;
     }
 
-    /**
-     * Points the context at a new chunk.
-     */
+    /// Points the context at a new chunk.
     public void begin(final DensityContext densities, final NoiseBiomeGrid biomes) {
         this.densities = densities;
         this.biomes = biomes;
@@ -58,12 +54,10 @@ public final class MaterialContext {
         yStamp++;
     }
 
-    /**
-     * Moves to a column.
-     *
-     * @param gradientX how much higher the terrain is on the next column along x than on the previous one
-     * @param gradientZ the same along z
-     */
+    /// Moves to a column.
+    ///
+    /// @param gradientX how much higher the terrain is on the next column along x than on the previous one
+    /// @param gradientZ the same along z
     public void column(final int blockX, final int blockZ, final int gradientX, final int gradientZ) {
         xzStamp++;
         yStamp++;
@@ -74,13 +68,11 @@ public final class MaterialContext {
         this.surfaceDepth = system.surfaceDepth(blockX, blockZ);
     }
 
-    /**
-     * Moves to a block of the column.
-     *
-     * @param stoneAbove  how many solid blocks are above, this one included, up to the first gap
-     * @param stoneBelow  how many solid blocks are below, this one included, down to the first gap
-     * @param waterHeight the height of the first fluid above, plus one; {@link Integer#MIN_VALUE} for none
-     */
+    /// Moves to a block of the column.
+    ///
+    /// @param stoneAbove  how many solid blocks are above, this one included, up to the first gap
+    /// @param stoneBelow  how many solid blocks are below, this one included, down to the first gap
+    /// @param waterHeight the height of the first fluid above, plus one; [Integer#MIN_VALUE] for none
     public void block(final int stoneAbove, final int stoneBelow, final int waterHeight, final int blockY) {
         yStamp++;
         this.y = blockY;
@@ -105,10 +97,8 @@ public final class MaterialContext {
         return surfaceSecondary;
     }
 
-    /**
-     * {@return the lowest height the surface rules start at in this column}: the surface level of the chunk,
-     * plus the soil depth, minus a margin
-     */
+    /// {@return the lowest height the surface rules start at in this column}: the surface level of the chunk,
+    /// plus the soil depth, minus a margin
     public int minSurfaceLevel() {
         if (minSurfaceStamp != xzStamp) {
             minSurfaceStamp = xzStamp;
@@ -126,18 +116,16 @@ public final class MaterialContext {
         return biome;
     }
 
-    /**
-     * The world-wide parts of the material rules: the soil noises, the clay bands of the badlands, the seeds.
-     *
-     * @param seaLevel          the sea level
-     * @param chunkSurfaceLevel the surface level of the noise router
-     * @param surfaceNoise      how deep the soil goes
-     * @param secondaryNoise    a second soil noise some rules use
-     * @param bandOffsetNoise   how much the clay bands bend
-     * @param random            the positional factory of the world
-     * @param biomes            the biomes of the generator
-     * @param clayBands         the layers of the badlands, bottom first
-     */
+    /// The world-wide parts of the material rules: the soil noises, the clay bands of the badlands, the seeds.
+    ///
+    /// @param seaLevel          the sea level
+    /// @param chunkSurfaceLevel the surface level of the noise router
+    /// @param surfaceNoise      how deep the soil goes
+    /// @param secondaryNoise    a second soil noise some rules use
+    /// @param bandOffsetNoise   how much the clay bands bend
+    /// @param random            the positional factory of the world
+    /// @param biomes            the biomes of the generator
+    /// @param clayBands         the layers of the badlands, bottom first
     public record MaterialSystem(int seaLevel, Density chunkSurfaceLevel, NoiseField surfaceNoise, NoiseField secondaryNoise,
                                  NoiseField bandOffsetNoise, PositionalRandom random, BiomeTable biomes, BlockState[] clayBands) {
 
@@ -155,9 +143,7 @@ public final class MaterialContext {
             return clayBands[(y + offset + clayBands.length) % clayBands.length];
         }
 
-        /**
-         * {@return a new context reading this system}
-         */
+        /// {@return a new context reading this system}
         public MaterialContext newContext() {
             return new MaterialContext(this);
         }

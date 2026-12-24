@@ -20,10 +20,8 @@ import fr.fidorial.world.block.BlockData;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Ore veins: a string of overlapping balls along a short random segment, replacing the blocks their targets
- * accept; and scattered ores, a handful of single blocks around a point.
- */
+/// Ore veins: a string of overlapping balls along a short random segment, replacing the blocks their targets
+/// accept; and scattered ores, a handful of single blocks around a point.
 final class OreKinds {
 
     private static final int[][] NEIGHBOURS = {{0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}};
@@ -31,15 +29,11 @@ final class OreKinds {
     private OreKinds() {
     }
 
-    /**
-     * What an ore replaces and with what.
-     */
+    /// What an ore replaces and with what.
     private record Target(TargetTest test, char state) {
     }
 
-    /**
-     * What an ore replaces and with what, as the data describes it.
-     */
+    /// What an ore replaces and with what, as the data describes it.
     record Replacement(RuleTestDefinition target, BlockData state) {
         static final Codec<Replacement> CODEC = RecordCodec.builder(Replacement.class)
                 .required("target", Replacement::target, RuleTestDefinition.CODEC)
@@ -47,9 +41,7 @@ final class OreKinds {
                 .build();
     }
 
-    /**
-     * An ore feature, as the data describes it, either kind.
-     */
+    /// An ore feature, as the data describes it, either kind.
     record Config(List<Replacement> targets, int size, float discardChanceOnAirExposure, boolean scattered) implements Feature.Definition {
         static final MapCodec<Config> VEIN = codec(false);
         static final MapCodec<Config> SCATTERED = codec(true);
@@ -77,15 +69,11 @@ final class OreKinds {
             DispatchCodecs.Typed.of(FeatureTypeKeys.ORE, Config.class, config -> !config.scattered(), Config.VEIN),
             DispatchCodecs.Typed.of(FeatureTypeKeys.SCATTERED_ORE, Config.class, Config::scattered, Config.SCATTERED));
 
-    /**
-     * The settings shared by both kinds of ore.
-     */
+    /// The settings shared by both kinds of ore.
     private record OreSettings(Target[] targets, int size, float airDiscard) {
 
-        /**
-         * {@return {@code true} if a block may be replaced, the air around it checked or not as the discard chance
-         * decides}
-         */
+        /// {@return {@code true} if a block may be replaced, the air around it checked or not as the discard chance
+        /// decides}
         boolean exposureAllows(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z) {
             final boolean skipCheck;
             if (airDiscard <= 0.0F) {
@@ -268,9 +256,7 @@ final class OreKinds {
         return placed > 0;
     }
 
-    /**
-     * {@return the difference of two draws between 0 and 1, the first minus the second}
-     */
+    /// {@return the difference of two draws between 0 and 1, the first minus the second}
     private static float spread(final BitRandom random) {
         final float first = random.nextFloat();
         final float second = random.nextFloat();

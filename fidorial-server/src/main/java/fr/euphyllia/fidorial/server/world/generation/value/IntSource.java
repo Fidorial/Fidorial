@@ -8,10 +8,8 @@ import fr.fidorial.world.dimension.IntProvider;
 
 import java.util.List;
 
-/**
- * An integer drawn from a stream: a constant, a uniform pick, a weighted pick among other sources, a value biased
- * towards its minimum, a trapezoid, or a clamped source.
- */
+/// An integer drawn from a stream: a constant, a uniform pick, a weighted pick among other sources, a value biased
+/// towards its minimum, a trapezoid, or a clamped source.
 public interface IntSource {
 
     int sample(BitRandom random);
@@ -115,9 +113,7 @@ public interface IntSource {
         };
     }
 
-    /**
-     * A draw between two bounds.
-     */
+    /// A draw between two bounds.
     @FunctionalInterface
     interface RangeDraw {
         int draw(BitRandom random, int min, int max);

@@ -2,6 +2,7 @@ package fr.euphyllia.fidorial.server.world.farming;
 
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.registry.ServerRegistries;
+import fr.euphyllia.fidorial.server.schedulers.SectionKey;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.BlockEditService;
 import fr.euphyllia.fidorial.server.world.BlockStateRegistry;
@@ -79,8 +80,8 @@ public final class FidorialFarmingEngine implements FarmingEngine {
     private final ServerRegistries registries;
     private final Supplier<? extends Collection<ServerPlayer>> players;
     private final Map<Key, ServerFarmingWorld> views = new ConcurrentHashMap<>();
-    private final Map<RegionKey, TickingChunks> regions = new ConcurrentHashMap<>();
-    private final Map<RegionKey, Lease> leases = new ConcurrentHashMap<>();
+    private final Map<SectionKey, TickingChunks> regions = new ConcurrentHashMap<>();
+    private final Map<SectionKey, Lease> leases = new ConcurrentHashMap<>();
     /// One instance, so that the sections remember what it answered for them.
     private final Predicate<BlockState> farmable;
 
@@ -133,7 +134,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
     /// @param sectionX the X coordinate of the region, in regions
     /// @param sectionZ the Z coordinate of the region, in regions
     public void releaseRegion(final Key worldKey, final int sectionX, final int sectionZ) {
-        final RegionKey key = new RegionKey(worldKey, sectionX, sectionZ);
+        final SectionKey key = new SectionKey(worldKey, sectionX, sectionZ);
         regions.remove(key);
         release(key);
     }
@@ -151,7 +152,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
 
     @Override
     public void tick(final Key worldKey, final int sectionX, final int sectionZ, final long currentTick) {
-        final RegionKey key = new RegionKey(worldKey, sectionX, sectionZ);
+        final SectionKey key = new SectionKey(worldKey, sectionX, sectionZ);
         final ServerWorld world = worlds.world(worldKey);
         if (world == null) {
             regions.remove(key);
@@ -186,10 +187,10 @@ public final class FidorialFarmingEngine implements FarmingEngine {
     /// Works out which chunks of a region get random ticks: its loaded chunks close enough to a
     /// player, and those that are force-loaded. The regions the players standing in this one reach
     /// are kept awake on the way.
-    private long[] tickingChunks(final ServerWorld world, final RegionKey region) {
+    private long[] tickingChunks(final ServerWorld world, final SectionKey region) {
         final int shift = ThreadedRegionRegionizer.sectionShift();
-        final int minX = region.sectionX() << shift;
-        final int minZ = region.sectionZ() << shift;
+        final int minX = region.x() << shift;
+        final int minZ = region.z() << shift;
         final int maxX = minX + ThreadedRegionRegionizer.sectionSize() - 1;
         final int maxZ = minZ + ThreadedRegionRegionizer.sectionSize() - 1;
         final LongSet chunks = new LongOpenHashSet();
@@ -224,13 +225,13 @@ public final class FidorialFarmingEngine implements FarmingEngine {
 
     /// Keeps awake the regions a player reaches without standing in them: those of the four corners
     /// of the square of chunks ticking around the player.
-    private void keepNeighboursAwake(final RegionKey own, final ChunkPos center) {
+    private void keepNeighboursAwake(final SectionKey own, final ChunkPos center) {
         final long expiry = System.nanoTime() + LEASE_NANOS;
         for (int corner = 0; corner < 4; corner++) {
             final ChunkPos reached = new ChunkPos(
                     center.x() + ((corner & 1) == 0 ? -TICK_DISTANCE : TICK_DISTANCE),
                     center.z() + ((corner & 2) == 0 ? -TICK_DISTANCE : TICK_DISTANCE));
-            final RegionKey neighbour = RegionKey.of(own.world(), reached);
+            final SectionKey neighbour = SectionKey.of(own.world(), reached);
             if (neighbour.equals(own)) {
                 continue;
             }
@@ -245,7 +246,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
     }
 
     /// Lets a region go back to sleep once no player came close to it for a while.
-    private void expire(final RegionKey region) {
+    private void expire(final SectionKey region) {
         final long now = System.nanoTime();
         leases.computeIfPresent(region, (_, lease) -> {
             if (now - lease.expiresAt() < 0) {
@@ -268,7 +269,7 @@ public final class FidorialFarmingEngine implements FarmingEngine {
         return (int) chunk;
     }
 
-    private void release(final RegionKey region) {
+    private void release(final SectionKey region) {
         final Lease lease = leases.remove(region);
         if (lease != null) {
             regionizer.removeTicket(region.world(), lease.ticket());
@@ -388,14 +389,6 @@ public final class FidorialFarmingEngine implements FarmingEngine {
 
     BlockEditService blockEdits() {
         return blockEdits;
-    }
-
-    private record RegionKey(Key world, int sectionX, int sectionZ) {
-
-        static RegionKey of(final Key world, final ChunkPos chunk) {
-            return new RegionKey(world, ThreadedRegionRegionizer.chunkToSection(chunk.x()),
-                    ThreadedRegionRegionizer.chunkToSection(chunk.z()));
-        }
     }
 
     /// The chunks of a region getting random ticks, as worked out on one of its game ticks.

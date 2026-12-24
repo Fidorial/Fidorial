@@ -10,10 +10,8 @@ import fr.fidorial.world.block.BlockType;
 import java.util.List;
 import java.util.Set;
 
-/**
- * A test of the block a feature is about to replace, such as "any stone an ore can replace": the state, its
- * height, and sometimes a draw from the stream.
- */
+/// A test of the block a feature is about to replace, such as "any stone an ore can replace": the state, its
+/// height, and sometimes a draw from the stream.
 @FunctionalInterface
 public interface TargetTest {
 

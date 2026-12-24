@@ -102,9 +102,7 @@ public final class StructureService implements StructureManager {
         return folder;
     }
 
-    /**
-     * @param contents the data packs of {@link #folder()}, read by the registry module
-     */
+    /// @param contents the data packs of [#folder()], read by the registry module
     public void load(final DatapackContents contents) {
         final long start = System.nanoTime();
         final StructureRegistry loaded = StructureRegistry.build(contents, validator);

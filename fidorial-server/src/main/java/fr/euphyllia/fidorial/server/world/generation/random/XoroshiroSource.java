@@ -1,13 +1,11 @@
 package fr.euphyllia.fidorial.server.world.generation.random;
 
-/**
- * A xoroshiro128++ stream whose values come straight from its 64-bit outputs: an integer is the low half of one
- * output, a bounded integer uses the multiply-and-shift method, a double the top 53 bits of one output.
- *
- * <p>This differs from {@link XoroshiroRandom}, which feeds the same generator through the derivations of the
- * 48-bit generator: the noises, the aquifers and the material rules draw from this one, the decorations from the
- * other. Not thread-safe.</p>
- */
+/// A xoroshiro128++ stream whose values come straight from its 64-bit outputs: an integer is the low half of one
+/// output, a bounded integer uses the multiply-and-shift method, a double the top 53 bits of one output.
+///
+/// This differs from [XoroshiroRandom], which feeds the same generator through the derivations of the
+/// 48-bit generator: the noises, the aquifers and the material rules draw from this one, the decorations from the
+/// other. Not thread-safe.
 public final class XoroshiroSource extends BitRandom {
 
     private static final float FLOAT_UNIT = 0x1.0p-24F;
@@ -17,17 +15,13 @@ public final class XoroshiroSource extends BitRandom {
     private long low;
     private long high;
 
-    /**
-     * @param seed a 64-bit seed, spread over the 128 bits of state
-     */
+    /// @param seed a 64-bit seed, spread over the 128 bits of state
     public XoroshiroSource(final long seed) {
         setSeed(seed);
     }
 
-    /**
-     * @param low  the low half of the state, used as given
-     * @param high the high half of the state, used as given
-     */
+    /// @param low  the low half of the state, used as given
+    /// @param high the high half of the state, used as given
     public XoroshiroSource(final long low, final long high) {
         setState(low, high);
     }
@@ -51,9 +45,7 @@ public final class XoroshiroSource extends BitRandom {
         dropSpareGaussian();
     }
 
-    /**
-     * {@return the next 64 bits of the generator}
-     */
+    /// {@return the next 64 bits of the generator}
     public long nextRaw() {
         final long s0 = low;
         long s1 = high;
@@ -119,16 +111,12 @@ public final class XoroshiroSource extends BitRandom {
         }
     }
 
-    /**
-     * {@return an independent stream seeded from the next two outputs of this one}
-     */
+    /// {@return an independent stream seeded from the next two outputs of this one}
     public XoroshiroSource split() {
         return new XoroshiroSource(nextRaw(), nextRaw());
     }
 
-    /**
-     * {@return a factory of streams tied to positions or names, seeded from the next two outputs of this one}
-     */
+    /// {@return a factory of streams tied to positions or names, seeded from the next two outputs of this one}
     @Override
     public PositionalRandom splitPositional() {
         return new PositionalRandom.Xoroshiro(nextRaw(), nextRaw());

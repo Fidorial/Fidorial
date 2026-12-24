@@ -28,9 +28,7 @@ import fr.fidorial.world.dimension.IntProvider;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * The features that pick or chain other features, and the ones that set a single block or a column of blocks.
- */
+/// The features that pick or chain other features, and the ones that set a single block or a column of blocks.
 final class BasicKinds {
 
 
@@ -44,9 +42,7 @@ final class BasicKinds {
         }
     }
 
-    /**
-     * A feature drawn with its chance, in order, the default one when none is drawn.
-     */
+    /// A feature drawn with its chance, in order, the default one when none is drawn.
     record Chance(PlacedReference feature, float chance) {
         static final Codec<Chance> CODEC = RecordCodec.builder(Chance.class)
                 .required("feature", Chance::feature, FeatureKinds.PLACED)
@@ -80,9 +76,7 @@ final class BasicKinds {
         }
     }
 
-    /**
-     * A set of placed features combined one way: one picked at random, all in sequence, or all overlaid.
-     */
+    /// A set of placed features combined one way: one picked at random, all in sequence, or all overlaid.
     record SetConfig(PlacedSet features, Combination combination) implements Feature.Definition {
         enum Combination {
             RANDOM, SEQUENCE, OVERLAY
@@ -235,18 +229,14 @@ final class BasicKinds {
         };
     }
 
-    /**
-     * Sets both halves of a two-block plant, each holding water when it replaces water.
-     */
+    /// Sets both halves of a two-block plant, each holding water when it replaces water.
     static void placeDoublePlant(final DecorationRegion region, final char state, final int x, final int y, final int z) {
         final StateFlags states = region.states();
         region.set(x, y, z, keepWater(region, states.with(state, BlockProperties.DOUBLE_BLOCK_HALF, Bisected.Half.LOWER), x, y, z));
         region.set(x, y + 1, z, keepWater(region, states.with(state, BlockProperties.DOUBLE_BLOCK_HALF, Bisected.Half.UPPER), x, y + 1, z));
     }
 
-    /**
-     * {@return a state that holds water when its block holds some now, for the blocks that can}
-     */
+    /// {@return a state that holds water when its block holds some now, for the blocks that can}
     static char keepWater(final DecorationRegion region, final char state, final int x, final int y, final int z) {
         return region.states().with(state, BlockProperties.WATERLOGGED, region.has(x, y, z, StateFlags.WATER));
     }
@@ -292,10 +282,8 @@ final class BasicKinds {
         return true;
     }
 
-    /**
-     * Shortens a column to the room it has, taking the blocks away from the tip, or from the base when the tip
-     * must stay.
-     */
+    /// Shortens a column to the room it has, taking the blocks away from the tip, or from the base when the tip
+    /// must stay.
     private static void trim(final int[] counts, final int total, final int room, final boolean keepTip) {
         int excess = total - room;
         final int step = keepTip ? 1 : -1;

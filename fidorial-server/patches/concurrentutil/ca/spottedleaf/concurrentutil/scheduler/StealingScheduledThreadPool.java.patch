@@ -1,0 +1,15 @@
+--- a/ca/spottedleaf/concurrentutil/scheduler/StealingScheduledThreadPool.java
++++ b/ca/spottedleaf/concurrentutil/scheduler/StealingScheduledThreadPool.java
+@@ -1072,8 +_,10 @@
+             }
+ 
+             if (null == this.tickQueue.remove(tickHolder)) {
+-                // need to move back to IDLE
+-                this.compareAndExchangeStateVolatile(STATE_EXECUTING_TICK, STATE_IDLE);
++                // Fidorial start - don't go idle with other ticks in the queue
++                // this one was cancelled while we waited for it, and nothing wakes an idle thread up for those after it
++                this.compareAndExchangeStateVolatile(STATE_EXECUTING_TICK, STATE_INTERRUPTED);
++                // Fidorial end - don't go idle with other ticks in the queue
+                 return;
+             }
+ 

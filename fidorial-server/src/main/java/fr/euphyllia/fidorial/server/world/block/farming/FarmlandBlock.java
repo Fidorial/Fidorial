@@ -17,27 +17,21 @@ import fr.fidorial.world.farming.FarmingWorld;
 
 import java.util.List;
 
-/**
- * Farmland: tilled soil crops grow on.
- *
- * <p>On a random tick it soaks up the water standing within {@value #WATER_RANGE} blocks of it,
- * level with it or one block higher, or the rain falling on it. Without either it dries out one
- * step at a time, and once dry turns back into dirt unless something is planted on it. A solid
- * block put on top of it, or something heavy landing on it, turns it back into dirt at once.</p>
- */
+/// Farmland: tilled soil crops grow on.
+///
+/// On a random tick it soaks up the water standing within {@value #WATER\_RANGE} blocks of it,
+/// level with it or one block higher, or the rain falling on it. Without either it dries out one
+/// step at a time, and once dry turns back into dirt unless something is planted on it. A solid
+/// block put on top of it, or something heavy landing on it, turns it back into dirt at once.
 public final class FarmlandBlock implements FarmingBehaviour {
 
     public static final FarmlandBlock INSTANCE = new FarmlandBlock();
 
-    /**
-     * How far water wets farmland, in blocks, along both horizontal axes.
-     */
+    /// How far water wets farmland, in blocks, along both horizontal axes.
     public static final int WATER_RANGE = 4;
 
-    /**
-     * The fall from which landing on farmland may trample it, in blocks: the chance grows with
-     * every block fallen beyond it.
-     */
+    /// The fall from which landing on farmland may trample it, in blocks: the chance grows with
+    /// every block fallen beyond it.
     private static final double TRAMPLE_THRESHOLD = 0.5;
 
     private FarmlandBlock() {

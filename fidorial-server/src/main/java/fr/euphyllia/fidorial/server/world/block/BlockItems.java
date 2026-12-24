@@ -18,10 +18,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Which block each item places, read from the {@code block_items.json} dataset written by the
- * {@code generateBlockItems} task.
- */
+/// Which block each item places, read from the `block_items.json` dataset written by the
+/// `generateBlockItems` task.
 public final class BlockItems {
 
     public static final String RESOURCE = "/fidorial-data/block_items.json";
@@ -35,9 +33,7 @@ public final class BlockItems {
         throw new UnsupportedOperationException("BlockItems cannot be instantiated.");
     }
 
-    /**
-     * Reads the bundled dataset. Without it, every item places the block of the same name.
-     */
+    /// Reads the bundled dataset. Without it, every item places the block of the same name.
     public static void bootstrap() {
         try (final InputStream input = BlockItems.class.getResourceAsStream(RESOURCE)) {
             if (input == null) {
@@ -64,10 +60,8 @@ public final class BlockItems {
         return Map.copyOf(loaded);
     }
 
-    /**
-     * {@return the item placing each block}: the item of the same name as the block when several
-     * place it
-     */
+    /// {@return the item placing each block}: the item of the same name as the block when several
+    /// place it
     static Map<Key, TypedKey<Item>> itemsOf(final Map<Key, TypedKey<BlockType>> blocks) {
         final Map<Key, TypedKey<Item>> loaded = new HashMap<>();
         for (final Map.Entry<Key, TypedKey<BlockType>> entry : blocks.entrySet()) {
@@ -79,33 +73,27 @@ public final class BlockItems {
         return Map.copyOf(loaded);
     }
 
-    /**
-     * {@return the item that places a block, the item of the same name when the dataset does not
-     * say}
-     *
-     * @param block the block
-     */
+    /// {@return the item that places a block, the item of the same name when the dataset does not
+    /// say}
+    ///
+    /// @param block the block
     public static TypedKey<Item> item(final TypedKey<BlockType> block) {
         final TypedKey<Item> item = items.get(block.key());
         return item != null ? item : TypedKey.withRegistry(RegistryKey.ITEM, block.key());
     }
 
-    /**
-     * {@return {@code true} if an item places a block}: one the dataset lists, and every item when
-     * the dataset was not read, each then placing the block of the same name
-     *
-     * @param item the item
-     */
+    /// {@return {@code true} if an item places a block}: one the dataset lists, and every item when
+    /// the dataset was not read, each then placing the block of the same name
+    ///
+    /// @param item the item
     public static boolean placesBlock(final TypedKey<Item> item) {
         final Map<Key, TypedKey<BlockType>> known = blocks;
         return known.isEmpty() || known.containsKey(item.key());
     }
 
-    /**
-     * {@return the block an item places, the block of the same name when the dataset does not say}
-     *
-     * @param item the item
-     */
+    /// {@return the block an item places, the block of the same name when the dataset does not say}
+    ///
+    /// @param item the item
     public static TypedKey<BlockType> block(final TypedKey<Item> item) {
         final TypedKey<BlockType> block = blocks.get(item.key());
         return block != null ? block : TypedKey.withRegistry(RegistryKey.BLOCK, item.key());

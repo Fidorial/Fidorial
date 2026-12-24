@@ -11,19 +11,15 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
 
-/**
- * The floor plan of a woodland mansion, on a grid of {@link #SIZE} by {@link #SIZE} cells of 8 blocks: which cells
- * are corridors or rooms on each floor, how the cells group into rooms and where their doors are.
- *
- * <p>The entrance hall takes the 2x2 cells from {@link #HALL}, its front door looking east at the porch. The first
- * two floors share the ground plan; a smaller top floor is reached by a stairs room of the second floor.</p>
- */
+/// The floor plan of a woodland mansion, on a grid of [#SIZE] by [#SIZE] cells of 8 blocks: which cells
+/// are corridors or rooms on each floor, how the cells group into rooms and where their doors are.
+///
+/// The entrance hall takes the 2x2 cells from [#HALL], its front door looking east at the porch. The first
+/// two floors share the ground plan; a smaller top floor is reached by a stairs room of the second floor.
 final class MansionPlan {
 
     static final int SIZE = 11;
-    /**
-     * The north-west cell of the entrance hall.
-     */
+    /// The north-west cell of the entrance hall.
     static final Cell HALL = new Cell(7, 4);
 
     // the house keeps to these cells: the north and south rows stay garden, the east columns are the porch yard
@@ -32,51 +28,31 @@ final class MansionPlan {
     private static final int MIN_Z = 2;
     private static final int MAX_Z = 8;
 
-    /**
-     * How long the corridors leaving the north and the south of the hall grow at least.
-     */
+    /// How long the corridors leaving the north and the south of the hall grow at least.
     private static final int WING_LENGTH = 5;
-    /**
-     * How long the corridor behind the hall grows at least.
-     */
+    /// How long the corridor behind the hall grows at least.
     private static final int BACK_LENGTH = 2;
-    /**
-     * How much longer than its least length a corridor may grow, at random; also the most a branch grows.
-     */
+    /// How much longer than its least length a corridor may grow, at random; also the most a branch grows.
     private static final int EXTRA_LENGTH = 3;
-    /**
-     * The chance for a corridor to start a side branch, at each of its steps past the first.
-     */
+    /// The chance for a corridor to start a side branch, at each of its steps past the first.
     private static final float BRANCH_CHANCE = 0.25F;
-    /**
-     * The chance for a corridor to try a turn before going on straight.
-     */
+    /// The chance for a corridor to try a turn before going on straight.
     private static final float TURN_CHANCE = 0.35F;
-    /**
-     * The chance for a free room cell to start a 2x2 room.
-     */
+    /// The chance for a free room cell to start a 2x2 room.
     private static final float TWO_BY_TWO_CHANCE = 0.3F;
-    /**
-     * The chance for a free room cell to start a 2x2 or else a 1x2 room; it is a 1x1 room otherwise.
-     */
+    /// The chance for a free room cell to start a 2x2 or else a 1x2 room; it is a 1x1 room otherwise.
     private static final float ONE_BY_TWO_CHANCE = 0.75F;
-    /**
-     * How long the corridors of the top floor grow at least, on the first and the second side of the stairs.
-     */
+    /// How long the corridors of the top floor grow at least, on the first and the second side of the stairs.
     private static final int TOP_LENGTH = 3;
     private static final int TOP_BACK_LENGTH = 2;
-    /**
-     * A top floor of fewer cells is left out.
-     */
+    /// A top floor of fewer cells is left out.
     private static final int MIN_TOP_CELLS = 4;
 
     enum Kind {
         OUTSIDE,
         CORRIDOR,
         ROOM,
-        /**
-         * The entrance hall on the first two floors, the top of the stairs on the top floor.
-         */
+        /// The entrance hall on the first two floors, the top of the stairs on the top floor.
         HALL;
 
         boolean house() {
@@ -88,15 +64,11 @@ final class MansionPlan {
         ONE_BY_ONE,
         ONE_BY_TWO,
         TWO_BY_TWO,
-        /**
-         * The top of the stairs, on the top floor: its cells are built by the stairs room below.
-         */
+        /// The top of the stairs, on the top floor: its cells are built by the stairs room below.
         LANDING
     }
 
-    /**
-     * A cell of the grid.
-     */
+    /// A cell of the grid.
     record Cell(int x, int z) {
 
         Cell relative(final Direction side) {
@@ -116,20 +88,16 @@ final class MansionPlan {
         }
     }
 
-    /**
-     * A door of a room, on side {@code facing} of {@code cell}.
-     *
-     * @param front for a 1x2 room, whether the door is at its end rather than on its long side
-     */
+    /// A door of a room, on side `facing` of `cell`.
+    ///
+    /// @param front for a 1x2 room, whether the door is at its end rather than on its long side
     record Door(Cell cell, Direction facing, boolean front) {
     }
 
-    /**
-     * A room. Its first cell is the door cell when it has a door.
-     *
-     * @param door   {@code null} for a secret room, which no corridor reaches
-     * @param stairs whether it climbs to the top floor
-     */
+    /// A room. Its first cell is the door cell when it has a door.
+    ///
+    /// @param door`null` for a secret room, which no corridor reaches
+    /// @param stairs whether it climbs to the top floor
     record Room(Shape shape, List<Cell> cells, @Nullable Door door, boolean stairs) {
 
         Room {
@@ -137,13 +105,11 @@ final class MansionPlan {
         }
     }
 
-    /**
-     * One floor.
-     *
-     * @param grid  the kind of each cell, by {@code [x][z]}
-     * @param rooms the rooms of the floor
-     * @param owner the room of each cell, {@code null} for none
-     */
+    /// One floor.
+    ///
+    /// @param grid  the kind of each cell, by `[x][z]`
+    /// @param rooms the rooms of the floor
+    /// @param owner the room of each cell, `null` for none
     record Floor(Kind[][] grid, List<Room> rooms, @Nullable Room[][] owner) {
 
         Kind kind(final Cell cell) {
@@ -165,17 +131,13 @@ final class MansionPlan {
         this.floors = List.copyOf(floors);
     }
 
-    /**
-     * {@return the floors from the ground up: two, or three with a top floor}
-     */
+    /// {@return the floors from the ground up: two, or three with a top floor}
     List<Floor> floors() {
         return floors;
     }
 
-    /**
-     * {@return whether a cell is a hall cell that opens on the corridor on one side}: the east column of the hall
-     * does, to the north and to the south
-     */
+    /// {@return whether a cell is a hall cell that opens on the corridor on one side}: the east column of the hall
+    /// does, to the north and to the south
     static boolean hallOpensTo(final Cell cell, final Direction side) {
         if (!cell.isHall() || cell.x() != HALL.x() + 1) {
             return false;
@@ -232,12 +194,10 @@ final class MansionPlan {
         return new MansionPlan(floors);
     }
 
-    /**
-     * Grows a corridor from a cell, turning and branching at random, never running alongside another corridor so
-     * that rooms fit between them.
-     *
-     * @param allowed the cells the corridor may take, by {@code [x][z]}
-     */
+    /// Grows a corridor from a cell, turning and branching at random, never running alongside another corridor so
+    /// that rooms fit between them.
+    ///
+    /// @param allowed the cells the corridor may take, by `[x][z]`
     private static void growCorridor(final Kind[][] grid, final boolean[][] allowed, final LegacyRandom random,
                                      final Cell start, final Direction heading, final int length) {
         if (!canDig(grid, allowed, start, heading)) {
@@ -274,10 +234,8 @@ final class MansionPlan {
         }
     }
 
-    /**
-     * {@return whether a corridor may enter a cell going {@code direction}}: the cell is free, and no corridor is on
-     * its sides nor ahead of it, corners included
-     */
+    /// {@return whether a corridor may enter a cell going {@code direction}}: the cell is free, and no corridor is on
+    /// its sides nor ahead of it, corners included
     private static boolean canDig(final Kind[][] grid, final boolean[][] allowed, final Cell cell,
                                   final Direction direction) {
         if (!cell.inGrid() || !allowed[cell.x()][cell.z()] || kind(grid, cell) != Kind.OUTSIDE) {
@@ -295,9 +253,7 @@ final class MansionPlan {
         return true;
     }
 
-    /**
-     * Makes rooms of the free cells of the house area next to a corridor, corners included.
-     */
+    /// Makes rooms of the free cells of the house area next to a corridor, corners included.
     private static void surroundWithRooms(final Kind[][] grid) {
         final List<Cell> rooms = new ArrayList<>();
         for (int x = MIN_X; x <= MAX_X; x++) {
@@ -323,10 +279,8 @@ final class MansionPlan {
         return false;
     }
 
-    /**
-     * Fills the holes of the footprint and the cells where two parts of it only touch by a corner, so that the outer
-     * walls go around one plain shape.
-     */
+    /// Fills the holes of the footprint and the cells where two parts of it only touch by a corner, so that the outer
+    /// walls go around one plain shape.
     private static void tidy(final Kind[][] grid) {
         boolean changed = true;
         while (changed) {
@@ -352,10 +306,8 @@ final class MansionPlan {
         }
     }
 
-    /**
-     * {@return an empty cell of the 2x2 square at {@code x, z} when two house cells of it only touch by a corner,
-     * the one of the house area if there is one, {@code null} when the square is fine}
-     */
+    /// {@return an empty cell of the 2x2 square at {@code x, z} when two house cells of it only touch by a corner,
+    /// the one of the house area if there is one, {@code null} when the square is fine}
     private static @Nullable Cell cornerPinch(final Kind[][] grid, final int x, final int z) {
         final boolean northWest = grid[x][z].house();
         final boolean northEast = grid[x + 1][z].house();
@@ -375,10 +327,8 @@ final class MansionPlan {
         return first.inHouseArea() ? first : second;
     }
 
-    /**
-     * {@return the empty cells the edge of the grid reaches without crossing the house, by {@code [x][z]}}: the empty
-     * cells it does not reach are holes in the house
-     */
+    /// {@return the empty cells the edge of the grid reaches without crossing the house, by {@code [x][z]}}: the empty
+    /// cells it does not reach are holes in the house
     private static boolean[][] reachableFromEdge(final Kind[][] grid) {
         final boolean[][] reached = new boolean[SIZE][SIZE];
         final Deque<Cell> queue = new ArrayDeque<>();
@@ -402,9 +352,7 @@ final class MansionPlan {
         return reached;
     }
 
-    /**
-     * {@return a floor of the plan, its room cells grouped into rooms with their doors}
-     */
+    /// {@return a floor of the plan, its room cells grouped into rooms with their doors}
     private static Floor furnish(final Kind[][] plan, final LegacyRandom random) {
         final Kind[][] grid = copy(plan);
         final @Nullable Room[][] owner = new Room[SIZE][SIZE];
@@ -480,10 +428,8 @@ final class MansionPlan {
         return kind(grid, cell) == Kind.ROOM && owner[cell.x()][cell.z()] == null;
     }
 
-    /**
-     * {@return the rooms a group of cells becomes}: one room with a door on a corridor, a secret room when no corridor
-     * reaches it, or smaller rooms when none of its doors suits the way its templates turn
-     */
+    /// {@return the rooms a group of cells becomes}: one room with a door on a corridor, a secret room when no corridor
+    /// reaches it, or smaller rooms when none of its doors suits the way its templates turn
     private static List<Room> withDoors(final Kind[][] grid, final List<Cell> cells, final LegacyRandom random) {
         final Shape shape = switch (cells.size()) {
             case 1 -> Shape.ONE_BY_ONE;
@@ -531,10 +477,8 @@ final class MansionPlan {
         return split;
     }
 
-    /**
-     * {@return the door as the templates can have it, or {@code null}}: the templates turn but are never mirrored,
-     * so a door on a long side must be on the cell the room grows clockwise from
-     */
+    /// {@return the door as the templates can have it, or {@code null}}: the templates turn but are never mirrored,
+    /// so a door on a long side must be on the cell the room grows clockwise from
     private static @Nullable Door fit(final Shape shape, final List<Cell> cells, final Door door) {
         final Cell cell = door.cell();
         final Direction growth = door.facing().clockwise();
@@ -576,10 +520,8 @@ final class MansionPlan {
         return new Cell(minX, minZ);
     }
 
-    /**
-     * {@return a 1x2 room of the second floor that can climb to a top floor}: where the stairs come out must be a
-     * corridor or a room, not the hall
-     */
+    /// {@return a 1x2 room of the second floor that can climb to a top floor}: where the stairs come out must be a
+    /// corridor or a room, not the hall
     private static @Nullable Room pickStairs(final Floor floor, final LegacyRandom random) {
         final List<Room> candidates = new ArrayList<>();
         for (final Room room : floor.rooms()) {
@@ -593,10 +535,8 @@ final class MansionPlan {
         return candidates.isEmpty() ? null : candidates.get(random.nextInt(candidates.size()));
     }
 
-    /**
-     * {@return the cell the stairs of a 1x2 room come out to on the floor above}: past its door cell, away from its
-     * other cell
-     */
+    /// {@return the cell the stairs of a 1x2 room come out to on the floor above}: past its door cell, away from its
+    /// other cell
     static Cell stairsExit(final Room room) {
         final Cell door = room.cells().get(0);
         final Cell other = room.cells().get(1);
@@ -617,9 +557,7 @@ final class MansionPlan {
         return new Floor(floor.grid(), rooms, owner);
     }
 
-    /**
-     * {@return the top floor around the stairs, {@code null} if it would be too small}
-     */
+    /// {@return the top floor around the stairs, {@code null} if it would be too small}
     private static @Nullable Floor topFloor(final Kind[][] ground, final Room stairs, final LegacyRandom random) {
         final Cell door = stairs.cells().getFirst();
         final Cell exit = stairsExit(stairs);
@@ -688,10 +626,8 @@ final class MansionPlan {
         return new Floor(furnished.grid(), rooms, furnished.owner());
     }
 
-    /**
-     * Keeps the top floor one plain shape: of two rooms touching by a corner alone, one is dropped, and the holes
-     * that floors below can hold are filled.
-     */
+    /// Keeps the top floor one plain shape: of two rooms touching by a corner alone, one is dropped, and the holes
+    /// that floors below can hold are filled.
     private static void tidyTop(final Kind[][] grid, final Kind[][] ground) {
         boolean changed = true;
         while (changed) {

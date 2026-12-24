@@ -34,15 +34,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * The features of the nether: basalt deltas and columns, pillars, blobs of another stone in the netherrack,
- * glowstone and wart growing from their neighbours, patches projected on the ground, and huge fungi.
- */
+/// The features of the nether: basalt deltas and columns, pillars, blobs of another stone in the netherrack,
+/// glowstone and wart growing from their neighbours, patches projected on the ground, and huge fungi.
 final class NetherKinds {
 
-    /**
-     * The blocks a basalt delta does not overwrite.
-     */
+    /// The blocks a basalt delta does not overwrite.
     static final TagKey<BlockType> DELTA_CANNOT_REPLACE =
             TagKey.withRegistry(RegistryKey.BLOCK, Key.key("fidorial", "delta_cannot_replace"));
 
@@ -180,20 +176,16 @@ final class NetherKinds {
             DispatchCodecs.Typed.of(FeatureTypeKeys.NETHERRACK_REPLACE_BLOBS, ReplaceBlobsConfig.class, ReplaceBlobsConfig.CODEC),
             DispatchCodecs.Typed.of(FeatureTypeKeys.HUGE_FUNGUS, FungusConfig.class, FungusConfig.CODEC));
 
-    /**
-     * Visits a position, and tells whether something was set there.
-     */
+    /// Visits a position, and tells whether something was set there.
     @FunctionalInterface
     private interface Visitor {
         boolean visit(int dx, int dy, int dz);
     }
 
-    /**
-     * Visits the offsets of a box by growing Manhattan distance, up to a distance: within one distance, by growing
-     * x, then growing y, the positive z before its opposite.
-     *
-     * @return {@code true} if any visit set something
-     */
+    /// Visits the offsets of a box by growing Manhattan distance, up to a distance: within one distance, by growing
+    /// x, then growing y, the positive z before its opposite.
+    ///
+    /// @return `true` if any visit set something
     private static boolean byDistance(final int reachX, final int reachY, final int reachZ, final int maxDistance,
                                       final Visitor visitor) {
         boolean any = false;
@@ -219,10 +211,8 @@ final class NetherKinds {
         return library.context().states().palette().state(state).name();
     }
 
-    /**
-     * A pillar of one block, growing up or down through the blocks it may replace, each block a draw away from
-     * stopping; a feature may cap it.
-     */
+    /// A pillar of one block, growing up or down through the blocks it may replace, each block a draw away from
+    /// stopping; a feature may cap it.
     private static Feature singleBlockPillar(final FeatureLibrary library, final PillarConfig config) {
         final StateSource block = config.block().compile(library);
         final BlockTest canReplace = config.canReplace().compile(library);
@@ -244,10 +234,8 @@ final class NetherKinds {
         };
     }
 
-    /**
-     * Sets a block, then tries to grow more of it around: a spot is kept when it may be replaced and exactly one
-     * of its six neighbours is an accepted block.
-     */
+    /// Sets a block, then tries to grow more of it around: a spot is kept when it may be replaced and exactly one
+    /// of its six neighbours is an accepted block.
     private static Feature randomNeighborSpread(final FeatureLibrary library, final NeighborSpreadConfig config) {
         final StateSource block = config.block().compile(library);
         final StateFlags.Membership accepted = library.blockSet(config.acceptedNeighbors());
@@ -270,9 +258,7 @@ final class NetherKinds {
         };
     }
 
-    /**
-     * {@return how many of the six neighbours of a block are accepted, counting no further than two}
-     */
+    /// {@return how many of the six neighbours of a block are accepted, counting no further than two}
     private static int acceptedNeighbours(final DecorationRegion region, final StateFlags.Membership accepted,
                                           final int x, final int y, final int z) {
         int count = 0;
@@ -284,10 +270,8 @@ final class NetherKinds {
         return count;
     }
 
-    /**
-     * A square of blocks, sparser towards its corners, each one dropped through the blocks below it may fall
-     * through, a few blocks at most.
-     */
+    /// A square of blocks, sparser towards its corners, each one dropped through the blocks below it may fall
+    /// through, a few blocks at most.
     private static Feature projectedPatchySquare(final FeatureLibrary library, final PatchySquareConfig config) {
         final StateSource block = config.block().compile(library);
         final BlockTest projectThrough = config.projectThrough().compile(library);
@@ -321,11 +305,9 @@ final class NetherKinds {
         };
     }
 
-    /**
-     * A pool of one block in a floor, sometimes with a rim of another block: each spot of an ellipse whose
-     * neighbours are all solid but the one above, which must be air, takes the rim, and the spot moved by the
-     * rim size takes the contents.
-     */
+    /// A pool of one block in a floor, sometimes with a rim of another block: each spot of an ellipse whose
+    /// neighbours are all solid but the one above, which must be air, takes the rim, and the spot moved by the
+    /// rim size takes the contents.
     private static Feature delta(final FeatureLibrary library, final DeltaConfig config) {
         final char contents = library.state(config.contents());
         final char rim = library.state(config.rim());
@@ -374,10 +356,8 @@ final class NetherKinds {
         return true;
     }
 
-    /**
-     * Replaces the blocks of a target within a lumpy ball, centred on the first target block found going down from
-     * the origin.
-     */
+    /// Replaces the blocks of a target within a lumpy ball, centred on the first target block found going down from
+    /// the origin.
     private static Feature replaceBlobs(final FeatureLibrary library, final ReplaceBlobsConfig config) {
         final TypedKey<BlockType> target = blockOf(library, library.state(config.target()));
         final char replacement = library.state(config.state());
@@ -406,11 +386,9 @@ final class NetherKinds {
         };
     }
 
-    /**
-     * Clusters of columns, such as basalt in the deltas: columns drawn around an origin grow shorter away from it,
-     * each one a small square of stacks that rise from the floor, or start from the air above when the spot is
-     * taken.
-     */
+    /// Clusters of columns, such as basalt in the deltas: columns drawn around an origin grow shorter away from it,
+    /// each one a small square of stacks that rise from the floor, or start from the air above when the spot is
+    /// taken.
     private record SteppedColumns(StateSource block, BlockTest continueThrough, BlockTest canReplace,
                                   StateFlags.Membership cannotPlaceOn, IntSource clusterReach, IntSource columnCount,
                                   IntSource columnReach, IntSource height) implements Feature {
@@ -464,9 +442,7 @@ final class NetherKinds {
             return placed;
         }
 
-        /**
-         * {@return the first height going down where a column can stand, {@link #NONE} after {@code limit} steps}
-         */
+        /// {@return the first height going down where a column can stand, {@link #NONE} after {@code limit} steps}
         private int findFloor(final DecorationRegion region, final int x, final int y, final int z, final int limit) {
             int py = y;
             for (int left = limit; py > region.minY() + 1 && left > 0; left--) {
@@ -486,10 +462,8 @@ final class NetherKinds {
             return !region.states().isAir(below) && !cannotPlaceOn.test(below);
         }
 
-        /**
-         * {@return the first air going up, {@link #NONE} after {@code limit} steps or on a block columns cannot stand
-         * on}
-         */
+        /// {@return the first air going up, {@link #NONE} after {@code limit} steps or on a block columns cannot stand
+        /// on}
         private int findAir(final DecorationRegion region, final int x, final int y, final int z, final int limit) {
             int py = y;
             for (int left = limit; py <= region.maxY() && left > 0; left--) {
@@ -506,10 +480,8 @@ final class NetherKinds {
         }
     }
 
-    /**
-     * A huge fungus: a stem, sometimes three blocks wide, under a hat of wart blocks dotted with light blocks; from
-     * the hats of the crimson ones hang weeping vines.
-     */
+    /// A huge fungus: a stem, sometimes three blocks wide, under a hat of wart blocks dotted with light blocks; from
+    /// the hats of the crimson ones hang weeping vines.
     private record HugeFungus(TypedKey<BlockType> base, char stem, char hat, char decor, BlockTest replaceable,
                               boolean planted, boolean vines, int depth) implements Feature {
 
@@ -629,9 +601,7 @@ final class NetherKinds {
             }
         }
 
-        /**
-         * Sets a block of the hat bottom: always under another hat block, otherwise by chance.
-         */
+        /// Sets a block of the hat bottom: always under another hat block, otherwise by chance.
         private void placeHatDrop(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z) {
             final StateFlags states = region.states();
             if (states.palette().state(region.id(x, y - 1, z)).name().equals(states.palette().state(hat).name())) {
@@ -644,9 +614,7 @@ final class NetherKinds {
             }
         }
 
-        /**
-         * Hangs weeping vines under a hat block, ending with a tip of a random age.
-         */
+        /// Hangs weeping vines under a hat block, ending with a tip of a random age.
         private static void hangVines(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z) {
             if (!region.isAir(x, y - 1, z)) {
                 return;

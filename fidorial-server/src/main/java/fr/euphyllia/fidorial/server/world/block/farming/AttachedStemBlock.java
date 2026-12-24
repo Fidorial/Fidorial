@@ -12,10 +12,8 @@ import fr.fidorial.world.farming.FarmingWorld;
 
 import java.util.List;
 
-/**
- * A stem holding its fruit: it lets go and becomes a fully grown {@link StemBlock} again as soon
- * as the fruit it faces is gone, ready to bear another one.
- */
+/// A stem holding its fruit: it lets go and becomes a fully grown [StemBlock] again as soon
+/// as the fruit it faces is gone, ready to bear another one.
 public final class AttachedStemBlock implements FarmingBehaviour {
 
     public static final AttachedStemBlock MELON = new AttachedStemBlock(StemBlock.MELON);

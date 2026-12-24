@@ -13,11 +13,9 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 
-/**
- * {@code minecraft:shipwreck}: one wreck, resting on the sea floor or, for {@code is_beached}, half sunk in a beach.
- *
- * @param beached whether the wreck lies on a beach, where only the wrecks of {@code ON_BEACHES} are found
- */
+/// `minecraft:shipwreck`: one wreck, resting on the sea floor or, for `is_beached`, half sunk in a beach.
+///
+/// @param beached whether the wreck lies on a beach, where only the wrecks of `ON_BEACHES` are found
 public record ShipwreckLayout(boolean beached) implements StructureLayout {
 
     private static final List<Key> ON_BEACHES = List.of(

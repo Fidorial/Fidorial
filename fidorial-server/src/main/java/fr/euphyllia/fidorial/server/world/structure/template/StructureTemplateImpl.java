@@ -121,9 +121,7 @@ public final class StructureTemplateImpl implements StructureTemplate {
         return jigsaws;
     }
 
-    /**
-     * {@return the structure blocks in {@code DATA} mode of this template}
-     */
+    /// {@return the structure blocks in {@code DATA} mode of this template}
     public List<DataMarker> markers() {
         return markers;
     }

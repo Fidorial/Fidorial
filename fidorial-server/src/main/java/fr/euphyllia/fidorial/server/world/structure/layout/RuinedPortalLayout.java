@@ -33,20 +33,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * {@code minecraft:ruined_portal}: a broken nether portal, its setup drawn from the {@code setups} of the structure.
- *
- * @param setups the ways the portal may be placed, each with its weight
- */
+/// `minecraft:ruined_portal`: a broken nether portal, its setup drawn from the `setups` of the structure.
+///
+/// @param setups the ways the portal may be placed, each with its weight
 public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout {
 
     private static final int GIANT_PORTALS = 3;
     private static final int PORTALS = 10;
     private static final float GIANT_CHANCE = 0.05F;
     private static final float COLD_TEMPERATURE = 0.15F;
-    /**
-     * How likely the ground is to turn to netherrack, by distance to the portal.
-     */
+    /// How likely the ground is to turn to netherrack, by distance to the portal.
     private static final float[] SPREAD = {1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.9F, 0.9F, 0.8F, 0.7F, 0.6F, 0.4F, 0.2F};
     private static final long SPREAD_SALT = 0x5F3A1C2B9D4E6F71L;
     private static final long VINE_SALT = 0x2C6B9E1F4A7D3B58L;
@@ -75,9 +71,7 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
         }
     }
 
-    /**
-     * One entry of the {@code setups} of a ruined portal.
-     */
+    /// One entry of the `setups` of a ruined portal.
     public record Setup(
             Placement placement,
             float airPocketProbability,
@@ -156,10 +150,8 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
         return (placement == Placement.ON_OCEAN_FLOOR ? terrain.oceanFloor(x, z) : terrain.worldSurface(x, z)) - 1;
     }
 
-    /**
-     * {@return the height of the bottom of the portal}: a first guess for its placement, then lowered until three
-     * corners out of four stand on something
-     */
+    /// {@return the height of the bottom of the portal}: a first guess for its placement, then lowered until three
+    /// corners out of four stand on something
     private static int suitableY(final LegacyRandom random, final TerrainView terrain, final Placement placement,
                                  final boolean airPocket, final int surface, final int ySpan, final Box footprint) {
         final int bottom = terrain.minY() + 15;
@@ -244,10 +236,8 @@ public record RuinedPortalLayout(List<Setup> setups) implements StructureLayout 
         rules.add(new Processors.Rule(test, RuleTest.ALWAYS_TRUE, PosRuleTest.ALWAYS_TRUE, state, BlockEntityModifier.PASSTHROUGH));
     }
 
-    /**
-     * What surrounds a ruined portal: netherrack spreading on the ground around it and dripping below it, then vines
-     * and leaves for the setups that ask for them.
-     */
+    /// What surrounds a ruined portal: netherrack spreading on the ground around it and dripping below it, then vines
+    /// and leaves for the setups that ask for them.
     private static final class Surroundings {
 
         private final Box built;

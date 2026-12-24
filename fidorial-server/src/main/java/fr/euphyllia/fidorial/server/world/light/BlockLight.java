@@ -21,21 +21,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Map;
 
-/**
- *
- * <p>A state the dataset does not know, such as one a plugin adds, or any state before
- * {@link #bootstrap} or without the dataset, gets the light of the default state of its block, from
- * {@link BlockStateLightProperties}.</p>
- */
+/// A state the dataset does not know, such as one a plugin adds, or any state before
+/// [#bootstrap] or without the dataset, gets the light of the default state of its block, from
+/// [BlockStateLightProperties].
 public final class BlockLight {
 
     public static final String RESOURCE = "/fidorial-data/block_light.json";
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(BlockLight.class);
 
-    /**
-     * Not in the dataset.
-     */
+    /// Not in the dataset.
     private static final byte UNKNOWN = -1;
 
     private static volatile Levels levels = new Levels(new byte[0], new byte[0]);
@@ -45,12 +40,10 @@ public final class BlockLight {
         throw new UnsupportedOperationException("BlockLight cannot be instantiated.");
     }
 
-    /**
-     * Reads the bundled dataset. Without it, every state gets the light of the default state of its
-     * block.
-     *
-     * @param registry the block registry, with every vanilla block registered
-     */
+    /// Reads the bundled dataset. Without it, every state gets the light of the default state of its
+    /// block.
+    ///
+    /// @param registry the block registry, with every vanilla block registered
     public static void bootstrap(final BlockRegistry registry) {
         try (final InputStream input = BlockLight.class.getResourceAsStream(RESOURCE)) {
             if (input == null) {
@@ -65,10 +58,8 @@ public final class BlockLight {
         bootstrapped = true;
     }
 
-    /**
-     * {@return whether {@link #bootstrap} ran: until then, every state gets the light of the default
-     * state of its block, which is not worth caching}
-     */
+    /// {@return whether {@link #bootstrap} ran: until then, every state gets the light of the default
+    /// state of its block, which is not worth caching}
     public static boolean bootstrapped() {
         return bootstrapped;
     }
@@ -116,17 +107,13 @@ public final class BlockLight {
         return ordinal < levels.getAsJsonArray().size() ? levels.getAsJsonArray().get(ordinal).getAsByte() : UNKNOWN;
     }
 
-    /**
-     * {@return the light level a state emits, from {@code 0} to {@code 15}}
-     */
+    /// {@return the light level a state emits, from {@code 0} to {@code 15}}
     public static int emission(final BlockData data) {
         final int level = find(levels.emission(), data);
         return level != UNKNOWN ? level : BlockStateLightProperties.emission(data.key());
     }
 
-    /**
-     * {@return how much light a state stops, from {@code 0} (transparent) to {@code 15} (opaque)}
-     */
+    /// {@return how much light a state stops, from {@code 0} (transparent) to {@code 15} (opaque)}
     public static int opacity(final BlockData data) {
         final int level = find(levels.opacity(), data);
         return level != UNKNOWN ? level : BlockStateLightProperties.opacity(data.key());

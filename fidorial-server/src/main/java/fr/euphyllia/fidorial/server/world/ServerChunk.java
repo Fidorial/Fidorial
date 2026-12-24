@@ -113,11 +113,9 @@ public final class ServerChunk implements Chunk {
         return world().scheduler().executeDelayed(world().key(), pos(), () -> runOrRetire(task, retired), delayTicks);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Retired once the chunk is unloaded, when its next run comes.</p>
-     */
+    /// {@inheritDoc}
+    ///
+    /// Retired once the chunk is unloaded, when its next run comes.
     @Override
     public Optional<ScheduledTask> executeRepeating(final Consumer<ScheduledTask> task, final Runnable retired,
                                                     final long delayTicks, final long periodTicks) {

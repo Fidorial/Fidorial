@@ -31,13 +31,11 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
-/**
- * The server's {@link PortalType.Builder}: puts a {@link BuiltPortalType} together out of the shapes,
- * ignitions, fillings, links and exits of this package.
- *
- * <p>The sets of blocks and items keep their tags as tags, read whenever a block or an item is looked
- * at: what a data pack adds to a tag counts from the next look.</p>
- */
+/// The server's [PortalType.Builder]: puts a [BuiltPortalType] together out of the shapes,
+/// ignitions, fillings, links and exits of this package.
+///
+/// The sets of blocks and items keep their tags as tags, read whenever a block or an item is looked
+/// at: what a data pack adds to a tag counts from the next look.
 final class PortalTypeBuilder implements PortalType.Builder {
 
     private static final int NO_TICKS = 0;
@@ -59,10 +57,8 @@ final class PortalTypeBuilder implements PortalType.Builder {
     private @Nullable LevelEffect arrivalEffect;
     private int arrivalTicket;
 
-    /**
-     * @param key      the key of the type
-     * @param itemTags how to tell whether an item belongs to a tag
-     */
+    /// @param key      the key of the type
+    /// @param itemTags how to tell whether an item belongs to a tag
     PortalTypeBuilder(final Key key, final BiPredicate<TypedKey<Item>, TagKey<Item>> itemTags) {
         this.key = key;
         this.itemTags = itemTags;
@@ -210,22 +206,18 @@ final class PortalTypeBuilder implements PortalType.Builder {
                 new BuiltPortalType.Arrival(arrivalEffect, arrivalTicket));
     }
 
-    /**
-     * Blocks given as tags or one at a time, in any state or in the states having some properties
-     * only; the tags read whenever a block is looked at.
-     */
+    /// Blocks given as tags or one at a time, in any state or in the states having some properties
+    /// only; the tags read whenever a block is looked at.
     private static final class BlockSet {
 
         private final List<TagKey<BlockType>> tags = new ArrayList<>();
         private final Set<TypedKey<BlockType>> blocks = new HashSet<>();
         private final List<SomeStates> someStates = new ArrayList<>();
 
-        /**
-         * Blocks counting in the states having some properties only.
-         *
-         * @param blocks     the blocks
-         * @param properties the properties they must have, by name
-         */
+        /// Blocks counting in the states having some properties only.
+        ///
+        /// @param blocks     the blocks
+        /// @param properties the properties they must have, by name
         private record SomeStates(Predicate<BlockState> blocks, Map<String, String> properties) {
 
             boolean test(final BlockState state) {
@@ -288,9 +280,7 @@ final class PortalTypeBuilder implements PortalType.Builder {
         }
     }
 
-    /**
-     * Items given as tags or one at a time; the tags read whenever an item is looked at.
-     */
+    /// Items given as tags or one at a time; the tags read whenever an item is looked at.
     private final class ItemSet {
 
         private final List<TagKey<Item>> tags = new ArrayList<>();
@@ -711,9 +701,7 @@ final class PortalTypeBuilder implements PortalType.Builder {
         }
     }
 
-    /**
-     * The exit picked, built once the shape of the type is known.
-     */
+    /// The exit picked, built once the shape of the type is known.
     private static final class ExitBuilder implements PortalType.Builder.Exit {
 
         private @Nullable LinkedPortalBuilder linked;

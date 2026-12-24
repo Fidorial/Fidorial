@@ -15,9 +15,7 @@ import fr.fidorial.world.block.BlockData;
 
 import java.util.List;
 
-/**
- * A material rule as the data writes it: a named one, or one written in place.
- */
+/// A material rule as the data writes it: a named one, or one written in place.
 public sealed interface MaterialRuleDefinition {
 
     Codec<MaterialRuleDefinition> CODEC = Codec.lazyInitialized(() -> {

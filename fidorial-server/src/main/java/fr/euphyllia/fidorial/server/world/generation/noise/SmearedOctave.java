@@ -2,10 +2,8 @@ package fr.euphyllia.fidorial.server.world.generation.noise;
 
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 
-/**
- * A gradient noise octave whose vertical gradients only see the height in whole steps. The vertical blend still
- * follows the real height, which stretches the shapes into layers. Used by the blended terrain noise.
- */
+/// A gradient noise octave whose vertical gradients only see the height in whole steps. The vertical blend still
+/// follows the real height, which stretches the shapes into layers. Used by the blended terrain noise.
 public final class SmearedOctave extends PerlinOctave {
 
     // keeps a height lying exactly on a step from slipping into the step below
@@ -13,10 +11,8 @@ public final class SmearedOctave extends PerlinOctave {
 
     private final double step;
 
-    /**
-     * @param random the stream the lattice is drawn from
-     * @param step   the height of a step, in noise units
-     */
+    /// @param random the stream the lattice is drawn from
+    /// @param step   the height of a step, in noise units
     public SmearedOctave(final BitRandom random, final double step) {
         super(random);
         this.step = step;

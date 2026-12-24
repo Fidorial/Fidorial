@@ -9,14 +9,17 @@ import fr.euphyllia.fidorial.server.world.storage.datafixers.minecraft.V26_4.chu
 import fr.euphyllia.fidorial.server.world.storage.datafixers.util.nbt.NbtMapType;
 import fr.euphyllia.fidorial.server.world.tick.ChunkTicks;
 import fr.euphyllia.fidorial.server.world.tick.PendingTick;
+import fr.euphyllia.fidorial.server.world.tick.WaitingBlock;
+import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Position;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
+import fr.fidorial.scheduler.TickPriority;
+import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.light.LightType;
-import fr.fidorial.world.redstone.TickPriority;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
@@ -26,18 +29,24 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class AnvilChunkSerializer {
 
     private static final TickPriority[] PRIORITIES = TickPriority.values();
 
-    /**
-     * The priorities are saved from {@code -3}, the most urgent, to {@code 3}: normal is {@code 0}.
-     */
+    /// The priorities are saved from `-3`, the most urgent, to `3`: normal is `0`.
     private static final int NORMAL_PRIORITY = TickPriority.NORMAL.ordinal();
+
+    /// The blocks waiting for a chunk nearby, a tag of this server alone: where each of them is, which chunk it waits
+    /// for, and what that chunk missed.
+    private static final String WAITING_BLOCKS = "fidorial_waiting_blocks";
+    private static final Map<String, WaitingBlock.Missed> MISSED = Map.of(
+            "nothing", WaitingBlock.Missed.NOTHING, "content", WaitingBlock.Missed.CONTENT, "change", WaitingBlock.Missed.CHANGE);
 
     private final int dataVersion;
 
@@ -49,14 +58,12 @@ public class AnvilChunkSerializer {
         this.dataVersion = dataVersion;
     }
 
-    /**
-     * Writes a chunk.
-     *
-     * @param chunk     the chunk
-     * @param scheduled the ticks scheduled for its blocks and fluids, saved after those it was read
-     *                  with and that are not scheduled yet
-     * @return its data
-     */
+    /// Writes a chunk.
+    ///
+    /// @param chunk     the chunk
+    /// @param scheduled the ticks scheduled for its blocks and fluids, saved after those it was read
+    ///                  with and that are not scheduled yet
+    /// @return its data
     public CompoundBinaryTag toNbt(final ChunkColumn chunk, final ChunkTicks scheduled) {
         final CompoundBinaryTag.Builder root = CompoundBinaryTag.builder();
         root.putInt("DataVersion", dataVersion);
@@ -96,6 +103,9 @@ public class AnvilChunkSerializer {
         final ChunkTicks ticks = chunk.pendingTicks().and(scheduled);
         root.put("block_ticks", ticksToNbt(ticks.blocks(), block -> block.key().asString()));
         root.put("fluid_ticks", ticksToNbt(ticks.fluids(), fluid -> fluid.fluidKey().key().asString()));
+        if (!ticks.waiting().isEmpty()) {
+            root.put(WAITING_BLOCKS, waitingToNbt(ticks.waiting()));
+        }
         return root.build();
     }
 
@@ -121,42 +131,71 @@ public class AnvilChunkSerializer {
         return new ChunkTicks(
                 ticksFromNbt(root.getList("block_ticks"), chunkX, chunkZ, key -> TypedKey.withRegistry(RegistryKey.BLOCK, key)),
                 ticksFromNbt(root.getList("fluid_ticks"), chunkX, chunkZ,
-                        key -> FluidType.byFluidKey(TypedKey.withRegistry(RegistryKey.FLUID, key))));
+                        key -> FluidType.byFluidKey(TypedKey.withRegistry(RegistryKey.FLUID, key))),
+                waitingFromNbt(root.getList(WAITING_BLOCKS), chunkX, chunkZ));
     }
 
-    /**
-     * Reads ticks, leaving out those of another chunk, those of unknown priority, and those whose
-     * id cannot be read or names nothing ticking.
-     */
+    private static ListBinaryTag waitingToNbt(final List<WaitingBlock> blocks) {
+        final ListBinaryTag.Builder<BinaryTag> list = ListBinaryTag.builder();
+        for (final WaitingBlock block : blocks) {
+            list.add(CompoundBinaryTag.builder()
+                    .putInt("x", block.position().blockX())
+                    .putInt("y", block.position().blockY())
+                    .putInt("z", block.position().blockZ())
+                    .putInt("chunk_x", block.chunk().x())
+                    .putInt("chunk_z", block.chunk().z())
+                    .putString("missed", block.missed().name().toLowerCase(Locale.ROOT))
+                    .build());
+        }
+        return list.build();
+    }
+
+    /// Reads the blocks waiting for a chunk, leaving out those of another chunk, and those that tell nothing known.
+    private static List<WaitingBlock> waitingFromNbt(final ListBinaryTag list, final int chunkX, final int chunkZ) {
+        return readInChunk(list, chunkX, chunkZ, (compound, position) -> {
+            final WaitingBlock.Missed missed = MISSED.get(compound.getString("missed"));
+            return missed == null ? null
+                    : new WaitingBlock(position, new ChunkPos(compound.getInt("chunk_x"), compound.getInt("chunk_z")), missed);
+        });
+    }
+
+    /// Reads ticks, leaving out those of another chunk, those of unknown priority, and those whose
+    /// id cannot be read or names nothing ticking.
     private static <T> List<PendingTick<T>> ticksFromNbt(final ListBinaryTag list, final int chunkX, final int chunkZ,
                                                          final Function<Key, @Nullable T> type) {
-        final List<PendingTick<T>> ticks = new ArrayList<>();
+        return readInChunk(list, chunkX, chunkZ, (compound, position) -> {
+            final String id = compound.getString("i");
+            final int priority = compound.getInt("p") + NORMAL_PRIORITY;
+            if (id.isEmpty() || !Key.parseable(id) || priority < 0 || priority >= PRIORITIES.length) {
+                return null;
+            }
+            final T ticked = type.apply(Key.key(id));
+            return ticked == null ? null : new PendingTick<>(position, ticked, compound.getInt("t"), PRIORITIES[priority]);
+        });
+    }
+
+    /// Reads a list of what is noted for the blocks of a chunk, leaving out the blocks of another one.
+    ///
+    /// @param reader reads what is noted for a block, `null` to leave it out
+    private static <T> List<T> readInChunk(final ListBinaryTag list, final int chunkX, final int chunkZ,
+                                           final BiFunction<CompoundBinaryTag, BlockPosition, @Nullable T> reader) {
+        final List<T> noted = new ArrayList<>();
         for (final BinaryTag tag : list) {
             if (!(tag instanceof final CompoundBinaryTag compound)) {
                 continue;
             }
-            final String id = compound.getString("i");
-            final int x = compound.getInt("x");
-            final int z = compound.getInt("z");
-            final int priority = compound.getInt("p") + NORMAL_PRIORITY;
-            if (id.isEmpty() || !Key.parseable(id) || x >> 4 != chunkX || z >> 4 != chunkZ
-                    || priority < 0 || priority >= PRIORITIES.length) {
-                continue;
-            }
-            final T ticked = type.apply(Key.key(id));
-            if (ticked != null) {
-                ticks.add(new PendingTick<>(Position.block(x, compound.getInt("y"), z), ticked, compound.getInt("t"),
-                        PRIORITIES[priority]));
+            final BlockPosition position = Position.block(compound.getInt("x"), compound.getInt("y"), compound.getInt("z"));
+            final T read = position.chunkX() == chunkX && position.chunkZ() == chunkZ ? reader.apply(compound, position) : null;
+            if (read != null) {
+                noted.add(read);
             }
         }
-        return ticks;
+        return noted;
     }
 
-    /**
-     * Keys owned by the Anvil container itself; they are stripped from the
-     * payload kept in memory because the protocol sends the block entity data
-     * without its X, Y and Z values.
-     */
+    /// Keys owned by the Anvil container itself; they are stripped from the
+    /// payload kept in memory because the protocol sends the block entity data
+    /// without its X, Y and Z values.
     private static final Set<String> BLOCK_ENTITY_CONTAINER_KEYS = Set.of("id", "x", "y", "z", "keepPacked");
 
     private ListBinaryTag blockEntitiesToNbt(final ChunkColumn chunk) {

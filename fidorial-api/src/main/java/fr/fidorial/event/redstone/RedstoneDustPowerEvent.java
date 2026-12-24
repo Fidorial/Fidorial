@@ -5,8 +5,9 @@ import fr.fidorial.event.Cancellable;
 /// Fired when redstone dust is about to change the power it carries, as a signal spreads along a
 /// line of dust or fades from it: one event per dust whose power changes.
 ///
-/// Dust takes its power from its own neighbours, one dust at a time, and may go through several
-/// levels before settling: each of them fires the event.
+/// A line of dust settles as a whole, from its most powered dust to its least: each dust goes
+/// straight from the power it carried to the one it ends up with, and fires the event once, unless a
+/// listener raises the power of another dust afterwards and so gives it more.
 ///
 /// Changing [the new power][#setNewPower(int)] changes what the dust carries, and so what
 /// it passes on to the dust after it. Cancelling the event keeps the power the dust carries, as if

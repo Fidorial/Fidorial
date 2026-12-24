@@ -27,13 +27,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
-/**
- * The barrel: the rows of slots the configuration of its world gives, kept in its block entity,
- * behind an opening that faces the player who placed it.
- *
- * <p>It opens whatever stands in front of it, shows {@code open=true} while anyone looks inside,
- * spills every item it holds when it is removed, and a comparator reads how full it is.</p>
- */
+/// The barrel: the rows of slots the configuration of its world gives, kept in its block entity,
+/// behind an opening that faces the player who placed it.
+///
+/// It opens whatever stands in front of it, shows `open=true` while anyone looks inside,
+/// spills every item it holds when it is removed, and a comparator reads how full it is.
 public final class BarrelBlock implements BlockBehaviour, RedstoneBehaviour {
 
     public static final BarrelBlock INSTANCE = new BarrelBlock();
@@ -50,18 +48,14 @@ public final class BarrelBlock implements BlockBehaviour, RedstoneBehaviour {
         return type;
     }
 
-    /**
-     * {@return the slots of the barrel at a position, showing the rows the configuration of its world
-     * gives}
-     */
+    /// {@return the slots of the barrel at a position, showing the rows the configuration of its world
+    /// gives}
     public static BlockBarrelInventory inventory(final ServerWorld world, final BlockPosition position) {
         return new BlockBarrelInventory(world, position, world.configuration().blocks().barrel().rows());
     }
 
-    /**
-     * {@return the slots of the barrel at a position, empty when there is none, it has no block
-     * entity or it is not loaded}
-     */
+    /// {@return the slots of the barrel at a position, empty when there is none, it has no block
+    /// entity or it is not loaded}
     public static Optional<BarrelInventory> inventoryAt(final ServerWorld world, final BlockPosition position) {
         final BlockData state = ContainerBlocks.stateAt(world, position);
         if (state == null || !state.key().equals(KEY) || world.blockEntityData(position) == null) {
@@ -70,17 +64,13 @@ public final class BarrelBlock implements BlockBehaviour, RedstoneBehaviour {
         return Optional.of(inventory(world, position));
     }
 
-    /**
-     * Tells the comparators reading the barrel at a position that its contents changed.
-     */
+    /// Tells the comparators reading the barrel at a position that its contents changed.
     public static void contentsChanged(final ServerWorld world, final BlockPosition position) {
         ContainerBlocks.contentsChanged(world, position, redstone -> redstone.analogOutputChanged(position));
     }
 
-    /**
-     * Opens or shuts the barrel at a position to match whether anyone looks inside, on the thread of
-     * the region owning it: the window of a player may be closed from another region.
-     */
+    /// Opens or shuts the barrel at a position to match whether anyone looks inside, on the thread of
+    /// the region owning it: the window of a player may be closed from another region.
     public static void lookedInto(final ServerWorld world, final BlockPosition position) {
         if (!FidorialServer.isInitialized()) {
             return;
@@ -96,9 +86,7 @@ public final class BarrelBlock implements BlockBehaviour, RedstoneBehaviour {
         });
     }
 
-    /**
-     * Like vanilla: the opening faces the player, up or down included, and the barrel is placed shut.
-     */
+    /// Like vanilla: the opening faces the player, up or down included, and the barrel is placed shut.
     @Override
     public @Nullable BlockData placementState(final BlockPlaceContext context) {
         final BlockData defaults = type().defaultData();
@@ -118,9 +106,7 @@ public final class BarrelBlock implements BlockBehaviour, RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * Spills every item the barrel holds, those of the rows it no longer shows included.
-     */
+    /// Spills every item the barrel holds, those of the rows it no longer shows included.
     @Override
     public void onRemove(final World world, final BlockPosition position, final BlockData data) {
         if (world instanceof final ServerWorld serverWorld) {
@@ -143,9 +129,7 @@ public final class BarrelBlock implements BlockBehaviour, RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * How full the rows the barrel shows are.
-     */
+    /// How full the rows the barrel shows are.
     @Override
     public int analogOutput(final SignalGetter world, final BlockPosition position, final BlockData state,
                             final BlockFace direction) {

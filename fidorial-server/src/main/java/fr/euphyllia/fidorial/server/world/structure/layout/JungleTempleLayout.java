@@ -19,21 +19,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * {@code minecraft:jungle_temple}: a temple of cobblestone, most of it mossy, standing at the average height of the
- * ground. Under its hall, a corridor holds two arrow traps and a chest hidden behind a wall that three levers open.
- *
- * <p>The temple is drawn with its entrance to the south: x across it, z from the back wall to the entrance steps, y 0
- * the floor of the hall.</p>
- */
+/// `minecraft:jungle_temple`: a temple of cobblestone, most of it mossy, standing at the average height of the
+/// ground. Under its hall, a corridor holds two arrow traps and a chest hidden behind a wall that three levers open.
+///
+/// The temple is drawn with its entrance to the south: x across it, z from the back wall to the entrance steps, y 0
+/// the floor of the hall.
 public final class JungleTempleLayout implements StructureLayout {
 
     private static final Key KEY = Key.key("fidorial", "jungle_temple");
     private static final int WIDTH = 12;
     private static final int DEPTH = 15;
-    /**
-     * The share of the stones that stay plain cobblestone, the others are mossy.
-     */
+    /// The share of the stones that stay plain cobblestone, the others are mossy.
     private static final float COBBLESTONE_CHANCE = 0.4F;
 
     @Override
@@ -59,9 +55,7 @@ public final class JungleTempleLayout implements StructureLayout {
                 origin[1], rotation, ProcessorList.EMPTY, true, null)));
     }
 
-    /**
-     * {@return the temple, the floor of its hall at y 0}
-     */
+    /// {@return the temple, the floor of its hall at y 0}
     static TemplateBuilder draw(final BlockValidator validator, final LegacyRandom random) {
         final TemplateBuilder temple = new TemplateBuilder(KEY, validator, 0, -4, 0, WIDTH - 1, 9, DEPTH - 1);
         final Supplier<TypedKey<BlockType>> stone = () -> random.nextFloat() < COBBLESTONE_CHANCE
@@ -75,10 +69,8 @@ public final class JungleTempleLayout implements StructureLayout {
         return temple;
     }
 
-    /**
-     * Digs the floor under the hall: the stairs down from the hall, a corridor along the north wall and down the west
-     * wall, the arrow traps at its end and the room of the hidden chest.
-     */
+    /// Digs the floor under the hall: the stairs down from the hall, a corridor along the north wall and down the west
+    /// wall, the arrow traps at its end and the room of the hidden chest.
     private static void lowerFloor(final TemplateBuilder temple, final Supplier<TypedKey<BlockType>> stone,
                                    final LegacyRandom random) {
         // each step of the stairs comes with the room to walk down above it
@@ -158,10 +150,8 @@ public final class JungleTempleLayout implements StructureLayout {
                 Markers.lootData(LootTableKeys.CHESTS_JUNGLE_TEMPLE, random));
     }
 
-    /**
-     * Builds the hall on the floor: its walls with the door and a window, the parapet around the stairs down and the
-     * floor of the upper storey above.
-     */
+    /// Builds the hall on the floor: its walls with the door and a window, the parapet around the stairs down and the
+    /// floor of the upper storey above.
     private static void hall(final TemplateBuilder temple, final Supplier<TypedKey<BlockType>> stone) {
         temple.fill(4, 0, 14, 7, 0, 14, BlockTypeKeys.COBBLESTONE_STAIRS, Map.of("facing", "north"));
         temple.fill(3, 1, 3, 8, 2, 11, BlockTypeKeys.AIR);
@@ -182,9 +172,7 @@ public final class JungleTempleLayout implements StructureLayout {
         temple.set(7, 3, 4, BlockTypeKeys.COBBLESTONE_STAIRS, Map.of("facing", "north"));
     }
 
-    /**
-     * Builds the upper storey: its walls with their windows and buttresses, a bench and its ceiling.
-     */
+    /// Builds the upper storey: its walls with their windows and buttresses, a bench and its ceiling.
     private static void upperFloor(final TemplateBuilder temple, final Supplier<TypedKey<BlockType>> stone) {
         temple.fill(2, 4, 2, 9, 5, 12, BlockTypeKeys.AIR);
         temple.walls(1, 4, 1, 10, 5, 13, stone);
@@ -213,9 +201,7 @@ public final class JungleTempleLayout implements StructureLayout {
         temple.fill(5, 6, DEPTH - 1, 6, 6, DEPTH - 1, stone);
     }
 
-    /**
-     * Builds the room on the roof, its own roof and the pillars at the corners.
-     */
+    /// Builds the room on the roof, its own roof and the pillars at the corners.
     private static void roof(final TemplateBuilder temple, final Supplier<TypedKey<BlockType>> stone) {
         temple.fill(3, 7, 3, 8, 7, 11, stone);
         temple.fill(5, 7, 6, 6, 7, 8, BlockTypeKeys.AIR);

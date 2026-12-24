@@ -51,10 +51,8 @@ public final class FidorialRedstoneRegistry implements RedstoneRegistry {
         }
     }
 
-    /**
-     * Sets the vanilla behaviour of a block type: in effect while no plugin attached one, and again
-     * once they all detached theirs.
-     */
+    /// Sets the vanilla behaviour of a block type: in effect while no plugin attached one, and again
+    /// once they all detached theirs.
     public void attachVanilla(final TypedKey<BlockType> block, final RedstoneBehaviour behaviour) {
         vanilla.put(block, behaviour);
         if (!attached.containsKey(block)) {

@@ -10,33 +10,27 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * The built-in farming: the behaviours of farmland and of the plants growing on their own, the
- * items planting them, and what fertilizes and tills.
- *
- * <p>A block takes part in farming only through the behaviour attached to it, and every one
- * attached here can be replaced by a plugin through the {@link FidorialFarmingRegistry}.</p>
- */
+/// The built-in farming: the behaviours of farmland and of the plants growing on their own, the
+/// items planting them, and what fertilizes and tills.
+///
+/// A block takes part in farming only through the behaviour attached to it, and every one
+/// attached here can be replaced by a plugin through the [FidorialFarmingRegistry].
 public final class BuiltinFarming {
 
     private BuiltinFarming() {
         throw new UnsupportedOperationException("BuiltinFarming cannot be instantiated.");
     }
 
-    /**
-     * {@return the block behaviours of the farming blocks whose placement or use is their own, to
-     * register with the block registry}
-     */
+    /// {@return the block behaviours of the farming blocks whose placement or use is their own, to
+    /// register with the block registry}
     public static List<BlockBehaviour> blockBehaviours() {
         return List.of(CocoaBlock.INSTANCE, SweetBerryBushBlock.INSTANCE);
     }
 
-    /**
-     * Attaches the built-in farming behaviours to their blocks, and declares the built-in seeds
-     * and fertilizers.
-     *
-     * @param registry where to attach and declare them
-     */
+    /// Attaches the built-in farming behaviours to their blocks, and declares the built-in seeds
+    /// and fertilizers.
+    ///
+    /// @param registry where to attach and declare them
     public static void attach(final FidorialFarmingRegistry registry) {
         registry.attachBuiltin(BlockTypeKeys.FARMLAND, FarmlandBlock.INSTANCE);
         for (final CropBlock crop : CropBlock.ALL) {
@@ -76,14 +70,12 @@ public final class BuiltinFarming {
         registry.fertilizerBuiltin(ItemKeys.BONE_MEAL);
     }
 
-    /**
-     * Declares what hoes do to the built-in blocks, from the definition of the hoe in the data.
-     *
-     * @param registry   where to declare it
-     * @param definition the {@code minecraft:hoe} entry of the {@code minecraft:block_transformer}
-     *                   registry, {@code null} when there is none
-     * @return how many rules were declared
-     */
+    /// Declares what hoes do to the built-in blocks, from the definition of the hoe in the data.
+    ///
+    /// @param registry   where to declare it
+    /// @param definition the `minecraft:hoe` entry of the `minecraft:block_transformer`
+    ///                   registry, `null` when there is none
+    /// @return how many rules were declared
     public static int declareTillage(final FidorialFarmingRegistry registry, final @Nullable JsonElement definition) {
         return HoeTillage.declare(registry, definition);
     }

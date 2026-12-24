@@ -37,10 +37,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * The features that grow plants over an area: patches of moss or clay with plants on them, rooted azaleas,
- * bamboo, vines, and the lichens and veins that cover cave walls.
- */
+/// The features that grow plants over an area: patches of moss or clay with plants on them, rooted azaleas,
+/// bamboo, vines, and the lichens and veins that cover cave walls.
 final class PlantKinds {
 
     private PlantKinds() {
@@ -52,9 +50,7 @@ final class PlantKinds {
         static final Codec<Surface> CODEC = CommonCodecs.byId(values(), surface -> surface.name().toLowerCase(Locale.ROOT), "surface");
     }
 
-    /**
-     * A vegetation patch, as the data describes it, either kind.
-     */
+    /// A vegetation patch, as the data describes it, either kind.
     record PatchConfig(KeySet<BlockType> replaceable, StateSource.Definition groundState, PlacedReference vegetationFeature, Surface surface,
                        IntProvider depth, float extraBottomBlockChance, int verticalRange, float vegetationChance, IntProvider xzRadius,
                        float extraEdgeColumnChance, boolean waterlogged) implements Feature.Definition {
@@ -83,9 +79,7 @@ final class PlantKinds {
         }
     }
 
-    /**
-     * A root system, as the data describes it.
-     */
+    /// A root system, as the data describes it.
     record RootSystemConfig(PlacedReference feature, int requiredVerticalSpaceForTree, int levelTestDistance, int maxLevelDeviation,
                             int rootRadius, KeySet<BlockType> rootReplaceable, StateSource.Definition rootStateProvider, int rootPlacementAttempts,
                             int rootColumnMaxHeight, int hangingRootRadius, int hangingRootsVerticalSpan, StateSource.Definition hangingRootStateProvider,
@@ -133,9 +127,7 @@ final class PlantKinds {
         }
     }
 
-    /**
-     * A multiface growth, as the data describes it.
-     */
+    /// A multiface growth, as the data describes it.
     record MultifaceConfig(TypedKey<BlockType> block, int searchRange, boolean canPlaceOnFloor, boolean canPlaceOnCeiling,
                            boolean canPlaceOnWall, float chanceOfSpreading, KeySet<BlockType> canBePlacedOn) implements Feature.Definition {
         static final MapCodec<MultifaceConfig> CODEC = RecordCodec.builder(MultifaceConfig.class)
@@ -163,10 +155,8 @@ final class PlantKinds {
             DispatchCodecs.Typed.of(FeatureTypeKeys.VINES, VinesConfig.class, MapCodec.unit(VinesConfig::new)),
             DispatchCodecs.Typed.of(FeatureTypeKeys.MULTIFACE_GROWTH, MultifaceConfig.class, MultifaceConfig.CODEC));
 
-    /**
-     * A block position whose hash spreads positions the same way across a hash set as the rest of the
-     * generation expects, so that walking a set of them draws the stream in the same order.
-     */
+    /// A block position whose hash spreads positions the same way across a hash set as the rest of the
+    /// generation expects, so that walking a set of them draws the stream in the same order.
     record Spot(int x, int y, int z) {
 
         @Override
@@ -180,10 +170,8 @@ final class PlantKinds {
         }
     }
 
-    /**
-     * A patch of ground blocks laid over the floor or the ceiling, with a feature planted on some of them; the
-     * waterlogged kind fills the enclosed ground blocks with water instead.
-     */
+    /// A patch of ground blocks laid over the floor or the ceiling, with a feature planted on some of them; the
+    /// waterlogged kind fills the enclosed ground blocks with water instead.
     private static final class Patch implements Feature {
 
         private final StateFlags.Membership replaceable;
@@ -545,9 +533,7 @@ final class PlantKinds {
         };
     }
 
-    /**
-     * A block made of faces that cling to the blocks around, such as glow lichen, and how it spreads.
-     */
+    /// A block made of faces that cling to the blocks around, such as glow lichen, and how it spreads.
     static final class Multiface {
 
         private final DecorationRegion region;
@@ -580,9 +566,7 @@ final class PlantKinds {
             return states.sturdy(neighbour, face(Facing.OPPOSITE[direction]));
         }
 
-        /**
-         * {@return the state with one more face, {@link StateSource#NONE} when the face cannot hold there}
-         */
+        /// {@return the state with one more face, {@link StateSource#NONE} when the face cannot hold there}
         char withFace(final char existing, final int x, final int y, final int z, final int direction) {
             if (!validForPlacement(existing, x, y, z, direction)) {
                 return StateSource.NONE;
@@ -618,10 +602,8 @@ final class PlantKinds {
             return false;
         }
 
-        /**
-         * Spreads a face to a neighbouring spot, toward the first direction that works in a random order: on the
-         * same block, onto the next block of the same wall, or around the edge of the wall.
-         */
+        /// Spreads a face to a neighbouring spot, toward the first direction that works in a random order: on the
+        /// same block, onto the next block of the same wall, or around the edge of the wall.
         void spread(final char state, final int x, final int y, final int z, final int fromFace, final BitRandom random) {
             final int[] order = Facing.shuffled(Facing.ALL, random);
             for (final int direction : order) {

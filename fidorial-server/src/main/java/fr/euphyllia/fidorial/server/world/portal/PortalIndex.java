@@ -37,22 +37,20 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
-/**
- * Where the portal blocks of a world are, so that a traveller finds the closest one without loading
- * every chunk around: the points of interest the {@linkplain PortalPois types in effect} record them
- * as, kept in the region files of the {@code poi} directory of the dimension, one compound per chunk
- * whose {@code Sections} hold the {@code Records} of each section of 16 blocks.
- *
- * <p>Every portal block appearing or disappearing is recorded as it happens, on the thread changing
- * it, without touching the disk: what a chunk holds on disk is read when its portals are looked for
- * or when it is saved, then the changes are laid over it. The records of points of interest no type
- * keeps are written back as they were read; the sections whose portals changed are saved as not
- * checked against their blocks, so that whatever else reads those files works them out again.</p>
- *
- * <p>A chunk loaded with portal blocks in it has them recorded, in case they came from somewhere
- * else than this server. A record whose block is gone is only dropped once a traveller looked at
- * it.</p>
- */
+/// Where the portal blocks of a world are, so that a traveller finds the closest one without loading
+/// every chunk around: the points of interest the [types in effect][PortalPois] record them
+/// as, kept in the region files of the `poi` directory of the dimension, one compound per chunk
+/// whose `Sections` hold the `Records` of each section of 16 blocks.
+///
+/// Every portal block appearing or disappearing is recorded as it happens, on the thread changing
+/// it, without touching the disk: what a chunk holds on disk is read when its portals are looked for
+/// or when it is saved, then the changes are laid over it. The records of points of interest no type
+/// keeps are written back as they were read; the sections whose portals changed are saved as not
+/// checked against their blocks, so that whatever else reads those files works them out again.
+///
+/// A chunk loaded with portal blocks in it has them recorded, in case they came from somewhere
+/// else than this server. A record whose block is gone is only dropped once a traveller looked at
+/// it.
 public final class PortalIndex {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(PortalIndex.class);
@@ -67,30 +65,24 @@ public final class PortalIndex {
     private final Supplier<PortalPois> pois;
     private final Map<Long, Column> columns = new ConcurrentHashMap<>();
 
-    /**
-     * @param dimension the dimension of the world
-     * @param storage   the region files of the points of interest
-     * @param pois      the points of interest the types in effect record
-     */
+    /// @param dimension the dimension of the world
+    /// @param storage   the region files of the points of interest
+    /// @param pois      the points of interest the types in effect record
     public PortalIndex(final Dimension dimension, final PoiRegionStorage storage, final Supplier<PortalPois> pois) {
         this.dimension = dimension;
         this.storage = storage;
         this.pois = pois;
     }
 
-    /**
-     * {@return the points of interest the types in effect record}
-     */
+    /// {@return the points of interest the types in effect record}
     public PortalPois pois() {
         return pois.get();
     }
 
-    /**
-     * Records a portal block appearing or disappearing. Never touches the disk: callable from a region
-     * thread.
-     *
-     * @param poi the name the block is now recorded under, {@code null} when it is no longer recorded
-     */
+    /// Records a portal block appearing or disappearing. Never touches the disk: callable from a region
+    /// thread.
+    ///
+    /// @param poi the name the block is now recorded under, `null` when it is no longer recorded
     public void blockChanged(final int x, final int y, final int z, final @Nullable String poi) {
         final long packed = pack(x, y, z);
         while (!column(x >> 4, z >> 4).change(packed, poi)) {
@@ -98,10 +90,8 @@ public final class PortalIndex {
         }
     }
 
-    /**
-     * Records the portal blocks of a chunk that was just loaded, those it may have brought from
-     * elsewhere. A chunk whose palettes hold no recorded block costs a single check.
-     */
+    /// Records the portal blocks of a chunk that was just loaded, those it may have brought from
+    /// elsewhere. A chunk whose palettes hold no recorded block costs a single check.
     public void chunkLoaded(final ChunkColumn chunk) {
         final PortalPois current = pois.get();
         if (current.isEmpty()) {
@@ -137,11 +127,9 @@ public final class PortalIndex {
         }
     }
 
-    /**
-     * Forgets the portal blocks of a loaded chunk about to be replaced whole: those of the chunk put
-     * in its place are recorded with {@link #chunkLoaded}. Never touches the disk: callable from a
-     * region thread.
-     */
+    /// Forgets the portal blocks of a loaded chunk about to be replaced whole: those of the chunk put
+    /// in its place are recorded with [#chunkLoaded]. Never touches the disk: callable from a
+    /// region thread.
     public void chunkReplaced(final ChunkColumn chunk) {
         final PortalPois current = pois.get();
         if (current.isEmpty()) {
@@ -165,17 +153,15 @@ public final class PortalIndex {
         }
     }
 
-    /**
-     * Gets where the recorded portal blocks of a name around a point are: within {@code radius} blocks
-     * of it along X and along Z, at any height. Reads what is not known yet from the disk: not to be
-     * called from a region thread.
-     *
-     * @param around the point
-     * @param radius how far, along X and along Z
-     * @param poi    the name the blocks are recorded under
-     * @return the portal blocks recorded, in no particular order
-     * @throws IOException if a region file could not be read
-     */
+    /// Gets where the recorded portal blocks of a name around a point are: within `radius` blocks
+    /// of it along X and along Z, at any height. Reads what is not known yet from the disk: not to be
+    /// called from a region thread.
+    ///
+    /// @param around the point
+    /// @param radius how far, along X and along Z
+    /// @param poi    the name the blocks are recorded under
+    /// @return the portal blocks recorded, in no particular order
+    /// @throws IOException if a region file could not be read
     public List<BlockPosition> portalsAround(final BlockPosition around, final int radius, final String poi) throws IOException {
         final int centerChunkX = around.blockX() >> 4;
         final int centerChunkZ = around.blockZ() >> 4;
@@ -195,12 +181,10 @@ public final class PortalIndex {
         return found;
     }
 
-    /**
-     * Writes the chunks whose portals changed since they were last saved, then forgets the chunks
-     * nothing changed in and that are no longer loaded: they are read again when needed.
-     *
-     * @param loaded whether a chunk, by its {@link ChunkPos#chunkKey key}, is loaded
-     */
+    /// Writes the chunks whose portals changed since they were last saved, then forgets the chunks
+    /// nothing changed in and that are no longer loaded: they are read again when needed.
+    ///
+    /// @param loaded whether a chunk, by its [`key`][ChunkPos#chunkKey], is loaded
     public void save(final LongPredicate loaded) {
         for (final Column column : columns.values()) {
             try {
@@ -245,19 +229,15 @@ public final class PortalIndex {
         return (int) (packed << 26 >> 38);
     }
 
-    /**
-     * One record of a section: where the block lies, the name it is recorded under, and the tickets it
-     * has left, none for a portal block.
-     *
-     * @param pos         where the block lies
-     * @param type        the name it is recorded under
-     * @param freeTickets the tickets it has left
-     */
+    /// One record of a section: where the block lies, the name it is recorded under, and the tickets it
+    /// has left, none for a portal block.
+    ///
+    /// @param pos         where the block lies
+    /// @param type        the name it is recorded under
+    /// @param freeTickets the tickets it has left
     private record PoiRecord(BlockPosition pos, String type, int freeTickets) {
 
-        /**
-         * A position as an array of three integers.
-         */
+        /// A position as an array of three integers.
         private static final Codec<BlockPosition> POSITION = Codec.INT_STREAM.comapFlatMap(
                 stream -> {
                     final int[] axes = stream.toArray();
@@ -274,16 +254,12 @@ public final class PortalIndex {
                 .field("free_tickets", PoiRecord::freeTickets, Codec.INT, 0)
                 .build();
 
-        /**
-         * {@return a record read from a section}, {@code null} when it is malformed
-         */
+        /// {@return a record read from a section}, `null` when it is malformed
         static @Nullable PoiRecord read(final BinaryTag tag) {
             return CODEC.parse(BinaryTagOps.binaryTagOps(), tag).result().orElse(null);
         }
 
-        /**
-         * {@return the record written for a section}
-         */
+        /// {@return the record written for a section}
         CompoundBinaryTag write() {
             final BinaryTag tag = CODEC.encodeStart(BinaryTagOps.binaryTagOps(), this).getOrThrow(EncoderException::new);
             if (!(tag instanceof final CompoundBinaryTag compound)) {
@@ -297,47 +273,31 @@ public final class PortalIndex {
         }
     }
 
-    /**
-     * The portals of one chunk: what the disk holds once read, with the changes made since laid over
-     * it. Every method holds the lock of the column.
-     */
+    /// The portals of one chunk: what the disk holds once read, with the changes made since laid over
+    /// it. Every method holds the lock of the column.
     private static final class Column {
 
         private final int chunkX;
         private final int chunkZ;
-        /**
-         * What the disk holds for the chunk, the other points of interest included; {@code null} when
-         * it holds nothing or was not read yet.
-         */
+        /// What the disk holds for the chunk, the other points of interest included; `null` when
+        /// it holds nothing or was not read yet.
         private @Nullable CompoundBinaryTag stored;
         private boolean read;
-        /**
-         * The names whose records were taken from the disk into {@link #portals}: the others are
-         * written back as they were read.
-         */
+        /// The names whose records were taken from the disk into [#portals]: the others are
+        /// written back as they were read.
         private Set<String> kept = Set.of();
-        /**
-         * Set once the column is forgotten: a change reaching it then goes to the column taking its
-         * place.
-         */
+        /// Set once the column is forgotten: a change reaching it then goes to the column taking its
+        /// place.
         private boolean retired;
-        /**
-         * The portal blocks of the chunk once {@link #read}, by the name they are recorded under.
-         */
+        /// The portal blocks of the chunk once [#read], by the name they are recorded under.
         private final Long2ObjectMap<String> portals = new Long2ObjectOpenHashMap<>();
-        /**
-         * What changed before the disk was read: the name a block is now recorded under, an empty name
-         * for a block no longer recorded.
-         */
+        /// What changed before the disk was read: the name a block is now recorded under, an empty name
+        /// for a block no longer recorded.
         private final Long2ObjectMap<String> pending = new Long2ObjectOpenHashMap<>();
-        /**
-         * The blocks only known to be portal blocks, not to have changed: recorded once read, without
-         * making the chunk to be saved when the disk already held them.
-         */
+        /// The blocks only known to be portal blocks, not to have changed: recorded once read, without
+        /// making the chunk to be saved when the disk already held them.
         private final Long2ObjectMap<String> asserted = new Long2ObjectOpenHashMap<>();
-        /**
-         * The sections whose portals changed since the last save.
-         */
+        /// The sections whose portals changed since the last save.
         private final IntSet changedSections = new IntOpenHashSet();
 
         private Column(final int chunkX, final int chunkZ) {
@@ -345,9 +305,7 @@ public final class PortalIndex {
             this.chunkZ = chunkZ;
         }
 
-        /**
-         * {@return {@code false} if the column was forgotten, and the change not recorded}
-         */
+        /// {@return {@code false} if the column was forgotten, and the change not recorded}
         synchronized boolean change(final long packed, final @Nullable String poi) {
             if (retired) {
                 return false;
@@ -361,9 +319,7 @@ public final class PortalIndex {
             return true;
         }
 
-        /**
-         * {@return {@code false} if the column was forgotten, and the block not recorded}
-         */
+        /// {@return {@code false} if the column was forgotten, and the block not recorded}
         synchronized boolean assertPresent(final long packed, final String poi) {
             if (retired) {
                 return false;
@@ -383,11 +339,9 @@ public final class PortalIndex {
             }
         }
 
-        /**
-         * Forgets the column if nothing is left to save and its chunk is not loaded.
-         *
-         * @return {@code true} if it was forgotten
-         */
+        /// Forgets the column if nothing is left to save and its chunk is not loaded.
+        ///
+        /// @return `true` if it was forgotten
         synchronized boolean retireIfUnused(final boolean chunkLoaded) {
             if (chunkLoaded || !isClean()) {
                 return false;
@@ -462,10 +416,8 @@ public final class PortalIndex {
             }
         }
 
-        /**
-         * Writes the chunk back: every section as it was read, its portals replaced by those known
-         * now, the sections whose portals changed marked as not checked against their blocks.
-         */
+        /// Writes the chunk back: every section as it was read, its portals replaced by those known
+        /// now, the sections whose portals changed marked as not checked against their blocks.
         private CompoundBinaryTag encode() {
             final Map<Integer, List<CompoundBinaryTag>> bySection = new TreeMap<>();
             for (final Long2ObjectMap.Entry<String> entry : portals.long2ObjectEntrySet()) {

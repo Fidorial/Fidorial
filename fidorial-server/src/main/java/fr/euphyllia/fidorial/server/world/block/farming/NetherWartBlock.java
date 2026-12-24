@@ -10,10 +10,8 @@ import fr.fidorial.world.farming.FarmingWorld;
 
 import java.util.List;
 
-/**
- * Nether wart: it grows on soil of the {@code minecraft:supports_nether_wart} tag, in any light,
- * one stage every tenth random tick on average, and no fertilizer hurries it.
- */
+/// Nether wart: it grows on soil of the `minecraft:supports_nether_wart` tag, in any light,
+/// one stage every tenth random tick on average, and no fertilizer hurries it.
 public final class NetherWartBlock implements FarmingBehaviour {
 
     public static final NetherWartBlock INSTANCE = new NetherWartBlock();

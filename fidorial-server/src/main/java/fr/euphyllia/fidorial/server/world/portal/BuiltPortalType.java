@@ -7,6 +7,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.ServerWorldManager;
+import fr.euphyllia.fidorial.server.world.block.BlockEffects;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.GameMode;
@@ -35,25 +36,23 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
-/**
- * A type put together with the {@linkplain PortalRegistry#builder builder}: see
- * {@link PortalTypeBuilder}.
- *
- * @param key          the key of the type
- * @param portalBlocks the blocks an entity stands in to travel
- * @param inside       the part of a portal block an entity must touch, the first matching the block
- *                     applying; the whole block when none does
- * @param closed       the block a portal block leaves behind once its portal closes
- * @param shape        how the frame is built
- * @param ignition     what opens an empty frame, {@code null} for nothing
- * @param filling      what completes the blocks of a frame, {@code null} for nothing
- * @param links        where the portal leads from which world, the first matching applying
- * @param exitRule     where a traveller comes out when its link tells nowhere, {@code null} for nowhere
- * @param waitTimes    how many game ticks an entity stands in the portal before it travels
- * @param cooldowns    how many game ticks an entity waits before a portal takes it again
- * @param openEffect   the effect of a frame opening, {@code null} for none
- * @param arrival      what follows an arrival
- */
+/// A type put together with the [builder][PortalRegistry#builder]: see
+/// [PortalTypeBuilder].
+///
+/// @param key          the key of the type
+/// @param portalBlocks the blocks an entity stands in to travel
+/// @param inside       the part of a portal block an entity must touch, the first matching the block
+///                     applying; the whole block when none does
+/// @param closed       the block a portal block leaves behind once its portal closes
+/// @param shape        how the frame is built
+/// @param ignition     what opens an empty frame, `null` for nothing
+/// @param filling      what completes the blocks of a frame, `null` for nothing
+/// @param links        where the portal leads from which world, the first matching applying
+/// @param exitRule     where a traveller comes out when its link tells nowhere, `null` for nowhere
+/// @param waitTimes    how many game ticks an entity stands in the portal before it travels
+/// @param cooldowns    how many game ticks an entity waits before a portal takes it again
+/// @param openEffect   the effect of a frame opening, `null` for none
+/// @param arrival      what follows an arrival
 record BuiltPortalType(Key key, Predicate<BlockState> portalBlocks, List<InsideBox> inside, BlockData closed,
                        PortalShape shape,
                        @Nullable Ignition ignition, @Nullable Filling filling, List<PortalLink> links,
@@ -65,18 +64,14 @@ record BuiltPortalType(Key key, Predicate<BlockState> portalBlocks, List<InsideB
         links = List.copyOf(links);
     }
 
-    /**
-     * What follows an arrival.
-     *
-     * @param effect the effect played to a player arriving, {@code null} for none
-     * @param ticket how many game ticks the region around the arrival keeps ticking
-     */
+    /// What follows an arrival.
+    ///
+    /// @param effect the effect played to a player arriving, `null` for none
+    /// @param ticket how many game ticks the region around the arrival keeps ticking
     record Arrival(@Nullable LevelEffect effect, int ticket) {
     }
 
-    /**
-     * {@return {@code true} if a block is a portal block of this type}
-     */
+    /// {@return {@code true} if a block is a portal block of this type}
     boolean isPortal(final BlockState state) {
         return portalBlocks.test(state);
     }
@@ -122,9 +117,7 @@ record BuiltPortalType(Key key, Predicate<BlockState> portalBlocks, List<InsideB
         }
     }
 
-    /**
-     * {@return the block in the middle of the box some blocks fill}
-     */
+    /// {@return the block in the middle of the box some blocks fill}
     private static BlockPosition middleOf(final List<BlockPosition> blocks) {
         int minX = Integer.MAX_VALUE;
         int minY = Integer.MAX_VALUE;
@@ -163,9 +156,7 @@ record BuiltPortalType(Key key, Predicate<BlockState> portalBlocks, List<InsideB
         return igniter != null && ignite(world, user, slot, held, igniter, position.relative(face));
     }
 
-    /**
-     * Completes a block of a frame, then opens the frame once it is complete.
-     */
+    /// Completes a block of a frame, then opens the frame once it is complete.
     private boolean fill(final ServerWorld world, final BlockPosition position, final @Nullable Entity entity) {
         final Filling completing = filling;
         final FidorialPortalEngine builtIn = FidorialPortalEngine.builtIn();
@@ -191,10 +182,8 @@ record BuiltPortalType(Key key, Predicate<BlockState> portalBlocks, List<InsideB
         return true;
     }
 
-    /**
-     * Opens the frame around a block with an item, the block being empty and next to a block of the
-     * frame; the item wears, or is used up, once it did.
-     */
+    /// Opens the frame around a block with an item, the block being empty and next to a block of the
+    /// frame; the item wears, or is used up, once it did.
     private boolean ignite(final ServerWorld world, final ServerPlayer player, final int slot, final ItemStack held,
                            final Ignition.Igniter igniter, final BlockPosition at) {
         final Ignition opening = ignition;
@@ -210,9 +199,9 @@ record BuiltPortalType(Key key, Predicate<BlockState> portalBlocks, List<InsideB
         }
         if (igniter.sound() != null) {
             final float pitch = igniter.minPitch() + ThreadLocalRandom.current().nextFloat() * (igniter.maxPitch() - igniter.minPitch());
-            FidorialPortalEngine.playSound(world, at, igniter.sound(), pitch, igniter.predicted() ? player : null);
+            BlockEffects.sound(world, at, igniter.sound(), 1.0f, pitch, igniter.predicted() ? player : null);
         }
-        FidorialPortalEngine.gameEvent(world, GameEventKeys.BLOCK_PLACE, at);
+        BlockEffects.gameEvent(world, GameEventKeys.BLOCK_PLACE, at);
         if (ItemDefaults.maxDamage(held.id(), held) > 0) {
             ItemWear.hurt(player, ItemWear.handOf(slot), 1);
         } else if (player.gameMode() != GameMode.CREATIVE) {
@@ -231,11 +220,9 @@ record BuiltPortalType(Key key, Predicate<BlockState> portalBlocks, List<InsideB
         return false;
     }
 
-    /**
-     * A block of the {@linkplain Ignition#blocks() ignition} appearing inside a frame opens it; any
-     * other change next to a portal block of this type closes its portal once its frame no longer
-     * stands, as the shape tells.
-     */
+    /// A block of the [ignition][Ignition#blocks()] appearing inside a frame opens it; any
+    /// other change next to a portal block of this type closes its portal once its frame no longer
+    /// stands, as the shape tells.
     @Override
     public void blockChanged(final World world, final BlockPosition position, final BlockData previous, final BlockData current) {
         final FidorialPortalEngine builtIn = FidorialPortalEngine.builtIn();
@@ -287,9 +274,7 @@ record BuiltPortalType(Key key, Predicate<BlockState> portalBlocks, List<InsideB
         }
     }
 
-    /**
-     * {@return the link applying to a portal standing in a world}, {@code null} for none
-     */
+    /// {@return the link applying to a portal standing in a world}, `null` for none
     private @Nullable PortalLink linkFrom(final Key world) {
         for (final PortalLink link : links) {
             if (link.appliesFrom(world)) {

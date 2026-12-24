@@ -13,20 +13,18 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * The parameters of a named noise, as a data pack writes them: the first octave, how many octaves, their
- * relative weights, and how the result is scaled.
- *
- * <p>A noise built from these parameters is made of two copies of the same octaves, the second read at a
- * slightly higher frequency so that the lattices of the two never line up. The sum is scaled so that its spread
- * is about the same whatever the octaves: a third of the total weight, at one standard deviation.</p>
- *
- * @param baseAmplitude the weight of the first octave, before the others halve it one after the other
- * @param baseOctave    the first octave; octave {@code n} is read at frequency {@code 2^n}
- * @param octaveCount   how many octaves follow the first one, it included
- * @param scaling       how the octaves are scaled before they are summed
- * @param modifiers     an extra weight for each octave, all ones when empty; zero leaves an octave out
- */
+/// The parameters of a named noise, as a data pack writes them: the first octave, how many octaves, their
+/// relative weights, and how the result is scaled.
+///
+/// A noise built from these parameters is made of two copies of the same octaves, the second read at a
+/// slightly higher frequency so that the lattices of the two never line up. The sum is scaled so that its spread
+/// is about the same whatever the octaves: a third of the total weight, at one standard deviation.
+///
+/// @param baseAmplitude the weight of the first octave, before the others halve it one after the other
+/// @param baseOctave    the first octave; octave `n` is read at frequency `2^n`
+/// @param octaveCount   how many octaves follow the first one, it included
+/// @param scaling       how the octaves are scaled before they are summed
+/// @param modifiers     an extra weight for each octave, all ones when empty; zero leaves an octave out
 public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCount, Scaling scaling,
                               double[] modifiers) {
 
@@ -38,23 +36,15 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
     // what building one octave takes from a stream, skipped for the octaves left out of a sequential build
     private static final int OCTAVE_DRAWS = 262;
 
-    /**
-     * How the octave weights are worked out.
-     */
+    /// How the octave weights are worked out.
     public enum Scaling {
-        /**
-         * The weights are left as given.
-         */
+        /// The weights are left as given.
         NONE,
-        /**
-         * The first weight is raised so that the weights, halving from one octave to the next, sum to the base
-         * amplitude.
-         */
+        /// The first weight is raised so that the weights, halving from one octave to the next, sum to the base
+        /// amplitude.
         NORMALIZED,
-        /**
-         * Like {@link #NORMALIZED}, with the overall factor of earlier releases, for the noises that still need
-         * it.
-         */
+        /// Like [#NORMALIZED], with the overall factor of earlier releases, for the noises that still need
+        /// it.
         LEGACY
     }
 
@@ -79,18 +69,14 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
                             + definition.octaveCount() + " octaves")
             .build();
 
-    /**
-     * How the sum of the octaves is scaled.
-     *
-     * @param totalWeight the sum of the absolute weights of the octaves
-     * @param scale       the factor applied to every weight
-     */
+    /// How the sum of the octaves is scaled.
+    ///
+    /// @param totalWeight the sum of the absolute weights of the octaves
+    /// @param scale       the factor applied to every weight
     private record Normalization(double totalWeight, double scale) {
     }
 
-    /**
-     * Reads the parameters of a noise.
-     */
+    /// Reads the parameters of a noise.
     public static NoiseDefinition parse(final JsonElement element) {
         return Values.decode(CODEC, element);
     }
@@ -125,9 +111,7 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
         return total;
     }
 
-    /**
-     * {@return the factor that brings the spread of the sum of both copies to a third of the total weight}
-     */
+    /// {@return the factor that brings the spread of the sum of both copies to a third of the total weight}
     private static double scaleFor(final double totalWeight, final List<Octave> octaves) {
         double variance = 0.0;
         for (final Octave octave : octaves) {
@@ -141,9 +125,7 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
         return totalWeight * TARGET_DEVIATION / (deviation * Math.sqrt(2.0));
     }
 
-    /**
-     * {@return the overall factor of earlier releases, which only looked at how many octaves the noise spans}
-     */
+    /// {@return the overall factor of earlier releases, which only looked at how many octaves the noise spans}
     private double legacyScale(final double amplitude) {
         int first = Integer.MAX_VALUE;
         int last = Integer.MIN_VALUE;
@@ -167,12 +149,10 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
         return new Normalization(totalWeight, scale);
     }
 
-    /**
-     * Builds the noise.
-     *
-     * @param random the stream of the noise, usually named after it; two positional factories are split from it,
-     *               one per copy, and each octave of a copy is named after its index
-     */
+    /// Builds the noise.
+    ///
+    /// @param random the stream of the noise, usually named after it; two positional factories are split from it,
+    ///               one per copy, and each octave of a copy is named after its index
     public OctaveStack create(final BitRandom random) {
         final PositionalRandom first = random.splitPositional();
         final PositionalRandom second = random.splitPositional();
@@ -190,13 +170,11 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
         return stack.bound((float) (normalization.totalWeight() * TARGET_DEVIATION * 6.0)).build();
     }
 
-    /**
-     * Builds the noise the way the climate noises of the nether still are: the octaves of both copies are drawn
-     * one after the other from a single stream, and their weights halve from the widest octave without the first
-     * one being raised.
-     *
-     * @throws IllegalArgumentException when an octave is finer than octave zero, which this build cannot draw
-     */
+    /// Builds the noise the way the climate noises of the nether still are: the octaves of both copies are drawn
+    /// one after the other from a single stream, and their weights halve from the widest octave without the first
+    /// one being raised.
+    ///
+    /// @throws IllegalArgumentException when an octave is finer than octave zero, which this build cannot draw
     public OctaveStack createSequential(final BitRandom random) {
         final OctaveStack first = sequentialCopy(random);
         final OctaveStack second = sequentialCopy(random);
@@ -207,10 +185,8 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
                 .build();
     }
 
-    /**
-     * {@return one copy of a sequential build}: octave zero is drawn first, then the coarser ones down to the
-     * first octave of the noise; an octave left out still uses up its draws
-     */
+    /// {@return one copy of a sequential build}: octave zero is drawn first, then the coarser ones down to the
+    /// first octave of the noise; an octave left out still uses up its draws
     private OctaveStack sequentialCopy(final BitRandom random) {
         final int zero = -baseOctave;
         if (zero < octaveCount - 1) {

@@ -28,21 +28,18 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * A chest: 27 slots kept in its block entity, joined with a chest of its {@linkplain ChestFamily
- * family} standing beside it and facing the same way into a large chest of 54.
- *
- * <p>Placed without sneaking, a chest joins the lone chest on the left of the player placing it,
- * else the one on their right. Sneaking, it stays alone, unless it is placed against the side of a
- * lone chest: it then turns the way that chest faces and joins it. The chest next to it follows
- * through its shape update, which also splits a large chest when one half goes.</p>
- *
- * <p>A chest opens unless a solid block sits on the lid of one of its halves. Its contents spill on
- * the ground when it is removed, and a comparator reads how full the whole large chest is.</p>
- *
- * <p>The copper chests join each other whatever their oxidation: the more oxidized half takes the
- * oxidation of the other one, keeping its wax and its contents.</p>
- */
+/// A chest: 27 slots kept in its block entity, joined with a chest of its [family][ChestFamily] standing beside it and facing the same way into a large chest of 54.
+///
+/// Placed without sneaking, a chest joins the lone chest on the left of the player placing it,
+/// else the one on their right. Sneaking, it stays alone, unless it is placed against the side of a
+/// lone chest: it then turns the way that chest faces and joins it. The chest next to it follows
+/// through its shape update, which also splits a large chest when one half goes.
+///
+/// A chest opens unless a solid block sits on the lid of one of its halves. Its contents spill on
+/// the ground when it is removed, and a comparator reads how full the whole large chest is.
+///
+/// The copper chests join each other whatever their oxidation: the more oxidized half takes the
+/// oxidation of the other one, keeping its wax and its contents.
 public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
 
     private final TypedKey<BlockType> key;
@@ -52,15 +49,13 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
     private final TypedKey<SoundEventDefinition> openSound;
     private final TypedKey<SoundEventDefinition> closeSound;
 
-    /**
-     * @param key        the block type
-     * @param family     the chests it joins
-     * @param oxidation  how oxidized a copper chest is, from {@code 0} (none) to {@code 3}; {@code 0}
-     *                   for the other chests
-     * @param waxed      whether a copper chest is waxed
-     * @param openSound  what plays when the first player opens it
-     * @param closeSound what plays when the last player closes it
-     */
+    /// @param key        the block type
+    /// @param family     the chests it joins
+    /// @param oxidation  how oxidized a copper chest is, from `0` (none) to `3`; `0`
+    ///                   for the other chests
+    /// @param waxed      whether a copper chest is waxed
+    /// @param openSound  what plays when the first player opens it
+    /// @param closeSound what plays when the last player closes it
     ChestBlock(final TypedKey<BlockType> key, final ChestFamily family, final int oxidation, final boolean waxed,
                final TypedKey<SoundEventDefinition> openSound, final TypedKey<SoundEventDefinition> closeSound) {
         Preconditions.checkArgument(key != null, "A chest needs the block type it drives");
@@ -95,10 +90,8 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return family;
     }
 
-    /**
-     * {@return how oxidized the copper chest is, from {@code 0} to {@code 3}, {@code 0} for the
-     * other chests}
-     */
+    /// {@return how oxidized the copper chest is, from {@code 0} to {@code 3}, {@code 0} for the
+    /// other chests}
     public final int oxidation() {
         return oxidation;
     }
@@ -115,12 +108,10 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return closeSound;
     }
 
-    /**
-     * {@return {@code true} if {@code other} is a chest of the family of this one, which it may form
-     * a large chest with}
-     *
-     * @param other any block state, {@code null} for an unloaded one
-     */
+    /// {@return {@code true} if {@code other} is a chest of the family of this one, which it may form
+    /// a large chest with}
+    ///
+    /// @param other any block state, `null` for an unloaded one
     public final boolean joins(final @Nullable BlockData other) {
         if (!(other instanceof Chest)) {
             return false;
@@ -129,9 +120,7 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return behaviour != null && behaviour.family == family;
     }
 
-    /**
-     * Turns the front toward the player, and joins a lone chest beside it, as the class tells.
-     */
+    /// Turns the front toward the player, and joins a lone chest beside it, as the class tells.
     @Override
     public @Nullable BlockData placementState(final BlockPlaceContext context) {
         final BlockData defaults = type().defaultData();
@@ -149,7 +138,7 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
                 // the chest clicked must stand on the left or on the right of the new one, not behind it
                 if (front != clicked && front != toward) {
                     facing = front;
-                    type = rightOf(front) == toward ? Chest.Type.LEFT : Chest.Type.RIGHT;
+                    type = front.clockwise() == toward ? Chest.Type.LEFT : Chest.Type.RIGHT;
                     partner = against;
                 }
             }
@@ -173,10 +162,8 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return joins(other) && other.getType() == Chest.Type.SINGLE;
     }
 
-    /**
-     * Follows the chest beside it: joins it when it points at this lone chest, and stands alone again
-     * when the chest this one pointed at no longer points back.
-     */
+    /// Follows the chest beside it: joins it when it points at this lone chest, and stands alone again
+    /// when the chest this one pointed at no longer points back.
     @Override
     public BlockData updateShape(final RedstoneWorld world, final BlockPosition position, final BlockData state,
                                  final BlockFace direction, final BlockData neighbor) {
@@ -194,13 +181,11 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return pointsThere ? chest.withType(Chest.Type.SINGLE) : state;
     }
 
-    /**
-     * {@return {@code state}, as the block of the oxidation of {@code partner} when this is a copper
-     * chest more oxidized than its partner}
-     *
-     * @param state   a state of this block
-     * @param partner the other half of the large chest
-     */
+    /// {@return {@code state}, as the block of the oxidation of {@code partner} when this is a copper
+    /// chest more oxidized than its partner}
+    ///
+    /// @param state   a state of this block
+    /// @param partner the other half of the large chest
     private Chest alignedWith(final Chest state, final Chest partner) {
         if (family != ChestFamily.COPPER) {
             return state;
@@ -212,11 +197,9 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return ChestBlocks.copper(other.oxidation, waxed).stateLike(state);
     }
 
-    /**
-     * {@return the state of this block that faces, holds water and joins like {@code source}}
-     *
-     * @param source a state of any chest
-     */
+    /// {@return the state of this block that faces, holds water and joins like {@code source}}
+    ///
+    /// @param source a state of any chest
     final Chest stateLike(final Chest source) {
         final BlockData defaults = type().defaultData();
         Preconditions.checkArgument(defaults instanceof Chest, "The default state of %s has none of the properties of a chest", key);
@@ -224,17 +207,13 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
                 .withWaterlogged(source.isWaterlogged());
     }
 
-    /**
-     * A chest turning into another chest of its family keeps what it holds.
-     */
+    /// A chest turning into another chest of its family keeps what it holds.
     @Override
     public boolean keepsBlockEntity(final BlockData state, final BlockData replacement) {
         return joins(replacement);
     }
 
-    /**
-     * Opens the chest, or the large chest it is half of, unless a solid block sits on a lid.
-     */
+    /// Opens the chest, or the large chest it is half of, unless a solid block sits on a lid.
     @Override
     public boolean use(final Player player, final BlockPosition position, final BlockData data) {
         if (!(player instanceof final ServerPlayer serverPlayer) || !(player.world() instanceof final ServerWorld world)
@@ -252,10 +231,8 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * Like vanilla: the 27 slots spill on the ground where the chest stood, its loot rolled first
-     * when it still had a table.
-     */
+    /// Like vanilla: the 27 slots spill on the ground where the chest stood, its loot rolled first
+    /// when it still had a table.
     @Override
     public void onRemove(final World world, final BlockPosition position, final BlockData data) {
         if (!(world instanceof final ServerWorld serverWorld) || !FidorialServer.isInitialized()) {
@@ -279,9 +256,7 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * How full the chest is, or the whole large chest it is half of.
-     */
+    /// How full the chest is, or the whole large chest it is half of.
     @Override
     public int analogOutput(final SignalGetter world, final BlockPosition position, final BlockData state,
                             final BlockFace direction) {
@@ -291,10 +266,8 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
         return ContainerBlocks.signal(ChestBlocks.contents(serverWorld, ChestBlocks.halves(serverWorld, position, chest)));
     }
 
-    /**
-     * A chest joining or leaving a large chest, or taking another oxidation, changes what the
-     * comparators beside it read: the shape updates making these changes tell nobody else.
-     */
+    /// A chest joining or leaving a large chest, or taking another oxidation, changes what the
+    /// comparators beside it read: the shape updates making these changes tell nobody else.
     @Override
     public void onPlace(final RedstoneWorld world, final BlockPosition position, final BlockData state,
                         final BlockData previous) {
@@ -302,17 +275,5 @@ public class ChestBlock implements BlockBehaviour, RedstoneBehaviour {
                 && (!before.key().equals(now.key()) || before.getType() != now.getType())) {
             world.analogOutputChanged(position);
         }
-    }
-
-    /**
-     * {@return the side a quarter turn clockwise from a horizontal one, seen from above}
-     */
-    private static BlockFace rightOf(final BlockFace face) {
-        return switch (face) {
-            case NORTH -> BlockFace.EAST;
-            case EAST -> BlockFace.SOUTH;
-            case SOUTH -> BlockFace.WEST;
-            default -> BlockFace.NORTH;
-        };
     }
 }

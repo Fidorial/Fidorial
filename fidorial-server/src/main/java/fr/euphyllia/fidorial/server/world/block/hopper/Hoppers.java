@@ -32,48 +32,38 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Ticks the hoppers, on every game tick of their region, as vanilla does.
- *
- * <p>A hopper counts its cooldown down on every tick. Once it is over, an enabled hopper pushes
- * items out of its first slot holding something the container it faces takes, then pulls items
- * from the first slot of the container above it holding something it takes; after either one, it
- * waits again the cooldown the configuration of its world gives, and moves as many items at once
- * as that configuration gives. When nothing could move, it tries again on the next tick.</p>
- *
- * <p>An enabled hopper with no container above it also picks up, on every tick, without waiting
- * for its cooldown nor starting it, the items lying in its bowl, and those lying in the space above
- * it unless a full block covers it.
- * An empty hopper fed by another one waits its cooldown before passing the items on, like vanilla,
- * so that items travel down a line of hoppers at the pace of the cooldown.</p>
- *
- * <p>The cooldown of each hopper is kept here, not in its block entity: a hopper read from disk is
- * ready to move items.</p>
- */
+/// Ticks the hoppers, on every game tick of their region, as vanilla does.
+///
+/// A hopper counts its cooldown down on every tick. Once it is over, an enabled hopper pushes
+/// items out of its first slot holding something the container it faces takes, then pulls items
+/// from the first slot of the container above it holding something it takes; after either one, it
+/// waits again the cooldown the configuration of its world gives, and moves as many items at once
+/// as that configuration gives. When nothing could move, it tries again on the next tick.
+///
+/// An enabled hopper with no container above it also picks up, on every tick, without waiting
+/// for its cooldown nor starting it, the items lying in its bowl, and those lying in the space above
+/// it unless a full block covers it.
+/// An empty hopper fed by another one waits its cooldown before passing the items on, like vanilla,
+/// so that items travel down a line of hoppers at the pace of the cooldown.
+///
+/// The cooldown of each hopper is kept here, not in its block entity: a hopper read from disk is
+/// ready to move items.
 public final class Hoppers implements TickingBlockEntities.Ticker {
 
     public static final Hoppers INSTANCE = new Hoppers();
 
-    /**
-     * Where an item lying above a hopper starts to be picked up: the top of its bowl, 11 pixels
-     * high, as vanilla.
-     */
+    /// Where an item lying above a hopper starts to be picked up: the top of its bowl, 11 pixels
+    /// high, as vanilla.
     private static final double PICKUP_FROM = 11.0 / 16.0;
 
-    /**
-     * Where an item lying above a hopper stops being picked up: the top of the block above it.
-     */
+    /// Where an item lying above a hopper stops being picked up: the top of the block above it.
     private static final double PICKUP_TO = 2.0;
 
-    /**
-     * Where an item lying in a hopper covered by a full block stops being picked up: the top of the
-     * hopper itself.
-     */
+    /// Where an item lying in a hopper covered by a full block stops being picked up: the top of the
+    /// hopper itself.
     private static final double BOWL_TOP = 1.0;
 
-    /**
-     * The half width and the height of an item entity.
-     */
+    /// The half width and the height of an item entity.
     private static final double ITEM_HALF_WIDTH = 0.125;
     private static final double ITEM_HEIGHT = 0.25;
 
@@ -82,46 +72,38 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
     private Hoppers() {
     }
 
-    /**
-     * {@return the game ticks left before the hopper at a position moves items again, {@code 0}
-     * when it is ready or has never ticked}
-     */
+    /// {@return the game ticks left before the hopper at a position moves items again, {@code 0}
+    /// when it is ready or has never ticked}
     public int cooldown(final ServerWorld world, final BlockPosition position) {
         final State state = states.get(new At(world.key(), position));
         return state == null || state.world != world ? 0 : Math.max(0, state.cooldown);
     }
 
-    /**
-     * Makes the hopper at a position wait before moving items again.
-     *
-     * @param ticks the game ticks to wait, {@code 0} to move items on its next tick
-     */
+    /// Makes the hopper at a position wait before moving items again.
+    ///
+    /// @param ticks the game ticks to wait, `0` to move items on its next tick
     public void setCooldown(final ServerWorld world, final BlockPosition position, final int ticks) {
         Preconditions.checkArgument(ticks >= 0, "The hopper at %s cannot wait %s game ticks, a cooldown is never negative",
                 position, ticks);
         state(world, position).cooldown = ticks;
     }
 
-    /**
-     * Puts items into the container of the block at a position, the way a hopper pushes them: a
-     * dropper does so with the items it drops. Nothing goes into a block removed meanwhile.
-     *
-     * <p>No hopper event is fired: no hopper moves the items.</p>
-     *
-     * @param world    the world of the block
-     * @param position where the block is
-     * @param stack    the items
-     * @return what did not fit, empty when every item did; {@code null} when the block keeps no
-     *         items a hopper moves, has no block entity, or its chunk is not loaded
-     */
+    /// Puts items into the container of the block at a position, the way a hopper pushes them: a
+    /// dropper does so with the items it drops. Nothing goes into a block removed meanwhile.
+    ///
+    /// No hopper event is fired: no hopper moves the items.
+    ///
+    /// @param world    the world of the block
+    /// @param position where the block is
+    /// @param stack    the items
+    /// @return what did not fit, empty when every item did; `null` when the block keeps no
+    ///         items a hopper moves, has no block entity, or its chunk is not loaded
     public static @Nullable ItemStack insertInto(final ServerWorld world, final BlockPosition position, final ItemStack stack) {
         final HopperContainers.Target target = HopperContainers.at(world, position, null);
         return target == null ? null : HopperContainers.insert(target.container(), stack);
     }
 
-    /**
-     * Forgets the cooldown of the hopper at a position, removed or unloaded.
-     */
+    /// Forgets the cooldown of the hopper at a position, removed or unloaded.
     @Override
     public void forget(final ServerWorld world, final BlockPosition position) {
         states.remove(new At(world.key(), position));
@@ -154,11 +136,9 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
         pickUp(world, position, inventory);
     }
 
-    /**
-     * Pushes items into the container the hopper faces.
-     *
-     * @return {@code true} if items moved, or a listener refused it
-     */
+    /// Pushes items into the container the hopper faces.
+    ///
+    /// @return `true` if items moved, or a listener refused it
     private boolean push(final ServerWorld world, final BlockPosition position, final BlockFace facing,
                          final BlockHopperInventory inventory, final State state, final WorldConfiguration.Hopper config,
                          final long currentTick) {
@@ -195,11 +175,9 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
         return false;
     }
 
-    /**
-     * Pulls items from the container above the hopper.
-     *
-     * @return {@code true} if items moved, or a listener refused it
-     */
+    /// Pulls items from the container above the hopper.
+    ///
+    /// @return `true` if items moved, or a listener refused it
     private boolean pull(final BlockPosition position, final BlockHopperInventory inventory, final State state,
                          final WorldConfiguration.Hopper config, final ServerWorld world) {
         final BlockPosition above = position.relative(BlockFace.UP);
@@ -231,10 +209,8 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
         return false;
     }
 
-    /**
-     * Picks up the items lying in the bowl of the hopper, and those lying above it unless a full
-     * block covers it, when no container is above it.
-     */
+    /// Picks up the items lying in the bowl of the hopper, and those lying above it unless a full
+    /// block covers it, when no container is above it.
     private void pickUp(final ServerWorld world, final BlockPosition position, final BlockHopperInventory inventory) {
         final BlockPosition above = position.relative(BlockFace.UP);
         final ChunkColumn column = world.loadedColumn(above.chunkX(), above.chunkZ());
@@ -269,12 +245,10 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
         }
     }
 
-    /**
-     * {@return the items, owned by the region ticking the hopper, whose box reaches into the space
-     * from the top of its bowl to a height}
-     *
-     * @param top how high above the bottom of the hopper the space goes
-     */
+    /// {@return the items, owned by the region ticking the hopper, whose box reaches into the space
+    /// from the top of its bowl to a height}
+    ///
+    /// @param top how high above the bottom of the hopper the space goes
     private static List<ServerItemEntity> itemsAbove(final ServerWorld world, final BlockPosition position, final double top) {
         final double minX = position.blockX();
         final double minY = position.blockY() + PICKUP_FROM;
@@ -302,10 +276,8 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
         return found;
     }
 
-    /**
-     * An empty hopper just fed by another one waits the cooldown before passing the items on, one
-     * tick less when it already ticked during this game tick, unless it already waits longer.
-     */
+    /// An empty hopper just fed by another one waits the cooldown before passing the items on, one
+    /// tick less when it already ticked during this game tick, unless it already waits longer.
     private void fed(final ServerWorld world, final BlockPosition position, final long currentTick, final int cooldown) {
         final State state = state(world, position);
         if (state.cooldown > cooldown) {
@@ -330,9 +302,7 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
         return state(world, position);
     }
 
-    /**
-     * {@return {@code true} if a listener refused the move}
-     */
+    /// {@return {@code true} if a listener refused the move}
     private static boolean refused(final BlockHopperInventory hopper, final boolean push,
                                    final BlockPosition sourcePosition, final Container source,
                                    final BlockPosition destinationPosition, final Container destination,
@@ -342,18 +312,14 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
                 destinationPosition, destination, item)).isCancelled();
     }
 
-    /**
-     * {@return {@code true} if a listener refused the pickup}
-     */
+    /// {@return {@code true} if a listener refused the pickup}
     private static boolean refused(final BlockHopperInventory hopper, final ServerItemEntity item, final ItemStack taken) {
         final SimpleEventBus bus = listened(HopperPickupItemEvent.class);
         return bus != null && bus.post(new HopperPickupItemEventImpl(hopper, item, taken)).isCancelled();
     }
 
-    /**
-     * {@return the event bus when a listener would receive an event of a type, {@code null} otherwise:
-     * hoppers move items far too often to build events nobody listens to}
-     */
+    /// {@return the event bus when a listener would receive an event of a type, {@code null} otherwise:
+    /// hoppers move items far too often to build events nobody listens to}
     private static @Nullable SimpleEventBus listened(final Class<? extends Event> type) {
         if (!FidorialServer.isInitialized()) {
             return null;
@@ -361,17 +327,13 @@ public final class Hoppers implements TickingBlockEntities.Ticker {
         return FidorialServer.getInstance().events() instanceof final SimpleEventBus bus && bus.hasListeners(type) ? bus : null;
     }
 
-    /**
-     * A hopper of a world.
-     */
+    /// A hopper of a world.
     private record At(Key world, BlockPosition position) {
     }
 
-    /**
-     * What a hopper keeps between its ticks: its cooldown, when it last ticked, and the containers it
-     * looked at, so that their slots are not read again from their block entities unless they
-     * changed.
-     */
+    /// What a hopper keeps between its ticks: its cooldown, when it last ticked, and the containers it
+    /// looked at, so that their slots are not read again from their block entities unless they
+    /// changed.
     private static final class State {
 
         private final ServerWorld world;

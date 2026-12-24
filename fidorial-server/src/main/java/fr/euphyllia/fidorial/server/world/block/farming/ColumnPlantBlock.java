@@ -13,26 +13,20 @@ import fr.fidorial.world.farming.FarmingWorld;
 
 import java.util.List;
 
-/**
- * A plant growing as a column of its own block: sugar cane and cactus.
- *
- * <p>Only the block at the top grows: each random tick ages it, and once it reached its last stage
- * a new block grows above it, as long as the column stands lower than {@value #MAX_HEIGHT} blocks
- * and there is air above. A block of the column stands on another one, or on its soil.</p>
- */
+/// A plant growing as a column of its own block: sugar cane and cactus.
+///
+/// Only the block at the top grows: each random tick ages it, and once it reached its last stage
+/// a new block grows above it, as long as the column stands lower than {@value #MAX\_HEIGHT} blocks
+/// and there is air above. A block of the column stands on another one, or on its soil.
 public final class ColumnPlantBlock implements FarmingBehaviour {
 
     public static final ColumnPlantBlock SUGAR_CANE = new ColumnPlantBlock(BlockTypeKeys.SUGAR_CANE, false);
     public static final ColumnPlantBlock CACTUS = new ColumnPlantBlock(BlockTypeKeys.CACTUS, true);
 
-    /**
-     * How tall a column grows on its own.
-     */
+    /// How tall a column grows on its own.
     public static final int MAX_HEIGHT = 3;
 
-    /**
-     * The stage at which a cactus may flower.
-     */
+    /// The stage at which a cactus may flower.
     private static final int FLOWERING_AGE = 8;
     private static final double FLOWER_CHANCE = 0.1;
     private static final double TALL_FLOWER_CHANCE = 0.25;
@@ -87,10 +81,8 @@ public final class ColumnPlantBlock implements FarmingBehaviour {
         return cactus ? cactusCanSurvive(world, position, below, onItself) : caneCanSurvive(world, below, onItself);
     }
 
-    /**
-     * Sugar cane stands on soil of the {@code minecraft:supports_sugar_cane} tag with water, or a
-     * block of the {@code minecraft:supports_sugar_cane_adjacently} tag, right beside that soil.
-     */
+    /// Sugar cane stands on soil of the `minecraft:supports_sugar_cane` tag with water, or a
+    /// block of the `minecraft:supports_sugar_cane_adjacently` tag, right beside that soil.
     private static boolean caneCanSurvive(final FarmingWorld world, final BlockPosition below, final boolean onItself) {
         if (onItself) {
             return true;
@@ -107,10 +99,8 @@ public final class ColumnPlantBlock implements FarmingBehaviour {
         return false;
     }
 
-    /**
-     * A cactus stands on soil of the {@code minecraft:supports_cactus} tag, with nothing solid nor
-     * any lava touching its sides, and no fluid above it.
-     */
+    /// A cactus stands on soil of the `minecraft:supports_cactus` tag, with nothing solid nor
+    /// any lava touching its sides, and no fluid above it.
     private static boolean cactusCanSurvive(final FarmingWorld world, final BlockPosition position,
                                             final BlockPosition below, final boolean onItself) {
         for (final BlockFace side : Farming.HORIZONTAL) {

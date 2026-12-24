@@ -20,29 +20,21 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/**
- * The server's {@link PortalRegistry}.
- *
- * <p>The {@linkplain BuiltinPortals built-in} types sit at the bottom; those of plugins stack on top
- * of them in the order they came, the latest of a key in effect. Whatever reads the types in effect,
- * on any thread, reads one {@link Snapshot} worked out after every change, without a lock.</p>
- */
+/// The server's [PortalRegistry].
+///
+/// The [built-in][BuiltinPortals] types sit at the bottom; those of plugins stack on top
+/// of them in the order they came, the latest of a key in effect. Whatever reads the types in effect,
+/// on any thread, reads one [Snapshot] worked out after every change, without a lock.
 public final class FidorialPortalRegistry implements PortalRegistry {
 
     private final ServerRegistries registries;
-    /**
-     * The built-in types, the oldest first. Guarded by {@code this}.
-     */
+    /// The built-in types, the oldest first. Guarded by `this`.
     private final List<PortalType> builtins = new ArrayList<>();
-    /**
-     * The registrations of plugins, the oldest first. Guarded by {@code this}.
-     */
+    /// The registrations of plugins, the oldest first. Guarded by `this`.
     private final List<Registration> registrations = new ArrayList<>();
     private volatile Snapshot snapshot = Snapshot.of(List.of());
 
-    /**
-     * @param registries the registries the tags of the items are read from
-     */
+    /// @param registries the registries the tags of the items are read from
     public FidorialPortalRegistry(final ServerRegistries registries) {
         this.registries = registries;
     }
@@ -50,15 +42,13 @@ public final class FidorialPortalRegistry implements PortalRegistry {
     private record Registration(PortalType type, Plugin owner) {
     }
 
-    /**
-     * The types in effect at one time, and what is worked out from them.
-     *
-     * @param types     the types, the latest registered first
-     * @param byKey     the same, by key
-     * @param anyPortal whether a block is a portal block of any of them, always the same instance for
-     *                  this snapshot so that the palettes of the sections remember the answer
-     * @param pois      the points of interest their portal blocks are recorded as
-     */
+    /// The types in effect at one time, and what is worked out from them.
+    ///
+    /// @param types     the types, the latest registered first
+    /// @param byKey     the same, by key
+    /// @param anyPortal whether a block is a portal block of any of them, always the same instance for
+    ///                  this snapshot so that the palettes of the sections remember the answer
+    /// @param pois      the points of interest their portal blocks are recorded as
     record Snapshot(List<PortalType> types, Map<Key, PortalType> byKey, Predicate<BlockState> anyPortal,
                     PortalPois pois) {
 
@@ -79,9 +69,7 @@ public final class FidorialPortalRegistry implements PortalRegistry {
             return new Snapshot(copy, Map.copyOf(byKey), anyPortal, pois.isEmpty() ? PortalPois.NONE : new PortalPois(pois));
         }
 
-        /**
-         * {@return the type a block is a portal block of}, {@code null} for none
-         */
+        /// {@return the type a block is a portal block of}, `null` for none
         @Nullable PortalType typeOf(final BlockState state) {
             return typeOf(types, state);
         }
@@ -95,10 +83,8 @@ public final class FidorialPortalRegistry implements PortalRegistry {
             return null;
         }
 
-        /**
-         * {@return the name a type records its portal blocks under}: that of its first exit out of a
-         * linked portal, {@code null} when it has none
-         */
+        /// {@return the name a type records its portal blocks under}: that of its first exit out of a
+        /// linked portal, `null` when it has none
         private static @Nullable String poiOf(final BuiltPortalType type) {
             if (type.exitRule() instanceof final LinkedPortalExit linked) {
                 return linked.poi();
@@ -112,12 +98,10 @@ public final class FidorialPortalRegistry implements PortalRegistry {
         }
     }
 
-    /**
-     * Registers a built-in type: in effect while no plugin registered one under its key, and again once
-     * they all took theirs back.
-     *
-     * @param type the type
-     */
+    /// Registers a built-in type: in effect while no plugin registered one under its key, and again once
+    /// they all took theirs back.
+    ///
+    /// @param type the type
     public void registerBuiltin(final PortalType type) {
         Preconditions.checkArgument(type != null, "The type passed to FidorialPortalRegistry.registerBuiltin() must not be null");
         synchronized (this) {
@@ -126,9 +110,7 @@ public final class FidorialPortalRegistry implements PortalRegistry {
         }
     }
 
-    /**
-     * Works out the snapshot again. Holds the lock of {@code this}.
-     */
+    /// Works out the snapshot again. Holds the lock of `this`.
     private void refresh() {
         final List<PortalType> types = new ArrayList<>();
         final Set<Key> seen = new HashSet<>();
@@ -147,23 +129,17 @@ public final class FidorialPortalRegistry implements PortalRegistry {
         snapshot = Snapshot.of(types);
     }
 
-    /**
-     * {@return the types in effect now, and what is worked out from them}
-     */
+    /// {@return the types in effect now, and what is worked out from them}
     Snapshot snapshot() {
         return snapshot;
     }
 
-    /**
-     * {@return the points of interest the portal blocks of the types in effect are recorded as}
-     */
+    /// {@return the points of interest the portal blocks of the types in effect are recorded as}
     public PortalPois pois() {
         return snapshot.pois();
     }
 
-    /**
-     * {@return the type a block is a portal block of}, {@code null} for none
-     */
+    /// {@return the type a block is a portal block of}, `null` for none
     public @Nullable PortalType typeOf(final BlockState state) {
         return snapshot.typeOf(state);
     }

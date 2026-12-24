@@ -37,10 +37,8 @@ import java.util.Set;
 import java.util.function.IntUnaryOperator;
 import java.util.function.ToIntFunction;
 
-/**
- * Trees: a trunk, a crown of leaves on each point the trunk leaves for it, sometimes roots, then decorations such
- * as vines or a bee nest. Once built, the leaves learn how far they are from a log.
- */
+/// Trees: a trunk, a crown of leaves on each point the trunk leaves for it, sometimes roots, then decorations such
+/// as vines or a bee nest. Once built, the leaves learn how far they are from a log.
 final class Trees {
 
     private Trees() {
@@ -49,15 +47,13 @@ final class Trees {
     static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
             DispatchCodecs.Typed.of(FeatureTypeKeys.TREE, Config.class, Config.CODEC));
 
-    /**
-     * Where a crown grows, and how wide its base is.
-     *
-     * @param x            where the crown is centred
-     * @param radiusOffset how much wider the crown is than usual
-     * @param heightOffset how much taller the crown is than usual
-     * @param sizeX        how many trunk columns the crown spans along x
-     * @param sizeZ        the same along z
-     */
+    /// Where a crown grows, and how wide its base is.
+    ///
+    /// @param x            where the crown is centred
+    /// @param radiusOffset how much wider the crown is than usual
+    /// @param heightOffset how much taller the crown is than usual
+    /// @param sizeX        how many trunk columns the crown spans along x
+    /// @param sizeZ        the same along z
     record Attachment(int x, int y, int z, int radiusOffset, int heightOffset, int sizeX, int sizeZ) {
 
         static Attachment of(final int x, final int y, final int z, final int radiusOffset, final boolean doubleTrunk) {
@@ -70,18 +66,14 @@ final class Trees {
         }
     }
 
-    /**
-     * How wide the trunk needs free room at each height, and how short the tree may be cut when it lacks room.
-     */
+    /// How wide the trunk needs free room at each height, and how short the tree may be cut when it lacks room.
     sealed interface RoomNeeded {
 
         Codec<RoomNeeded> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.FEATURE_SIZE_TYPE, List.of(
                 DispatchCodecs.Typed.of(FeatureSizeTypeKeys.TWO_LAYERS_FEATURE_SIZE, TwoLayers.class, TwoLayers.CODEC),
                 DispatchCodecs.Typed.of(FeatureSizeTypeKeys.THREE_LAYERS_FEATURE_SIZE, ThreeLayers.class, ThreeLayers.CODEC))));
 
-        /**
-         * {@return the shortest the tree may be cut to when it lacks room, or {@code null} if it may not be cut}
-         */
+        /// {@return the shortest the tree may be cut to when it lacks room, or {@code null} if it may not be cut}
         @Nullable Integer minClippedHeight();
 
         int sizeAt(int treeHeight, int y);
@@ -121,9 +113,7 @@ final class Trees {
         }
     }
 
-    /**
-     * The roots under a tree, as the data describes them.
-     */
+    /// The roots under a tree, as the data describes them.
     sealed interface Roots {
 
         Codec<Roots> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.ROOT_PLACER_TYPE, List.of(
@@ -159,9 +149,7 @@ final class Trees {
         }
     }
 
-    /**
-     * A tree feature, as the data describes it.
-     */
+    /// A tree feature, as the data describes it.
     record Config(StateSource.Definition trunkProvider, TrunkShapes.Definition trunkPlacer, StateSource.Definition foliageProvider,
                   CrownShapes.Definition foliagePlacer, @Nullable Roots rootPlacer, RoomNeeded minimumSize,
                   List<TreeDecorations.Definition> decorators, boolean ignoreVines, StateSource.Definition belowTrunkProvider)
@@ -193,9 +181,7 @@ final class Trees {
         }
     }
 
-    /**
-     * A tree, as the data describes it.
-     */
+    /// A tree, as the data describes it.
     record Tree(StateSource trunk, TrunkShapes.Shape trunkShape, StateSource foliage, CrownShapes.Shape crown,
                 @Nullable MangroveRoots roots, RoomNeeded room, List<TreeDecorations.Decoration> decorations,
                 boolean ignoreVines, StateSource belowTrunk) implements Feature {
@@ -241,9 +227,7 @@ final class Trees {
             return true;
         }
 
-        /**
-         * {@return how tall the tree can grow before it meets something, two less than the first blocked height}
-         */
+        /// {@return how tall the tree can grow before it meets something, two less than the first blocked height}
         private int freeHeight(final Build build, final int treeHeight, final int x, final int y, final int z) {
             for (int dy = 0; dy <= treeHeight + 1; dy++) {
                 final int r = room.sizeAt(treeHeight, dy);
@@ -260,9 +244,7 @@ final class Trees {
         }
     }
 
-    /**
-     * One tree being built: the blocks set so far, by kind, and the helpers the parts share.
-     */
+    /// One tree being built: the blocks set so far, by kind, and the helpers the parts share.
     static final class Build {
 
         final DecorationRegion region;
@@ -325,9 +307,7 @@ final class Trees {
             region.set(x, y, z, state);
         }
 
-        /**
-         * Sets the block under the trunk, when the tree has one for it.
-         */
+        /// Sets the block under the trunk, when the tree has one for it.
         void placeBelowTrunk(final int x, final int y, final int z) {
             final char state = tree.belowTrunk().pick(region, random, x, y, z);
             if (state != StateSource.NONE) {
@@ -335,11 +315,9 @@ final class Trees {
             }
         }
 
-        /**
-         * Sets a log where the tree may grow.
-         *
-         * @return {@code true} if it was set
-         */
+        /// Sets a log where the tree may grow.
+        ///
+        /// @return `true` if it was set
         boolean placeLog(final int x, final int y, final int z, final IntUnaryOperator change) {
             if (!tree.trunkShape().validPos(this, x, y, z)) {
                 return false;
@@ -356,11 +334,9 @@ final class Trees {
             return state -> states.with((char) state, BlockProperties.AXIS, axis);
         }
 
-        /**
-         * Sets a leaf block where the tree may grow and no lasting leaf is already there.
-         *
-         * @return {@code true} if it was set
-         */
+        /// Sets a leaf block where the tree may grow and no lasting leaf is already there.
+        ///
+        /// @return `true` if it was set
         boolean tryLeaf(final int x, final int y, final int z) {
             final char current = region.id(x, y, z);
             if (Boolean.TRUE.equals(states.get(current, BlockProperties.PERSISTENT)) || !validTreePos(x, y, z)) {
@@ -372,11 +348,9 @@ final class Trees {
             return true;
         }
 
-        /**
-         * Gives each leaf its distance to the nearest log, walking out from the logs one step at a time.
-         *
-         * @return {@code false} if the tree set no block at all
-         */
+        /// Gives each leaf its distance to the nearest log, walking out from the logs one step at a time.
+        ///
+        /// @return `false` if the tree set no block at all
         boolean settleLeaves() {
             int minX = Integer.MAX_VALUE;
             int minY = Integer.MAX_VALUE;
@@ -456,10 +430,8 @@ final class Trees {
         }
     }
 
-    /**
-     * The roots of a mangrove: the trunk starts above the ground, held by roots that spread and bend down from
-     * its foot, turning into muddy roots in mud.
-     */
+    /// The roots of a mangrove: the trunk starts above the ground, held by roots that spread and bend down from
+    /// its foot, turning into muddy roots in mud.
     record MangroveRoots(IntSource trunkOffset, StateSource rootState, @Nullable StateSource aboveRoot, float aboveRootChance,
                          StateFlags.Membership growThrough, StateFlags.Membership muddyIn, StateSource muddyRoots,
                          int maxWidth, int maxLength, float skewChance) {
@@ -560,9 +532,7 @@ final class Trees {
         }
     }
 
-    /**
-     * {@return a list sorted by height, ties kept in the order the set gives them}
-     */
+    /// {@return a list sorted by height, ties kept in the order the set gives them}
     static List<PlantKinds.Spot> byHeight(final Set<PlantKinds.Spot> set) {
         final List<PlantKinds.Spot> list = new ArrayList<>(set);
         list.sort(Comparator.comparingInt(PlantKinds.Spot::y));

@@ -12,11 +12,9 @@ import fr.fidorial.world.redstone.SupportType;
 
 import java.util.List;
 
-/**
- * The flower of a cactus: it stands on a block of the
- * {@code minecraft:support_override_cactus_flower} tag, the cactus that grew it to begin with, or
- * on any block whose top can hold something in its middle.
- */
+/// The flower of a cactus: it stands on a block of the
+/// `minecraft:support_override_cactus_flower` tag, the cactus that grew it to begin with, or
+/// on any block whose top can hold something in its middle.
 public final class CactusFlowerBlock implements FarmingBehaviour {
 
     public static final CactusFlowerBlock INSTANCE = new CactusFlowerBlock();

@@ -22,39 +22,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * {@code minecraft:desert_pyramid}: a sandstone pyramid sunk up to two blocks below the lowest ground under it. Under
- * the middle of its hall, a shaft drops to a room of four chests whose floor hides TNT; under its east side, buried
- * stairs lead to a cellar of sand, some of it suspicious.
- *
- * <p>The pyramid is drawn with its entrance between its two towers to the south: x across it, z from the back to
- * the front, y 0 the floor of the hall.</p>
- */
+/// `minecraft:desert_pyramid`: a sandstone pyramid sunk up to two blocks below the lowest ground under it. Under
+/// the middle of its hall, a shaft drops to a room of four chests whose floor hides TNT; under its east side, buried
+/// stairs lead to a cellar of sand, some of it suspicious.
+///
+/// The pyramid is drawn with its entrance between its two towers to the south: x across it, z from the back to
+/// the front, y 0 the floor of the hall.
 public final class DesertPyramidLayout implements StructureLayout {
 
     private static final Key KEY = Key.key("fidorial", "desert_pyramid");
     private static final int SIZE = 21;
     private static final int LAST = SIZE - 1;
-    /**
-     * How deep the pyramid sinks at most below the lowest ground under it.
-     */
+    /// How deep the pyramid sinks at most below the lowest ground under it.
     private static final int MAX_SINK = 2;
-    /**
-     * The chance for each block of the hall floor over the cellar to be sand rather than sandstone.
-     */
+    /// The chance for each block of the hall floor over the cellar to be sand rather than sandstone.
     private static final float FLOOR_SAND_CHANCE = 2.0F / 3.0F;
-    /**
-     * How many blocks of the sand of the cellar are suspicious, at least and at most.
-     */
+    /// How many blocks of the sand of the cellar are suspicious, at least and at most.
     private static final int MIN_SUSPICIOUS = 6;
     private static final int MAX_SUSPICIOUS = 8;
-    /**
-     * The middle of the room of the chests, and of the shaft above it.
-     */
+    /// The middle of the room of the chests, and of the shaft above it.
     private static final int CHAMBER = 10;
-    /**
-     * The middle of the cellar.
-     */
+    /// The middle of the cellar.
     private static final int CELLAR_X = 16;
     private static final int CELLAR_Z = 7;
 
@@ -98,9 +86,7 @@ public final class DesertPyramidLayout implements StructureLayout {
                 Buildings.columnsDown(pyramid, rotation, origin[0], originY, origin[1], columns, sandstone))));
     }
 
-    /**
-     * {@return the pyramid, the floor of its hall at y 0}
-     */
+    /// {@return the pyramid, the floor of its hall at y 0}
     static TemplateBuilder draw(final BlockValidator validator, final LegacyRandom random) {
         final TemplateBuilder pyramid = new TemplateBuilder(KEY, validator, 0, -14, 0, LAST, 10, LAST);
         pyramid.fill(0, -4, 0, LAST, 0, LAST, BlockTypeKeys.SANDSTONE);
@@ -120,10 +106,8 @@ public final class DesertPyramidLayout implements StructureLayout {
         return pyramid;
     }
 
-    /**
-     * Builds the hall: its rows of pillars, its ceiling open in the middle, the floor pattern above the shaft and the
-     * wings along its sides that hold the stairs up from the towers.
-     */
+    /// Builds the hall: its rows of pillars, its ceiling open in the middle, the floor pattern above the shaft and the
+    /// wings along its sides that hold the stairs up from the towers.
     private static void hall(final TemplateBuilder pyramid) {
         for (int z = 3; z <= 15; z += 2) {
             for (final int x : new int[]{4, 16}) {
@@ -149,10 +133,8 @@ public final class DesertPyramidLayout implements StructureLayout {
         star(pyramid, CHAMBER, 0, CHAMBER);
     }
 
-    /**
-     * Opens a vent in the steps of the west side of the pyramid, or of the east side mirrored, framed with cut
-     * sandstone.
-     */
+    /// Opens a vent in the steps of the west side of the pyramid, or of the east side mirrored, framed with cut
+    /// sandstone.
     private static void vent(final TemplateBuilder pyramid, final boolean east) {
         final Mirror at = new Mirror(pyramid, east);
         at.fill(5, 5, 9, 5, 7, 9, BlockTypeKeys.CUT_SANDSTONE);
@@ -163,11 +145,9 @@ public final class DesertPyramidLayout implements StructureLayout {
         at.set(6, 6, 10, BlockTypeKeys.AIR);
     }
 
-    /**
-     * Builds a tower of the front with the stairs inside it that climb out onto the steps of the pyramid.
-     *
-     * @param east whether it is the east tower, the west one mirrored
-     */
+    /// Builds a tower of the front with the stairs inside it that climb out onto the steps of the pyramid.
+    ///
+    /// @param east whether it is the east tower, the west one mirrored
     private static void tower(final TemplateBuilder pyramid, final boolean east) {
         final Mirror at = new Mirror(pyramid, east);
         // the shell, hollow, with its roof and the stairs around the top of the roof
@@ -208,10 +188,8 @@ public final class DesertPyramidLayout implements StructureLayout {
         at.fill(4, 1, 18, 4, 2, 18, BlockTypeKeys.AIR);
     }
 
-    /**
-     * Builds the entrance between the towers: the gate with its door, the corridor behind it from one tower to the
-     * other and the decorated front above the gate.
-     */
+    /// Builds the entrance between the towers: the gate with its door, the corridor behind it from one tower to the
+    /// other and the decorated front above the gate.
     private static void entrance(final TemplateBuilder pyramid) {
         pyramid.fill(5, 1, 16, 15, 3, LAST, BlockTypeKeys.AIR);
         for (final int x : new int[]{8, 12}) {
@@ -237,10 +215,8 @@ public final class DesertPyramidLayout implements StructureLayout {
         pyramid.fill(9, 6, LAST, 11, 6, LAST, BlockTypeKeys.CUT_SANDSTONE);
     }
 
-    /**
-     * Digs the shaft under the middle of the hall down to the room of the chests, one in each wall, around a pressure
-     * plate over the TNT.
-     */
+    /// Digs the shaft under the middle of the hall down to the room of the chests, one in each wall, around a pressure
+    /// plate over the TNT.
     private static void chests(final TemplateBuilder pyramid, final LegacyRandom random) {
         final int low = CHAMBER - 2;
         final int high = CHAMBER + 2;
@@ -264,10 +240,8 @@ public final class DesertPyramidLayout implements StructureLayout {
         }
     }
 
-    /**
-     * Digs the cellar under the east of the hall: a room full of sand with a doorway in each wall, the buried stairs
-     * down to it, and the suspicious sand hidden in it.
-     */
+    /// Digs the cellar under the east of the hall: a room full of sand with a doorway in each wall, the buried stairs
+    /// down to it, and the suspicious sand hidden in it.
     private static void cellar(final TemplateBuilder pyramid, final LegacyRandom random) {
         final int low = CELLAR_X - 3;
         final int high = CELLAR_X + 3;
@@ -325,9 +299,7 @@ public final class DesertPyramidLayout implements StructureLayout {
         }
     }
 
-    /**
-     * Lays the star of orange terracotta around a blue one in a floor.
-     */
+    /// Lays the star of orange terracotta around a blue one in a floor.
     private static void star(final TemplateBuilder pyramid, final int x, final int y, final int z) {
         pyramid.set(x, y, z, BlockTypeKeys.BLUE_TERRACOTTA);
         for (final int[] point : new int[][]{{0, -3}, {0, -2}, {-1, -1}, {1, -1}, {-3, 0}, {-2, 0}, {2, 0}, {3, 0},
@@ -336,9 +308,7 @@ public final class DesertPyramidLayout implements StructureLayout {
         }
     }
 
-    /**
-     * Draws the west tower as it is or the east one mirrored across the pyramid, its stairs looking the other way.
-     */
+    /// Draws the west tower as it is or the east one mirrored across the pyramid, its stairs looking the other way.
     private record Mirror(TemplateBuilder pyramid, boolean east) {
 
         void set(final int x, final int y, final int z, final TypedKey<BlockType> block) {
@@ -355,9 +325,7 @@ public final class DesertPyramidLayout implements StructureLayout {
             pyramid.fill(east ? LAST - x1 : x1, y1, z1, east ? LAST - x2 : x2, y2, z2, block);
         }
 
-        /**
-         * {@return the properties of stairs facing east or west as seen in the west tower}
-         */
+        /// {@return the properties of stairs facing east or west as seen in the west tower}
         Map<String, String> facing(final Direction facing) {
             return Map.of("facing", (east ? facing.opposite() : facing).serializedName());
         }

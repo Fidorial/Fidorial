@@ -30,16 +30,14 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * The dispenser and the dropper: nine slots kept in their block entity, behind a front face that
- * looks at the player who placed them, up or down included.
- *
- * <p>Like vanilla, the block gets {@code triggered=true} as soon as a signal reaches it or the block
- * above it, and acts four game ticks later, as {@link Dispensers} tells: once per pulse, since it only
- * acts again once it lost the signal. Placing it next to a signal does not trigger it: a neighbour has
- * to change. It spills every item it holds when it is removed, and a comparator reads how full it
- * is.</p>
- */
+/// The dispenser and the dropper: nine slots kept in their block entity, behind a front face that
+/// looks at the player who placed them, up or down included.
+///
+/// Like vanilla, the block gets `triggered=true` as soon as a signal reaches it or the block
+/// above it, and acts four game ticks later, as [Dispensers] tells: once per pulse, since it only
+/// acts again once it lost the signal. Placing it next to a signal does not trigger it: a neighbour has
+/// to change. It spills every item it holds when it is removed, and a comparator reads how full it
+/// is.
 public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
 
     public static final DispenserBlock DISPENSER = new DispenserBlock(BlockTypeKeys.DISPENSER, false, "container.dispenser");
@@ -48,9 +46,7 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
 
     public static final List<DispenserBlock> ALL = List.of(DISPENSER, DROPPER);
 
-    /**
-     * The game ticks between the pulse and the item dispensed.
-     */
+    /// The game ticks between the pulse and the item dispensed.
     private static final int TRIGGER_DELAY = 4;
 
     private final TypedKey<BlockType> key;
@@ -63,9 +59,7 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
         this.titleKey = titleKey;
     }
 
-    /**
-     * {@return the dispenser or the dropper of a block type, {@code null} for any other block}
-     */
+    /// {@return the dispenser or the dropper of a block type, {@code null} for any other block}
     public static @Nullable DispenserBlock of(final TypedKey<BlockType> block) {
         for (final DispenserBlock candidate : ALL) {
             if (candidate.key.equals(block)) {
@@ -87,31 +81,23 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
         return type;
     }
 
-    /**
-     * {@return {@code true} for the dropper, which only drops items or puts them into a container}
-     */
+    /// {@return {@code true} for the dropper, which only drops items or puts them into a container}
     public boolean isDropper() {
         return dropper;
     }
 
-    /**
-     * {@return the translation key of the title of its window}
-     */
+    /// {@return the translation key of the title of its window}
     public String titleKey() {
         return titleKey;
     }
 
-    /**
-     * {@return the slots of this block at a position}
-     */
+    /// {@return the slots of this block at a position}
     public BlockDispenserInventory inventory(final ServerWorld world, final BlockPosition position) {
         return new BlockDispenserInventory(world, position, dropper);
     }
 
-    /**
-     * {@return the slots of the dispenser or the dropper at a position, empty when there is none, it
-     * has no block entity or it is not loaded}
-     */
+    /// {@return the slots of the dispenser or the dropper at a position, empty when there is none, it
+    /// has no block entity or it is not loaded}
     public static Optional<DispenserInventory> inventoryAt(final ServerWorld world, final BlockPosition position) {
         final BlockData state = ContainerBlocks.stateAt(world, position);
         final DispenserBlock block = state == null ? null : of(state.key());
@@ -121,18 +107,14 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
         return Optional.of(block.inventory(world, position));
     }
 
-    /**
-     * Tells the comparators reading the dispenser or the dropper at a position that its contents
-     * changed.
-     */
+    /// Tells the comparators reading the dispenser or the dropper at a position that its contents
+    /// changed.
     public static void contentsChanged(final ServerWorld world, final BlockPosition position) {
         ContainerBlocks.contentsChanged(world, position, redstone -> redstone.analogOutputChanged(position));
     }
 
-    /**
-     * Like vanilla: the front faces the player, up or down included, and the block is placed
-     * untriggered.
-     */
+    /// Like vanilla: the front faces the player, up or down included, and the block is placed
+    /// untriggered.
     @Override
     public @Nullable BlockData placementState(final BlockPlaceContext context) {
         final BlockData defaults = type().defaultData();
@@ -151,9 +133,7 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * Spills every item the block holds.
-     */
+    /// Spills every item the block holds.
     @Override
     public void onRemove(final World world, final BlockPosition position, final BlockData data) {
         if (world instanceof final ServerWorld serverWorld) {
@@ -171,10 +151,8 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
         return BlockLight.opacity(data);
     }
 
-    /**
-     * Like vanilla: a block powered, or whose block above is, gets triggered and acts four game
-     * ticks later; once it no longer is, it can be triggered again.
-     */
+    /// Like vanilla: a block powered, or whose block above is, gets triggered and acts four game
+    /// ticks later; once it no longer is, it can be triggered again.
     @Override
     public void neighborChanged(final RedstoneWorld world, final BlockPosition position, final BlockData state,
                                 final TypedKey<BlockType> source) {
@@ -189,9 +167,7 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
         world.setBlock(position, state.with(BlockProperties.TRIGGERED, powered), RedstoneWorld.Update.SHAPES);
     }
 
-    /**
-     * Dispenses an item, the pulse that triggered the block being due.
-     */
+    /// Dispenses an item, the pulse that triggered the block being due.
     @Override
     public void tick(final RedstoneWorld world, final BlockPosition position, final BlockData state) {
         if (world.world() instanceof final ServerWorld serverWorld) {
@@ -204,9 +180,7 @@ public final class DispenserBlock implements BlockBehaviour, RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * How full the nine slots of the block are.
-     */
+    /// How full the nine slots of the block are.
     @Override
     public int analogOutput(final SignalGetter world, final BlockPosition position, final BlockData state,
                             final BlockFace direction) {

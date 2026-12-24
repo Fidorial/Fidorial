@@ -21,50 +21,44 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Predicate;
 
-/**
- * Out of a portal of the same type near the point matching the one the traveller leaves, the
- * coordinates scaled by the worlds; one is built when none stands there:
- * {@link fr.fidorial.world.portal.PortalType.Builder.Exit#linkedPortal}. Only for a portal of the
- * {@link FrameShape}.
- *
- * <p>The portal blocks of the type are recorded as points of interest named {@code poi} in the
- * region files of each world, so that one is found without loading the chunks around. They are
- * looked for within {@code searchRadius} blocks of the point, along X and Z, in a world of scale 1;
- * a world whose coordinates are scaled up looks as much less far. Without {@code create}, nothing is
- * ever built.</p>
- *
- * @param poi          the name of the points of interest of the portal blocks
- * @param searchRadius how far around the point a portal is looked for, in a world of scale 1
- * @param create       how a portal is built, {@code null} to build none
- */
+/// Out of a portal of the same type near the point matching the one the traveller leaves, the
+/// coordinates scaled by the worlds; one is built when none stands there:
+/// [fr.fidorial.world.portal.PortalType.Builder.Exit#linkedPortal]. Only for a portal of the
+/// [FrameShape].
+///
+/// The portal blocks of the type are recorded as points of interest named `poi` in the
+/// region files of each world, so that one is found without loading the chunks around. They are
+/// looked for within `searchRadius` blocks of the point, along X and Z, in a world of scale 1;
+/// a world whose coordinates are scaled up looks as much less far. Without `create`, nothing is
+/// ever built.
+///
+/// @param poi          the name of the points of interest of the portal blocks
+/// @param searchRadius how far around the point a portal is looked for, in a world of scale 1
+/// @param create       how a portal is built, `null` to build none
 record LinkedPortalExit(String poi, int searchRadius, @Nullable Create create) implements ExitRule {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(LinkedPortalExit.class);
 
-    /**
-     * How a portal is built: see {@link ExitPortals}.
-     *
-     * @param frame       the block of the frame
-     * @param floor       the block of the floor built in the air
-     * @param room        the block filling the room cleared above the floor
-     * @param replaceable the blocks a portal may take the place of
-     * @param width       how wide the portal is
-     * @param height      how high the portal is
-     * @param radius      how far around the point a spot is looked for, along X and Z
-     * @param lowestFloor the lowest a floor built in the air stands
-     * @param headroom    how far below the top of the world a floor built in the air stands at least
-     */
+    /// How a portal is built: see [ExitPortals].
+    ///
+    /// @param frame       the block of the frame
+    /// @param floor       the block of the floor built in the air
+    /// @param room        the block filling the room cleared above the floor
+    /// @param replaceable the blocks a portal may take the place of
+    /// @param width       how wide the portal is
+    /// @param height      how high the portal is
+    /// @param radius      how far around the point a spot is looked for, along X and Z
+    /// @param lowestFloor the lowest a floor built in the air stands
+    /// @param headroom    how far below the top of the world a floor built in the air stands at least
     record Create(BlockData frame, BlockData floor, BlockData room, Predicate<BlockState> replaceable, int width,
                   int height,
                   int radius, int lowestFloor, int headroom) {
     }
 
-    /**
-     * A portal a traveller comes out of.
-     *
-     * @param portal the rectangle its portal blocks fill
-     * @param frame  the same, as plugins see it
-     */
+    /// A portal a traveller comes out of.
+    ///
+    /// @param portal the rectangle its portal blocks fill
+    /// @param frame  the same, as plugins see it
     private record Exit(PortalRectangle portal, FramePortal frame) {
     }
 
@@ -107,9 +101,7 @@ record LinkedPortalExit(String poi, int searchRadius, @Nullable Create create) i
                 }));
     }
 
-    /**
-     * {@return a point scaled from one world to another}, kept within the world
-     */
+    /// {@return a point scaled from one world to another}, kept within the world
     static BlockPosition scale(final Position position, final World from, final World to) {
         final double factor = from.dimensionType().coordinateScale() / to.dimensionType().coordinateScale();
         final double maxCoordinate = ExitPortals.BORDER - 1.0E-5;
@@ -118,11 +110,9 @@ record LinkedPortalExit(String poi, int searchRadius, @Nullable Create create) i
         return Position.block((int) Math.floor(x), (int) Math.floor(position.y()), (int) Math.floor(z));
     }
 
-    /**
-     * Looks for the closest portal around a point among those recorded: on a worker thread, as the
-     * records may be read from the disk; then each in turn, the closest first, is looked at on the
-     * thread of its region once its chunk is loaded, until one still stands.
-     */
+    /// Looks for the closest portal around a point among those recorded: on a worker thread, as the
+    /// records may be read from the disk; then each in turn, the closest first, is looked at on the
+    /// thread of its region once its chunk is loaded, until one still stands.
     private CompletableFuture<Optional<Exit>> closestPortal(final Request request, final BuiltPortalType type, final FrameShape shape,
                                                             final ServerWorld world, final BlockPosition around, final int radius) {
         return CompletableFuture.supplyAsync(() -> {
@@ -182,9 +172,7 @@ record LinkedPortalExit(String poi, int searchRadius, @Nullable Create create) i
                 portal.height(), portal.width() * portal.height()));
     }
 
-    /**
-     * Loads the chunks a portal holding a block may spread through, along its axis.
-     */
+    /// Loads the chunks a portal holding a block may spread through, along its axis.
     private static CompletableFuture<Void> loadAlong(final ServerWorld world, final BlockPosition block, final Orientable.Axis axis,
                                                      final int reach) {
         final int stepX = axis == Orientable.Axis.X ? 1 : 0;
@@ -198,19 +186,15 @@ record LinkedPortalExit(String poi, int searchRadius, @Nullable Create create) i
         return CompletableFuture.allOf(loading.toArray(CompletableFuture[]::new));
     }
 
-    /**
-     * Builds a portal around a point once the chunks around it are loaded, on the thread of their
-     * region.
-     */
+    /// Builds a portal around a point once the chunks around it are loaded, on the thread of their
+    /// region.
     private CompletableFuture<Optional<Exit>> build(final Request request, final FrameShape shape, final ServerWorld world,
                                                     final BlockPosition around, final Orientable.Axis axis, final Create building) {
         return request.engine().buildAround(world, around, building.radius() + ExitPortals.MARGIN,
                 () -> buildNow(request, shape, world, around, axis, building), Optional.empty());
     }
 
-    /**
-     * Builds the portal, on the thread owning every block it changes.
-     */
+    /// Builds the portal, on the thread owning every block it changes.
     private Optional<Exit> buildNow(final Request request, final FrameShape shape, final ServerWorld world, final BlockPosition around,
                                     final Orientable.Axis axis, final Create building) {
         final ExitPortals.Plan plan = ExitPortals.plan(world, around, axis, building);

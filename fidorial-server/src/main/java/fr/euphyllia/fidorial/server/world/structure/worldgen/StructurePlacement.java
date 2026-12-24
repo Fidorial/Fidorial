@@ -12,12 +12,10 @@ import java.util.Set;
 
 public sealed interface StructurePlacement {
 
-    /**
-     * Structures in a grid of cells of {@code spacing} chunks, one candidate chunk in each.
-     *
-     * @param frequency          the share of the candidates kept, picked as {@code frequencyReduction} says
-     * @param frequencyReduction how the candidates kept are picked
-     */
+    /// Structures in a grid of cells of `spacing` chunks, one candidate chunk in each.
+    ///
+    /// @param frequency          the share of the candidates kept, picked as `frequencyReduction` says
+    /// @param frequencyReduction how the candidates kept are picked
     record RandomSpread(
             int spacing,
             int separation,
@@ -74,25 +72,19 @@ public sealed interface StructurePlacement {
         }
     }
 
-    /**
-     * How a set whose {@code frequency} is below 1 keeps some of its candidate chunks, its
-     * {@code frequency_reduction_method}. The legacy ones keep the chunks older versions of the game kept: those of
-     * the pillager outposts, of the buried treasures and of the mineshafts.
-     */
+    /// How a set whose `frequency` is below 1 keeps some of its candidate chunks, its
+    /// `frequency_reduction_method`. The legacy ones keep the chunks older versions of the game kept: those of
+    /// the pillager outposts, of the buried treasures and of the mineshafts.
     enum FrequencyReduction {
         DEFAULT,
         LEGACY_TYPE_1,
         LEGACY_TYPE_2,
         LEGACY_TYPE_3;
 
-        /**
-         * The salt {@link #LEGACY_TYPE_2} seeds its draws with, whatever the salt of the set.
-         */
+        /// The salt [#LEGACY_TYPE_2] seeds its draws with, whatever the salt of the set.
         static final int LEGACY_SALT = 10387320;
 
-        /**
-         * {@return the method of a name, without its namespace; {@link #DEFAULT} for an unknown one}
-         */
+        /// {@return the method of a name, without its namespace; {@link #DEFAULT} for an unknown one}
         public static FrequencyReduction byName(final String name) {
             for (final FrequencyReduction method : values()) {
                 if (method.name().equalsIgnoreCase(name)) {
@@ -103,17 +95,15 @@ public sealed interface StructurePlacement {
         }
     }
 
-    /**
-     * Structures on rings around the world origin, as many as {@code count}: the first ring holds {@code spread}
-     * of them, each next ring more, the rings {@code distance} chunks apart times six. Each position moves to a
-     * preferred biome nearby when there is one.
-     *
-     * @param distance        the spacing of the rings, in chunks
-     * @param spread          how many structures the first ring holds
-     * @param count           how many structures there are in all
-     * @param preferredBiomes where the positions are pulled to
-     * @param salt            mixed into the world seed
-     */
+    /// Structures on rings around the world origin, as many as `count`: the first ring holds `spread`
+    /// of them, each next ring more, the rings `distance` chunks apart times six. Each position moves to a
+    /// preferred biome nearby when there is one.
+    ///
+    /// @param distance        the spacing of the rings, in chunks
+    /// @param spread          how many structures the first ring holds
+    /// @param count           how many structures there are in all
+    /// @param preferredBiomes where the positions are pulled to
+    /// @param salt            mixed into the world seed
     record ConcentricRings(
             int distance,
             int spread,
@@ -129,11 +119,9 @@ public sealed interface StructurePlacement {
             preferredBiomes = Set.copyOf(preferredBiomes);
         }
 
-        /**
-         * {@return the start chunks of the structures, packed as by {@link ChunkPos#chunkKey}}
-         *
-         * @param biomes the biome of a block as the generator would make it
-         */
+        /// {@return the start chunks of the structures, packed as by {@link ChunkPos#chunkKey}}
+        ///
+        /// @param biomes the biome of a block as the generator would make it
         public long[] positions(final long seed, final BiomeLookup biomes) {
             if (count <= 0 || spread <= 0) {
                 return new long[0];
@@ -169,9 +157,7 @@ public sealed interface StructurePlacement {
             return positions;
         }
 
-        /**
-         * {@return a block of a preferred biome around {@code x, z}, picked at random among those found, or {@code null}}
-         */
+        /// {@return a block of a preferred biome around {@code x, z}, picked at random among those found, or {@code null}}
         private int @Nullable [] findBiome(final BiomeLookup biomes, final int x, final int z, final LegacyRandom random) {
             int[] found = null;
             int seen = 0;

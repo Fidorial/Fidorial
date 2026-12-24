@@ -15,15 +15,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
-/**
- * Reads the settings of the structure types laid out from templates, or drawn in code for those whose buildings no
- * data pack provides.
- */
+/// Reads the settings of the structure types laid out from templates, or drawn in code for those whose buildings no
+/// data pack provides.
 public final class LayoutParser {
 
-    /**
-     * The structure types laid out without jigsaw pools, each with how its settings are read.
-     */
+    /// The structure types laid out without jigsaw pools, each with how its settings are read.
     private static final Map<TypedKey<StructureType>, Function<JsonObject, StructureLayout>> LAYOUTS = Map.ofEntries(
             layout(StructureTypeKeys.IGLOO, _ -> new IglooLayout()),
             layout(StructureTypeKeys.SHIPWRECK, object -> new ShipwreckLayout(bool(object, "is_beached", false))),
@@ -44,20 +40,16 @@ public final class LayoutParser {
             layout(StructureTypeKeys.MINESHAFT, object -> new MineshaftLayout(
                     MineshaftLayout.Kind.byName(string(object, "mineshaft_type", "normal")))));
 
-    /**
-     * The types {@link #parse} understands.
-     */
+    /// The types [#parse] understands.
     public static final Set<TypedKey<StructureType>> TYPES = LAYOUTS.keySet();
 
     private LayoutParser() {
     }
 
-    /**
-     * {@return the layout of a structure, or {@code null} if its type is not one of {@link #TYPES}}
-     *
-     * @param type   the type of the structure
-     * @param object the structure, as in {@code worldgen/structure}
-     */
+    /// {@return the layout of a structure, or {@code null} if its type is not one of {@link #TYPES}}
+    ///
+    /// @param type   the type of the structure
+    /// @param object the structure, as in `worldgen/structure`
     public static @Nullable StructureLayout parse(final TypedKey<StructureType> type, final JsonObject object) {
         final Function<JsonObject, StructureLayout> layout = LAYOUTS.get(type);
         return layout == null ? null : layout.apply(object);

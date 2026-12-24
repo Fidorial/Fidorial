@@ -18,18 +18,14 @@ import fr.fidorial.world.dimension.IntProvider;
 
 import java.util.List;
 
-/**
- * Digs tunnels and canyons through the terrain. A carver starts in some chunks, picked by chance, and wanders up
- * to eight chunks away: each chunk asks the carvers of the chunks around it which of its blocks they reach.
- *
- * <p>The paths are drawn with the 48-bit generator and a sine table, as tunnels have been drawn for a long time:
- * the same seed digs the same tunnels.</p>
- */
+/// Digs tunnels and canyons through the terrain. A carver starts in some chunks, picked by chance, and wanders up
+/// to eight chunks away: each chunk asks the carvers of the chunks around it which of its blocks they reach.
+///
+/// The paths are drawn with the 48-bit generator and a sine table, as tunnels have been drawn for a long time:
+/// the same seed digs the same tunnels.
 public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
 
-    /**
-     * How many chunks away from where it starts a carver reaches.
-     */
+    /// How many chunks away from where it starts a carver reaches.
     public static final int RANGE = 8;
 
     protected final float probability;
@@ -48,9 +44,7 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
         return Trig.cos(angle);
     }
 
-    /**
-     * A carver, as the data describes it.
-     */
+    /// A carver, as the data describes it.
     public sealed interface Definition {
 
         Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.CARVER_TYPE, List.of(
@@ -60,9 +54,7 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
         Carver compile();
     }
 
-    /**
-     * Winding tunnels that fork, as the data describes them.
-     */
+    /// Winding tunnels that fork, as the data describes them.
     record CaveConfig(float probability, HeightSource y, IntProvider count, FloatSource thickness, boolean weirdThicknessBias,
                       FloatSource roomVerticalRadiusMultiplier, FloatSource horizontalRadiusMultiplier,
                       FloatSource verticalRadiusMultiplier, FloatSource startVerticalRadiusMultiplier,
@@ -88,9 +80,7 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
         }
     }
 
-    /**
-     * Long, deep, narrow ravines, as the data describes them.
-     */
+    /// Long, deep, narrow ravines, as the data describes them.
     record CanyonConfig(float probability, HeightSource y, FloatSource verticalRotation, Shape shape) implements Definition {
         static final MapCodec<CanyonConfig> CODEC = RecordCodec.builder(CanyonConfig.class)
                 .required("probability", CanyonConfig::probability, Codec.floatRange(0.0F, 1.0F))
@@ -120,34 +110,26 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
         }
     }
 
-    /**
-     * {@return whether the carver starts in the chunk the stream was seeded for}
-     */
+    /// {@return whether the carver starts in the chunk the stream was seeded for}
     public boolean starts(final BitRandom random) {
         return random.nextFloat() <= probability;
     }
 
-    /**
-     * Carves the blocks of one chunk reached by the carver starting in another.
-     *
-     * @param chunkX  the chunk being carved
-     * @param chunkZ  the same along z
-     * @param sourceX the chunk the carver starts in
-     * @param sourceZ the same along z
-     */
+    /// Carves the blocks of one chunk reached by the carver starting in another.
+    ///
+    /// @param chunkX  the chunk being carved
+    /// @param chunkZ  the same along z
+    /// @param sourceX the chunk the carver starts in
+    /// @param sourceZ the same along z
     public abstract void carve(HeightContext heights, BitRandom random, int chunkX, int chunkZ, int sourceX, int sourceZ, CarvingMask mask);
 
-    /**
-     * A test on a block of an ellipsoid, given where the block is relative to the centre, in radii.
-     */
+    /// A test on a block of an ellipsoid, given where the block is relative to the centre, in radii.
     @FunctionalInterface
     interface SkipTest {
         boolean skip(double xd, double yd, double zd, int y);
     }
 
-    /**
-     * Carves the blocks of an ellipsoid that fall in the chunk.
-     */
+    /// Carves the blocks of an ellipsoid that fall in the chunk.
     static void carveEllipsoid(final int chunkX, final int chunkZ, final double x, final double y, final double z,
                                final double horizontalRadius, final double verticalRadius, final CarvingMask mask, final SkipTest skip) {
         final double centerX = (chunkX << 4) + 8;
@@ -181,9 +163,7 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
         }
     }
 
-    /**
-     * {@return whether a tunnel can still reach the chunk from where it is, with the steps it has left}
-     */
+    /// {@return whether a tunnel can still reach the chunk from where it is, with the steps it has left}
     static boolean canReach(final int chunkX, final int chunkZ, final double x, final double z,
                             final int step, final int steps, final float thickness) {
         final double dx = x - ((chunkX << 4) + 8);
@@ -193,9 +173,7 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
         return dx * dx + dz * dz - remaining * remaining <= reach * reach;
     }
 
-    /**
-     * Winding tunnels that fork, sometimes from a round room.
-     */
+    /// Winding tunnels that fork, sometimes from a round room.
     static final class Cave extends Carver {
         private final IntSource count;
         private final FloatSource thickness;
@@ -310,9 +288,7 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
         }
     }
 
-    /**
-     * Long, deep, narrow ravines.
-     */
+    /// Long, deep, narrow ravines.
     static final class Canyon extends Carver {
         private final FloatSource verticalRotation;
         private final FloatSource distanceFactor;

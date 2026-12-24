@@ -60,15 +60,13 @@ public final class TerrainProbe implements TerrainView {
     }
 
 
-    /**
-     * {@return the summary of the terrain the noise generator shapes for a chunk, before its features; {@code null}
-     * when the chunks do not come from the noise generator}
-     *
-     * <p>A structure only needs the height of the ground and the biomes. Generating the chunk for them would also
-     * decorate it, and a decoration needs the terrain of the 25 chunks around: probing one column would cost 25
-     * terrains instead of one. The terrain is the one the generator keeps for the decorations, so the work is not
-     * lost when the chunk is generated later.</p>
-     */
+    /// {@return the summary of the terrain the noise generator shapes for a chunk, before its features; {@code null}
+    /// when the chunks do not come from the noise generator}
+    ///
+    /// A structure only needs the height of the ground and the biomes. Generating the chunk for them would also
+    /// decorate it, and a decoration needs the terrain of the 25 chunks around: probing one column would cost 25
+    /// terrains instead of one. The terrain is the one the generator keeps for the decorations, so the work is not
+    /// lost when the chunk is generated later.
     private @Nullable ChunkSummary terrainSummary(final int chunkX, final int chunkZ) {
         final NoiseChunkGenerator noise = base.noise();
         if (noise == null) {
@@ -86,9 +84,7 @@ public final class TerrainProbe implements TerrainView {
         summaries.get(ChunkPos.chunkKey(chunkX, chunkZ), key -> ChunkSummary.of(column));
     }
 
-    /**
-     * {@return a chunk of a generator that is not a noise generator, generated once and kept for its generation}
-     */
+    /// {@return a chunk of a generator that is not a noise generator, generated once and kept for its generation}
     private ChunkColumn baseChunk(final int chunkX, final int chunkZ) {
         final long key = ChunkPos.chunkKey(chunkX, chunkZ);
         synchronized (protoChunks) {
@@ -105,12 +101,10 @@ public final class TerrainProbe implements TerrainView {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Read, like the summaries, from the terrain the noise generator shapes before its features, so that no
-     * chunk is decorated to read one column.</p>
-     */
+    /// {@inheritDoc}
+    ///
+    /// Read, like the summaries, from the terrain the noise generator shapes before its features, so that no
+    /// chunk is decorated to read one column.
     @Override
     public Column column(final int x, final int z) {
         return columns.get(ChunkPos.chunkKey(x, z), _ -> {
@@ -167,12 +161,10 @@ public final class TerrainProbe implements TerrainView {
         }
     }
 
-    /**
-     * Forgets the summaries and columns no structure asked for since a time, but those of the chunks near a player.
-     *
-     * @param unusedSince a {@link System#nanoTime()} value
-     * @param near        whether a chunk, by {@link ChunkPos#chunkKey}, is near a player
-     */
+    /// Forgets the summaries and columns no structure asked for since a time, but those of the chunks near a player.
+    ///
+    /// @param unusedSince a [System#nanoTime()] value
+    /// @param near        whether a chunk, by [ChunkPos#chunkKey], is near a player
     public void expire(final long unusedSince, final LongPredicate near) {
         summaries.expire(unusedSince, near::test);
         columns.expire(unusedSince, key -> {

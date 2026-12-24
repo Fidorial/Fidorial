@@ -15,6 +15,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.world.block.BlockMining;
 import fr.euphyllia.fidorial.server.world.block.InfestedBlocks;
+import fr.euphyllia.fidorial.server.world.block.redstone.TntBlock;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.farming.Harvests;
 import fr.euphyllia.fidorial.server.world.fluid.FluidBlockCodec;
@@ -43,33 +44,23 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Source used: <a href="https://minecraft.wiki/w/Explosion">Explosion Wiki</a>
- */
+/// Source used: [Explosion Wiki](https://minecraft.wiki/w/Explosion)
 public final class Explosion {
 
     private static final float STEP = 0.3f;
     private static final float AIR_ATTENUATION = 0.22500001f;
     private static final float EMITTER_PARTICLE_MIN_POWER = 2.0f;
 
-    /**
-     * The most items the drops of an explosion are gathered into a stack of.
-     */
+    /// The most items the drops of an explosion are gathered into a stack of.
     private static final int MAX_DROPS_PER_STACK = 16;
 
-    /**
-     * How far the players who see and hear an explosion stand from it, in blocks.
-     */
+    /// How far the players who see and hear an explosion stand from it, in blocks.
     private static final double PACKET_RANGE = 64.0;
 
-    /**
-     * How well water and lava stand an explosion, whatever block holds them.
-     */
+    /// How well water and lava stand an explosion, whatever block holds them.
     private static final float FLUID_BLAST_RESISTANCE = 100f;
 
-    /**
-     * The bits of blocks the client throws around an explosion.
-     */
+    /// The bits of blocks the client throws around an explosion.
     private static final List<ClientboundExplodePacket.BlockParticleAlternative> BLOCK_PARTICLES = List.of(
             new ClientboundExplodePacket.BlockParticleAlternative(ParticleTypeKeys.POOF, 0.5f, 1.0f, 1),
             new ClientboundExplodePacket.BlockParticleAlternative(ParticleTypeKeys.SMOKE, 1.0f, 1.0f, 1));
@@ -83,10 +74,8 @@ public final class Explosion {
         explode(world, center, power, source, breaksBlocks(world, source));
     }
 
-    /**
-     * Blows up a point, breaking the blocks around or not whatever the game rules say. The blocks it
-     * breaks are those the listeners of the {@link EntityExplodeEvent} leave it.
-     */
+    /// Blows up a point, breaking the blocks around or not whatever the game rules say. The blocks it
+    /// breaks are those the listeners of the [EntityExplodeEvent] leave it.
     public static void explode(final ServerWorld world, final Location center, final float power,
                                final AbstractEntity source, final boolean breaksBlocks) {
         final FidorialServer server = FidorialServer.getInstance();
@@ -109,13 +98,11 @@ public final class Explosion {
                         BLOCK_PARTICLES), null);
     }
 
-    /**
-     * What the rays of an explosion reach.
-     *
-     * @param blocks    the blocks they reach, air left out, in a random order
-     * @param positions how many positions they reach, air included, which the client throws bits of
-     *                  blocks around for
-     */
+    /// What the rays of an explosion reach.
+    ///
+    /// @param blocks    the blocks they reach, air left out, in a random order
+    /// @param positions how many positions they reach, air included, which the client throws bits of
+    ///                  blocks around for
     private record Reach(List<BlockPosition> blocks, int positions) {
     }
 
@@ -123,10 +110,8 @@ public final class Explosion {
         return !(source instanceof AbstractMob) || world.gameRuleValues().getBoolean(GameRuleKeys.MOB_GRIEFING);
     }
 
-    /**
-     * {@return the power the drops of the blocks an explosion breaks decay with, {@code 0} when the
-     * game rules keep them whole}: those of a mob, or else of TNT, the entity that explodes besides
-     */
+    /// {@return the power the drops of the blocks an explosion breaks decay with, {@code 0} when the
+    /// game rules keep them whole}: those of a mob, or else of TNT, the entity that explodes besides
     private static float dropDecay(final ServerWorld world, final AbstractEntity source, final float power) {
         final TypedKey<GameRule> rule = source instanceof AbstractMob
                 ? GameRuleKeys.MOB_EXPLOSION_DROP_DECAY
@@ -134,18 +119,16 @@ public final class Explosion {
         return world.gameRuleValues().getBoolean(rule) ? power : 0.0f;
     }
 
-    /**
-     * Breaks the blocks, which drop their loot, gathered into stacks of at most
-     * {@value #MAX_DROPS_PER_STACK} items, each dropped where the first of its items came from.
-     *
-     * @param dropDecay the power their drops decay with, {@code 0} for none
-     */
+    /// Breaks the blocks, which drop their loot, gathered into stacks of at most
+    /// {@value #MAX\_DROPS\_PER\_STACK} items, each dropped where the first of its items came from.
+    ///
+    /// @param dropDecay the power their drops decay with, `0` for none
     private static void destroyBlocks(final FidorialServer server, final ServerWorld world, final List<BlockPosition> toDestroy,
                                       final float dropDecay) {
         final List<Drop> drops = new ArrayList<>();
         for (final BlockPosition pos : toDestroy) {
             final BlockState state = BlockView.blockAt(world, pos.blockX(), pos.blockY(), pos.blockZ());
-            if (state == null || state.isAir()) {
+            if (state == null || state.isAir() || TntBlock.chain(world, pos, state)) {
                 continue;
             }
             final List<ItemStack> loot = Harvests.rollDrops(world, pos, dropDecay);
@@ -162,10 +145,8 @@ public final class Explosion {
         }
     }
 
-    /**
-     * Adds a stack to those an explosion drops: onto the stacks of the same item that have room, the
-     * rest as a new stack dropped at {@code position}.
-     */
+    /// Adds a stack to those an explosion drops: onto the stacks of the same item that have room, the
+    /// rest as a new stack dropped at `position`.
     private static void gather(final List<Drop> drops, final ItemStack stack, final BlockPosition position) {
         ItemStack rest = stack;
         for (int index = 0; index < drops.size() && !rest.isEmpty(); index++) {
@@ -186,18 +167,14 @@ public final class Explosion {
         }
     }
 
-    /**
-     * A stack an explosion drops, and where.
-     */
+    /// A stack an explosion drops, and where.
     private record Drop(BlockPosition position, ItemStack stack) {
     }
 
-    /**
-     * Casts the rays of an explosion: each loses strength with every step and with the blast
-     * resistance of what it goes through, the strongest of a block and of the fluid it holds, and
-     * reaches every position it still has strength at. A ray stops out of the world, or at a chunk
-     * that is not loaded.
-     */
+    /// Casts the rays of an explosion: each loses strength with every step and with the blast
+    /// resistance of what it goes through, the strongest of a block and of the fluid it holds, and
+    /// reaches every position it still has strength at. A ray stops out of the world, or at a chunk
+    /// that is not loaded.
     private static Reach collectExplodedBlocks(final ServerWorld world, final Location center, final float power) {
         final Set<BlockPosition> reached = new HashSet<>();
         final Set<BlockPosition> blocks = new HashSet<>();
@@ -260,12 +237,10 @@ public final class Explosion {
         return new Reach(shuffled, reached.size());
     }
 
-    /**
-     * Hurts and pushes away the entities around an explosion, the closer and the less shielded by
-     * blocks the more: living entities are hurt, an experience orb loses health and vanishes once
-     * it has none, and anything that moves is pushed. An item on the ground is neither hurt nor
-     * pushed by an explosion kept from breaking blocks while {@code mob_griefing} is off.
-     */
+    /// Hurts and pushes away the entities around an explosion, the closer and the less shielded by
+    /// blocks the more: living entities are hurt, an experience orb loses health and vanishes once
+    /// it has none, and anything that moves is pushed. An item on the ground is neither hurt nor
+    /// pushed by an explosion kept from breaking blocks while `mob_griefing` is off.
     private static void damageEntities(
             final FidorialServer server,
             final ServerWorld world,
@@ -326,10 +301,8 @@ public final class Explosion {
         }
     }
 
-    /**
-     * Pushes an entity away from an explosion, a living one less if it resists the blast; a
-     * spectator and a creative player who flies are not pushed.
-     */
+    /// Pushes an entity away from an explosion, a living one less if it resists the blast; a
+    /// spectator and a creative player who flies are not pushed.
     private static void pushAway(final FidorialServer server, final AbstractEntity entity, final double x, final double y,
                                  final double z) {
         if (entity instanceof final ServerPlayer player
@@ -342,10 +315,8 @@ public final class Explosion {
         server.entities().combat().addVelocity(entity, x * kept, y * kept, z * kept);
     }
 
-    /**
-     * {@return what the victims of an explosion are hurt by}: an explosion with an attacker when a
-     * living entity set it off, a plain one otherwise
-     */
+    /// {@return what the victims of an explosion are hurt by}: an explosion with an attacker when a
+    /// living entity set it off, a plain one otherwise
     private static DamageSource damageSource(final AbstractEntity source, final Location center) {
         return source instanceof final AbstractLivingEntity living
                 ? DamageSourceFactoryImpl.INSTANCE.of(DamageTypeKeys.PLAYER_EXPLOSION, living, source).withPosition(center)

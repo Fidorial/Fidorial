@@ -32,17 +32,15 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
-/**
- * What blocks drop, rolled from the loot tables of the {@code loot_tables.json} dataset written by
- * the {@code generateLootTables} task.
- *
- * <p>Only what the tables of blocks need is understood: items, alternatives, the conditions on the
- * block state, on the tool and on chance, and the modifiers changing how many items drop. A
- * condition that cannot be evaluated here, such as one on an entity, never holds; a modifier that
- * cannot be applied, such as one copying components, is skipped. A block an explosion breaks may
- * not survive it, and its stacks decay, each item with a chance of one in the power of the
- * explosion; whatever else breaks a block, it survives.</p>
- */
+/// What blocks drop, rolled from the loot tables of the `loot_tables.json` dataset written by
+/// the `generateLootTables` task.
+///
+/// Only what the tables of blocks need is understood: items, alternatives, the conditions on the
+/// block state, on the tool and on chance, and the modifiers changing how many items drop. A
+/// condition that cannot be evaluated here, such as one on an entity, never holds; a modifier that
+/// cannot be applied, such as one copying components, is skipped. A block an explosion breaks may
+/// not survive it, and its stacks decay, each item with a chance of one in the power of the
+/// explosion; whatever else breaks a block, it survives.
 public final class BlockLootTables {
 
     public static final String RESOURCE = "/fidorial-data/loot_tables.json";
@@ -69,34 +67,28 @@ public final class BlockLootTables {
         this.blockTags = blockTags;
     }
 
-    /**
-     * Reads the bundled dataset and makes it the one {@link #instance()} returns.
-     *
-     * @param knownItems whether an item exists, the tables naming others are rolled without them
-     * @param itemTags   whether an item belongs to a tag
-     * @param blockTags  whether a block type belongs to a tag
-     */
+    /// Reads the bundled dataset and makes it the one [#instance()] returns.
+    ///
+    /// @param knownItems whether an item exists, the tables naming others are rolled without them
+    /// @param itemTags   whether an item belongs to a tag
+    /// @param blockTags  whether a block type belongs to a tag
     public static void bootstrap(final Predicate<TypedKey<Item>> knownItems,
                                  final BiPredicate<TypedKey<Item>, TagKey<Item>> itemTags,
                                  final BiPredicate<TypedKey<BlockType>, TagKey<BlockType>> blockTags) {
         instance = load(knownItems, itemTags, blockTags);
     }
 
-    /**
-     * {@return the loot tables of the server, {@code null} before {@link #bootstrap}}
-     */
+    /// {@return the loot tables of the server, {@code null} before {@link #bootstrap}}
     public static @Nullable BlockLootTables instance() {
         return instance;
     }
 
-    /**
-     * Reads the bundled dataset. Without it, no block drops anything.
-     *
-     * @param knownItems whether an item exists, the tables naming others are rolled without them
-     * @param itemTags   whether an item belongs to a tag
-     * @param blockTags  whether a block type belongs to a tag
-     * @return the loot tables
-     */
+    /// Reads the bundled dataset. Without it, no block drops anything.
+    ///
+    /// @param knownItems whether an item exists, the tables naming others are rolled without them
+    /// @param itemTags   whether an item belongs to a tag
+    /// @param blockTags  whether a block type belongs to a tag
+    /// @return the loot tables
     public static BlockLootTables load(final Predicate<TypedKey<Item>> knownItems,
                                        final BiPredicate<TypedKey<Item>, TagKey<Item>> itemTags,
                                        final BiPredicate<TypedKey<BlockType>, TagKey<BlockType>> blockTags) {
@@ -112,10 +104,8 @@ public final class BlockLootTables {
         }
     }
 
-    /**
-     * Reads a dataset: an object holding {@code loot_tables} and {@code predicates}, each mapping
-     * an identifier to its definition.
-     */
+    /// Reads a dataset: an object holding `loot_tables` and `predicates`, each mapping
+    /// an identifier to its definition.
     public static BlockLootTables read(final Reader reader, final Predicate<TypedKey<Item>> knownItems,
                                        final BiPredicate<TypedKey<Item>, TagKey<Item>> itemTags,
                                        final BiPredicate<TypedKey<BlockType>, TagKey<BlockType>> blockTags) {
@@ -140,49 +130,41 @@ public final class BlockLootTables {
         return new BlockLootTables(Map.copyOf(tables), Map.copyOf(predicates), knownItems, itemTags, blockTags);
     }
 
-    /**
-     * {@return the key of the loot table of a block type}
-     *
-     * @param block the block type
-     */
+    /// {@return the key of the loot table of a block type}
+    ///
+    /// @param block the block type
     public static Key tableOf(final TypedKey<BlockType> block) {
         final Key key = block.key();
         return Key.key(key.namespace(), BLOCK_TABLE_PREFIX + key.value());
     }
 
-    /**
-     * Rolls what a block drops when it is broken.
-     *
-     * @param state  the state being broken
-     * @param tool   what it is broken with, {@link ItemStack#EMPTY} for none
-     * @param random the source of randomness
-     * @return the stacks to drop, empty for a block without a loot table
-     */
+    /// Rolls what a block drops when it is broken.
+    ///
+    /// @param state  the state being broken
+    /// @param tool   what it is broken with, [ItemStack#EMPTY] for none
+    /// @param random the source of randomness
+    /// @return the stacks to drop, empty for a block without a loot table
     public List<ItemStack> drops(final BlockData state, final ItemStack tool, final RandomGenerator random) {
         return drops(state, tool, random, 0.0f);
     }
 
-    /**
-     * Rolls what a block drops when it is broken, by an explosion or not.
-     *
-     * @param state           the state being broken
-     * @param tool            what it is broken with, {@link ItemStack#EMPTY} for none
-     * @param random          the source of randomness
-     * @param explosionRadius the power of the explosion breaking it, for its drops to decay; {@code 0}
-     *                        for none
-     * @return the stacks to drop, empty for a block without a loot table
-     */
+    /// Rolls what a block drops when it is broken, by an explosion or not.
+    ///
+    /// @param state           the state being broken
+    /// @param tool            what it is broken with, [ItemStack#EMPTY] for none
+    /// @param random          the source of randomness
+    /// @param explosionRadius the power of the explosion breaking it, for its drops to decay; `0`
+    ///                        for none
+    /// @return the stacks to drop, empty for a block without a loot table
     public List<ItemStack> drops(final BlockData state, final ItemStack tool, final RandomGenerator random,
                                  final float explosionRadius) {
         return roll(tableOf(state.key()), state, tool, random, explosionRadius);
     }
 
-    /**
-     * {@return how many of {@code count} items survive an explosion}: each one with a chance of one
-     * in its power; all of them without an explosion
-     *
-     * @param explosionRadius the power of the explosion, {@code 0} for none
-     */
+    /// {@return how many of {@code count} items survive an explosion}: each one with a chance of one
+    /// in its power; all of them without an explosion
+    ///
+    /// @param explosionRadius the power of the explosion, `0` for none
     public static int decay(final int count, final float explosionRadius, final RandomGenerator random) {
         if (explosionRadius <= 0.0f) {
             return count;
@@ -197,15 +179,13 @@ public final class BlockLootTables {
         return survivors;
     }
 
-    /**
-     * Rolls a loot table.
-     *
-     * @param table  the key of the table
-     * @param state  the state of the block the roll is about, {@code null} for none
-     * @param tool   the tool the roll is made with, {@link ItemStack#EMPTY} for none
-     * @param random the source of randomness
-     * @return the stacks rolled, empty for an unknown table
-     */
+    /// Rolls a loot table.
+    ///
+    /// @param table  the key of the table
+    /// @param state  the state of the block the roll is about, `null` for none
+    /// @param tool   the tool the roll is made with, [ItemStack#EMPTY] for none
+    /// @param random the source of randomness
+    /// @return the stacks rolled, empty for an unknown table
     public List<ItemStack> roll(final Key table, final @Nullable BlockData state, final ItemStack tool,
                                 final RandomGenerator random) {
         return roll(table, state, tool, random, 0.0f);
@@ -266,10 +246,8 @@ public final class BlockLootTables {
         }
     }
 
-    /**
-     * Adds the items an entry may give: the entry itself when it is an item whose condition holds,
-     * the first child whose condition holds for alternatives.
-     */
+    /// Adds the items an entry may give: the entry itself when it is an item whose condition holds,
+    /// the first child whose condition holds for alternatives.
     private void expand(final JsonObject entry, final Roll roll, final List<JsonObject> candidates) {
         if (!holds(entry.get("condition"), roll)) {
             return;
@@ -415,10 +393,8 @@ public final class BlockLootTables {
         return successes;
     }
 
-    /**
-     * {@return {@code true} if a condition holds}: an object, the name of a predicate of the
-     * dataset, or a list of conditions that must all hold; no condition always holds
-     */
+    /// {@return {@code true} if a condition holds}: an object, the name of a predicate of the
+    /// dataset, or a list of conditions that must all hold; no condition always holds
     private boolean holds(final @Nullable JsonElement condition, final Roll roll) {
         if (condition == null) {
             return true;
@@ -494,10 +470,8 @@ public final class BlockLootTables {
         return block.key().equals(Key.key(name));
     }
 
-    /**
-     * {@return {@code true} if the value of a property is the expected one, or lies in the expected
-     * range}
-     */
+    /// {@return {@code true} if the value of a property is the expected one, or lies in the expected
+    /// range}
     private static boolean matchesValue(final JsonElement expected, final String value) {
         if (expected.isJsonPrimitive()) {
             return expected.getAsString().equals(value);
@@ -552,9 +526,7 @@ public final class BlockLootTables {
         return item.key().equals(Key.key(name));
     }
 
-    /**
-     * {@return {@code true} if a name, or one of a list of names, passes a test}
-     */
+    /// {@return {@code true} if a name, or one of a list of names, passes a test}
     private static boolean matches(final JsonElement names, final Predicate<String> test) {
         if (names.isJsonArray()) {
             for (final JsonElement name : names.getAsJsonArray()) {
@@ -585,11 +557,9 @@ public final class BlockLootTables {
         return colon < 0 ? id : id.substring(colon + 1);
     }
 
-    /**
-     * What one roll of a table is made about.
-     *
-     * @param explosionRadius the power of the explosion breaking the block, {@code 0} for none
-     */
+    /// What one roll of a table is made about.
+    ///
+    /// @param explosionRadius the power of the explosion breaking the block, `0` for none
     private record Roll(@Nullable BlockData state, ItemStack tool, RandomGenerator random, float explosionRadius) {
 
         int enchantment(final String name) {

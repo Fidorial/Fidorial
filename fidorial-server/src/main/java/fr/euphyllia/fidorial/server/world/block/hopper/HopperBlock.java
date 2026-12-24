@@ -28,15 +28,13 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
-/**
- * The hopper: five slots kept in its block entity, a spout pointing down or to a side, and the
- * items it moves on every game tick, as {@link Hoppers} tells.
- *
- * <p>Like vanilla, its spout points to the block it was placed against, down when it was placed
- * against the top or the bottom of a block; a redstone signal locks it ({@code enabled=false}),
- * though it still takes the items other hoppers push into it. It spills every item it holds when it
- * is removed, and a comparator reads how full it is.</p>
- */
+/// The hopper: five slots kept in its block entity, a spout pointing down or to a side, and the
+/// items it moves on every game tick, as [Hoppers] tells.
+///
+/// Like vanilla, its spout points to the block it was placed against, down when it was placed
+/// against the top or the bottom of a block; a redstone signal locks it (`enabled=false`),
+/// though it still takes the items other hoppers push into it. It spills every item it holds when it
+/// is removed, and a comparator reads how full it is.
 public final class HopperBlock implements BlockBehaviour, RedstoneBehaviour {
 
     public static final HopperBlock INSTANCE = new HopperBlock();
@@ -53,17 +51,13 @@ public final class HopperBlock implements BlockBehaviour, RedstoneBehaviour {
         return type;
     }
 
-    /**
-     * {@return the slots of the hopper at a position}
-     */
+    /// {@return the slots of the hopper at a position}
     public static BlockHopperInventory inventory(final ServerWorld world, final BlockPosition position) {
         return new BlockHopperInventory(world, position);
     }
 
-    /**
-     * {@return the slots of the hopper at a position, empty when there is none, it has no block
-     * entity or it is not loaded}
-     */
+    /// {@return the slots of the hopper at a position, empty when there is none, it has no block
+    /// entity or it is not loaded}
     public static Optional<HopperInventory> inventoryAt(final ServerWorld world, final BlockPosition position) {
         final BlockData state = ContainerBlocks.stateAt(world, position);
         if (state == null || !state.key().equals(KEY) || world.blockEntityData(position) == null) {
@@ -72,17 +66,13 @@ public final class HopperBlock implements BlockBehaviour, RedstoneBehaviour {
         return Optional.of(inventory(world, position));
     }
 
-    /**
-     * Tells the comparators reading the hopper at a position that its contents changed.
-     */
+    /// Tells the comparators reading the hopper at a position that its contents changed.
     public static void contentsChanged(final ServerWorld world, final BlockPosition position) {
         ContainerBlocks.contentsChanged(world, position, redstone -> redstone.analogOutputChanged(position));
     }
 
-    /**
-     * Like vanilla: the spout points to the block clicked, down when its top or its bottom was, and
-     * the hopper is placed enabled; the redstone around it may lock it at once.
-     */
+    /// Like vanilla: the spout points to the block clicked, down when its top or its bottom was, and
+    /// the hopper is placed enabled; the redstone around it may lock it at once.
     @Override
     public @Nullable BlockData placementState(final BlockPlaceContext context) {
         final BlockData defaults = type().defaultData();
@@ -103,9 +93,7 @@ public final class HopperBlock implements BlockBehaviour, RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * Spills every item the hopper holds, and forgets its cooldown.
-     */
+    /// Spills every item the hopper holds, and forgets its cooldown.
     @Override
     public void onRemove(final World world, final BlockPosition position, final BlockData data) {
         if (world instanceof final ServerWorld serverWorld) {
@@ -124,9 +112,7 @@ public final class HopperBlock implements BlockBehaviour, RedstoneBehaviour {
         return BlockLight.opacity(data);
     }
 
-    /**
-     * Locks or unlocks the hopper to match the redstone signal it receives.
-     */
+    /// Locks or unlocks the hopper to match the redstone signal it receives.
     private static void checkPowered(final RedstoneWorld world, final BlockPosition position, final BlockData state) {
         if (!(state instanceof final Hopper hopper)) {
             return;
@@ -156,9 +142,7 @@ public final class HopperBlock implements BlockBehaviour, RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * How full the five slots of the hopper are.
-     */
+    /// How full the five slots of the hopper are.
     @Override
     public int analogOutput(final SignalGetter world, final BlockPosition position, final BlockData state,
                             final BlockFace direction) {

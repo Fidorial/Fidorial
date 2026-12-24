@@ -6,6 +6,7 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
 import fr.euphyllia.fidorial.server.entity.EntityTypes;
 import fr.euphyllia.fidorial.server.entity.ai.BlockView;
+import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.events.player.PlayerPickupItemEventImpl;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
@@ -15,13 +16,14 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityPositionSyncPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundMoveEntityPosPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMotionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundTakeItemEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.BlockCollision;
+import fr.euphyllia.fidorial.server.world.block.CollisionShape;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.fluid.BubbleColumnBlock;
 import fr.euphyllia.fidorial.server.world.fluid.FluidCurrents;
@@ -31,12 +33,10 @@ import fr.fidorial.inventory.PlayerInventory;
 import fr.fidorial.item.ItemDefaults;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
-import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.SoundEventKeys;
 import fr.fidorial.world.ChunkPos;
-import fr.fidorial.world.block.BlockType;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
@@ -44,7 +44,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -65,8 +64,6 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     private static final double WATER_LIFT = 5.0E-4;
     private static final double MAX_WATER_RISE = 0.06;
 
-    /// How far a single movement step may go, so that a fast item does not tunnel through a block.
-    private static final double MAX_STEP = 0.2;
     private static final double EPSILON = 1.0E-7;
 
     /// How fast an item must hit a block for the client to be told its new velocity. Below that, it
@@ -90,19 +87,9 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
     /// The longest the client goes without a full position.
     private static final int POSITION_SYNC_INTERVAL = 60;
 
-    /// Blocks an item falls through even though they are not air: plants, rails, signs and the
-    /// like. A rough stand-in until blocks carry their collision shapes.
-    private static final Set<TagKey<BlockType>> NO_COLLISION_TAGS = Set.of(
-            BlockTypeTagKeys.REPLACEABLE,
-            BlockTypeTagKeys.FLOWERS,
-            BlockTypeTagKeys.SAPLINGS,
-            BlockTypeTagKeys.CROPS,
-            BlockTypeTagKeys.RAILS,
-            BlockTypeTagKeys.BUTTONS,
-            BlockTypeTagKeys.PRESSURE_PLATES,
-            BlockTypeTagKeys.ALL_SIGNS,
-            BlockTypeTagKeys.BANNERS,
-            BlockTypeTagKeys.FIRE);
+    /// The shapes an item bumps into: those of the blocks, but for a portal, which it falls into to go
+    /// through it.
+    private static final BlockCollider.Shapes SHAPES = state -> isPortal(state) ? CollisionShape.EMPTY : BlockCollision.shape(state);
 
     private volatile ItemStack item;
     private volatile int pickupDelay;
@@ -372,30 +359,23 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         final boolean wasOnGround = onGround;
         boolean landed = false;
 
-        // Y first so that an item sliding along the floor is not stopped by the floor itself.
-        final double movedY = moveAxis(world, x, y, z, 1, vy);
-        if (movedY != vy) {
-            if (vy < 0.0) {
-                landed = true;
-            }
+        final BlockCollider.Movement moved = BlockCollider.move(world, SHAPES, box(x, y, z), vx, vy, vz, 0.0, wasOnGround);
+        x += moved.x();
+        y += moved.y();
+        z += moved.z();
+        if (moved.y() != vy) {
+            landed = vy < 0.0;
             velocityDirty |= Math.abs(vy) > IMPACT_THRESHOLD;
             vy = 0.0;
         }
-        y += movedY;
-
-        final double movedX = moveAxis(world, x, y, z, 0, vx);
-        if (movedX != vx) {
+        if (moved.x() != vx) {
             velocityDirty |= Math.abs(vx) > IMPACT_THRESHOLD;
             vx = 0.0;
         }
-        x += movedX;
-
-        final double movedZ = moveAxis(world, x, y, z, 2, vz);
-        if (movedZ != vz) {
+        if (moved.z() != vz) {
             velocityDirty |= Math.abs(vz) > IMPACT_THRESHOLD;
             vz = 0.0;
         }
-        z += movedZ;
 
         onGround = landed || (vy == 0.0 && collides(world, x, y - EPSILON * 10, z));
         if (onGround != wasOnGround) {
@@ -422,78 +402,18 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
         }
     }
 
-    /// {@return how far the item gets along one axis, out of {@code distance}, before it hits a
-    /// block}
-    private static double moveAxis(final ServerWorld world, final double x, final double y, final double z,
-                                   final int axis, final double distance) {
-        if (Math.abs(distance) < EPSILON) {
-            return 0.0;
-        }
-        final int steps = Math.max(1, (int) Math.ceil(Math.abs(distance) / MAX_STEP));
-        final double step = distance / steps;
-        double done = 0.0;
-        for (int i = 0; i < steps; i++) {
-            final double next = done + step;
-            final double nx = axis == 0 ? x + next : x;
-            final double ny = axis == 1 ? y + next : y;
-            final double nz = axis == 2 ? z + next : z;
-            if (collides(world, nx, ny, nz)) {
-                return done + snapToBlock(axis == 0 ? x + done : axis == 1 ? y + done : z + done, step, axis);
-            }
-            done = next;
-        }
-        // Exactly the distance asked for, so that callers can tell a free move from a blocked one.
-        return distance;
+    private static BlockCollider.Box box(final double x, final double y, final double z) {
+        return BlockCollider.Box.at(x, y, z, HALF_WIDTH, HEIGHT);
     }
 
-    /// {@return how much further than {@code from} the item gets in the step that hits a block:
-    /// right up against the block face along {@code axis}}
-    private static double snapToBlock(final double from, final double step, final int axis) {
-        final double extentLow = axis == 1 ? 0.0 : HALF_WIDTH;
-        final double extentHigh = axis == 1 ? HEIGHT : HALF_WIDTH;
-        final double face;
-        if (step > 0.0) {
-            face = Math.floor(from + extentHigh + step) - extentHigh - EPSILON;
-        } else {
-            face = Math.ceil(from - extentLow + step) + extentLow + EPSILON;
-        }
-        final double gained = face - from;
-        // Never move backwards, nor further than the step.
-        return step > 0.0 ? Math.clamp(gained, 0.0, step) : Math.clamp(gained, step, 0.0);
-    }
-
+    /// {@return {@code true} if a block is in the way of an item there}: a chunk that is not loaded stops
+    /// it rather than letting it fall out of the world
     private static boolean collides(final ServerWorld world, final double x, final double y, final double z) {
-        final int minX = floor(x - HALF_WIDTH);
-        final int maxX = floor(x + HALF_WIDTH - EPSILON);
-        final int minY = floor(y);
-        final int maxY = floor(y + HEIGHT - EPSILON);
-        final int minZ = floor(z - HALF_WIDTH);
-        final int maxZ = floor(z + HALF_WIDTH - EPSILON);
-        for (int bx = minX; bx <= maxX; bx++) {
-            for (int by = minY; by <= maxY; by++) {
-                for (int bz = minZ; bz <= maxZ; bz++) {
-                    final BlockState state = BlockView.blockAt(world, bx, by, bz);
-                    // An unloaded neighbour stops the item rather than letting it fall out of the world.
-                    if (state == null || isSolid(state)) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
+        return BlockCollider.collides(world, SHAPES, box(x, y, z));
     }
 
-    private static boolean isSolid(final BlockState state) {
-        if (state.isAir() || state.isFluid()) {
-            return false;
-        }
-        for (final TagKey<BlockType> tag : NO_COLLISION_TAGS) {
-            if (BlockView.isTagged(tag, state)) {
-                return false;
-            }
-        }
-        // an item falls into a portal block, whatever its shape, to go through it
-        return !FidorialServer.isInitialized() || FidorialServer.getInstance().registries().portals().typeOf(state) == null;
+    private static boolean isPortal(final BlockState state) {
+        return FidorialServer.isInitialized() && FidorialServer.getInstance().registries().portals().typeOf(state) != null;
     }
 
     private boolean burnsIn(final BlockState state) {
@@ -718,8 +638,7 @@ public final class ServerItemEntity extends AbstractEntity implements ItemEntity
 
         if (velocityDirty) {
             velocityDirty = false;
-            sendToTrackers(new ClientboundSetEntityMotionPacket(
-                    entityId(), new PositionData.VelocityVec3D(velocityX, velocityY, velocityZ)));
+            sendMotion();
         }
     }
 

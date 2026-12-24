@@ -4,14 +4,12 @@ import fr.euphyllia.fidorial.server.world.structure.math.Box;
 import fr.euphyllia.fidorial.server.world.structure.math.Direction;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The frame a piece of a structure grown in code is drawn in. A piece that faces a way is drawn as if it faced north:
- * x across it toward the east, z along it toward the north, y up from the bottom of its box; the frame turns it, and
- * mirrors it when it faces south or west. A piece facing no way is drawn from the lowest corner of its box, unturned.
- *
- * @param box    the blocks of the piece, in the world
- * @param facing the way the piece leads, {@code null} for none
- */
+/// The frame a piece of a structure grown in code is drawn in. A piece that faces a way is drawn as if it faced north:
+/// x across it toward the east, z along it toward the north, y up from the bottom of its box; the frame turns it, and
+/// mirrors it when it faces south or west. A piece facing no way is drawn from the lowest corner of its box, unturned.
+///
+/// @param box    the blocks of the piece, in the world
+/// @param facing the way the piece leads, `null` for none
 record PieceFrame(Box box, @Nullable Direction facing) {
 
     int worldX(final int x, final int z) {
@@ -40,9 +38,7 @@ record PieceFrame(Box box, @Nullable Direction facing) {
         };
     }
 
-    /**
-     * {@return a way named in the frame of the piece, as it is in the world}: north is along the piece, east across
-     */
+    /// {@return a way named in the frame of the piece, as it is in the world}: north is along the piece, east across
     Direction side(final Direction side) {
         if (facing == null || !facing.isHorizontal() || !side.isHorizontal()) {
             return side;
@@ -57,9 +53,7 @@ record PieceFrame(Box box, @Nullable Direction facing) {
         };
     }
 
-    /**
-     * {@return whether the piece runs along x in the world, its north being the east or the west}
-     */
+    /// {@return whether the piece runs along x in the world, its north being the east or the west}
     boolean alongX() {
         return facing == Direction.WEST || facing == Direction.EAST;
     }

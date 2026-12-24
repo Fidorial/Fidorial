@@ -47,10 +47,8 @@ public final class ChunkNetworkSerializer {
 
     private static final IntPredicate EVERY_SECTION = _ -> true;
 
-    /**
-     * The block entities clients are told nothing of but their type, as in vanilla: what a chest or
-     * a barrel holds, and the loot table it has yet to roll, stay on the server.
-     */
+    /// The block entities clients are told nothing of but their type, as in vanilla: what a chest or
+    /// a barrel holds, and the loot table it has yet to roll, stay on the server.
     private static final Set<TypedKey<BlockEntityType>> SERVER_SIDE_DATA =
             Set.of(BlockEntityTypeKeys.CHEST, BlockEntityTypeKeys.TRAPPED_CHEST, BlockEntityTypeKeys.BARREL,
                     BlockEntityTypeKeys.HOPPER);
@@ -108,14 +106,12 @@ public final class ChunkNetworkSerializer {
         }
     }
 
-    /**
-     * Writes the {@code Block Entities} prefixed array of
-     * {@code level_chunk_with_light}.
-     *
-     * <p>Each entry is a packed XZ byte, the absolute height as a short, the
-     * {@code minecraft:block_entity_type} protocol ID as a VarInt, and the block
-     * entity NBT stripped of its X, Y and Z values.</p>
-     */
+    /// Writes the `Block Entities` prefixed array of
+    /// `level_chunk_with_light`.
+    ///
+    /// Each entry is a packed XZ byte, the absolute height as a short, the
+    /// `minecraft:block_entity_type` protocol ID as a VarInt, and the block
+    /// entity NBT stripped of its X, Y and Z values.
     private List<ChunkData.BlockEntityInfo> blockEntities(final ChunkColumn chunk) {
         final List<ChunkData.BlockEntityInfo> encodable = new ArrayList<>();
         for (final BlockEntity blockEntity : chunk.blockEntities()) {
@@ -176,24 +172,20 @@ public final class ChunkNetworkSerializer {
         }
     }
 
-    /**
-     * Snapshots the light of a whole chunk, as the chunk packet carries it.
-     *
-     * @param chunk       the chunk
-     * @param hasSkylight whether the dimension has sky light
-     */
+    /// Snapshots the light of a whole chunk, as the chunk packet carries it.
+    ///
+    /// @param chunk       the chunk
+    /// @param hasSkylight whether the dimension has sky light
     public LightData lightData(final ChunkColumn chunk, final boolean hasSkylight) {
         return lightData(chunk, hasSkylight, EVERY_SECTION, EVERY_SECTION, true);
     }
 
-    /**
-     * Snapshots the light of the sections that changed, for a light update: the others are in none
-     * of the masks, so the client keeps the light it has for them.
-     *
-     * @param chunk       the chunk
-     * @param hasSkylight whether the dimension has sky light
-     * @param changes     the sections that changed
-     */
+    /// Snapshots the light of the sections that changed, for a light update: the others are in none
+    /// of the masks, so the client keeps the light it has for them.
+    ///
+    /// @param chunk       the chunk
+    /// @param hasSkylight whether the dimension has sky light
+    /// @param changes     the sections that changed
     public LightData lightData(final ChunkColumn chunk, final boolean hasSkylight, final LightChanges changes) {
         // the section above the world is always full of sky light: the client has it already
         return lightData(chunk, hasSkylight, changes::skyChanged, changes::blockChanged, false);

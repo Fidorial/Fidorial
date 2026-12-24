@@ -24,16 +24,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * {@code minecraft:ocean_ruin}: a ruin on the sea floor, sometimes a large one surrounded by a cluster of small ones.
- *
- * <p>A cold ruin is the same building drawn three times, in stone bricks, mossy and cracked stone bricks, each copy
- * keeping fewer blocks than the one before so that the materials end up mixed.</p>
- *
- * @param warm               whether it is a sandstone ruin of the warm oceans
- * @param largeProbability   the chance for the ruin to be a large one
- * @param clusterProbability the chance for a large ruin to have small ruins around it
- */
+/// `minecraft:ocean_ruin`: a ruin on the sea floor, sometimes a large one surrounded by a cluster of small ones.
+///
+/// A cold ruin is the same building drawn three times, in stone bricks, mossy and cracked stone bricks, each copy
+/// keeping fewer blocks than the one before so that the materials end up mixed.
+///
+/// @param warm               whether it is a sandstone ruin of the warm oceans
+/// @param largeProbability   the chance for the ruin to be a large one
+/// @param clusterProbability the chance for a large ruin to have small ruins around it
 public record OceanRuinLayout(boolean warm, float largeProbability, float clusterProbability) implements StructureLayout {
 
     private static final String FOLDER = "underwater_ruin/";
@@ -97,12 +95,10 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
         return false;
     }
 
-    /**
-     * Adds one ruin whose box starts at {@code minX, minZ}.
-     *
-     * @param main whether this is the ruin the structure starts from, given up early outside of its biomes
-     * @return the box of the ruin, {@code null} if a template is missing or the main ruin is out of its biomes
-     */
+    /// Adds one ruin whose box starts at `minX, minZ`.
+    ///
+    /// @param main whether this is the ruin the structure starts from, given up early outside of its biomes
+    /// @return the box of the ruin, `null` if a template is missing or the main ruin is out of its biomes
     private @Nullable Box addRuin(final LayoutContext context, final LegacyRandom random, final int minX, final int minZ,
                                   final StructureRotation rotation, final boolean large, final float integrity,
                                   final boolean main, final List<StructurePiece> pieces) {
@@ -157,9 +153,7 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
         return box;
     }
 
-    /**
-     * {@return a few sand or gravel blocks of the ruin made suspicious, with the archaeology loot of the ruins}
-     */
+    /// {@return a few sand or gravel blocks of the ruin made suspicious, with the archaeology loot of the ruins}
     private @Nullable StructureProcessor archaeology(final LayoutContext context) {
         final BlockState suspicious = StructureBlocks.resolve(context.validator(),
                 warm ? BlockTypeKeys.SUSPICIOUS_SAND : BlockTypeKeys.SUSPICIOUS_GRAVEL, Map.of());
@@ -176,9 +170,7 @@ public record OceanRuinLayout(boolean warm, float largeProbability, float cluste
         return Processors.capped(Processors.rule(List.of(rule)), IntSource.constant(ARCHAEOLOGY_LIMIT));
     }
 
-    /**
-     * {@return the height to put a ruin at: the sea floor at its corner, or lower when most of it would overhang}
-     */
+    /// {@return the height to put a ruin at: the sea floor at its corner, or lower when most of it would overhang}
     private static int floor(final TerrainView terrain, final Box footprint) {
         final int start = terrain.oceanFloor(footprint.minX(), footprint.minZ());
         final int ground = start - 1;

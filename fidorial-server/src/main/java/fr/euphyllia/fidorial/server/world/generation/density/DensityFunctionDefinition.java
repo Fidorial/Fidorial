@@ -20,9 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * A density function as the data writes it: a number, the name of a function of the data, or one written in place.
- */
+/// A density function as the data writes it: a number, the name of a function of the data, or one written in place.
 public sealed interface DensityFunctionDefinition {
 
     Codec<DensityFunctionDefinition> CODEC = Codec.lazyInitialized(() -> {

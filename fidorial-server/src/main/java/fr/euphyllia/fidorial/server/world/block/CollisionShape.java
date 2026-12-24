@@ -1,23 +1,19 @@
 package fr.euphyllia.fidorial.server.world.block;
 
+import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
+
 import java.util.Arrays;
 
-/**
- * What entities bump into in a block: a few boxes, in blocks, relative to the corner of the block.
- * Most stay within the block; a fence or a wall reaches up to 1.5.
- *
- * <p>Shapes are immutable and shared by every block state that has them.</p>
- */
+/// What entities bump into in a block: a few boxes, in blocks, relative to the corner of the block.
+/// Most stay within the block; a fence or a wall reaches up to 1.5.
+///
+/// Shapes are immutable and shared by every block state that has them.
 public final class CollisionShape {
 
-    /**
-     * Nothing to bump into: air, water, grass, a flower.
-     */
+    /// Nothing to bump into: air, water, grass, a flower.
     public static final CollisionShape EMPTY = new CollisionShape(new double[0]);
 
-    /**
-     * A whole block.
-     */
+    /// A whole block.
     public static final CollisionShape FULL_BLOCK = new CollisionShape(new double[] {0, 0, 0, 1, 1, 1});
 
     private static final int MIN_X = 0;
@@ -44,11 +40,9 @@ public final class CollisionShape {
                 && boxes[MAX_X] == 1 && boxes[MAX_Y] == 1 && boxes[MAX_Z] == 1;
     }
 
-    /**
-     * {@return a shape made of boxes}
-     *
-     * @param boxes {@code minX, minY, minZ, maxX, maxY, maxZ} for each box, one after the other
-     */
+    /// {@return a shape made of boxes}
+    ///
+    /// @param boxes`minX, minY, minZ, maxX, maxY, maxZ` for each box, one after the other
     public static CollisionShape of(final double[] boxes) {
         if (boxes.length % STRIDE != 0) {
             throw new IllegalArgumentException("A collision shape needs 6 numbers per box, got " + boxes.length);
@@ -68,9 +62,7 @@ public final class CollisionShape {
         return fullBlock;
     }
 
-    /**
-     * {@return the height of the highest box, {@code 0} for an empty shape}
-     */
+    /// {@return the height of the highest box, {@code 0} for an empty shape}
     public double top() {
         return top;
     }
@@ -101,6 +93,25 @@ public final class CollisionShape {
 
     public double maxZ(final int box) {
         return boxes[box * STRIDE + MAX_Z];
+    }
+
+    /// {@return the box around the whole shape, of a block at the origin}: a shape that is not empty has one
+    public BlockCollider.Box bounds() {
+        double minX = Double.POSITIVE_INFINITY;
+        double minY = Double.POSITIVE_INFINITY;
+        double minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY;
+        double maxY = Double.NEGATIVE_INFINITY;
+        double maxZ = Double.NEGATIVE_INFINITY;
+        for (int box = 0; box < boxCount(); box++) {
+            minX = Math.min(minX, minX(box));
+            minY = Math.min(minY, minY(box));
+            minZ = Math.min(minZ, minZ(box));
+            maxX = Math.max(maxX, maxX(box));
+            maxY = Math.max(maxY, maxY(box));
+            maxZ = Math.max(maxZ, maxZ(box));
+        }
+        return new BlockCollider.Box(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     @Override

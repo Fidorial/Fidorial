@@ -3,10 +3,8 @@ package fr.euphyllia.fidorial.server.world.generation.density;
 import fr.euphyllia.fidorial.server.world.generation.noise.BlendedTerrainNoise;
 import fr.euphyllia.fidorial.server.world.generation.noise.NoiseField;
 
-/**
- * The building blocks of compiled density functions. Each node is small: the compiler picks the most specific
- * one for what the data pack wrote, folding constants where it can.
- */
+/// The building blocks of compiled density functions. Each node is small: the compiler picks the most specific
+/// one for what the data pack wrote, folding constants where it can.
 final class DensityNodes {
 
     private static final float INFINITY = Float.POSITIVE_INFINITY;
@@ -30,9 +28,7 @@ final class DensityNodes {
         return result;
     }
 
-    /**
-     * {@return the product range, or the whole line when one bound is infinite and another zero}
-     */
+    /// {@return the product range, or the whole line when one bound is infinite and another zero}
     static float[] productRange(final float aMin, final float aMax, final float bMin, final float bMax) {
         final float p1 = aMin * bMin;
         final float p2 = aMin * bMax;
@@ -127,9 +123,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * A constant minus a function.
-     */
+    /// A constant minus a function.
     static final class ConstantMinus extends Density {
         final float value;
         final Density input;
@@ -194,9 +188,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * A constant divided by a function.
-     */
+    /// A constant divided by a function.
     static final class ConstantOver extends Density {
         final float value;
         final Density input;
@@ -218,10 +210,8 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * The smaller side; the right side is not computed when the left one is already at or below anything it
-     * could return.
-     */
+    /// The smaller side; the right side is not computed when the left one is already at or below anything it
+    /// could return.
     static final class Min extends Binary {
         Min(final Density left, final Density right) {
             super(left, right, Math.min(left.min(), right.min()), Math.min(left.max(), right.max()));
@@ -288,9 +278,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * A function applied to the value of another, element by element.
-     */
+    /// A function applied to the value of another, element by element.
     enum UnaryKind {
         ABS, SQUARE, CUBE, SQRT, HALF_NEGATIVE, QUARTER_NEGATIVE, RECIPROCAL, NEGATE, SQUEEZE, LOG, SIGN;
 
@@ -352,9 +340,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * Rounds the value to a multiple of another one, or keeps it when that one is zero.
-     */
+    /// Rounds the value to a multiple of another one, or keeps it when that one is zero.
     enum RoundKind {
         FLOOR, ROUND, CEIL, TRUNCATE;
 
@@ -431,9 +417,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * Blends two functions; at the ends of the blend only one of them is computed.
-     */
+    /// Blends two functions; at the ends of the blend only one of them is computed.
     static final class Lerp extends Density {
         final Density alpha;
         final Density first;
@@ -483,9 +467,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * Picks one of two functions depending on whether a third one falls in a range.
-     */
+    /// Picks one of two functions depending on whether a third one falls in a range.
     static final class RangeChoice extends Density {
         final Density input;
         final float minInclusive;
@@ -517,10 +499,8 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * Picks a function by the interval the input falls in: the first function below the first threshold, the
-     * last one above the last threshold.
-     */
+    /// Picks a function by the interval the input falls in: the first function below the first threshold, the
+    /// last one above the last threshold.
     static final class IntervalSelect extends Density {
         final Density input;
         final float[] thresholds;
@@ -564,9 +544,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * A linear ramp along one axis, between two coordinates.
-     */
+    /// A linear ramp along one axis, between two coordinates.
     static final class Gradient extends Density {
         enum Tiling {CLAMP, REPEAT, MIRROR}
 
@@ -613,9 +591,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * Reads another function with one coordinate fixed.
-     */
+    /// Reads another function with one coordinate fixed.
     static final class Slice extends Density {
         final Density input;
         final int axis;
@@ -643,9 +619,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * The distance from a block to a fixed point.
-     */
+    /// The distance from a block to a fixed point.
     static final class DistanceToPoint extends Density {
         enum Metric {EUCLIDEAN, EUCLIDEAN_SQUARED, MANHATTAN, CHEBYSHEV}
 
@@ -676,9 +650,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * Reads another function at a position moved by three offset functions, truncated to blocks.
-     */
+    /// Reads another function at a position moved by three offset functions, truncated to blocks.
     static final class DomainWarp extends Density {
         final Density input;
         final Density offsetX;
@@ -707,9 +679,7 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * A named noise read at scaled block coordinates, optionally moved by shift functions.
-     */
+    /// A named noise read at scaled block coordinates, optionally moved by shift functions.
     static final class Noise extends Density {
         final NoiseField noise;
         final double xzScale;
@@ -759,10 +729,8 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * The domain warps of the climate noises: a noise read at a quarter of the block coordinates, scaled by
-     * four.
-     */
+    /// The domain warps of the climate noises: a noise read at a quarter of the block coordinates, scaled by
+    /// four.
     static final class Shift extends Density {
         enum Kind {A, B, ALL}
 
@@ -804,10 +772,8 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * Remembers the last value computed for the same block, or the same column when the input does not depend on
-     * the height.
-     */
+    /// Remembers the last value computed for the same block, or the same column when the input does not depend on
+    /// the height.
     static final class Cache extends Density {
         final Density input;
         final int slot;
@@ -832,10 +798,8 @@ final class DensityNodes {
         }
     }
 
-    /**
-     * Steps down a column from an upper bound, a cell at a time, and returns the first height where a density is
-     * positive. The answer does not depend on the height it is asked at.
-     */
+    /// Steps down a column from an upper bound, a cell at a time, and returns the first height where a density is
+    /// positive. The answer does not depend on the height it is asked at.
     static final class FindTopSurface extends Density {
         final Density density;
         final Density upperBound;

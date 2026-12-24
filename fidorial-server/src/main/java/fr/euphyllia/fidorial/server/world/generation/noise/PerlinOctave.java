@@ -2,13 +2,11 @@ package fr.euphyllia.fidorial.server.world.generation.noise;
 
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 
-/**
- * One octave of three-dimensional gradient noise over a randomly shifted and shuffled lattice. The lattice is drawn
- * from the stream given to the constructor: three doubles for its origin, then the shuffle.
- *
- * <p>Coordinates far from the origin are folded back before use, so that the fractional part keeps its
- * precision. Everything past the folding is single precision.</p>
- */
+/// One octave of three-dimensional gradient noise over a randomly shifted and shuffled lattice. The lattice is drawn
+/// from the stream given to the constructor: three doubles for its origin, then the shuffle.
+///
+/// Coordinates far from the origin are folded back before use, so that the fractional part keeps its
+/// precision. Everything past the folding is single precision.
 public class PerlinOctave implements NoiseField {
 
     private static final double ORIGIN_RANGE = 256.0;
@@ -22,9 +20,7 @@ public class PerlinOctave implements NoiseField {
         this.lattice = new NoiseLattice(random, ORIGIN_RANGE);
     }
 
-    /**
-     * {@return a coordinate folded into the range where a double still resolves small fractions}
-     */
+    /// {@return a coordinate folded into the range where a double still resolves small fractions}
     protected static double fold(final double value) {
         if (value >= -FOLD_LIMIT && value < FOLD_LIMIT) {
             return value;
@@ -61,19 +57,15 @@ public class PerlinOctave implements NoiseField {
         return blend(cellX, cellY, cellZ, (float) (px - cellX), fy, (float) (pz - cellZ), fy);
     }
 
-    /**
-     * {@return the noise of a two-dimensional plane, the second coordinate being the third axis}
-     */
+    /// {@return the noise of a two-dimensional plane, the second coordinate being the third axis}
     public float sample2d(final double x, final double z) {
         return sample(fold(x), 0.0, fold(z));
     }
 
-    /**
-     * Interpolates the eight lattice corners around a point.
-     *
-     * @param inY      where the point is inside its cell vertically, as seen by the gradients
-     * @param easeFrom where it is for the vertical blend; differs from {@code inY} for smeared noises only
-     */
+    /// Interpolates the eight lattice corners around a point.
+    ///
+    /// @param inY      where the point is inside its cell vertically, as seen by the gradients
+    /// @param easeFrom where it is for the vertical blend; differs from `inY` for smeared noises only
     protected final float blend(final int cellX, final int cellY, final int cellZ,
                                 final float inX, final float inY, final float inZ, final float easeFrom) {
         final int west = lattice.hash(cellX);

@@ -84,7 +84,7 @@ public final class ItemEntityTests {
         return server().entities().dropItem((ServerWorld) world, x, y, z, stack, 0.0, 0.0, 0.0, pickupDelay, null);
     }
 
-    private static List<ServerItemEntity> items(final World world) {
+    static List<ServerItemEntity> items(final World world) {
         final List<ServerItemEntity> items = new ArrayList<>();
         for (final var entity : world.entities()) {
             if (entity instanceof final ServerItemEntity item && !item.isRemoved()) {

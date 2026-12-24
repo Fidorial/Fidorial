@@ -15,16 +15,12 @@ import fr.fidorial.world.redstone.SupportType;
 
 import java.util.Map;
 
-/**
- * Tells whether a block can stand at a place, as a mob that puts a block down checks: a flower, a
- * mushroom or a nether plant needs a block of its support tag below it, the farming blocks follow
- * their own rules, and any other block stands anywhere.
- */
+/// Tells whether a block can stand at a place, as a mob that puts a block down checks: a flower, a
+/// mushroom or a nether plant needs a block of its support tag below it, the farming blocks follow
+/// their own rules, and any other block stands anywhere.
 public final class BlockSurvival {
 
-    /**
-     * The plants that only stand on the blocks of a tag, but for the small flowers.
-     */
+    /// The plants that only stand on the blocks of a tag, but for the small flowers.
     private static final Map<TypedKey<BlockType>, TagKey<BlockType>> SUPPORT_TAGS = Map.of(
             BlockTypeKeys.WITHER_ROSE, BlockTypeTagKeys.SUPPORTS_WITHER_ROSE,
             BlockTypeKeys.CRIMSON_FUNGUS, BlockTypeTagKeys.SUPPORTS_CRIMSON_FUNGUS,
@@ -37,16 +33,14 @@ public final class BlockSurvival {
         throw new UnsupportedOperationException("BlockSurvival cannot be instantiated.");
     }
 
-    /**
-     * {@return {@code true} if a block can stand at a place}: a small flower on a block of the
-     * {@code minecraft:supports_vegetation} tag, a mushroom on a block whose top holds something by
-     * its center, the wither rose and the nether plants on the blocks of their own support tag, a
-     * farming block by its rules
-     *
-     * @param world    the world of the place
-     * @param position the place
-     * @param state    the block that would stand there
-     */
+    /// {@return {@code true} if a block can stand at a place}: a small flower on a block of the
+    /// `minecraft:supports_vegetation` tag, a mushroom on a block whose top holds something by
+    /// its center, the wither rose and the nether plants on the blocks of their own support tag, a
+    /// farming block by its rules
+    ///
+    /// @param world    the world of the place
+    /// @param position the place
+    /// @param state    the block that would stand there
     public static boolean canSurvive(final ServerWorld world, final BlockPosition position, final BlockState state) {
         final BlockState below = BlockView.blockAt(world, position.blockX(), position.blockY() - 1, position.blockZ());
         if (below == null) {

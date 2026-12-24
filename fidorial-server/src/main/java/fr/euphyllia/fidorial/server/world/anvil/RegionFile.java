@@ -27,26 +27,20 @@ import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.Map;
 
-/**
- * Thread-safe: only the file accesses and the sector bookkeeping hold the lock of this object. Compressing,
- * decompressing and (de)serializing NBT happen outside of it, so several threads can work on chunks of the same
- * region at once.
- */
+/// Thread-safe: only the file accesses and the sector bookkeeping hold the lock of this object. Compressing,
+/// decompressing and (de)serializing NBT happen outside of it, so several threads can work on chunks of the same
+/// region at once.
 public final class RegionFile implements Closeable {
 
-    /**
-     * The buffer between the NBT codec and the (de)compressor. Without it, every byte of NBT is a call into the
-     * compression library.
-     */
+    /// The buffer between the NBT codec and the (de)compressor. Without it, every byte of NBT is a call into the
+    /// compression library.
     private static final int STREAM_BUFFER = 8192;
 
     private final FileChannel channel;
     private final int[] offsets = new int[RegionConstants.CHUNKS_PER_REGION];
     private final int[] sectorCounts = new int[RegionConstants.CHUNKS_PER_REGION];
     private final int[] timestamps = new int[RegionConstants.CHUNKS_PER_REGION];
-    /**
-     * Incremented on every write of a chunk, so that {@link #recompress} never overwrites a newer version.
-     */
+    /// Incremented on every write of a chunk, so that [#recompress] never overwrites a newer version.
     private final int[] generations = new int[RegionConstants.CHUNKS_PER_REGION];
     private boolean[] usedSectors = new boolean[0];
 
@@ -102,9 +96,7 @@ public final class RegionFile implements Closeable {
         return timestamps[RegionConstants.headerIndex(chunkX, chunkZ)];
     }
 
-    /**
-     * A chunk that was read, with the algorithm it was stored with.
-     */
+    /// A chunk that was read, with the algorithm it was stored with.
     public static final class ChunkRead {
 
         private final int chunkX;
@@ -136,11 +128,9 @@ public final class RegionFile implements Closeable {
         }
     }
 
-    /**
-     * The compressed data of a stored chunk, read from the file in a single access.
-     *
-     * @param generation the value of {@link #generations} when it was read
-     */
+    /// The compressed data of a stored chunk, read from the file in a single access.
+    ///
+    /// @param generation the value of [#generations] when it was read
     private record StoredChunk(RegionCompression compression, byte[] bytes, int dataOffset, int dataLength, int generation) {
 
         InputStream decompressed() throws IOException {
@@ -148,9 +138,7 @@ public final class RegionFile implements Closeable {
         }
     }
 
-    /**
-     * Reads a chunk, and tells which algorithm it was stored with so that it can be rewritten with another one.
-     */
+    /// Reads a chunk, and tells which algorithm it was stored with so that it can be rewritten with another one.
     public @Nullable ChunkRead read(final int chunkX, final int chunkZ) throws IOException {
         final StoredChunk stored = readStored(chunkX, chunkZ);
         if (stored == null) return null;
@@ -159,13 +147,11 @@ public final class RegionFile implements Closeable {
         }
     }
 
-    /**
-     * Reads the sectors allocated to a chunk as they are in the file, without decoding them, so that a chunk that
-     * cannot be read can still be copied. Sectors past the end of the file are left out.
-     *
-     * @return the bytes of its sectors, starting with its frame ({@code [length][compression byte][name, if
-     * custom][compressed data]}), or {@code null} if the file holds nothing for the chunk
-     */
+    /// Reads the sectors allocated to a chunk as they are in the file, without decoding them, so that a chunk that
+    /// cannot be read can still be copied. Sectors past the end of the file are left out.
+    ///
+    /// @return the bytes of its sectors, starting with its frame (`[length][compression byte][name, if
+    /// custom][compressed data]`), or `null` if the file holds nothing for the chunk
     public synchronized byte @Nullable [] rawSectors(final int chunkX, final int chunkZ) throws IOException {
         final int i = RegionConstants.headerIndex(chunkX, chunkZ);
         if (offsets[i] == 0 || sectorCounts[i] == 0) return null;
@@ -186,12 +172,10 @@ public final class RegionFile implements Closeable {
         }
     }
 
-    /**
-     * Rewrites a chunk with {@code target} if it is stored with another algorithm. The NBT data is streamed from the
-     * old compression to the new one without being parsed. Does nothing if the chunk is written again meanwhile.
-     *
-     * @return whether the chunk was rewritten
-     */
+    /// Rewrites a chunk with `target` if it is stored with another algorithm. The NBT data is streamed from the
+    /// old compression to the new one without being parsed. Does nothing if the chunk is written again meanwhile.
+    ///
+    /// @return whether the chunk was rewritten
     public boolean recompress(final int chunkX, final int chunkZ, final RegionCompression target) throws IOException {
         final StoredChunk stored = readStored(chunkX, chunkZ);
         return stored != null && recompress(chunkX, chunkZ, stored, target);
@@ -211,13 +195,11 @@ public final class RegionFile implements Closeable {
         return true;
     }
 
-    /**
-     * Reads the frame of a chunk ({@code [length][compression byte][name, if custom][data]}) with a single access to
-     * the file, covering its allocated sectors.
-     *
-     * @return the frame, or {@code null} if there is no chunk
-     * @see <a href="https://minecraft.wiki/w/Region_file_format#Chunk_data">Region file format: chunk data</a>
-     */
+    /// Reads the frame of a chunk (`[length][compression byte][name, if custom][data]`) with a single access to
+    /// the file, covering its allocated sectors.
+    ///
+    /// @return the frame, or `null` if there is no chunk
+    /// @see <a href="https://minecraft.wiki/w/Region_file_format#Chunk_data">Region file format: chunk data</a>
     private @Nullable StoredChunk readStored(final int chunkX, final int chunkZ) throws IOException {
         final int i = RegionConstants.headerIndex(chunkX, chunkZ);
         final byte[] bytes;
@@ -264,11 +246,9 @@ public final class RegionFile implements Closeable {
         void writeTo(OutputStream out) throws IOException;
     }
 
-    /**
-     * Builds the frame of a chunk: {@code [length][compression byte][name, if custom][compressed data]}.
-     *
-     * @see <a href="https://minecraft.wiki/w/Region_file_format#Chunk_data">Region file format: chunk data</a>
-     */
+    /// Builds the frame of a chunk: `[length][compression byte][name, if custom][compressed data]`.
+    ///
+    /// @see <a href="https://minecraft.wiki/w/Region_file_format#Chunk_data">Region file format: chunk data</a>
     private static byte[] buildFrame(final RegionCompression compression, final ChunkContent content) throws IOException {
         final ByteArrayOutputStream frame = new ByteArrayOutputStream(STREAM_BUFFER);
         final DataOutputStream header = new DataOutputStream(frame);
@@ -287,10 +267,8 @@ public final class RegionFile implements Closeable {
         return bytes;
     }
 
-    /**
-     * Writes a frame to new sectors, updates the header, and only then frees the old sectors, so that the previous
-     * version of the chunk stays intact if the server stops in the middle of the write.
-     */
+    /// Writes a frame to new sectors, updates the header, and only then frees the old sectors, so that the previous
+    /// version of the chunk stays intact if the server stops in the middle of the write.
     private void writeFrame(final int chunkX, final int chunkZ, final byte[] frame) throws IOException {
         final int neededSectors = (frame.length + RegionConstants.SECTOR_BYTES - 1) / RegionConstants.SECTOR_BYTES;
         if (neededSectors >= 256) {
@@ -355,9 +333,7 @@ public final class RegionFile implements Closeable {
         writeFully(entry, RegionConstants.SECTOR_BYTES + (long) i * Integer.BYTES);
     }
 
-    /**
-     * Resizes the file to {@code length} bytes; new bytes read as zeros.
-     */
+    /// Resizes the file to `length` bytes; new bytes read as zeros.
     private void setLength(final long length) throws IOException {
         final long size = channel.size();
         if (length < size) {

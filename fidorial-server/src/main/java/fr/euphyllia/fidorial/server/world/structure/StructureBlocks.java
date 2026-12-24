@@ -10,17 +10,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Builds the blocks the structure types and processors place.
- */
+/// Builds the blocks the structure types and processors place.
 public final class StructureBlocks {
 
     private StructureBlocks() {
     }
 
-    /**
-     * {@return the properties of a block by name, to rebuild it as another block of the same shape}
-     */
+    /// {@return the properties of a block by name, to rebuild it as another block of the same shape}
     public static Map<String, String> properties(final BlockState state) {
         final List<PropertyValue<?>> values = state.data().values();
         final Map<String, String> properties = new HashMap<>(values.size());
@@ -30,9 +26,7 @@ public final class StructureBlocks {
         return properties;
     }
 
-    /**
-     * {@return a block with the given properties, those it does not have left out, or {@code null} if it is unknown}
-     */
+    /// {@return a block with the given properties, those it does not have left out, or {@code null} if it is unknown}
     public static @Nullable BlockState resolve(final BlockValidator validator, final TypedKey<BlockType> block,
                                                final Map<String, String> properties) {
         final BlockState plain = validator.resolve(block, Map.of());

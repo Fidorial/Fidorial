@@ -24,17 +24,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Fallen trees, a stump with a log lying next to it, and huge mushrooms.
- */
+/// Fallen trees, a stump with a log lying next to it, and huge mushrooms.
 final class LogKinds {
 
     private LogKinds() {
     }
 
-    /**
-     * A fallen tree, as the data describes it.
-     */
+    /// A fallen tree, as the data describes it.
     record FallenTreeConfig(StateSource.Definition trunkProvider, IntProvider logLength, List<TreeDecorations.Definition> stumpDecorators,
                             List<TreeDecorations.Definition> logDecorators) implements Feature.Definition {
         static final MapCodec<FallenTreeConfig> CODEC = RecordCodec.builder(FallenTreeConfig.class)
@@ -50,9 +46,7 @@ final class LogKinds {
         }
     }
 
-    /**
-     * A huge mushroom, as the data describes it, either kind.
-     */
+    /// A huge mushroom, as the data describes it, either kind.
     record MushroomConfig(StateSource.Definition capProvider, StateSource.Definition stemProvider, int foliageRadius,
                           BlockTest.Definition canPlaceOn, boolean flat) implements Feature.Definition {
         static final MapCodec<MushroomConfig> BROWN = codec(true);
@@ -154,9 +148,7 @@ final class LogKinds {
         return region.states().sturdy(region.id(x, y - 1, z), BlockFace.UP);
     }
 
-    /**
-     * A huge mushroom: a stem and a cap, flat and wide for the brown one, a dome for the red one.
-     */
+    /// A huge mushroom: a stem and a cap, flat and wide for the brown one, a dome for the red one.
     private static final class Mushroom implements Feature {
 
         private final StateSource cap;

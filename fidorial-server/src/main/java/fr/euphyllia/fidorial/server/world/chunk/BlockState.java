@@ -31,9 +31,7 @@ public final class BlockState {
     private volatile @Nullable CollisionShape collisionShape;
     private volatile @Nullable BlockEntityLookup blockEntityType;
 
-    /**
-     * The blocks full of water without a {@code waterlogged} property to say so.
-     */
+    /// The blocks full of water without a `waterlogged` property to say so.
     private static final Set<TypedKey<BlockType>> WATER_BLOCKS = Set.of(
             BlockTypeKeys.WATER,
             BlockTypeKeys.BUBBLE_COLUMN,
@@ -126,24 +124,18 @@ public final class BlockState {
         return waterlogged;
     }
 
-    /**
-     * {@return {@code true} if this block is water or holds water}: water itself, a waterlogged
-     * block, or a block that is always under water such as kelp, seagrass or a bubble column
-     */
+    /// {@return {@code true} if this block is water or holds water}: water itself, a waterlogged
+    /// block, or a block that is always under water such as kelp, seagrass or a bubble column
     public boolean isWater() {
         return water;
     }
 
-    /**
-     * {@return {@code true} if this block is lava}
-     */
+    /// {@return {@code true} if this block is lava}
     public boolean isLava() {
         return fluid && !water;
     }
 
-    /**
-     * {@return {@code true} if this block {@linkplain #isWater() holds water} or is lava}
-     */
+    /// {@return {@code true} if this block {@linkplain #isWater() holds water} or is lava}
     public boolean isFluid() {
         return fluid;
     }
@@ -168,9 +160,7 @@ public final class BlockState {
         this.mapColor = mapColor;
     }
 
-    /**
-     * {@return the collision shape of this state, once {@link BlockCollision} worked it out}
-     */
+    /// {@return the collision shape of this state, once {@link BlockCollision} worked it out}
     public @Nullable CollisionShape collisionShape() {
         return collisionShape;
     }

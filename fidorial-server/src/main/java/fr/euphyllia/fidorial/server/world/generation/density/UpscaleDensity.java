@@ -4,20 +4,16 @@ import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 
 import java.util.Arrays;
 
-/**
- * Samples a function on a coarse grid and fills the blocks in between. Each axis has its own cell size and its
- * own way of filling: copy the nearest sample, blend the two samples around linearly or along a cosine, or follow
- * a cubic through four samples.
- *
- * <p>The grid is anchored on the multiples of the cell sizes, so that neighbouring chunks share their samples.
- * The samples are kept in the {@link DensityContext}: a chunk computes each of them once. The blend goes along x
- * first, then z, then y.</p>
- */
+/// Samples a function on a coarse grid and fills the blocks in between. Each axis has its own cell size and its
+/// own way of filling: copy the nearest sample, blend the two samples around linearly or along a cosine, or follow
+/// a cubic through four samples.
+///
+/// The grid is anchored on the multiples of the cell sizes, so that neighbouring chunks share their samples.
+/// The samples are kept in the [DensityContext]: a chunk computes each of them once. The blend goes along x
+/// first, then z, then y.
 final class UpscaleDensity extends Density {
 
-    /**
-     * How the blocks between two grid points are filled along one axis.
-     */
+    /// How the blocks between two grid points are filled along one axis.
     enum Mode {
         NEAREST_NEIGHBOR(0, 0, true),
         INTERPOLATE_LINEAR(0, 1, true),
@@ -39,9 +35,7 @@ final class UpscaleDensity extends Density {
             return before + 1 + after;
         }
 
-        /**
-         * {@return the weight of each sample for a block a fraction of the way through its cell}
-         */
+        /// {@return the weight of each sample for a block a fraction of the way through its cell}
         float[] weights(final float t) {
             return switch (this) {
                 case NEAREST_NEIGHBOR -> new float[]{1.0F};
@@ -74,20 +68,16 @@ final class UpscaleDensity extends Density {
             };
         }
 
-        /**
-         * {@return how much the blend can reach beyond the samples, as a share of their spread}
-         */
+        /// {@return how much the blend can reach beyond the samples, as a share of their spread}
         float overshoot() {
             return this == INTERPOLATE_CUBIC ? 0.25F : 0.0F;
         }
     }
 
-    /**
-     * One axis of the grid.
-     *
-     * @param mode     how the axis is filled
-     * @param cellSize the distance between two samples, in blocks
-     */
+    /// One axis of the grid.
+    ///
+    /// @param mode     how the axis is filled
+    /// @param cellSize the distance between two samples, in blocks
     record Axis(Mode mode, int cellSize) {
 
         float[][] table() {
@@ -99,11 +89,9 @@ final class UpscaleDensity extends Density {
         }
     }
 
-    /**
-     * The eight grid samples around the cell an upscaled function blended last, NaN for those not read yet: the
-     * blocks of a column go through a cell one after the other, and all read the same corners. The samples depend
-     * on the position only, so they stay right from one chunk to the next. Belongs to a {@link DensityContext}.
-     */
+    /// The eight grid samples around the cell an upscaled function blended last, NaN for those not read yet: the
+    /// blocks of a column go through a cell one after the other, and all read the same corners. The samples depend
+    /// on the position only, so they stay right from one chunk to the next. Belongs to a [DensityContext].
     static final class CellCorners {
         boolean valid;
         int cellX;
@@ -149,9 +137,7 @@ final class UpscaleDensity extends Density {
         return Integer.bitCount(size) == 1 ? size - 1 : -1;
     }
 
-    /**
-     * {@return {@code Math.floorMod(block, size)}, without a division when the size is a power of two}
-     */
+    /// {@return {@code Math.floorMod(block, size)}, without a division when the size is a power of two}
     private static int inCell(final int block, final int size, final int mask) {
         return mask >= 0 ? block & mask : Math.floorMod(block, size);
     }
@@ -207,9 +193,7 @@ final class UpscaleDensity extends Density {
         return general(context, bx, by, bz, inX, inY, inZ, onX, onY, onZ);
     }
 
-    /**
-     * The common case: every axis copies or blends two samples, eight samples at most.
-     */
+    /// The common case: every axis copies or blends two samples, eight samples at most.
     private float trilinear(final DensityContext context, final int cellX, final int cellY, final int cellZ,
                             final int inX, final int inY, final int inZ,
                             final boolean onX, final boolean onY, final boolean onZ) {
@@ -243,9 +227,7 @@ final class UpscaleDensity extends Density {
         return wy[0] * low + wy[1] * high;
     }
 
-    /**
-     * @param corner the corner bit of {@code sampleY}: 0 for the near side, 2 for the far side
-     */
+    /// @param corner the corner bit of `sampleY`: 0 for the near side, 2 for the far side
     private float plane(final DensityContext context, final Long2FloatOpenHashMap grid, final CellCorners corners,
                         final int corner, final int cellX, final int nextX, final int sampleY, final int cellZ,
                         final int nextZ, final boolean singleX, final boolean singleZ, final float[] wx, final float[] wz) {
@@ -267,9 +249,7 @@ final class UpscaleDensity extends Density {
         return wx[0] * first + wx[1] * corner(context, grid, corners, corner | 1, nextX, sampleY, sampleZ);
     }
 
-    /**
-     * {@return a corner of the cell, read from the grid the first time only}
-     */
+    /// {@return a corner of the cell, read from the grid the first time only}
     private float corner(final DensityContext context, final Long2FloatOpenHashMap grid, final CellCorners corners,
                          final int corner, final int bx, final int by, final int bz) {
         final float known = corners.values[corner];
@@ -283,9 +263,7 @@ final class UpscaleDensity extends Density {
         return value;
     }
 
-    /**
-     * Any combination of modes, cubic ones included.
-     */
+    /// Any combination of modes, cubic ones included.
     private float general(final DensityContext context, final int bx, final int by, final int bz,
                           final int inX, final int inY, final int inZ,
                           final boolean onX, final boolean onY, final boolean onZ) {

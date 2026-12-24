@@ -1,16 +1,9 @@
-package fr.fidorial.world.redstone;
-
-import fr.fidorial.math.BlockPosition;
-import fr.fidorial.registry.TypedKey;
+package fr.fidorial.scheduler;
 
 /// The order scheduled ticks due on the same game tick run in: every [#EXTREMELY_HIGH] tick
 /// first, then every [#VERY_HIGH] one, and so on. Ticks of the same priority run in the order
 /// they were scheduled.
 ///
-/// Repeaters rely on it: one turning on runs before one turning off, so that a line of them never
-/// flickers.
-///
-/// @see RedstoneWorld#scheduleTick(BlockPosition, TypedKey, int, TickPriority)
 /// @since 0.1.0
 public enum TickPriority {
     /// Runs before every other tick.

@@ -1,9 +1,8 @@
 package fr.euphyllia.fidorial.server.world.block.hopper;
 
-import fr.euphyllia.fidorial.server.FidorialServer;
-import fr.euphyllia.fidorial.server.inventory.BlockViewerTracker;
 import fr.euphyllia.fidorial.server.inventory.CrafterContainer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.CrafterBlock;
 import fr.fidorial.inventory.Container;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
@@ -13,14 +12,12 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 
-/**
- * The nine slots of a crafter, as a hopper sees them: the grid its viewers share while its window
- * is open, the one its block entity keeps otherwise, saved back after every change.
- *
- * <p>Like vanilla, a hopper fills a crafter one item at a time, spreading them over its enabled
- * slots: an item goes into the first empty one, then, once none is left, onto the smallest stack of
- * the same item, the first one of them. A disabled slot takes nothing.</p>
- */
+/// The nine slots of a crafter, as a hopper sees them: the grid its viewers share while its window
+/// is open, the one its block entity keeps otherwise, saved back after every change.
+///
+/// Like vanilla, a hopper fills a crafter one item at a time, spreading them over its enabled
+/// slots: an item goes into the first empty one, then, once none is left, onto the smallest stack of
+/// the same item, the first one of them. A disabled slot takes nothing.
 final class CrafterSlots implements Container {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(CrafterSlots.class);
@@ -71,9 +68,7 @@ final class CrafterSlots implements Container {
         return crafter().contents();
     }
 
-    /**
-     * {@return how many items of a stack the crafter would take, from {@code 0} to its count}
-     */
+    /// {@return how many items of a stack the crafter would take, from {@code 0} to its count}
     int room(final ItemStack stack) {
         final CrafterContainer crafter = crafter();
         final ItemStack[] slots = crafter.contents();
@@ -89,11 +84,9 @@ final class CrafterSlots implements Container {
         return placed;
     }
 
-    /**
-     * Puts the items of a stack into the crafter, one at a time.
-     *
-     * @return what did not fit, empty when every item did
-     */
+    /// Puts the items of a stack into the crafter, one at a time.
+    ///
+    /// @return what did not fit, empty when every item did
     ItemStack insert(final ItemStack stack) {
         final CrafterContainer crafter = crafter();
         final ItemStack[] slots = crafter.contents();
@@ -113,11 +106,9 @@ final class CrafterSlots implements Container {
         return placed == stack.count() ? ItemStack.EMPTY : stack.withCount(stack.count() - placed);
     }
 
-    /**
-     * {@return the slot the next item of a stack goes to, {@code -1} when none takes it}
-     *
-     * @param slots what the slots of the crafter hold, the items already placed included
-     */
+    /// {@return the slot the next item of a stack goes to, {@code -1} when none takes it}
+    ///
+    /// @param slots what the slots of the crafter hold, the items already placed included
     private static int slotFor(final CrafterContainer crafter, final ItemStack[] slots, final ItemStack stack) {
         for (int slot = 0; slot < slots.length; slot++) {
             if (crafter.isSlotDisabled(slot)) {
@@ -135,10 +126,8 @@ final class CrafterSlots implements Container {
         return -1;
     }
 
-    /**
-     * {@return {@code true} if an enabled slot after {@code slot} is empty, or holds fewer of the
-     * same item than it}
-     */
+    /// {@return {@code true} if an enabled slot after {@code slot} is empty, or holds fewer of the
+    /// same item than it}
     private static boolean smallerAfter(final CrafterContainer crafter, final ItemStack[] slots, final int slot,
                                         final ItemStack held) {
         for (int other = slot + 1; other < slots.length; other++) {
@@ -153,14 +142,12 @@ final class CrafterSlots implements Container {
         return false;
     }
 
-    /**
-     * {@return the grid of the crafter: the one its viewers share while its window is open, the one
-     * its block entity keeps otherwise}
-     */
+    /// {@return the grid of the crafter: the one its viewers share while its window is open, the one
+    /// its block entity keeps otherwise}
     private CrafterContainer crafter() {
-        final BlockViewerTracker viewers = FidorialServer.getInstance().players().blockViewers();
-        if (viewers.count(world.key(), position) > 0) {
-            return viewers.shared(world.key(), position, () -> load(world.blockEntityData(position)));
+        final CrafterContainer viewed = CrafterBlock.viewed(world, position);
+        if (viewed != null) {
+            return viewed;
         }
         final CompoundBinaryTag data = world.blockEntityData(position);
         if (data != readFrom) {
@@ -190,6 +177,7 @@ final class CrafterSlots implements Container {
             if (world.setBlockEntityData(position, saved) && crafter == read) {
                 readFrom = saved;
             }
+            CrafterBlock.contentsChanged(world, position);
         } catch (final IOException exception) {
             LOGGER.error("Unable to save the crafter at {} {} {}", position.blockX(), position.blockY(), position.blockZ(),
                     exception);

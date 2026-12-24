@@ -16,28 +16,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * {@code minecraft:end_city}: a house of three floors with a tower on its roof, from which bridges lead to more
- * houses, towers, larger towers and, once, a ship.
- *
- * <p>The city grows by sections: a section adds its pieces, then may start more sections from them. A section whose
- * pieces would run into pieces of another section is dropped, and the city grows no deeper than {@link #MAX_DEPTH}
- * sections. Each piece hangs on the one before it: its corner is moved from the corner of that piece along the turned
- * offset given.</p>
- */
+/// `minecraft:end_city`: a house of three floors with a tower on its roof, from which bridges lead to more
+/// houses, towers, larger towers and, once, a ship.
+///
+/// The city grows by sections: a section adds its pieces, then may start more sections from them. A section whose
+/// pieces would run into pieces of another section is dropped, and the city grows no deeper than [#MAX_DEPTH]
+/// sections. Each piece hangs on the one before it: its corner is moved from the corner of that piece along the turned
+/// offset given.
 public final class EndCityLayout implements StructureLayout {
 
-    /**
-     * How many sections deep the city grows at most, counted from the first tower.
-     */
+    /// How many sections deep the city grows at most, counted from the first tower.
     private static final int MAX_DEPTH = 8;
-    /**
-     * A city whose first floor would be lower is left out: the island is not there.
-     */
+    /// A city whose first floor would be lower is left out: the island is not there.
     private static final int MIN_Y = 60;
-    /**
-     * How wide the templates of a bridge, a tower and a large tower are.
-     */
+    /// How wide the templates of a bridge, a tower and a large tower are.
     private static final int BRIDGE_WIDTH = 5;
     private static final int TOWER_WIDTH = 7;
     private static final int FAT_TOWER_WIDTH = 13;
@@ -94,9 +86,7 @@ public final class EndCityLayout implements StructureLayout {
         return new Plan(x, y, z, pieces);
     }
 
-    /**
-     * A placed template; {@code overwrite} tells whether its air replaces what is there.
-     */
+    /// A placed template; `overwrite` tells whether its air replaces what is there.
     private static final class Part {
 
         private final StructureTemplateImpl template;
@@ -106,9 +96,7 @@ public final class EndCityLayout implements StructureLayout {
         private final StructureRotation rotation;
         private final boolean overwrite;
         private final Box box;
-        /**
-         * The section that added it: pieces of one section may overlap, not those of two.
-         */
+        /// The section that added it: pieces of one section may overlap, not those of two.
         private int section;
 
         Part(final StructureTemplateImpl template, final int x, final int y, final int z,
@@ -162,9 +150,7 @@ public final class EndCityLayout implements StructureLayout {
             return template;
         }
 
-        /**
-         * {@return a piece hanging on {@code parent}, its corner moved by the offset turned as the parent is}
-         */
+        /// {@return a piece hanging on {@code parent}, its corner moved by the offset turned as the parent is}
         private @Nullable Part next(final @Nullable Part parent, final int ox, final int oy, final int oz,
                                     final Key name, final StructureRotation rotation, final boolean overwrite) {
             final StructureTemplateImpl template = template(name);
@@ -182,12 +168,10 @@ public final class EndCityLayout implements StructureLayout {
             return part;
         }
 
-        /**
-         * Grows a section from a piece and keeps its pieces if they do not run into those of another section.
-         *
-         * @param offset where the section hangs on {@code parent}, for the sections that take one
-         * @return whether the section was kept
-         */
+        /// Grows a section from a piece and keeps its pieces if they do not run into those of another section.
+        ///
+        /// @param offset where the section hangs on `parent`, for the sections that take one
+        /// @return whether the section was kept
         private boolean grow(final Section section, final int depth, final @Nullable Part parent,
                              final int @Nullable [] offset, final List<Part> parts) {
             if (depth > MAX_DEPTH || parent == null) {
@@ -284,10 +268,8 @@ public final class EndCityLayout implements StructureLayout {
             return true;
         }
 
-        /**
-         * Starts bridges from some of the four faces of a square tower piece, each in the middle of its face and one
-         * block below it.
-         */
+        /// Starts bridges from some of the four faces of a square tower piece, each in the middle of its face and one
+        /// block below it.
         private void bridges(final int depth, final Part floor, final int width, final List<Part> parts) {
             final int middle = (width - BRIDGE_WIDTH) / 2;
             final int last = width - 1;
@@ -302,10 +284,8 @@ public final class EndCityLayout implements StructureLayout {
             }
         }
 
-        /**
-         * A bridge going away from its start: straight pieces and stairs up, then a house or, once per city, a ship
-         * floating off its end.
-         */
+        /// A bridge going away from its start: straight pieces and stairs up, then a house or, once per city, a ship
+        /// floating off its end.
         private boolean bridge(final int depth, final Part parent, final List<Part> parts) {
             final StructureRotation rotation = parent.rotation;
             Part base = add(parts, next(parent, 0, 0, -4, BRIDGE_PIECE, rotation, true));

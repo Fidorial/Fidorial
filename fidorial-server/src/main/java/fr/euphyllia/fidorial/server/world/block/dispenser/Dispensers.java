@@ -21,21 +21,19 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Makes a dispenser or a dropper act, once the pulse that triggered it is due, as vanilla does.
- *
- * <p>The block takes a slot at random among those holding something, and tries the actions of the
- * behaviour of its item in order, as {@link DispenseBehaviors} gives them: the first one that acts
- * shows smoke and clicks, and the slot keeps what is left of the stack, what the item leaves once
- * used, such as an empty bucket, going into another slot. An action may also stop the others
- * without acting, and it then clicks its failure. When no action acts, or no slot holds anything,
- * the block clicks its failure, and keeps its items.</p>
- *
- * <p>Runs on the thread of the region owning the block. Players looking into the block from other
- * regions may click its slots at the same time: the stack being dispensed is taken out of its slot
- * while the block acts, and what is left of it goes back once it is done, into another slot if the
- * slot was filled meanwhile, or out of the block when it is full.</p>
- */
+/// Makes a dispenser or a dropper act, once the pulse that triggered it is due, as vanilla does.
+///
+/// The block takes a slot at random among those holding something, and tries the actions of the
+/// behaviour of its item in order, as [DispenseBehaviors] gives them: the first one that acts
+/// shows smoke and clicks, and the slot keeps what is left of the stack, what the item leaves once
+/// used, such as an empty bucket, going into another slot. An action may also stop the others
+/// without acting, and it then clicks its failure. When no action acts, or no slot holds anything,
+/// the block clicks its failure, and keeps its items.
+///
+/// Runs on the thread of the region owning the block. Players looking into the block from other
+/// regions may click its slots at the same time: the stack being dispensed is taken out of its slot
+/// while the block acts, and what is left of it goes back once it is done, into another slot if the
+/// slot was filled meanwhile, or out of the block when it is full.
 public final class Dispensers {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(Dispensers.class);
@@ -44,14 +42,12 @@ public final class Dispensers {
         throw new UnsupportedOperationException("Dispensers cannot be instantiated.");
     }
 
-    /**
-     * Makes the block at a position act.
-     *
-     * @param world    the world of the block
-     * @param position where the block is
-     * @param state    the state of the block
-     * @param block    the dispenser or the dropper
-     */
+    /// Makes the block at a position act.
+    ///
+    /// @param world    the world of the block
+    /// @param position where the block is
+    /// @param state    the state of the block
+    /// @param block    the dispenser or the dropper
     static void dispense(final ServerWorld world, final BlockPosition position, final BlockData state,
                          final DispenserBlock block) {
         if (world.blockEntityData(position) == null) {
@@ -86,10 +82,8 @@ public final class Dispensers {
         }
     }
 
-    /**
-     * {@return a slot drawn at random among those holding something, each as likely, {@code -1}
-     * when all are empty}
-     */
+    /// {@return a slot drawn at random among those holding something, each as likely, {@code -1}
+    /// when all are empty}
     static int randomSlot(final ItemStack[] contents) {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         int chosen = -1;
@@ -103,11 +97,9 @@ public final class Dispensers {
         return chosen;
     }
 
-    /**
-     * Tries the actions in order, until one acts or stops the others.
-     *
-     * @return what is left of the stack
-     */
+    /// Tries the actions in order, until one acts or stops the others.
+    ///
+    /// @return what is left of the stack
     private static ItemStack act(final DispenseSource source, final List<DispenseAction> actions, final ItemStack stack) {
         for (final DispenseAction action : actions) {
             final DispenseResult result;
@@ -133,11 +125,9 @@ public final class Dispensers {
         return stack;
     }
 
-    /**
-     * Takes the stack out of its slot, as one step against the players looking into the block.
-     *
-     * @return {@code false} if the slot no longer holds the stack, which then stays where it is
-     */
+    /// Takes the stack out of its slot, as one step against the players looking into the block.
+    ///
+    /// @return `false` if the slot no longer holds the stack, which then stays where it is
     private static boolean take(final BlockDispenserInventory inventory, final int slot, final ItemStack stack) {
         final AtomicBoolean taken = new AtomicBoolean();
         BlockEntityInventory.atomically(List.of(inventory), () -> {
@@ -149,10 +139,8 @@ public final class Dispensers {
         return taken.get();
     }
 
-    /**
-     * Puts what is left of the stack back: into its slot when it is still empty, into the others
-     * otherwise, and what does not fit out of the front of the block, as {@link #store} does.
-     */
+    /// Puts what is left of the stack back: into its slot when it is still empty, into the others
+    /// otherwise, and what does not fit out of the front of the block, as [#store] does.
     private static void giveBack(final DispenseSource source, final int slot, final ItemStack remaining) {
         if (remaining.isEmpty()) {
             return;
@@ -168,10 +156,8 @@ public final class Dispensers {
         store(source, left.get());
     }
 
-    /**
-     * Puts items into the slots of the block, and throws what does not fit out of its front, with
-     * a click and smoke, as vanilla does with what is left of an item once used.
-     */
+    /// Puts items into the slots of the block, and throws what does not fit out of its front, with
+    /// a click and smoke, as vanilla does with what is left of an item once used.
     private static void store(final DispenseSource source, final ItemStack items) {
         if (items.isEmpty()) {
             return;
@@ -185,9 +171,7 @@ public final class Dispensers {
         }
     }
 
-    /**
-     * {@return {@code true} if a listener cancelled the dispensing}
-     */
+    /// {@return {@code true} if a listener cancelled the dispensing}
     private static boolean refused(final BlockDispenserInventory inventory, final int slot, final ItemStack stack) {
         if (!FidorialServer.isInitialized()
                 || !(FidorialServer.getInstance().events() instanceof final SimpleEventBus bus)

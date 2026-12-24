@@ -16,29 +16,23 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Where a portal is built for a traveller who found none on the other side, as the {@code create} of
- * a {@link LinkedPortalExit} sets it.
- *
- * <p>The columns within {@code radius} blocks of the point it aims at are looked at from the point
- * outwards, in a spiral. In each, from the top of what blocks motion down, the first spot with room
- * for the frame, standing on solid blocks, wins when it is the closest; a spot with room for the
- * frame alone, without a block of room on each side of it, only when there is no other. Without any
- * such spot, the portal stands on a floor three blocks wide, with room cleared above it, no lower
- * than {@code lowest_floor}.</p>
- */
+/// Where a portal is built for a traveller who found none on the other side, as the `create` of
+/// a [LinkedPortalExit] sets it.
+///
+/// The columns within `radius` blocks of the point it aims at are looked at from the point
+/// outwards, in a spiral. In each, from the top of what blocks motion down, the first spot with room
+/// for the frame, standing on solid blocks, wins when it is the closest; a spot with room for the
+/// frame alone, without a block of room on each side of it, only when there is no other. Without any
+/// such spot, the portal stands on a floor three blocks wide, with room cleared above it, no lower
+/// than `lowest_floor`.
 final class ExitPortals {
 
-    /**
-     * How far beyond the spots looked at the blocks looked at or changed reach, along X and Z: the
-     * frame and the room around it.
-     */
+    /// How far beyond the spots looked at the blocks looked at or changed reach, along X and Z: the
+    /// frame and the room around it.
     static final int MARGIN = 4;
 
-    /**
-     * The edge of the world along X and Z: Fidorial has no world border yet, so no block lies
-     * farther.
-     */
+    /// The edge of the world along X and Z: Fidorial has no world border yet, so no block lies
+    /// farther.
     static final int BORDER = 29_999_984;
 
     private static final BlockFace[] SPIRAL = {BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH};
@@ -47,37 +41,31 @@ final class ExitPortals {
         throw new UnsupportedOperationException("ExitPortals cannot be instantiated.");
     }
 
-    /**
-     * Where a portal is about to be built, and what it changes.
-     *
-     * @param create    how portals are built
-     * @param origin    the lowest portal block, at the western or northern end
-     * @param axis      the axis the portal spreads along
-     * @param direction the side the portal spreads towards from {@code origin}
-     * @param floor     {@code true} when the portal stands on a floor built in the air
-     */
+    /// Where a portal is about to be built, and what it changes.
+    ///
+    /// @param create    how portals are built
+    /// @param origin    the lowest portal block, at the western or northern end
+    /// @param axis      the axis the portal spreads along
+    /// @param direction the side the portal spreads towards from `origin`
+    /// @param floor`true` when the portal stands on a floor built in the air
     record Plan(LinkedPortalExit.Create create, BlockPosition origin, Orientable.Axis axis, BlockFace direction,
                 boolean floor) {
 
-        /**
-         * {@return the portal blocks of the portal}
-         */
+        /// {@return the portal blocks of the portal}
         PortalRectangle portal() {
             return new PortalRectangle(origin, axis, create.width(), create.height());
         }
 
-        /**
-         * {@return every block the portal changes}: the floor and the room above it, the frame, then
-         * the portal blocks
-         *
-         * @param portal the portal block filling it
-         */
+        /// {@return every block the portal changes}: the floor and the room above it, the frame, then
+        /// the portal blocks
+        ///
+        /// @param portal the portal block filling it
         List<Change> changes(final BlockData portal) {
             final List<Change> changes = new ArrayList<>();
             final int width = create.width();
             final int height = create.height();
             if (floor) {
-                final BlockFace side = clockwise(direction);
+                final BlockFace side = direction.clockwise();
                 for (int across = -1; across < 2; across++) {
                     for (int along = 0; along < width; along++) {
                         for (int up = -1; up < height; up++) {
@@ -103,26 +91,22 @@ final class ExitPortals {
         }
     }
 
-    /**
-     * A block about to change.
-     *
-     * @param position where it is
-     * @param block    what it turns into
-     * @param update   {@code false} for a portal block, written without telling the redstone around
-     */
+    /// A block about to change.
+    ///
+    /// @param position where it is
+    /// @param block    what it turns into
+    /// @param update`false` for a portal block, written without telling the redstone around
     record Change(BlockPosition position, BlockData block, boolean update) {
     }
 
-    /**
-     * Works out where a portal goes. Only loaded blocks are looked at: the chunks within
-     * {@code radius} and {@value #MARGIN} blocks of the point must be loaded.
-     *
-     * @param world  the world
-     * @param around the point the traveller aims at
-     * @param axis   the axis the portal spreads along
-     * @param create how portals are built
-     * @return where it goes, {@code null} when the world has no room for it at all
-     */
+    /// Works out where a portal goes. Only loaded blocks are looked at: the chunks within
+    /// `radius` and {@value #MARGIN} blocks of the point must be loaded.
+    ///
+    /// @param world  the world
+    /// @param around the point the traveller aims at
+    /// @param axis   the axis the portal spreads along
+    /// @param create how portals are built
+    /// @return where it goes, `null` when the world has no room for it at all
     static @Nullable Plan plan(final ServerWorld world, final BlockPosition around, final Orientable.Axis axis,
                                final LinkedPortalExit.Create create) {
         final BlockFace direction = axis == Orientable.Axis.X ? BlockFace.EAST : BlockFace.SOUTH;
@@ -183,9 +167,7 @@ final class ExitPortals {
         return new Plan(create, Position.block(x, Math.clamp(around.blockY(), lowest, highest), z), axis, direction, true);
     }
 
-    /**
-     * {@return {@code true} if a point lies within the world}
-     */
+    /// {@return {@code true} if a point lies within the world}
     static boolean isWithinBorder(final int x, final int z) {
         return x >= -BORDER && x < BORDER && z >= -BORDER && z < BORDER;
     }
@@ -194,23 +176,19 @@ final class ExitPortals {
         return Math.clamp(coordinate, -BORDER, BORDER - 1);
     }
 
-    /**
-     * {@return {@code true} if a portal may take the place of a block}: one of the {@code replaceable}
-     * blocks of the exit, holding no fluid
-     */
+    /// {@return {@code true} if a portal may take the place of a block}: one of the `replaceable`
+    /// blocks of the exit, holding no fluid
     private static boolean canReplace(final ServerWorld world, final LinkedPortalExit.Create create, final int x, final int y,
                                       final int z) {
         final BlockState state = BlockView.blockAt(world, x, y, z);
         return state != null && create.replaceable().test(state) && !state.isFluid();
     }
 
-    /**
-     * {@return {@code true} if a frame fits at a spot}: two blocks wider and higher than the portal, on
-     * solid ground, shifted sideways by {@code offset}
-     */
+    /// {@return {@code true} if a frame fits at a spot}: two blocks wider and higher than the portal, on
+    /// solid ground, shifted sideways by `offset`
     private static boolean canHostFrame(final ServerWorld world, final LinkedPortalExit.Create create, final BlockPosition spot,
                                         final BlockFace direction, final int offset) {
-        final BlockFace side = clockwise(direction);
+        final BlockFace side = direction.clockwise();
         for (int along = -1; along <= create.width(); along++) {
             for (int up = -1; up <= create.height(); up++) {
                 final BlockPosition at = offset(spot, direction, along, up, side, offset);
@@ -232,19 +210,6 @@ final class ExitPortals {
         return origin.offset(direction.dx() * along + side.dx() * across, up, direction.dz() * along + side.dz() * across);
     }
 
-    /**
-     * {@return the side a quarter turn clockwise from a horizontal side, seen from above}
-     */
-    static BlockFace clockwise(final BlockFace face) {
-        return switch (face) {
-            case NORTH -> BlockFace.EAST;
-            case EAST -> BlockFace.SOUTH;
-            case SOUTH -> BlockFace.WEST;
-            case WEST -> BlockFace.NORTH;
-            default -> throw new IllegalArgumentException("Not a horizontal side: " + face);
-        };
-    }
-
     private static double distanceSquared(final BlockPosition from, final BlockPosition to) {
         final double dx = to.blockX() - from.blockX();
         final double dy = to.blockY() - from.blockY();
@@ -252,10 +217,8 @@ final class ExitPortals {
         return dx * dx + dy * dy + dz * dz;
     }
 
-    /**
-     * Visits the columns of a square around a point, the point first, then in a spiral going east,
-     * south, west and north, one more column on every second side.
-     */
+    /// Visits the columns of a square around a point, the point first, then in a spiral going east,
+    /// south, west and north, one more column on every second side.
     static void spiral(final int centerX, final int centerZ, final int radius, final ColumnVisitor visitor) {
         int x = centerX;
         int z = centerZ;
@@ -273,17 +236,13 @@ final class ExitPortals {
         }
     }
 
-    /**
-     * Visits a column.
-     */
+    /// Visits a column.
     @FunctionalInterface
     interface ColumnVisitor {
         void visit(int x, int z);
     }
 
-    /**
-     * The closest spot found so far, the first found of those equally close.
-     */
+    /// The closest spot found so far, the first found of those equally close.
     private static final class Spot {
 
         private final BlockPosition around;

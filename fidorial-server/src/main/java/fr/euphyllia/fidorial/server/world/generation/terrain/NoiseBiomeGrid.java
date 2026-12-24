@@ -5,13 +5,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.BitSet;
 
-/**
- * The biomes of a chunk and of a margin of one cell around it, one per cell of 4 by 4 by 4 blocks, and the biome
- * of each block worked out from them: a block takes the biome of the nearest of the eight cell corners around it,
- * each corner moved by a random offset. The margin is what lets the blocks at the edges of the chunk see past it.
- *
- * <p>Immutable once filled, safe to share between threads.</p>
- */
+/// The biomes of a chunk and of a margin of one cell around it, one per cell of 4 by 4 by 4 blocks, and the biome
+/// of each block worked out from them: a block takes the biome of the nearest of the eight cell corners around it,
+/// each corner moved by a random offset. The margin is what lets the blocks at the edges of the chunk see past it.
+///
+/// Immutable once filled, safe to share between threads.
 public final class NoiseBiomeGrid {
 
     private static final int SIDE = 6;
@@ -27,21 +25,17 @@ public final class NoiseBiomeGrid {
     private final boolean uniform;
     private volatile int @Nullable [] jitterSteps;
 
-    /**
-     * The biome of a cell.
-     */
+    /// The biome of a cell.
     @FunctionalInterface
     public interface CellBiome {
         char biomeAt(int quartX, int quartY, int quartZ);
     }
 
-    /**
-     * Fills the grid of a chunk.
-     *
-     * @param zoom the jitter of the world
-     * @param minY the lowest block of the chunk
-     * @param height how many blocks the chunk is high
-     */
+    /// Fills the grid of a chunk.
+    ///
+    /// @param zoom the jitter of the world
+    /// @param minY the lowest block of the chunk
+    /// @param height how many blocks the chunk is high
     public NoiseBiomeGrid(final int chunkX, final int chunkZ, final int minY, final int height, final JitteredBiomeGrid zoom,
                           final CellBiome source) {
         this.minQuartX = (chunkX << 2) - 1;
@@ -69,11 +63,9 @@ public final class NoiseBiomeGrid {
         return (x * SIDE + z) * sizeY + y;
     }
 
-    /**
-     * {@return the jitter of every grid point of the grid, laid out like the cells}: drawn once, when a block first
-     * needs it, instead of eight times for every block near a border. Two threads may both draw it; they draw the
-     * same values, and the field publishes a complete array.
-     */
+    /// {@return the jitter of every grid point of the grid, laid out like the cells}: drawn once, when a block first
+    /// needs it, instead of eight times for every block near a border. Two threads may both draw it; they draw the
+    /// same values, and the field publishes a complete array.
     private int[] jitterSteps() {
         int[] steps = jitterSteps;
         if (steps == null) {
@@ -83,27 +75,21 @@ public final class NoiseBiomeGrid {
         return steps;
     }
 
-    /**
-     * {@return the biome of a cell; heights past the grid read the nearest cell}
-     */
+    /// {@return the biome of a cell; heights past the grid read the nearest cell}
     public char cell(final int quartX, final int quartY, final int quartZ) {
         final int y = Math.clamp(quartY - minQuartY, 0, sizeY - 1);
         return cells[index(quartX - minQuartX, y, quartZ - minQuartZ)];
     }
 
-    /**
-     * {@return the biome of the cell holding a block, without the jitter}
-     */
+    /// {@return the biome of the cell holding a block, without the jitter}
     public char cellOfBlock(final int blockX, final int blockY, final int blockZ) {
         return cell(blockX >> 2, Math.clamp(blockY, minY, maxY) >> 2, blockZ >> 2);
     }
 
-    /**
-     * {@return the biome of a block of the chunk}
-     *
-     * @param blockX an absolute coordinate inside the chunk
-     * @param blockZ the same along z
-     */
+    /// {@return the biome of a block of the chunk}
+    ///
+    /// @param blockX an absolute coordinate inside the chunk
+    /// @param blockZ the same along z
     public char biome(final int blockX, final int blockY, final int blockZ) {
         if (uniform) {
             return cells[0];
@@ -136,11 +122,9 @@ public final class NoiseBiomeGrid {
         return cell(cellX, cellY, cellZ);
     }
 
-    /**
-     * {@return whether the cells a section of the chunk may draw its blocks from all hold one biome}
-     *
-     * @param section the index of the section from the bottom of the chunk
-     */
+    /// {@return whether the cells a section of the chunk may draw its blocks from all hold one biome}
+    ///
+    /// @param section the index of the section from the bottom of the chunk
     public boolean sectionIsUniform(final int section) {
         if (uniform) {
             return true;
@@ -159,24 +143,18 @@ public final class NoiseBiomeGrid {
         return true;
     }
 
-    /**
-     * {@return the biome of the cell at the centre of a section, the one it holds when uniform}
-     */
+    /// {@return the biome of the cell at the centre of a section, the one it holds when uniform}
     public char sectionBiome(final int section) {
         return cells[index(1, section * 4 + 1, 1)];
     }
 
-    /**
-     * {@return every biome numbered in the grid, each once}
-     */
+    /// {@return every biome numbered in the grid, each once}
     public char[] distinct() {
         return distinctOf(cells);
     }
 
-    /**
-     * Marks the biomes of the chunk itself, the cells of the margin left out: the biomes its sections are saved
-     * with.
-     */
+    /// Marks the biomes of the chunk itself, the cells of the margin left out: the biomes its sections are saved
+    /// with.
     public void collectOwn(final BitSet out) {
         if (uniform) {
             out.set(cells[0]);

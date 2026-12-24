@@ -5,28 +5,24 @@ import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * A feature with the steps that choose where it goes.
- *
- * <p>The steps run depth first: every position a step gives goes through all the following steps before the next
- * position of that step is looked at, which fixes the order in which the stream is drawn.</p>
- *
- * @param id         the identifier, used to check the biomes; empty for a placement written inline
- * @param feature    what is built at the final positions
- * @param placements the steps, in order
- */
+/// A feature with the steps that choose where it goes.
+///
+/// The steps run depth first: every position a step gives goes through all the following steps before the next
+/// position of that step is looked at, which fixes the order in which the stream is drawn.
+///
+/// @param id         the identifier, used to check the biomes; empty for a placement written inline
+/// @param feature    what is built at the final positions
+/// @param placements the steps, in order
 public record PlacedFeature(String id, Feature feature, List<Placement> placements) {
 
     public PlacedFeature {
         placements = List.copyOf(placements);
     }
 
-    /**
-     * Places the feature from an origin.
-     *
-     * @param biomeCheck whether the biome of the positions must list this feature
-     * @return {@code true} if anything was built
-     */
+    /// Places the feature from an origin.
+    ///
+    /// @param biomeCheck whether the biome of the positions must list this feature
+    /// @return `true` if anything was built
     public boolean place(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z,
                          final boolean biomeCheck) {
         if (placements.isEmpty()) {
@@ -60,9 +56,7 @@ public record PlacedFeature(String id, Feature feature, List<Placement> placemen
         return placedAny;
     }
 
-    /**
-     * Positions waiting for a step, with the index of that step.
-     */
+    /// Positions waiting for a step, with the index of that step.
     private static final class Stack {
         int[] xs = new int[16];
         int[] ys = new int[16];

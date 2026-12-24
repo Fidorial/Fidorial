@@ -2,6 +2,7 @@ package fr.euphyllia.fidorial.server.inventory;
 
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.CrafterBlock;
 import fr.fidorial.inventory.Container;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
@@ -12,10 +13,8 @@ import fr.fidorial.registry.data.MenuType;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.MenuTypeKeys;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +24,6 @@ public final class CrafterMenu extends ContainerMenu {
 
     public static final int RESULT_SLOT = 45;
 
-    private static final ComponentLogger LOGGER = ComponentLogger.logger(CrafterMenu.class);
     private static final int TRIGGERED_PROPERTY = CrafterContainer.SIZE;
 
     private final ServerWorld world;
@@ -157,11 +155,7 @@ public final class CrafterMenu extends ContainerMenu {
     }
 
     private void persist() {
-        try {
-            world.setBlockEntityData(position, crafter.save(world.blockEntityData(position)));
-        } catch (final IOException exception) {
-            LOGGER.error("Unable to save the crafter at {}", position, exception);
-        }
+        CrafterBlock.save(world, position, crafter);
     }
 
     /// One of the nine slots: holds nothing while disabled.

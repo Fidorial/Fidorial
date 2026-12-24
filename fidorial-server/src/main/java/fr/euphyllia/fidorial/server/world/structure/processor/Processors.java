@@ -22,9 +22,7 @@ import java.util.Set;
 
 public final class Processors {
 
-    /**
-     * The blocks that do not fill their cell, which lava covers when a structure puts them in it.
-     */
+    /// The blocks that do not fill their cell, which lava covers when a structure puts them in it.
     private static final List<TagKey<BlockType>> PARTIAL_BLOCKS = List.of(BlockTypeTagKeys.SLABS,
             BlockTypeTagKeys.STAIRS, BlockTypeTagKeys.WALLS, BlockTypeTagKeys.FENCES, BlockTypeTagKeys.BARS,
             BlockTypeTagKeys.DOORS, BlockTypeTagKeys.TRAPDOORS);

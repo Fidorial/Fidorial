@@ -8,13 +8,11 @@ import fr.fidorial.registry.keys.BiomeKeys;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
 
-/**
- * The {@code minecraft:debug} generator: every block state laid out on a grid at Y 70, over a
- * barrier floor at Y 60, in a plains biome.
- *
- * <p>States are taken in network ID order, which is vanilla's block registry order times each
- * block's possible states, so the grid matches vanilla block for block.</p>
- */
+/// The `minecraft:debug` generator: every block state laid out on a grid at Y 70, over a
+/// barrier floor at Y 60, in a plains biome.
+///
+/// States are taken in network ID order, which is vanilla's block registry order times each
+/// block's possible states, so the grid matches vanilla block for block.
 @NeedsToBeRevisited("Hooks for mob spawning are not exposed in the API and thus this can't fully replicate vanilla debug dimension; lacks a way to activate it other than NBT editing")
 public final class DebugChunkGenerator implements ChunkGenerator {
 

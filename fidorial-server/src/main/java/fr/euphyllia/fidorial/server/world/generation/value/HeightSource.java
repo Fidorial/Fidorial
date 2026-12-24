@@ -15,10 +15,8 @@ import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 
 import java.util.List;
 
-/**
- * A height drawn from a stream, between two heights resolved against the dimension: uniform, a trapezoid, biased
- * towards the bottom, or a weighted pick among other sources.
- */
+/// A height drawn from a stream, between two heights resolved against the dimension: uniform, a trapezoid, biased
+/// towards the bottom, or a weighted pick among other sources.
 public sealed interface HeightSource {
 
     Codec<HeightSource> CODEC = Codec.lazyInitialized(() -> {
@@ -36,9 +34,7 @@ public sealed interface HeightSource {
 
     int sample(BitRandom random, HeightContext heights);
 
-    /**
-     * Reads a height source: a bare height, or an object with a {@code type}.
-     */
+    /// Reads a height source: a bare height, or an object with a `type`.
     static HeightSource parse(final JsonElement element) {
         return Values.decode(CODEC, element);
     }

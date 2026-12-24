@@ -6,11 +6,9 @@ import fr.fidorial.world.block.BlockProperties;
 import fr.fidorial.world.block.BlockProperty;
 import fr.fidorial.world.block.data.Orientable;
 
-/**
- * The six directions as small numbers, with their steps and names, and the shuffles the features draw.
- *
- * <p>Order: down, up, north, south, west, east. The horizontal ones turn clockwise north, east, south, west.</p>
- */
+/// The six directions as small numbers, with their steps and names, and the shuffles the features draw.
+///
+/// Order: down, up, north, south, west, east. The horizontal ones turn clockwise north, east, south, west.
 final class Facing {
 
     static final int DOWN = 0;
@@ -28,9 +26,7 @@ final class Facing {
             BlockProperties.WEST, BlockProperties.EAST};
     static final int[] OPPOSITE = {UP, DOWN, SOUTH, NORTH, EAST, WEST};
 
-    /**
-     * The horizontal directions, clockwise from north.
-     */
+    /// The horizontal directions, clockwise from north.
     static final int[] HORIZONTAL = {NORTH, EAST, SOUTH, WEST};
     static final int[] ALL = {DOWN, UP, NORTH, SOUTH, WEST, EAST};
 
@@ -61,9 +57,7 @@ final class Facing {
         return direction >= NORTH;
     }
 
-    /**
-     * {@return the axis a direction runs along: x, y or z}
-     */
+    /// {@return the axis a direction runs along: x, y or z}
     static Orientable.Axis axis(final int direction) {
         return direction <= UP ? Orientable.Axis.Y : direction <= SOUTH ? Orientable.Axis.Z : Orientable.Axis.X;
     }
@@ -77,10 +71,8 @@ final class Facing {
         throw new IllegalArgumentException("Unknown direction " + face);
     }
 
-    /**
-     * {@return a shuffled copy}: from the last slot down, each slot swaps with one drawn among those before it,
-     * itself included
-     */
+    /// {@return a shuffled copy}: from the last slot down, each slot swaps with one drawn among those before it,
+    /// itself included
     static int[] shuffled(final int[] values, final BitRandom random) {
         final int[] copy = values.clone();
         for (int i = copy.length; i > 1; i--) {

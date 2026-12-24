@@ -1,7 +1,8 @@
 package fr.euphyllia.fidorial.server.world.tick;
 
 import fr.fidorial.math.BlockPosition;
-import fr.fidorial.world.redstone.TickPriority;
+import fr.fidorial.scheduler.TickPriority;
+import fr.fidorial.world.ChunkPos;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,9 +13,9 @@ import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/// The ticks of one kind scheduled in one region, those of blocks or those of fluids.
+/// The ticks of one kind scheduled in one section, those of blocks or those of fluids.
 ///
-/// Only the thread ticking the region touches it, but for the copy kept by chunk, which the
+/// Only the thread ticking the section touches it, but for the copy kept by chunk, which the
 /// threads saving chunks read.
 ///
 /// @param <T> a block type key, or a fluid
@@ -55,8 +56,10 @@ final class TickQueue<T> {
     }
 
     /// Marks a tick taken by [#takeDue] as about to run.
-    void running(final Scheduled<T> tick) {
-        collected.remove(tick.target());
+    ///
+    /// @return `false` if its chunk was unloaded meanwhile, and the tick [with it][#forget]: it is not to run
+    boolean running(final Scheduled<T> tick) {
+        return collected.remove(tick.target());
     }
 
     /// Marks a tick taken by [#takeDue] as run: saving no longer sees it, unless the same
@@ -66,6 +69,13 @@ final class TickQueue<T> {
             inChunk.remove(tick.target(), tick);
             return inChunk.isEmpty() ? null : inChunk;
         });
+    }
+
+    /// Puts a tick taken by [#takeDue] back, as it could not run: it stays in its place among those due then.
+    ///
+    /// @param trigger the game time it is due at now
+    void postpone(final Scheduled<T> tick, final long trigger) {
+        schedule(tick.position(), tick.type(), trigger, tick.priority(), tick.order());
     }
 
     /// Ends the run of the current game tick.
@@ -98,6 +108,19 @@ final class TickQueue<T> {
         return pendingTicks;
     }
 
+    /// Forgets the ticks pending in a chunk, which goes with them.
+    void forget(final ChunkPos chunk) {
+        final Map<Target<T>, Scheduled<T>> inChunk = byChunk.remove(chunk.key());
+        if (inChunk == null) {
+            return;
+        }
+        for (final Target<T> target : inChunk.keySet()) {
+            pending.remove(target);
+            collected.remove(target);
+        }
+        queue.removeIf(tick -> tick.position().chunkX() == chunk.x() && tick.position().chunkZ() == chunk.z());
+    }
+
     boolean isEmpty() {
         return queue.isEmpty();
     }
@@ -115,7 +138,7 @@ final class TickQueue<T> {
     /// A tick waiting in the queue.
     ///
     /// @param trigger the game time it is due at
-    /// @param order   the order it was scheduled in, among the ticks of its region
+    /// @param order   the order it was scheduled in, among the ticks of every section
     record Scheduled<T>(BlockPosition position, T type, long trigger, TickPriority priority, long order) {
 
         static final Comparator<Scheduled<?>> DRAIN_ORDER = Comparator

@@ -2,11 +2,9 @@ package fr.euphyllia.fidorial.server.world.generation.noise;
 
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 
-/**
- * Three-dimensional gradient noise sampled at block positions, whose vertical gradients move in steps instead of
- * continuously. The stepping stretches the features along the vertical axis, which gives terraced, layered shapes
- * rather than round blobs.
- */
+/// Three-dimensional gradient noise sampled at block positions, whose vertical gradients move in steps instead of
+/// continuously. The stepping stretches the features along the vertical axis, which gives terraced, layered shapes
+/// rather than round blobs.
 public final class SmearedPerlinNoise {
 
     private static final double ORIGIN_RANGE = 256.0;
@@ -19,10 +17,8 @@ public final class SmearedPerlinNoise {
     private final NoiseLattice lattice;
     private final double smearStep;
 
-    /**
-     * @param random    the stream the lattice is drawn from
-     * @param smearStep the height of a vertical step, in noise units
-     */
+    /// @param random    the stream the lattice is drawn from
+    /// @param smearStep the height of a vertical step, in noise units
     public SmearedPerlinNoise(final BitRandom random, final double smearStep) {
         this.lattice = new NoiseLattice(random, ORIGIN_RANGE);
         this.smearStep = smearStep;
@@ -47,12 +43,10 @@ public final class SmearedPerlinNoise {
         return NoiseLattice.gradientX(gradient) * x + NoiseLattice.gradientZ(gradient) * z;
     }
 
-    /**
-     * {@return the noise at a block}
-     *
-     * @param horizontalScale what one block is worth in noise units, along x and z
-     * @param verticalScale   the same along y
-     */
+    /// {@return the noise at a block}
+    ///
+    /// @param horizontalScale what one block is worth in noise units, along x and z
+    /// @param verticalScale   the same along y
     public float sample(final int blockX, final int blockY, final int blockZ, final double horizontalScale, final double verticalScale) {
         final double z = wrap(blockZ * horizontalScale) + lattice.originZ();
         final int cellZ = (int) Math.floor(z);

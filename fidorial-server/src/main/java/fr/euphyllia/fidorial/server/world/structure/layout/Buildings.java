@@ -11,23 +11,17 @@ import fr.fidorial.world.structure.StructureRotation;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Helpers for the buildings drawn in code by a {@link TemplateBuilder}: the desert pyramid, the jungle temple and the
- * swamp hut. Each takes the corner of its start chunk, turned at random.
- */
+/// Helpers for the buildings drawn in code by a [TemplateBuilder]: the desert pyramid, the jungle temple and the
+/// swamp hut. Each takes the corner of its start chunk, turned at random.
 final class Buildings {
 
-    /**
-     * The column of a chunk its biome is read at: its middle.
-     */
+    /// The column of a chunk its biome is read at: its middle.
     static final int MIDDLE = 8;
 
     private Buildings() {
     }
 
-    /**
-     * {@return the columns a building of {@code width} by {@code depth} takes from the corner of a chunk once turned}
-     */
+    /// {@return the columns a building of {@code width} by {@code depth} takes from the corner of a chunk once turned}
     static Box footprint(final int chunkX, final int chunkZ, final int width, final int depth,
                          final StructureRotation rotation) {
         final boolean sideways = (rotation.quarterTurns() & 1) == 1;
@@ -36,10 +30,8 @@ final class Buildings {
         return new Box(minX, 0, minZ, minX + (sideways ? depth : width) - 1, 0, minZ + (sideways ? width : depth) - 1);
     }
 
-    /**
-     * {@return whether the highest block at each corner of the area of a building is at the sea level or above}: the
-     * area is taken unturned from the corner of the chunk, to one block past the building
-     */
+    /// {@return whether the highest block at each corner of the area of a building is at the sea level or above}: the
+    /// area is taken unturned from the corner of the chunk, to one block past the building
     static boolean aboveSeaLevel(final TerrainView terrain, final int chunkX, final int chunkZ, final int width,
                                  final int depth) {
         final int minX = chunkX << 4;
@@ -54,18 +46,14 @@ final class Buildings {
         return true;
     }
 
-    /**
-     * {@return whether the biome on the ground at the middle of a chunk is one of the structure}
-     */
+    /// {@return whether the biome on the ground at the middle of a chunk is one of the structure}
     static boolean inBiome(final LayoutContext context, final int chunkX, final int chunkZ) {
         final int x = (chunkX << 4) + MIDDLE;
         final int z = (chunkZ << 4) + MIDDLE;
         return context.accepts(x, context.terrain().worldSurface(x, z) - 1, z);
     }
 
-    /**
-     * {@return the average height of the first block above the ground, or the water, over a footprint}
-     */
+    /// {@return the average height of the first block above the ground, or the water, over a footprint}
     static int averageSurface(final TerrainView terrain, final Box footprint) {
         long total = 0;
         for (int x = footprint.minX(); x <= footprint.maxX(); x++) {
@@ -78,9 +66,7 @@ final class Buildings {
         return (int) (total / ((long) width * depth));
     }
 
-    /**
-     * {@return the lowest height of the first block above the ground, or the water, over a footprint}
-     */
+    /// {@return the lowest height of the first block above the ground, or the water, over a footprint}
     static int lowestSurface(final TerrainView terrain, final Box footprint) {
         int lowest = Integer.MAX_VALUE;
         for (int x = footprint.minX(); x <= footprint.maxX(); x++) {
@@ -91,16 +77,14 @@ final class Buildings {
         return lowest;
     }
 
-    /**
-     * {@return a decorator extending blocks down from cells of a building to the ground, as legs or foundations}
-     *
-     * @param building the building, to turn the cells as it is
-     * @param originX  where the corner of the template went
-     * @param originY  where the corner of the template went
-     * @param originZ  where the corner of the template went
-     * @param columns  the cells of the building to extend from, {@code x, y, z}, the first one filled included
-     * @param block    what to fill with
-     */
+    /// {@return a decorator extending blocks down from cells of a building to the ground, as legs or foundations}
+    ///
+    /// @param building the building, to turn the cells as it is
+    /// @param originX  where the corner of the template went
+    /// @param originY  where the corner of the template went
+    /// @param originZ  where the corner of the template went
+    /// @param columns  the cells of the building to extend from, `x, y, z`, the first one filled included
+    /// @param block    what to fill with
     static TemplatePiece.Decorator columnsDown(final TemplateBuilder building, final StructureRotation rotation,
                                                final int originX, final int originY, final int originZ,
                                                final List<int[]> columns, final BlockState block) {

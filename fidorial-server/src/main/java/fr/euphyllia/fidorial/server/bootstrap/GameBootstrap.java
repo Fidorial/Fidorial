@@ -23,6 +23,7 @@ import fr.euphyllia.fidorial.server.world.block.dispenser.DispenseBehaviors;
 import fr.euphyllia.fidorial.server.world.block.dispenser.DispenserBlock;
 import fr.euphyllia.fidorial.server.world.block.farming.BuiltinFarming;
 import fr.euphyllia.fidorial.server.world.block.hopper.HopperBlock;
+import fr.euphyllia.fidorial.server.world.block.redstone.BuiltinRedstone;
 import fr.euphyllia.fidorial.server.world.chunk.BlockStates;
 import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.euphyllia.fidorial.server.world.storage.datafixers.registry.DataFixersRegistry;
@@ -153,6 +154,7 @@ public final class GameBootstrap {
         registry.register(SpeleothemBlock.POINTED_DRIPSTONE);
         registry.register(SpeleothemBlock.SULFUR_SPIKE);
         registry.register(IcicleBlock.INSTANCE);
+        BuiltinRedstone.blockBehaviours().forEach(registry::register);
         BuiltinFarming.blockBehaviours().forEach(registry::register);
     }
 }

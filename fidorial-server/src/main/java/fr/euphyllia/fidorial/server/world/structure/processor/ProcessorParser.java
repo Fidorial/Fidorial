@@ -25,9 +25,7 @@ import java.util.function.Function;
 public final class ProcessorParser {
 
     private final BlockValidator validator;
-    /**
-     * Salts of the per-block randomness of the processors backed by a replacement table.
-     */
+    /// Salts of the per-block randomness of the processors backed by a replacement table.
     private static final long BLOCK_AGE_SALT = 0x3D9F2A6C8E1B4705L;
     private static final long BLACKSTONE_SALT = 0x6A1E5C2D9B3F7084L;
 
@@ -35,9 +33,7 @@ public final class ProcessorParser {
     private final Function<Key, @Nullable BlockReplacementTable> replacementTables;
     private final DataProblems problems;
 
-    /**
-     * @param replacementTables the tables of {@code worldgen/block_replacement} by key, {@code null} for a missing one
-     */
+    /// @param replacementTables the tables of `worldgen/block_replacement` by key, `null` for a missing one
     public ProcessorParser(final BlockValidator validator, final Function<Key, Set<Key>> blockTags,
                            final Function<Key, @Nullable BlockReplacementTable> replacementTables, final DataProblems problems) {
         this.validator = validator;
@@ -99,9 +95,7 @@ public final class ProcessorParser {
         return members;
     }
 
-    /**
-     * {@return a processor replacing blocks by a table of the data packs, one that changes nothing if it is missing}
-     */
+    /// {@return a processor replacing blocks by a table of the data packs, one that changes nothing if it is missing}
     private StructureProcessor replacement(final Key table, final float mossiness, final long salt) {
         final BlockReplacementTable replacements = replacementTables.apply(table);
         return replacements == null ? Processors.NOP : replacements.processor(validator, mossiness, salt);

@@ -7,26 +7,24 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
-/**
- * A single block entity attached to a chunk column.
- *
- * <p>Coordinates follow the wire format of {@code level_chunk_with_light}:
- * {@code localX} and {@code localZ} are chunk-relative (0-15) while {@code y}
- * is an absolute world height.</p>
- *
- * <p>The type is stored as its namespaced identifier rather than as a protocol
- * ID, because the identifier is what the Anvil format persists and what stays
- * stable across Minecraft versions. The protocol ID is resolved through the
- * {@code minecraft:block_entity_type} registry when the block entity is sent.</p>
- *
- * @param localX chunk-relative X coordinate, 0-15
- * @param y      absolute world height
- * @param localZ chunk-relative Z coordinate, 0-15
- * @param type   {@code minecraft:block_entity_type} identifier, e.g. {@code minecraft:chest}
- * @param data   block entity NBT without its X, Y and Z values, or {@code null}
- *
- * @since 0.1.0
- */
+/// A single block entity attached to a chunk column.
+///
+/// Coordinates follow the wire format of `level_chunk_with_light`:
+/// `localX` and `localZ` are chunk-relative (0-15) while `y`
+/// is an absolute world height.
+///
+/// The type is stored as its namespaced identifier rather than as a protocol
+/// ID, because the identifier is what the Anvil format persists and what stays
+/// stable across Minecraft versions. The protocol ID is resolved through the
+/// `minecraft:block_entity_type` registry when the block entity is sent.
+///
+/// @param localX chunk-relative X coordinate, 0-15
+/// @param y      absolute world height
+/// @param localZ chunk-relative Z coordinate, 0-15
+/// @param type`minecraft:block_entity_type` identifier, e.g. `minecraft:chest`
+/// @param data   block entity NBT without its X, Y and Z values, or `null`
+///
+/// @since 0.1.0
 public record BlockEntity(int localX, int y, int localZ, TypedKey<BlockEntityType> type, @Nullable CompoundBinaryTag data) {
 
     public BlockEntity {
@@ -50,26 +48,23 @@ public record BlockEntity(int localX, int y, int localZ, TypedKey<BlockEntityTyp
         return new BlockEntity(localX, y, localZ, type, null);
     }
 
-    /**
-     * Packs the chunk-relative coordinates the way the protocol expects.
-     *
-     * <pre>{@code packed_xz = ((blockX & 15) << 4) | (blockZ & 15)}</pre>
-     *
-     * @return the packed XZ byte
-     */
+    /// Packs the chunk-relative coordinates the way the protocol expects.
+    /// ```
+    /// packed_xz = ((blockX & 15) << 4) | (blockZ & 15)
+    /// ```
+    ///
+    /// @return the packed XZ byte
     public int packedXz() {
         return ((localX & 15) << 4) | (localZ & 15);
     }
 
-    /**
-     * Builds the map key used by {@code ChunkColumn} to index block entities.
-     *
-     * @param localX chunk-relative X coordinate
-     * @param y      absolute world height
-     * @param localZ chunk-relative Z coordinate
-     *
-     * @return a unique key for the position
-     */
+    /// Builds the map key used by `ChunkColumn` to index block entities.
+    ///
+    /// @param localX chunk-relative X coordinate
+    /// @param y      absolute world height
+    /// @param localZ chunk-relative Z coordinate
+    ///
+    /// @return a unique key for the position
     public static int positionKey(final int localX, final int y, final int localZ) {
         return (y << 8) | ((localX & 15) << 4) | (localZ & 15);
     }
@@ -82,11 +77,9 @@ public record BlockEntity(int localX, int y, int localZ, TypedKey<BlockEntityTyp
         return new BlockEntity(localX, y, localZ, type, newData);
     }
 
-    /**
-     * Returns the NBT payload, never {@code null}.
-     *
-     * @return the payload, or an empty compound
-     */
+    /// Returns the NBT payload, never `null`.
+    ///
+    /// @return the payload, or an empty compound
     public CompoundBinaryTag dataOrEmpty() {
         return Objects.requireNonNullElse(data, CompoundBinaryTag.empty());
     }

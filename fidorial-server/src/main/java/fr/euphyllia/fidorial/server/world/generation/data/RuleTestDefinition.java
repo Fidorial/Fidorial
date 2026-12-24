@@ -16,9 +16,7 @@ import fr.fidorial.world.block.BlockType;
 
 import java.util.List;
 
-/**
- * A test of a block state as the data writes it, shared by features and structure processors.
- */
+/// A test of a block state as the data writes it, shared by features and structure processors.
 public sealed interface RuleTestDefinition {
 
     Codec<RuleTestDefinition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.RULE_TEST_TYPE, "predicate_type", List.of(

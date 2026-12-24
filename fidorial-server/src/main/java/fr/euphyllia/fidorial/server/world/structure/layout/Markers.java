@@ -11,9 +11,7 @@ import net.kyori.adventure.nbt.CompoundBinaryTag;
 
 import java.util.Map;
 
-/**
- * The data markers the template structures understand.
- */
+/// The data markers the template structures understand.
 final class Markers {
 
     private Markers() {
@@ -26,9 +24,7 @@ final class Markers {
                 .build();
     }
 
-    /**
-     * {@return a handler giving a loot table to the container just below a marker, the table picked by the marker text}
-     */
+    /// {@return a handler giving a loot table to the container just below a marker, the table picked by the marker text}
     static TemplatePiece.MarkerHandler lootBelow(final Map<String, TypedKey<LootTable>> tables) {
         return (marker, x, y, z, target, random) -> {
             final TypedKey<LootTable> table = tables.get(marker.metadata());
@@ -42,9 +38,7 @@ final class Markers {
         };
     }
 
-    /**
-     * {@return a handler putting a chest with a loot table where a {@code chest} marker is}
-     */
+    /// {@return a handler putting a chest with a loot table where a {@code chest} marker is}
     static TemplatePiece.MarkerHandler chestHere(final BlockValidator validator, final TypedKey<LootTable> table) {
         return (marker, x, y, z, target, random) -> {
             if (!marker.metadata().equals("chest") || !target.contains(x, y, z)) {

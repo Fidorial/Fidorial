@@ -2,9 +2,7 @@ package fr.euphyllia.fidorial.server.world.light;
 
 import java.util.concurrent.atomic.AtomicLongArray;
 
-/**
- * Sections of a chunk, one bit each, that light workers mark while another thread takes them.
- */
+/// Sections of a chunk, one bit each, that light workers mark while another thread takes them.
 final class SectionMask {
 
     private final AtomicLongArray words;
@@ -28,10 +26,8 @@ final class SectionMask {
         }
     }
 
-    /**
-     * Marks the sections from {@code first} to {@code last} included, those outside the chunk left
-     * out.
-     */
+    /// Marks the sections from `first` to `last` included, those outside the chunk left
+    /// out.
     void markRange(final int first, final int last) {
         final int to = Math.min(sections - 1, last);
         for (int section = Math.max(0, first); section <= to; section++) {
@@ -43,11 +39,9 @@ final class SectionMask {
         markRange(0, sections - 1);
     }
 
-    /**
-     * Takes the marked sections, and unmarks them.
-     *
-     * @return one bit per marked section
-     */
+    /// Takes the marked sections, and unmarks them.
+    ///
+    /// @return one bit per marked section
     long[] take() {
         final long[] taken = new long[words.length()];
         for (int i = 0; i < taken.length; i++) {

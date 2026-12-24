@@ -12,20 +12,18 @@ import fr.euphyllia.fidorial.server.world.structure.worldgen.TerrainView;
 import fr.fidorial.world.structure.StructureRotation;
 import org.jspecify.annotations.Nullable;
 
-/**
- * One template placed by a structure type.
- *
- * @param template   the template
- * @param x          where its corner goes, it turns around that corner
- * @param y          where its corner goes
- * @param z          where its corner goes
- * @param rotation   how it is turned
- * @param processors applied to its blocks, after the structure blocks (and the air unless {@code placeAir}) are left out
- * @param placeAir   whether the air of the template replaces the terrain
- * @param box        every block the piece may write, the template and what {@code decorator} adds around it
- * @param markers    what to do with the data markers of the template, {@code null} to leave them out
- * @param decorator  run after the template is placed, {@code null} for none
- */
+/// One template placed by a structure type.
+///
+/// @param template   the template
+/// @param x          where its corner goes, it turns around that corner
+/// @param y          where its corner goes
+/// @param z          where its corner goes
+/// @param rotation   how it is turned
+/// @param processors applied to its blocks, after the structure blocks (and the air unless `placeAir`) are left out
+/// @param placeAir   whether the air of the template replaces the terrain
+/// @param box        every block the piece may write, the template and what `decorator` adds around it
+/// @param markers    what to do with the data markers of the template, `null` to leave them out
+/// @param decorator  run after the template is placed, `null` for none
 public record TemplatePiece(
         StructureTemplateImpl template,
         int x,
@@ -50,9 +48,7 @@ public record TemplatePiece(
         return Rotations.box(x, y, z, template.sizeX(), template.sizeY(), template.sizeZ(), rotation);
     }
 
-    /**
-     * {@return the blocks of the template alone}
-     */
+    /// {@return the blocks of the template alone}
     public Box templateBox() {
         return templateBox(template, x, y, z, rotation);
     }
@@ -65,27 +61,21 @@ public record TemplatePiece(
         return new TemplatePiece(template, x, y, z, rotation, processors, placeAir, newBox, markers, newDecorator);
     }
 
-    /**
-     * Handles a data marker once the template is in place.
-     */
+    /// Handles a data marker once the template is in place.
     @FunctionalInterface
     public interface MarkerHandler {
 
-        /**
-         * @param marker the marker, as in the template
-         * @param x      where it ended up
-         * @param y      where it ended up
-         * @param z      where it ended up
-         * @param target the chunk being written, writes outside of it are dropped
-         * @param random seeded from the world seed and the position of the marker
-         */
+        /// @param marker the marker, as in the template
+        /// @param x      where it ended up
+        /// @param y      where it ended up
+        /// @param z      where it ended up
+        /// @param target the chunk being written, writes outside of it are dropped
+        /// @param random seeded from the world seed and the position of the marker
         void handle(DataMarker marker, int x, int y, int z, BlockTarget target, LegacyRandom random);
     }
 
-    /**
-     * Adds blocks around a placed template, once per chunk the piece reaches. Its choices must only depend on the
-     * position they are about, so that the chunks agree where they meet.
-     */
+    /// Adds blocks around a placed template, once per chunk the piece reaches. Its choices must only depend on the
+    /// position they are about, so that the chunks agree where they meet.
     @FunctionalInterface
     public interface Decorator {
 

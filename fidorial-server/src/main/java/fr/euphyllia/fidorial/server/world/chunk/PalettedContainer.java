@@ -278,11 +278,9 @@ public final class PalettedContainer<T> {
         return Arrays.asList(pal);
     }
 
-    /**
-     * {@return the number of entries of the palette, read without locking}
-     * <p>
-     * The palette only grows, so as long as this does not change, neither does the palette.
-     */
+    /// {@return the number of entries of the palette, read without locking}
+    ///
+    /// The palette only grows, so as long as this does not change, neither does the palette.
     public int paletteSize() {
         return paletteArray.length;
     }

@@ -10,36 +10,30 @@ import fr.fidorial.math.Position;
 import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 
-/**
- * What blocks do to the living entities walking on them: brittle ice cracks under them.
- *
- * <p>The block an entity walks on is found under its feet: in the column of the block it rests on,
- * the nearest to its center when it stands across several, the block 0.2 below its feet. A fence, a
- * wall or a fence gate it stands on is that block itself, however high it stands on it.</p>
- */
+/// What blocks do to the living entities walking on them: brittle ice cracks under them.
+///
+/// The block an entity walks on is found under its feet: in the column of the block it rests on,
+/// the nearest to its center when it stands across several, the block 0.2 below its feet. A fence, a
+/// wall or a fence gate it stands on is that block itself, however high it stands on it.
 public final class BlockStepping {
 
-    /**
-     * How far below the feet of an entity the block it walks on is looked for.
-     */
+    /// How far below the feet of an entity the block it walks on is looked for.
     private static final double FEET_DEPTH = 0.2;
 
     private BlockStepping() {
         throw new UnsupportedOperationException("BlockStepping cannot be instantiated.");
     }
 
-    /**
-     * Lets the block a living entity on the ground walks on react to it.
-     *
-     * @param world     the world of the entity
-     * @param entity    the entity, on the ground
-     * @param shapes    the shapes of the blocks the entity bumps into
-     * @param x         where the entity stands along the x axis
-     * @param y         the height of the feet of the entity
-     * @param z         where the entity stands along the z axis
-     * @param halfWidth half the width of the entity
-     * @param height    the height of the entity
-     */
+    /// Lets the block a living entity on the ground walks on react to it.
+    ///
+    /// @param world     the world of the entity
+    /// @param entity    the entity, on the ground
+    /// @param shapes    the shapes of the blocks the entity bumps into
+    /// @param x         where the entity stands along the x axis
+    /// @param y         the height of the feet of the entity
+    /// @param z         where the entity stands along the z axis
+    /// @param halfWidth half the width of the entity
+    /// @param height    the height of the entity
     public static void walkedOn(final ServerWorld world, final AbstractLivingEntity entity, final BlockCollider.Shapes shapes,
                                 final double x, final double y, final double z, final double halfWidth, final double height) {
         final BlockPosition position = blockWalkedOn(world, shapes, x, y, z, halfWidth, height);
@@ -52,9 +46,7 @@ public final class BlockStepping {
         }
     }
 
-    /**
-     * {@return the block an entity standing at a point walks on}
-     */
+    /// {@return the block an entity standing at a point walks on}
     static BlockPosition blockWalkedOn(final ServerWorld world, final BlockCollider.Shapes shapes, final double x,
                                        final double y, final double z, final double halfWidth, final double height) {
         final int feet = (int) Math.floor(y - FEET_DEPTH);

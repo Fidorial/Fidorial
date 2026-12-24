@@ -34,28 +34,20 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * Chooses the state to set at a block: always the same one, a weighted pick, one that follows a noise, or one
- * that depends on the world around.
- *
- * <p>States are given by their number in the palette of the generator.</p>
- */
+/// Chooses the state to set at a block: always the same one, a weighted pick, one that follows a noise, or one
+/// that depends on the world around.
+///
+/// States are given by their number in the palette of the generator.
 @FunctionalInterface
 public interface StateSource {
 
-    /**
-     * The answer of a source that has no state for a block.
-     */
+    /// The answer of a source that has no state for a block.
     char NONE = Character.MAX_VALUE;
 
-    /**
-     * {@return the state for a block, or {@link #NONE}}
-     */
+    /// {@return the state for a block, or {@link #NONE}}
     char pick(DecorationRegion region, BitRandom random, int x, int y, int z);
 
-    /**
-     * {@return the state for a block, the one already there when the source has none}
-     */
+    /// {@return the state for a block, the one already there when the source has none}
     default char pickOrKeep(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z) {
         final char id = pick(region, random, x, y, z);
         return id == NONE ? region.id(x, y, z) : id;
@@ -346,9 +338,7 @@ public interface StateSource {
             return ids;
         }
 
-        /**
-         * {@return the state at the place the noise points to along the list}
-         */
+        /// {@return the state at the place the noise points to along the list}
         private static char pickByNoise(final char[] states, final float noise) {
             final float placement = Math.clamp((1.0F + noise) / 2.0F, 0.0F, 0.9999F);
             return states[(int) (placement * states.length)];

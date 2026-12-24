@@ -1,7 +1,7 @@
 package fr.euphyllia.fidorial.server.world.tick;
 
 import fr.fidorial.math.BlockPosition;
-import fr.fidorial.world.redstone.TickPriority;
+import fr.fidorial.scheduler.TickPriority;
 
 /// A scheduled tick as its chunk keeps it on disk: once the chunk is loaded again, it is scheduled
 /// anew, due as many game ticks later as it was still due in when the chunk was saved.

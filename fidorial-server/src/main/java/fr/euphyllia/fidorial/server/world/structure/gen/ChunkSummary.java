@@ -83,15 +83,13 @@ public final class ChunkSummary {
         return summary;
     }
 
-    /**
-     * {@return the summary of the terrain of a chunk as the noise shaped it, before any feature}: what the
-     * structures read to stand on the ground, as the {@code _WG} heightmaps of the game do. The blocks and biomes
-     * read the same way as {@link #of(ChunkColumn)} on the column this terrain becomes, its features left out.
-     *
-     * @param biomes the biomes the terrain is numbered with
-     * @param minY   the lowest block of the dimension
-     * @param height how many blocks the dimension is high
-     */
+    /// {@return the summary of the terrain of a chunk as the noise shaped it, before any feature}: what the
+    /// structures read to stand on the ground, as the `_WG` heightmaps of the game do. The blocks and biomes
+    /// read the same way as [#of(ChunkColumn)] on the column this terrain becomes, its features left out.
+    ///
+    /// @param biomes the biomes the terrain is numbered with
+    /// @param minY   the lowest block of the dimension
+    /// @param height how many blocks the dimension is high
     public static ChunkSummary of(final GenChunk chunk, final BiomeTable biomes, final int minY, final int height) {
         final ChunkSummary summary = new ChunkSummary(minY, height);
         final int top = Math.min(minY + height, chunk.minY() + chunk.height()) - 1;
@@ -167,10 +165,8 @@ public final class ChunkSummary {
         return floor[(localZ & 15) << 4 | (localX & 15)];
     }
 
-    /**
-     * {@return the surface of a column as the noise shaped it, see {@link GenChunk#noiseSurface}}: the world surface
-     * for a chunk that does not come from the noise generator
-     */
+    /// {@return the surface of a column as the noise shaped it, see {@link GenChunk#noiseSurface}}: the world surface
+    /// for a chunk that does not come from the noise generator
     public int noiseSurface(final int localX, final int localZ) {
         return base[(localZ & 15) << 4 | (localX & 15)];
     }

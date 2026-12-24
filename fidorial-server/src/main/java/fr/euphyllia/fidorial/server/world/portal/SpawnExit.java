@@ -12,14 +12,12 @@ import fr.fidorial.world.portal.PortalExit;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Where the traveller respawns: {@link fr.fidorial.world.portal.PortalType.Builder.Exit#spawn}. A
- * player comes out at their respawn point when it lies in the world gone to, at the spawn of that
- * world otherwise, looking the way it does; any other entity comes out on the {@code surface} of the
- * column of the spawn, turned by as much as the spawn is.
- *
- * @param surface the height map giving the ground of the column of the spawn
- */
+/// Where the traveller respawns: [fr.fidorial.world.portal.PortalType.Builder.Exit#spawn]. A
+/// player comes out at their respawn point when it lies in the world gone to, at the spawn of that
+/// world otherwise, looking the way it does; any other entity comes out on the `surface` of the
+/// column of the spawn, turned by as much as the spawn is.
+///
+/// @param surface the height map giving the ground of the column of the spawn
 record SpawnExit(Heightmap surface) implements ExitRule {
 
     @Override

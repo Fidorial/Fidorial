@@ -21,73 +21,60 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/**
- * A table of block replacements, read from {@code data/<namespace>/worldgen/block_replacement/<path>.json}: what
- * the processors that wear a ruin or rebuild it in another material put in place of its blocks.
- *
- * <pre>{@code
- * {
- *   "replacements": [
- *     {
- *       "input": ["minecraft:stone_bricks", "#minecraft:stairs"],
- *       "probability": 0.5,
- *       "output": ["minecraft:cracked_stone_bricks", {"block": "minecraft:stone_brick_stairs", "random_properties": ["facing"]}],
- *       "mossy_output": ["minecraft:mossy_stone_bricks"]
- *     }
- *   ]
- * }
- * }</pre>
- *
- * <p>The first replacement whose {@code input} (blocks, or tags with {@code #}) matches a block applies to it. The
- * block is replaced with the chance {@code probability} (1 by default), by an {@code output} picked at random; with the
- * mossiness of the processor, by a {@code mossy_output} instead when there are some. An empty list leaves the block as
- * it is. The new block keeps the properties of the old one that it has too, and takes a random value for those listed
- * in {@code random_properties}.</p>
- *
- * <p>Fidorial ships {@link #BLACKSTONE} and {@link #BLOCK_AGE} in its bundled data pack; a data pack overrides them by
- * providing the same files.</p>
- *
- * @param replacements in the order they are tried
- */
+/// A table of block replacements, read from `data/<namespace>/worldgen/block_replacement/<path>.json`: what
+/// the processors that wear a ruin or rebuild it in another material put in place of its blocks.
+/// ```
+/// {
+///   "replacements": [
+///     {
+///       "input": ["minecraft:stone_bricks", "#minecraft:stairs"],
+///       "probability": 0.5,
+///       "output": ["minecraft:cracked_stone_bricks", {"block": "minecraft:stone_brick_stairs", "random_properties": ["facing"]}],
+///       "mossy_output": ["minecraft:mossy_stone_bricks"]
+///     }
+///   ]
+/// }
+/// ```
+///
+/// The first replacement whose `input` (blocks, or tags with `#`) matches a block applies to it. The
+/// block is replaced with the chance `probability` (1 by default), by an `output` picked at random; with the
+/// mossiness of the processor, by a `mossy_output` instead when there are some. An empty list leaves the block as
+/// it is. The new block keeps the properties of the old one that it has too, and takes a random value for those listed
+/// in `random_properties`.
+///
+/// Fidorial ships [#BLACKSTONE] and [#BLOCK_AGE] in its bundled data pack; a data pack overrides them by
+/// providing the same files.
+///
+/// @param replacements in the order they are tried
 public record BlockReplacementTable(List<Replacement> replacements) {
 
-    /**
-     * Stone builds rebuilt in blackstone, used by {@code minecraft:blackstone_replace}.
-     */
+    /// Stone builds rebuilt in blackstone, used by `minecraft:blackstone_replace`.
     public static final Key BLACKSTONE = Key.key("fidorial", "blackstone");
-    /**
-     * Stone bricks cracked or covered with moss, used by {@code minecraft:block_age}.
-     */
+    /// Stone bricks cracked or covered with moss, used by `minecraft:block_age`.
     public static final Key BLOCK_AGE = Key.key("fidorial", "block_age");
 
     public BlockReplacementTable {
         replacements = List.copyOf(replacements);
     }
 
-    /**
-     * @param input        the blocks it applies to
-     * @param probability  the chance a matching block is replaced
-     * @param output       what a block may become
-     * @param mossyOutput  what a block may become with the mossiness of the processor, {@code null} to always use
-     *                     {@code output}
-     */
+    /// @param input        the blocks it applies to
+    /// @param probability  the chance a matching block is replaced
+    /// @param output       what a block may become
+    /// @param mossyOutput  what a block may become with the mossiness of the processor, `null` to always use
+    ///                     `output`
     public record Replacement(Predicate<BlockState> input, float probability, List<Output> output,
                               @Nullable List<Output> mossyOutput) {
     }
 
-    /**
-     * @param block            the new block
-     * @param randomProperties the properties drawn at random rather than kept
-     */
+    /// @param block            the new block
+    /// @param randomProperties the properties drawn at random rather than kept
     public record Output(TypedKey<BlockType> block, List<String> randomProperties) {
     }
 
-    /**
-     * Reads a table.
-     *
-     * @param matcher what a block or {@code #tag} of an {@code input} matches
-     * @throws RuntimeException if the table is malformed
-     */
+    /// Reads a table.
+    ///
+    /// @param matcher what a block or `#tag` of an `input` matches
+    /// @throws RuntimeException if the table is malformed
     public static BlockReplacementTable parse(final JsonElement json, final Function<String, Predicate<BlockState>> matcher) {
         final List<Replacement> replacements = new ArrayList<>();
         for (final JsonElement element : json.getAsJsonObject().getAsJsonArray("replacements")) {
@@ -142,12 +129,10 @@ public record BlockReplacementTable(List<Replacement> replacements) {
         return TypedKey.withRegistry(RegistryKey.BLOCK, key);
     }
 
-    /**
-     * {@return a processor replacing the blocks of a piece by this table}
-     *
-     * @param mossiness the chance for a replaced block to take a {@code mossy_output}
-     * @param salt      mixed into the per-block randomness, so that two processors draw differently
-     */
+    /// {@return a processor replacing the blocks of a piece by this table}
+    ///
+    /// @param mossiness the chance for a replaced block to take a `mossy_output`
+    /// @param salt      mixed into the per-block randomness, so that two processors draw differently
     public StructureProcessor processor(final BlockValidator validator, final float mossiness, final long salt) {
         return (context, lx, ly, lz, current) -> {
             final BlockState state = current.state();

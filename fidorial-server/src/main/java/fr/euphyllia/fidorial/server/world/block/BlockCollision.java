@@ -21,13 +21,11 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-/**
- * The collision shape of every block state, read from the {@code block_collision.json} dataset
- * written by the {@code generateBlockCollision} task.
- *
- * <p>A block the dataset does not know, such as one a plugin adds, is a full block: what it does not
- * know it treats as a wall rather than as a hole.</p>
- */
+/// The collision shape of every block state, read from the `block_collision.json` dataset
+/// written by the `generateBlockCollision` task.
+///
+/// A block the dataset does not know, such as one a plugin adds, is a full block: what it does not
+/// know it treats as a wall rather than as a hole.
 public final class BlockCollision {
 
     public static final String RESOURCE = "/fidorial-data/block_collision.json";
@@ -40,11 +38,9 @@ public final class BlockCollision {
         throw new UnsupportedOperationException("BlockCollision cannot be instantiated.");
     }
 
-    /**
-     * Reads the bundled dataset. Without it, every block but air is a full block.
-     *
-     * @param registry the block registry, with every vanilla block registered
-     */
+    /// Reads the bundled dataset. Without it, every block but air is a full block.
+    ///
+    /// @param registry the block registry, with every vanilla block registered
     public static void bootstrap(final BlockRegistry registry) {
         try (final InputStream input = BlockCollision.class.getResourceAsStream(RESOURCE)) {
             if (input == null) {
@@ -101,9 +97,7 @@ public final class BlockCollision {
         return loaded;
     }
 
-    /**
-     * {@return the shape entities bump into in a block state, alone in the world}
-     */
+    /// {@return the shape entities bump into in a block state, alone in the world}
     public static CollisionShape shape(final BlockState state) {
         if (state.isAir()) {
             return CollisionShape.EMPTY;

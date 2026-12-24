@@ -426,9 +426,7 @@ public final class StructureRegistry implements TemplateSource {
         return members;
     }
 
-    /**
-     * {@return a table of {@code worldgen/block_replacement}, {@code null} after a warning when no data pack has it}
-     */
+    /// {@return a table of {@code worldgen/block\_replacement}, {@code null} after a warning when no data pack has it}
     public @Nullable BlockReplacementTable blockReplacement(final Key key) {
         final BlockReplacementTable table = replacementTables.get(key);
         if (table == null && missingReplacementTables.add(key)) {
@@ -438,10 +436,8 @@ public final class StructureRegistry implements TemplateSource {
         return table;
     }
 
-    /**
-     * {@return what a block, or a {@code #tag} of blocks, matches}: the tag as the data packs define it, or as the
-     * server knows it when no data pack does
-     */
+    /// {@return what a block, or a {@code #tag} of blocks, matches}: the tag as the data packs define it, or as the
+    /// server knows it when no data pack does
     public Predicate<BlockState> blockMatcher(final String raw) {
         if (raw.startsWith("#")) {
             final Key tag = Keys.parse(raw.substring(1));
@@ -512,9 +508,7 @@ public final class StructureRegistry implements TemplateSource {
         return templates.computeIfAbsent(key, this::loadTemplate).orElse(null);
     }
 
-    /**
-     * {@return a template of the data packs, or {@code null} without reporting anything when none provides it}
-     */
+    /// {@return a template of the data packs, or {@code null} without reporting anything when none provides it}
     public @Nullable StructureTemplateImpl templateIfProvided(final Key key) {
         return contents.templates().containsKey(key) ? template(key) : null;
     }
@@ -565,9 +559,7 @@ public final class StructureRegistry implements TemplateSource {
         return structures.get(key);
     }
 
-    /**
-     * {@return the jigsaw structure with this key, {@code null} if there is none or it is of another type}
-     */
+    /// {@return the jigsaw structure with this key, {@code null} if there is none or it is of another type}
     public @Nullable JigsawStructure jigsaw(final Key key) {
         return structures.get(key) instanceof final JigsawStructure jigsaw ? jigsaw : null;
     }

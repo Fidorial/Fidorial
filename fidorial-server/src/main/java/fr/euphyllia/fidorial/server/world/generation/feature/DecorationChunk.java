@@ -11,14 +11,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * A chunk between its terrain and its final form: the decorations of the chunks around it write into it, then it
- * is handed over once all nine of them are done.
- *
- * <p>Keeps the column heights of every {@link Heightmap}, the extra data of the block entities placed by the
- * decorations, and the fluids that must start flowing. Guarded by {@link #lock()}: a decoration holds the locks
- * of the nine chunks it may touch.</p>
- */
+/// A chunk between its terrain and its final form: the decorations of the chunks around it write into it, then it
+/// is handed over once all nine of them are done.
+///
+/// Keeps the column heights of every [Heightmap], the extra data of the block entities placed by the
+/// decorations, and the fluids that must start flowing. Guarded by [#lock()]: a decoration holds the locks
+/// of the nine chunks it may touch.
 public final class DecorationChunk {
 
     private static final int COLUMNS = 256;
@@ -35,9 +33,7 @@ public final class DecorationChunk {
     // when a decoration last asked for this chunk, by System.nanoTime()
     private volatile long lastUse = System.nanoTime();
 
-    /**
-     * @param blocks the terrain, owned by this chunk from now on
-     */
+    /// @param blocks the terrain, owned by this chunk from now on
     public DecorationChunk(final GenChunk blocks, final StateFlags states) {
         this.blocks = blocks;
         this.states = states;
@@ -76,16 +72,12 @@ public final class DecorationChunk {
         return blocks;
     }
 
-    /**
-     * Notes that a decoration is about to use this chunk.
-     */
+    /// Notes that a decoration is about to use this chunk.
     void touch() {
         lastUse = System.nanoTime();
     }
 
-    /**
-     * {@return when a decoration last asked for this chunk, by {@link System#nanoTime()}}
-     */
+    /// {@return when a decoration last asked for this chunk, by {@link System#nanoTime()}}
     long lastUse() {
         return lastUse;
     }
@@ -94,16 +86,12 @@ public final class DecorationChunk {
         return lock;
     }
 
-    /**
-     * {@return the first free height of a column for a kind}
-     */
+    /// {@return the first free height of a column for a kind}
     public int height(final Heightmap kind, final int localX, final int localZ) {
         return heights[kind.ordinal() * COLUMNS + (localZ << 4 | localX)];
     }
 
-    /**
-     * Sets a block and follows it in the column heights.
-     */
+    /// Sets a block and follows it in the column heights.
     public void set(final int localX, final int y, final int localZ, final char id) {
         blocks.setId(localX, y, localZ, id);
         final int column = localZ << 4 | localX;
@@ -137,9 +125,7 @@ public final class DecorationChunk {
         }
     }
 
-    /**
-     * Sets a block without following it in the column heights, as ore veins do.
-     */
+    /// Sets a block without following it in the column heights, as ore veins do.
     public void setRaw(final int localX, final int y, final int localZ, final char id) {
         blocks.setId(localX, y, localZ, id);
         if (!blockEntities.isEmpty()) {
@@ -147,9 +133,7 @@ public final class DecorationChunk {
         }
     }
 
-    /**
-     * Keeps the extra data of a block entity, read when the chunk becomes final.
-     */
+    /// Keeps the extra data of a block entity, read when the chunk becomes final.
     public void putBlockEntity(final int localX, final int y, final int localZ, final CompoundBinaryTag data) {
         blockEntities.put(BlockEntity.positionKey(localX, y, localZ), data);
     }
@@ -158,11 +142,9 @@ public final class DecorationChunk {
         return blockEntities;
     }
 
-    /**
-     * Remembers a fluid that must start flowing once the chunk is loaded.
-     *
-     * @param lava {@code true} for lava, {@code false} for water
-     */
+    /// Remembers a fluid that must start flowing once the chunk is loaded.
+    ///
+    /// @param lava`true` for lava, `false` for water
     public void scheduleFluid(final int x, final int y, final int z, final boolean lava) {
         fluidTicks.add(new int[] {x, y, z, lava ? 1 : 0});
     }
@@ -179,9 +161,7 @@ public final class DecorationChunk {
         this.handedOver = true;
     }
 
-    /**
-     * {@return {@code true} if a decoration that should have written into this chunk ran before it existed}
-     */
+    /// {@return {@code true} if a decoration that should have written into this chunk ran before it existed}
     boolean missesDecorations() {
         return missesDecorations;
     }

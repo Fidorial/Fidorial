@@ -16,28 +16,20 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * {@code minecraft:mineshaft}: abandoned tunnels branching out of a room dug in the ground, under the sea level or, in
- * the badlands, up to the surface. Corridors lead out of the room, with crossings and stairs between them, until a
- * piece is eight pieces away from the room or 80 blocks from its corner.
- *
- * <p>The pieces are laid out from the start chunk alone, then dug chunk by chunk around what the terrain left there:
- * see {@link MineshaftPieces}.</p>
- */
+/// `minecraft:mineshaft`: abandoned tunnels branching out of a room dug in the ground, under the sea level or, in
+/// the badlands, up to the surface. Corridors lead out of the room, with crossings and stairs between them, until a
+/// piece is eight pieces away from the room or 80 blocks from its corner.
+///
+/// The pieces are laid out from the start chunk alone, then dug chunk by chunk around what the terrain left there:
+/// see [MineshaftPieces].
 public final class MineshaftLayout implements StructureLayout {
 
-    /**
-     * The height the room is laid out at, before the whole mineshaft is moved.
-     */
+    /// The height the room is laid out at, before the whole mineshaft is moved.
     private static final int LAYOUT_Y = 50;
-    /**
-     * How many pieces may lead from the room to a piece, and how far its exit may be from the corner of the room.
-     */
+    /// How many pieces may lead from the room to a piece, and how far its exit may be from the corner of the room.
     private static final int MAX_DEPTH = 8;
     private static final int MAX_DISTANCE = 80;
-    /**
-     * How far under the sea level the top of a mineshaft stays at most.
-     */
+    /// How far under the sea level the top of a mineshaft stays at most.
     private static final int SEA_MARGIN = 10;
 
     private final Kind kind;
@@ -75,9 +67,7 @@ public final class MineshaftLayout implements StructureLayout {
         return new Plan(chunkX << 4, laid.y(), chunkZ << 4, placed);
     }
 
-    /**
-     * {@return the pieces of the mineshaft starting in a chunk, {@code null} if its biome does not have it}
-     */
+    /// {@return the pieces of the mineshaft starting in a chunk, {@code null} if its biome does not have it}
     @Nullable Laid lay(final LayoutContext context, final int chunkX, final int chunkZ) {
         final LegacyRandom random = context.random();
         // the first draw decided the frequency of the structure set: it is drawn again so that the next ones follow
@@ -97,21 +87,17 @@ public final class MineshaftLayout implements StructureLayout {
         return new Laid(y, pieces.pieces());
     }
 
-    /**
-     * A laid out mineshaft.
-     *
-     * @param y      the height of the room as it was laid out, once moved with the rest
-     * @param pieces the pieces, in the order they are dug
-     */
+    /// A laid out mineshaft.
+    ///
+    /// @param y      the height of the room as it was laid out, once moved with the rest
+    /// @param pieces the pieces, in the order they are dug
     record Laid(int y, List<MineshaftPieces.Shaft> pieces) {
     }
 
-    /**
-     * Moves the pieces so that their middle is at random between the sea level and the surface above it, or at the
-     * sea level where the surface is lower.
-     *
-     * @return how far the pieces moved up
-     */
+    /// Moves the pieces so that their middle is at random between the sea level and the surface above it, or at the
+    /// sea level where the surface is lower.
+    ///
+    /// @return how far the pieces moved up
     private static int toSurface(final GrownPieces<MineshaftPieces.Shaft> pieces, final TerrainView terrain,
                                  final LegacyRandom random) {
         final Box bounds = pieces.bounds();
@@ -126,9 +112,7 @@ public final class MineshaftLayout implements StructureLayout {
         return dy;
     }
 
-    /**
-     * The wood a mineshaft is built of.
-     */
+    /// The wood a mineshaft is built of.
     @SuppressWarnings("ImmutableEnumChecker") // typed keys are immutable records
     public enum Kind {
         NORMAL(BlockTypeKeys.OAK_PLANKS, BlockTypeKeys.OAK_LOG, BlockTypeKeys.OAK_FENCE),
@@ -144,9 +128,7 @@ public final class MineshaftLayout implements StructureLayout {
             this.fence = fence;
         }
 
-        /**
-         * {@return the kind named by {@code mineshaft_type}, the normal one for a name it does not know}
-         */
+        /// {@return the kind named by {@code mineshaft\_type}, the normal one for a name it does not know}
         public static Kind byName(final String name) {
             return "mesa".equals(name.strip().toLowerCase(Locale.ROOT)) ? MESA : NORMAL;
         }
@@ -164,10 +146,8 @@ public final class MineshaftLayout implements StructureLayout {
         }
     }
 
-    /**
-     * Grows the pieces from the room: each piece tries the next ones at its exits as soon as it is added, so a branch
-     * is grown to its end before the next one starts.
-     */
+    /// Grows the pieces from the room: each piece tries the next ones at its exits as soon as it is added, so a branch
+    /// is grown to its end before the next one starts.
     private static final class Growth {
 
         private static final Set<Direction> ALONG_Z = Set.of(Direction.NORTH, Direction.SOUTH);
@@ -182,9 +162,7 @@ public final class MineshaftLayout implements StructureLayout {
             this.room = room;
         }
 
-        /**
-         * Grows the pieces from a piece just added.
-         */
+        /// Grows the pieces from a piece just added.
         void from(final MineshaftPieces.Shaft shaft) {
             switch (shaft) {
                 case final MineshaftPieces.Room start -> fromRoom(start);
@@ -194,9 +172,7 @@ public final class MineshaftLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Opens the room on each of its sides, at random places along it and at random heights above its floor.
-         */
+        /// Opens the room on each of its sides, at random places along it and at random heights above its floor.
         void fromRoom(final MineshaftPieces.Room start) {
             final Box box = start.box();
             final int width = box.maxX() - box.minX() + 1;
@@ -256,10 +232,8 @@ public final class MineshaftLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Leads on from the end of a corridor, straight on one time in two or else to one side, a block lower, level
-         * or higher. Then, short of the deepest pieces, opens side passages at random along it.
-         */
+        /// Leads on from the end of a corridor, straight on one time in two or else to one side, a block lower, level
+        /// or higher. Then, short of the deepest pieces, opens side passages at random along it.
         private void fromCorridor(final MineshaftPieces.Corridor corridor) {
             final Box box = corridor.box();
             final int depth = corridor.depth();
@@ -303,10 +277,8 @@ public final class MineshaftLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Leads on from a crossing in the three ways other than back, then, from the upper floor of a crossing of two
-         * floors, in each of the four ways one time in two.
-         */
+        /// Leads on from a crossing in the three ways other than back, then, from the upper floor of a crossing of two
+        /// floors, in each of the four ways one time in two.
         private void fromCrossing(final MineshaftPieces.Crossing crossing) {
             final Box box = crossing.box();
             final int depth = crossing.depth();
@@ -350,9 +322,7 @@ public final class MineshaftLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Leads on straight from the bottom of stairs.
-         */
+        /// Leads on straight from the bottom of stairs.
         private void fromStairs(final MineshaftPieces.Stairs stairs) {
             final Box box = stairs.box();
             switch (stairs.facing()) {
@@ -363,13 +333,11 @@ public final class MineshaftLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Adds a piece at an exit and grows from it, unless the piece leading there is too deep or the exit too far
-         * from the room.
-         *
-         * @param depth how many pieces lead to the piece the exit is in
-         * @return the piece, {@code null} if none fits
-         */
+        /// Adds a piece at an exit and grows from it, unless the piece leading there is too deep or the exit too far
+        /// from the room.
+        ///
+        /// @param depth how many pieces lead to the piece the exit is in
+        /// @return the piece, `null` if none fits
         private MineshaftPieces.@Nullable Shaft add(final int x, final int y, final int z, final Direction way,
                                                     final int depth) {
             if (depth > MAX_DEPTH) {
@@ -386,10 +354,8 @@ public final class MineshaftLayout implements StructureLayout {
             return next;
         }
 
-        /**
-         * {@return the piece drawn for an exit: a crossing one time in five, stairs one time in ten, a corridor
-         * otherwise; {@code null} if it meets a piece already there}
-         */
+        /// {@return the piece drawn for an exit: a crossing one time in five, stairs one time in ten, a corridor
+        /// otherwise; {@code null} if it meets a piece already there}
         private MineshaftPieces.@Nullable Shaft next(final int x, final int y, final int z, final Direction way,
                                                      final int depth) {
             final int roll = random.nextInt(100);
@@ -411,10 +377,8 @@ public final class MineshaftLayout implements StructureLayout {
             return new MineshaftPieces.Corridor(box, way, depth, rails, spiders, length / 5);
         }
 
-        /**
-         * {@return the longest corridor that fits at an exit, of two to four sections drawn at random and shortened a
-         * section at a time to one; {@code null} if not even one fits}
-         */
+        /// {@return the longest corridor that fits at an exit, of two to four sections drawn at random and shortened a
+        /// section at a time to one; {@code null} if not even one fits}
         private @Nullable Box corridorBox(final int x, final int y, final int z, final Direction way) {
             for (int sections = random.nextInt(3) + 2; sections > 0; sections--) {
                 final int length = sections * 5;
@@ -426,27 +390,21 @@ public final class MineshaftLayout implements StructureLayout {
             return null;
         }
 
-        /**
-         * {@return a crossing of one floor, or of two one time in four, at an exit; {@code null} if it does not fit}
-         */
+        /// {@return a crossing of one floor, or of two one time in four, at an exit; {@code null} if it does not fit}
         private @Nullable Box crossingBox(final int x, final int y, final int z, final Direction way) {
             final int height = random.nextInt(4) == 0 ? 7 : 3;
             final Box box = ahead(x, y, z, way, 5, height, 5, 1);
             return pieces.fits(box) ? box : null;
         }
 
-        /**
-         * {@return stairs going down five blocks from an exit, {@code null} if they do not fit}
-         */
+        /// {@return stairs going down five blocks from an exit, {@code null} if they do not fit}
         private @Nullable Box stairsBox(final int x, final int y, final int z, final Direction way) {
             final Box box = ahead(x, y, z, way, 3, 8, 9, 0).moved(0, -5, 0);
             return pieces.fits(box) ? box : null;
         }
 
-        /**
-         * {@return the box of a piece entered at a block going a way}: {@code width} across the way, starting
-         * {@code shift} blocks to its left (west or north), and {@code length} along it from the block
-         */
+        /// {@return the box of a piece entered at a block going a way}: `width` across the way, starting
+        /// `shift` blocks to its left (west or north), and `length` along it from the block
         private static Box ahead(final int x, final int y, final int z, final Direction way, final int width,
                                  final int height, final int length, final int shift) {
             final int top = y + height - 1;

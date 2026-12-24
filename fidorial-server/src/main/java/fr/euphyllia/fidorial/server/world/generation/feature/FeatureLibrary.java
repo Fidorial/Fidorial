@@ -19,12 +19,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Turns the features, placements, block tests and state sources of the data into objects, each named entry
- * once.
- *
- * <p>Thread-safe: the named entries are built under a lock, then shared.</p>
- */
+/// Turns the features, placements, block tests and state sources of the data into objects, each named entry
+/// once.
+///
+/// Thread-safe: the named entries are built under a lock, then shared.
 public final class FeatureLibrary {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(FeatureLibrary.class);
@@ -43,27 +41,21 @@ public final class FeatureLibrary {
         return context;
     }
 
-    /**
-     * Warns once that a type is not known; what it stands for then does nothing.
-     */
+    /// Warns once that a type is not known; what it stands for then does nothing.
     public void unsupported(final String what, final String type) {
         if (reported.add(what + ' ' + type)) {
             LOGGER.warn("Unknown {} type {}: it is left out", what, type);
         }
     }
 
-    /**
-     * Warns once that a definition cannot be read; what it stands for then does nothing.
-     */
+    /// Warns once that a definition cannot be read; what it stands for then does nothing.
     public void invalid(final String what, final String message) {
         if (reported.add(what + ' ' + message)) {
             LOGGER.warn("Invalid {}: it is left out: {}", what, message);
         }
     }
 
-    /**
-     * {@return a placed feature of the data, built once}
-     */
+    /// {@return a placed feature of the data, built once}
     public PlacedFeature placed(final TypedKey<PlacedFeature> id) {
         final PlacedFeature known = placed.get(id);
         return known != null ? known : buildPlaced(id);
@@ -113,9 +105,7 @@ public final class FeatureLibrary {
         };
     }
 
-    /**
-     * {@return a configured feature named in the data, built once}
-     */
+    /// {@return a configured feature named in the data, built once}
     public synchronized Feature feature(final TypedKey<Feature> id) {
         final Feature known = configured.get(id);
         if (known != null) {
@@ -155,9 +145,7 @@ public final class FeatureLibrary {
         return context.states().palette().id(BlockState.of(state));
     }
 
-    /**
-     * {@return the number of the default state of a block}
-     */
+    /// {@return the number of the default state of a block}
     public char state(final TypedKey<BlockType> block) {
         return context.states().palette().id(context.blocks().state(block));
     }
@@ -167,9 +155,7 @@ public final class FeatureLibrary {
         return tag.isPresent() ? context.states().membership(tag.get()) : context.states().membership(blocks.keys());
     }
 
-    /**
-     * {@return the default states of the blocks of a set, in the order it lists them}
-     */
+    /// {@return the default states of the blocks of a set, in the order it lists them}
     public char[] blockList(final KeySet<BlockType> blocks) {
         final List<TypedKey<BlockType>> keys = context.data().keys(blocks);
         final char[] ids = new char[keys.size()];
@@ -179,9 +165,7 @@ public final class FeatureLibrary {
         return ids;
     }
 
-    /**
-     * {@return the biomes of a set: one biome, a list, or a tag}
-     */
+    /// {@return the biomes of a set: one biome, a list, or a tag}
     public Set<TypedKey<BiomeDefinition>> biomes(final KeySet<BiomeDefinition> biomes) {
         return Set.copyOf(context.data().keys(biomes));
     }

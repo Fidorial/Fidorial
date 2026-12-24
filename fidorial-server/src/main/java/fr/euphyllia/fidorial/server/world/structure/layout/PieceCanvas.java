@@ -13,13 +13,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
 
-/**
- * One piece of a structure grown in code, drawn into one chunk in the {@linkplain PieceFrame frame} of the piece.
- *
- * <p>What falls outside the chunk is dropped, and reads as air: each chunk the piece reaches draws its own part of
- * it. The chunks agree where they meet because what is left to chance is drawn for the position it is about, see
- * {@link #random}.</p>
- */
+/// One piece of a structure grown in code, drawn into one chunk in the [frame][PieceFrame] of the piece.
+///
+/// What falls outside the chunk is dropped, and reads as air: each chunk the piece reaches draws its own part of
+/// it. The chunks agree where they meet because what is left to chance is drawn for the position it is about, see
+/// [#random].
 final class PieceCanvas {
 
     private final PieceFrame frame;
@@ -29,9 +27,7 @@ final class PieceCanvas {
     private final Predicate<BlockState> kept;
     private final BlockState air;
 
-    /**
-     * @param kept the blocks the piece does not replace, such as those of the pieces drawn before it
-     */
+    /// @param kept the blocks the piece does not replace, such as those of the pieces drawn before it
     PieceCanvas(final PieceFrame frame, final BlockTarget target, final TerrainView terrain,
                 final Predicate<BlockState> kept) {
         this.frame = frame;
@@ -58,9 +54,7 @@ final class PieceCanvas {
         return frame.worldZ(x, z);
     }
 
-    /**
-     * {@return a way named in the frame of the piece, as it is in the world}
-     */
+    /// {@return a way named in the frame of the piece, as it is in the world}
     Direction side(final Direction side) {
         return frame.side(side);
     }
@@ -69,17 +63,13 @@ final class PieceCanvas {
         return frame.alongX();
     }
 
-    /**
-     * {@return whether a block of the piece is in the chunk}
-     */
+    /// {@return whether a block of the piece is in the chunk}
     boolean inChunk(final int x, final int y, final int z) {
         return target.contains(worldX(x, z), worldY(y), worldZ(x, z));
     }
 
-    /**
-     * {@return the blocks of the box of the piece, grown by {@code margin} on every side, that are in the chunk, in
-     * the world; {@code null} if there are none}
-     */
+    /// {@return the blocks of the box of the piece, grown by {@code margin} on every side, that are in the chunk, in
+    /// the world; {@code null} if there are none}
     @Nullable Box chunkPart(final int margin) {
         final int minX = Math.max(box.minX() - margin, target.minX());
         final int minY = Math.max(box.minY() - margin, target.minY());
@@ -90,32 +80,24 @@ final class PieceCanvas {
         return minX > maxX || minY > maxY || minZ > maxZ ? null : new Box(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    /**
-     * {@return a block of the world, {@code null} outside the chunk}
-     */
+    /// {@return a block of the world, {@code null} outside the chunk}
     @Nullable BlockState world(final int x, final int y, final int z) {
         return target.contains(x, y, z) ? target.get(x, y, z) : null;
     }
 
-    /**
-     * {@return a block of the world, air outside the chunk}
-     */
+    /// {@return a block of the world, air outside the chunk}
     BlockState worldOrAir(final int x, final int y, final int z) {
         return target.contains(x, y, z) ? target.get(x, y, z) : air;
     }
 
-    /**
-     * Sets a block of the world whatever was there, unless it falls outside the chunk.
-     */
+    /// Sets a block of the world whatever was there, unless it falls outside the chunk.
     void overwriteWorld(final int x, final int y, final int z, final BlockState state) {
         if (target.contains(x, y, z)) {
             target.set(x, y, z, state, null);
         }
     }
 
-    /**
-     * {@return a block of the piece, air outside the chunk}
-     */
+    /// {@return a block of the piece, air outside the chunk}
     BlockState get(final int x, final int y, final int z) {
         final int wx = worldX(x, z);
         final int wy = worldY(y);
@@ -123,9 +105,7 @@ final class PieceCanvas {
         return target.contains(wx, wy, wz) ? target.get(wx, wy, wz) : air;
     }
 
-    /**
-     * Sets a block of the piece, unless it falls outside the chunk or on a block the piece does not replace.
-     */
+    /// Sets a block of the piece, unless it falls outside the chunk or on a block the piece does not replace.
     void set(final int x, final int y, final int z, final @Nullable BlockState state) {
         set(x, y, z, state, null);
     }
@@ -137,9 +117,7 @@ final class PieceCanvas {
         }
     }
 
-    /**
-     * Sets a block of the piece whatever was there, unless it falls outside the chunk.
-     */
+    /// Sets a block of the piece whatever was there, unless it falls outside the chunk.
     void overwrite(final int x, final int y, final int z, final @Nullable BlockState state,
                    final @Nullable CompoundBinaryTag nbt) {
         final int wx = worldX(x, z);
@@ -150,9 +128,7 @@ final class PieceCanvas {
         }
     }
 
-    /**
-     * Fills a box of the piece, corners included.
-     */
+    /// Fills a box of the piece, corners included.
     void fill(final int x1, final int y1, final int z1, final int x2, final int y2, final int z2,
               final @Nullable BlockState state) {
         for (int y = y1; y <= y2; y++) {
@@ -164,12 +140,10 @@ final class PieceCanvas {
         }
     }
 
-    /**
-     * Fills each block of a box of the piece with a chance.
-     *
-     * @param salt         tells this filling apart from the other draws made at the same blocks
-     * @param interiorOnly whether the blocks left out of the {@linkplain #interior interior} stay as they are
-     */
+    /// Fills each block of a box of the piece with a chance.
+    ///
+    /// @param salt         tells this filling apart from the other draws made at the same blocks
+    /// @param interiorOnly whether the blocks left out of the [interior][#interior] stay as they are
     void fillSome(final float chance, final int x1, final int y1, final int z1, final int x2, final int y2,
                   final int z2, final @Nullable BlockState state, final boolean interiorOnly, final long salt) {
         for (int y = y1; y <= y2; y++) {
@@ -184,9 +158,7 @@ final class PieceCanvas {
         }
     }
 
-    /**
-     * Fills the upper half of the ellipsoid that fits a box of the piece, the bottom of the box being its middle.
-     */
+    /// Fills the upper half of the ellipsoid that fits a box of the piece, the bottom of the box being its middle.
     void fillUpperHalfSphere(final int x1, final int y1, final int z1, final int x2, final int y2, final int z2,
                              final @Nullable BlockState state) {
         final float width = x2 - x1 + 1;
@@ -208,10 +180,8 @@ final class PieceCanvas {
         }
     }
 
-    /**
-     * {@return whether a block of the piece is underground}: the block above it is in the chunk and below the floor
-     * of the oceans, the highest block that is neither air nor a fluid
-     */
+    /// {@return whether a block of the piece is underground}: the block above it is in the chunk and below the floor
+    /// of the oceans, the highest block that is neither air nor a fluid
     boolean interior(final int x, final int y, final int z) {
         if (!inChunk(x, y + 1, z)) {
             return false;
@@ -219,12 +189,10 @@ final class PieceCanvas {
         return worldY(y + 1) < terrain.oceanFloor(worldX(x, z), worldZ(x, z));
     }
 
-    /**
-     * {@return the draws left to chance at a block of the piece}: seeded from the world seed and the position of the
-     * block in the world, so every chunk draws the same
-     *
-     * @param salt tells apart the draws made at the same block for different things
-     */
+    /// {@return the draws left to chance at a block of the piece}: seeded from the world seed and the position of the
+    /// block in the world, so every chunk draws the same
+    ///
+    /// @param salt tells apart the draws made at the same block for different things
     LegacyRandom random(final int x, final int y, final int z, final long salt) {
         final long position = Seeds.ofPosition(worldX(x, z), worldY(y), worldZ(x, z));
         return new LegacyRandom(Seeds.mix(terrain.seed() ^ position ^ salt));

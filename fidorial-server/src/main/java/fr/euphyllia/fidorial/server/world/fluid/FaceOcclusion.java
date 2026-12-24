@@ -7,9 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/**
- * Whether two blocks side by side close the face between them, as fluids see it.
- */
+/// Whether two blocks side by side close the face between them, as fluids see it.
 final class FaceOcclusion {
 
     private static final double EPSILON = 1.0E-7;
@@ -18,14 +16,12 @@ final class FaceOcclusion {
         throw new UnsupportedOperationException("FaceOcclusion cannot be instantiated.");
     }
 
-    /**
-     * {@return {@code true} if the parts of two shapes touching the face between them cover it
-     * whole}
-     *
-     * @param shape     the shape of the block fluid leaves
-     * @param occluder  the shape of the block beside it
-     * @param direction the side of the first block the second one is on
-     */
+    /// {@return {@code true} if the parts of two shapes touching the face between them cover it
+    /// whole}
+    ///
+    /// @param shape     the shape of the block fluid leaves
+    /// @param occluder  the shape of the block beside it
+    /// @param direction the side of the first block the second one is on
     static boolean sealsFace(final CollisionShape shape, final CollisionShape occluder, final BlockFace direction) {
         final boolean positive = direction.dx() + direction.dy() + direction.dz() > 0;
         final int axis = direction.dx() != 0 ? 0 : direction.dy() != 0 ? 1 : 2;
@@ -46,9 +42,7 @@ final class FaceOcclusion {
         return coversFace(covered);
     }
 
-    /**
-     * {@return {@code true} if rectangles cover the unit square}
-     */
+    /// {@return {@code true} if rectangles cover the unit square}
     private static boolean coversFace(final List<double[]> rectangles) {
         if (rectangles.isEmpty()) {
             return false;
@@ -94,9 +88,7 @@ final class FaceOcclusion {
         return Math.clamp(value, 0.0, 1.0);
     }
 
-    /**
-     * {@return a box seen along an axis: its minimum then maximum on the two other axes}
-     */
+    /// {@return a box seen along an axis: its minimum then maximum on the two other axes}
     private static double[] projection(final CollisionShape shape, final int box, final int axis) {
         return switch (axis) {
             case 0 -> new double[] {shape.minY(box), shape.minZ(box), shape.maxY(box), shape.maxZ(box)};

@@ -23,43 +23,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/**
- * The sculk patches of the deep dark: charges leave a starting point, crawl along the sculk they create, turn the
- * stone they touch into sculk, cover it with veins, and spend what remains on sensors and shriekers.
- */
+/// The sculk patches of the deep dark: charges leave a starting point, crawl along the sculk they create, turn the
+/// stone they touch into sculk, cover it with veins, and spend what remains on sensors and shriekers.
 final class SculkKinds {
 
-    /**
-     * Charge above which a cursor is split in several.
-     */
+    /// Charge above which a cursor is split in several.
     private static final int CHARGE_CAP = 1000;
-    /**
-     * Number of cursors a spreader follows at most.
-     */
+    /// Number of cursors a spreader follows at most.
     private static final int CURSOR_CAP = 32;
-    /**
-     * Square of the horizontal distance from the start a charge may travel.
-     */
+    /// Square of the horizontal distance from the start a charge may travel.
     private static final int REACH_SQUARED = 12 * 12;
-    /**
-     * Distance at which the charge decay is at its strongest.
-     */
+    /// Distance at which the charge decay is at its strongest.
     private static final int DECAY_REACH = 24;
-    /**
-     * Charge spent on a growth, and one chance in this number per update that a charge is used.
-     */
+    /// Charge spent on a growth, and one chance in this number per update that a charge is used.
     private static final int GROWTH_COST = 50;
     private static final int CHARGE_USE_CHANCE = 5;
     private static final int EXTRA_DECAY_CHANCE = 10;
     private static final int SHRIEKER_CHANCE = 11;
-    /**
-     * Radius around the start where nothing grows.
-     */
+    /// Radius around the start where nothing grows.
     private static final int QUIET_RADIUS = 1;
 
-    /**
-     * The 18 offsets to the blocks sharing a face or an edge with a block, in scan order.
-     */
+    /// The 18 offsets to the blocks sharing a face or an edge with a block, in scan order.
     private static final int[][] NEIGHBOURS;
 
     static {
@@ -80,9 +64,7 @@ final class SculkKinds {
     private SculkKinds() {
     }
 
-    /**
-     * A sculk patch, as the data describes it.
-     */
+    /// A sculk patch, as the data describes it.
     record Config(int chargeCount, int amountPerCharge, int spreadAttempts, int growthRounds, int spreadRounds) implements Feature.Definition {
         static final MapCodec<Config> CODEC = RecordCodec.builder(Config.class)
                 .required("charge_count", Config::chargeCount, Codec.intRange(1, 32))
@@ -127,9 +109,7 @@ final class SculkKinds {
         };
     }
 
-    /**
-     * The states and block sets the growth works with.
-     */
+    /// The states and block sets the growth works with.
     private static final class Blocks {
 
         final StateFlags states;
@@ -168,16 +148,12 @@ final class SculkKinds {
             return states.palette().id(states.blocks().state(block));
         }
 
-        /**
-         * {@return {@code true} for sculk and veins, the blocks a charge can stand on}
-         */
+        /// {@return {@code true} for sculk and veins, the blocks a charge can stand on}
         boolean carriesCharge(final char state) {
             return isSculk.test(state) || isVein.test(state);
         }
 
-        /**
-         * {@return the faces of a vein as a bit set by direction, nothing for any other block}
-         */
+        /// {@return the faces of a vein as a bit set by direction, nothing for any other block}
         int faces(final char state) {
             if (!isVein.test(state)) {
                 return 0;
@@ -196,9 +172,7 @@ final class SculkKinds {
         }
     }
 
-    /**
-     * A charge moving through the sculk.
-     */
+    /// A charge moving through the sculk.
     private static final class Cursor {
 
         int x;
@@ -207,9 +181,7 @@ final class SculkKinds {
         int charge;
         int waitUpdates;
         int decayGrace = 1;
-        /**
-         * The faces of the vein the charge stands on, as a bit set; {@code -1} while unknown.
-         */
+        /// The faces of the vein the charge stands on, as a bit set; `-1` while unknown.
         int faces = -1;
 
         Cursor(final int x, final int y, final int z, final int charge) {
@@ -220,21 +192,13 @@ final class SculkKinds {
         }
     }
 
-    /**
-     * How a block reacts to a charge standing on it.
-     */
+    /// How a block reacts to a charge standing on it.
     private enum Behaviour {
-        /**
-         * A block of sculk.
-         */
+        /// A block of sculk.
         SCULK,
-        /**
-         * A vein.
-         */
+        /// A vein.
         VEIN,
-        /**
-         * Any other block: the charge only fades there.
-         */
+        /// Any other block: the charge only fades there.
         OTHER;
 
         boolean rereadsAfterVeins() {
@@ -242,9 +206,7 @@ final class SculkKinds {
         }
     }
 
-    /**
-     * One patch being grown.
-     */
+    /// One patch being grown.
     private static final class Growth {
 
         final DecorationRegion region;
@@ -365,9 +327,7 @@ final class SculkKinds {
             return spreadAll(state, cursor.x, cursor.y, cursor.z, false) > 0;
         }
 
-        /**
-         * Puts a vein back with the faces it had, where it still can hold.
-         */
+        /// Puts a vein back with the faces it had, where it still can hold.
         private boolean regrow(final int x, final int y, final int z, final char existing, final int faces) {
             char vein = blocks.vein;
             boolean any = false;
@@ -392,12 +352,10 @@ final class SculkKinds {
             return states.sturdy(neighbour, PlantKinds.face(Facing.OPPOSITE[direction]));
         }
 
-        /**
-         * Spreads veins from every face of a block toward every other direction.
-         *
-         * @param sameSpot {@code true} to only add faces on the block itself
-         * @return the number of faces added
-         */
+        /// Spreads veins from every face of a block toward every other direction.
+        ///
+        /// @param sameSpot`true` to only add faces on the block itself
+        /// @return the number of faces added
         private int spreadAll(final char source, final int x, final int y, final int z, final boolean sameSpot) {
             final int sourceFaces = blocks.faces(source);
             final boolean anySource = !blocks.isVein.test(source);
@@ -487,9 +445,7 @@ final class SculkKinds {
             return canAttach(x, y, z, face);
         }
 
-        /**
-         * {@return the state with a vein face added, {@link StateSource#NONE} when it cannot hold there}
-         */
+        /// {@return the state with a vein face added, {@link StateSource#NONE} when it cannot hold there}
         private char withFace(final char existing, final int x, final int y, final int z, final int face) {
             if (!canHold(existing, x, y, z, face)) {
                 return StateSource.NONE;
@@ -567,9 +523,7 @@ final class SculkKinds {
             return true;
         }
 
-        /**
-         * Turns a block a vein clings to into sculk, and lets veins grow over the new sculk.
-         */
+        /// Turns a block a vein clings to into sculk, and lets veins grow over the new sculk.
         private boolean placeSculk(final int x, final int y, final int z, final BitRandom random) {
             final char state = region.id(x, y, z);
             final int faces = blocks.faces(state);
@@ -603,9 +557,7 @@ final class SculkKinds {
             return false;
         }
 
-        /**
-         * Removes from a vein the faces lying against sculk, and the vein itself when no face is left.
-         */
+        /// Removes from a vein the faces lying against sculk, and the vein itself when no face is left.
         private void discharge(final Behaviour behaviour, final char state, final int x, final int y, final int z) {
             if (behaviour != Behaviour.VEIN || !blocks.isVein.test(state)) {
                 return;

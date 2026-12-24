@@ -17,16 +17,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * {@code minecraft:buried_treasure}: a chest buried in the sand of a beach, at block 9, 9 of its chunk, on the first
- * stone found going down from the ocean floor. The air and water around it are filled so that it stays buried.
- */
+/// `minecraft:buried_treasure`: a chest buried in the sand of a beach, at block 9, 9 of its chunk, on the first
+/// stone found going down from the ocean floor. The air and water around it are filled so that it stays buried.
 public final class BuriedTreasureLayout implements StructureLayout {
 
     private static final int OFFSET = 9;
-    /**
-     * The blocks the chest rests on: the sandstone under the sand of beaches, or the stone under the sea floor.
-     */
+    /// The blocks the chest rests on: the sandstone under the sand of beaches, or the stone under the sea floor.
     private static final Set<TypedKey<BlockType>> RESTS_ON = Set.of(BlockTypeKeys.SANDSTONE, BlockTypeKeys.STONE,
             BlockTypeKeys.ANDESITE, BlockTypeKeys.GRANITE, BlockTypeKeys.DIORITE);
 

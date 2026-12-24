@@ -1,10 +1,8 @@
 package fr.euphyllia.fidorial.server.world.light;
 
-/**
- * The sections of a chunk whose light changed since the last light update sent for it, counted
- * from the bottom of the world. A light update carries only those: the client keeps the light it
- * has for the others.
- */
+/// The sections of a chunk whose light changed since the last light update sent for it, counted
+/// from the bottom of the world. A light update carries only those: the client keeps the light it
+/// has for the others.
 public final class LightChanges {
 
     private final long[] sky;
@@ -23,12 +21,10 @@ public final class LightChanges {
         return isSet(block, section);
     }
 
-    /**
-     * Tells whether nothing is to be sent.
-     *
-     * @param hasSkylight whether the dimension has sky light: without it, sky light is never sent
-     * @return whether no section changed
-     */
+    /// Tells whether nothing is to be sent.
+    ///
+    /// @param hasSkylight whether the dimension has sky light: without it, sky light is never sent
+    /// @return whether no section changed
     public boolean isEmpty(final boolean hasSkylight) {
         return (!hasSkylight || isEmpty(sky)) && isEmpty(block);
     }

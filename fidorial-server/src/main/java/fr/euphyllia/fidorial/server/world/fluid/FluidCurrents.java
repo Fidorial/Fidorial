@@ -13,98 +13,72 @@ import fr.fidorial.world.redstone.SupportType;
 
 import java.util.Set;
 
-/**
- * How the currents of water and lava push the entities in them.
- *
- * <p>Each block of fluid an entity touches flows towards the lower fluid around it, and down along
- * a wall when it falls. The flows of a fluid add up, weakened where the entity barely dips into it,
- * and the entity drifts along their direction: by 0.014 of a block per tick in water, 0.007 in lava
- * where it is fast and 0.0023 elsewhere.</p>
- */
+/// How the currents of water and lava push the entities in them.
+///
+/// Each block of fluid an entity touches flows towards the lower fluid around it, and down along
+/// a wall when it falls. The flows of a fluid add up, weakened where the entity barely dips into it,
+/// and the entity drifts along their direction: by 0.014 of a block per tick in water, 0.007 in lava
+/// where it is fast and 0.0023 elsewhere.
 public final class FluidCurrents {
 
-    /**
-     * No push at all.
-     */
+    /// No push at all.
     public static final Impulse NONE = new Impulse(0.0, 0.0, 0.0);
 
     private static final double WATER_FLOW_SCALE = 0.014;
     private static final double FAST_LAVA_FLOW_SCALE = 0.007;
     private static final double SLOW_LAVA_FLOW_SCALE = 0.0023333333333333335;
 
-    /**
-     * How deep an entity must be in a fluid to feel its whole current.
-     */
+    /// How deep an entity must be in a fluid to feel its whole current.
     private static final double SHALLOW = 0.4;
 
-    /**
-     * How far inside its box an entity starts touching fluid.
-     */
+    /// How far inside its box an entity starts touching fluid.
     private static final double MARGIN = 0.001;
 
-    /**
-     * The least push an entity standing still in a current gets, so that it starts drifting.
-     */
+    /// The least push an entity standing still in a current gets, so that it starts drifting.
     private static final double LEAST_PUSH = 0.0045000000000000005;
 
-    /**
-     * How fast an entity must already go for {@link #LEAST_PUSH} not to apply, squared.
-     */
+    /// How fast an entity must already go for [#LEAST_PUSH] not to apply, squared.
     private static final double STILL_SPEED_SQUARED = 9.0E-6;
 
-    /**
-     * Below this length a vector has no direction.
-     */
+    /// Below this length a vector has no direction.
     private static final double NO_LENGTH = 1.0E-5F;
 
-    /**
-     * How much lower than a block of fluid the fluid one block down the slope stands.
-     */
+    /// How much lower than a block of fluid the fluid one block down the slope stands.
     private static final float DOWN_THE_SLOPE = 0.8888889f;
 
-    /**
-     * How hard falling fluid pulls down along a wall, against a horizontal flow of one.
-     */
+    /// How hard falling fluid pulls down along a wall, against a horizontal flow of one.
     private static final double FALLING_PULL = -6.0;
 
     private static final BlockFace[] HORIZONTAL = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
 
-    /**
-     * The ice blocks whose faces never count as walls for falling fluid.
-     */
+    /// The ice blocks whose faces never count as walls for falling fluid.
     private static final Set<TypedKey<BlockType>> ICE = Set.of(BlockTypeKeys.ICE, BlockTypeKeys.FROSTED_ICE, BlockTypeKeys.BRITTLE_ICE);
 
-    /**
-     * A push, in blocks per tick.
-     *
-     * @param x along the x axis
-     * @param y along the y axis
-     * @param z along the z axis
-     */
+    /// A push, in blocks per tick.
+    ///
+    /// @param x along the x axis
+    /// @param y along the y axis
+    /// @param z along the z axis
     public record Impulse(double x, double y, double z) {
 
-        /**
-         * {@return {@code true} if this pushes nowhere}
-         */
+        /// {@return {@code true} if this pushes nowhere}
         public boolean isNone() {
             return x == 0.0 && y == 0.0 && z == 0.0;
         }
     }
 
-    /**
-     * {@return how the currents push an entity}, none when it touches no fluid or stands next to a
-     * chunk that is not loaded
-     *
-     * @param world     the world of the entity
-     * @param minX      the lowest x of the box of the entity
-     * @param minY      the lowest y of the box of the entity, its feet
-     * @param minZ      the lowest z of the box of the entity
-     * @param maxX      the highest x of the box of the entity
-     * @param maxY      the highest y of the box of the entity
-     * @param maxZ      the highest z of the box of the entity
-     * @param velocityX how fast the entity already goes along the x axis
-     * @param velocityZ how fast the entity already goes along the z axis
-     */
+    /// {@return how the currents push an entity}, none when it touches no fluid or stands next to a
+    /// chunk that is not loaded
+    ///
+    /// @param world     the world of the entity
+    /// @param minX      the lowest x of the box of the entity
+    /// @param minY      the lowest y of the box of the entity, its feet
+    /// @param minZ      the lowest z of the box of the entity
+    /// @param maxX      the highest x of the box of the entity
+    /// @param maxY      the highest y of the box of the entity
+    /// @param maxZ      the highest z of the box of the entity
+    /// @param velocityX how fast the entity already goes along the x axis
+    /// @param velocityZ how fast the entity already goes along the z axis
     public Impulse push(final ServerWorld world, final double minX, final double minY, final double minZ,
                         final double maxX, final double maxY, final double maxZ,
                         final double velocityX, final double velocityZ) {
@@ -153,11 +127,9 @@ public final class FluidCurrents {
         return impulse[0] == 0.0 && impulse[1] == 0.0 && impulse[2] == 0.0 ? NONE : new Impulse(impulse[0], impulse[1], impulse[2]);
     }
 
-    /**
-     * {@return the direction a block of fluid flows in}, of length one or none: towards the lower
-     * fluid beside it, or the open blocks it would flow down into, and down along a wall when it
-     * falls
-     */
+    /// {@return the direction a block of fluid flows in}, of length one or none: towards the lower
+    /// fluid beside it, or the open blocks it would flow down into, and down along a wall when it
+    /// falls
     double[] flow(final ServerWorld world, final int x, final int y, final int z, final FluidStateImpl fluid) {
         double flowX = 0.0;
         double flowZ = 0.0;
@@ -204,10 +176,8 @@ public final class FluidCurrents {
         return normalize(flow);
     }
 
-    /**
-     * {@return {@code true} if a block stops falling fluid beside it}: one whose face away from the
-     * fluid is whole, ice and the same fluid aside
-     */
+    /// {@return {@code true} if a block stops falling fluid beside it}: one whose face away from the
+    /// fluid is whole, ice and the same fluid aside
     private boolean isWall(final ServerWorld world, final int x, final int y, final int z, final BlockFace direction,
                            final FluidStateImpl fluid) {
         final BlockState state = BlockView.blockAt(world, x, y, z);
@@ -225,9 +195,7 @@ public final class FluidCurrents {
         return FluidBlockCodec.fromBlock(BlockView.blockAt(world, x, y, z));
     }
 
-    /**
-     * {@return how high a fluid stands in its block}: whole under the same fluid
-     */
+    /// {@return how high a fluid stands in its block}: whole under the same fluid
     private static float height(final ServerWorld world, final int x, final int y, final int z, final FluidStateImpl fluid) {
         return fluidAt(world, x, y + 1, z).type() == fluid.type() ? 1.0f : fluid.ownHeight();
     }
@@ -264,9 +232,7 @@ public final class FluidCurrents {
         return (int) Math.ceil(value);
     }
 
-    /**
-     * The flows of one fluid an entity touches, added up.
-     */
+    /// The flows of one fluid an entity touches, added up.
     private static final class Current {
 
         private double height;

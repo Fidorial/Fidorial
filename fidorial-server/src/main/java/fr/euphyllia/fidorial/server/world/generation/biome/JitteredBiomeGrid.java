@@ -5,27 +5,19 @@ import java.nio.ByteOrder;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/**
- * Turns biomes chosen on a coarse grid, one point every 4 blocks on each axis, into a biome for every block,
- * without the blocky look of the grid.
- *
- * <p>Every grid point is moved by a small offset drawn from the seed and from its position. A block takes the
- * biome of the nearest moved point among the eight corners of the grid cell around it: the borders between
- * biomes come out irregular, and always the same for a seed.</p>
- */
+/// Turns biomes chosen on a coarse grid, one point every 4 blocks on each axis, into a biome for every block,
+/// without the blocky look of the grid.
+///
+/// Every grid point is moved by a small offset drawn from the seed and from its position. A block takes the
+/// biome of the nearest moved point among the eight corners of the grid cell around it: the borders between
+/// biomes come out irregular, and always the same for a seed.
 public final class JitteredBiomeGrid {
 
-    /**
-     * Set in a corner returned by {@link #nearestCorner(int, int, int)} when it is on the far side along x.
-     */
+    /// Set in a corner returned by [#nearestCorner(int, int, int)] when it is on the far side along x.
     public static final int FAR_X = 4;
-    /**
-     * Set in a corner when it is on the far side along y.
-     */
+    /// Set in a corner when it is on the far side along y.
     public static final int FAR_Y = 2;
-    /**
-     * Set in a corner when it is on the far side along z.
-     */
+    /// Set in a corner when it is on the far side along z.
     public static final int FAR_Z = 1;
 
     private static final int CORNERS = 8;
@@ -53,9 +45,7 @@ public final class JitteredBiomeGrid {
 
     private final long seed;
 
-    /**
-     * @param worldSeed the seed of the world; it is hashed first, so that close seeds give unrelated borders
-     */
+    /// @param worldSeed the seed of the world; it is hashed first, so that close seeds give unrelated borders
     public JitteredBiomeGrid(final long worldSeed) {
         this.seed = hashSeed(worldSeed);
     }
@@ -83,18 +73,14 @@ public final class JitteredBiomeGrid {
         return value * value;
     }
 
-    /**
-     * {@return the grid point of the cell holding a block coordinate, on one axis; the cell spans this point and
-     * the next one}
-     */
+    /// {@return the grid point of the cell holding a block coordinate, on one axis; the cell spans this point and
+    /// the next one}
     public static int cellOf(final int block) {
         return (block - HALF_CELL) >> CELL_SHIFT;
     }
 
-    /**
-     * {@return which corner of its cell a block takes its biome from: {@link #FAR_X}, {@link #FAR_Y} and
-     * {@link #FAR_Z} tell, for each axis, whether it is the point after {@link #cellOf(int)} rather than that one}
-     */
+    /// {@return which corner of its cell a block takes its biome from: {@link #FAR\_X}, {@link #FAR\_Y} and
+    /// {@link #FAR\_Z} tell, for each axis, whether it is the point after {@link #cellOf(int)} rather than that one}
     public int nearestCorner(final int blockX, final int blockY, final int blockZ) {
         final int cellX = cellOf(blockX);
         final int cellY = cellOf(blockY);
@@ -120,13 +106,11 @@ public final class JitteredBiomeGrid {
         return nearest;
     }
 
-    /**
-     * {@return the jitter steps of a box of grid points, one packed int per point: the step along x, y then z, ten
-     * bits each}; read by {@link #nearestCorner(int, int, int, int[], int, int, int)}
-     *
-     * <p>Point {@code (x, y, z)} of the box, counted from its minimum, is at index
-     * {@code (x * sizeZ + z) * sizeY + y}.</p>
-     */
+    /// {@return the jitter steps of a box of grid points, one packed int per point: the step along x, y then z, ten
+    /// bits each}; read by [#nearestCorner(int, int, int, int\[\], int, int, int)]
+    ///
+    /// Point `(x, y, z)` of the box, counted from its minimum, is at index
+    /// `(x * sizeZ + z) * sizeY + y`.
     public int[] jitterSteps(final int minX, final int minY, final int minZ, final int sizeX, final int sizeY, final int sizeZ) {
         final int[] steps = new int[sizeX * sizeY * sizeZ];
         for (int x = 0; x < sizeX; x++) {
@@ -140,15 +124,13 @@ public final class JitteredBiomeGrid {
         return steps;
     }
 
-    /**
-     * {@return the same as {@link #nearestCorner(int, int, int)}, with the jitter of the grid points read from
-     * {@link #jitterSteps} instead of drawn again}
-     *
-     * @param steps   the jitter steps of a box holding the eight corners of the cell of the block
-     * @param base    the index in {@code steps} of the corner before the block on the three axes
-     * @param strideX how far the next point along x is in {@code steps}; the next point along y is the next index
-     * @param strideZ the same along z
-     */
+    /// {@return the same as {@link #nearestCorner(int, int, int)}, with the jitter of the grid points read from
+    /// {@link #jitterSteps} instead of drawn again}
+    ///
+    /// @param steps   the jitter steps of a box holding the eight corners of the cell of the block
+    /// @param base    the index in `steps` of the corner before the block on the three axes
+    /// @param strideX how far the next point along x is in `steps`; the next point along y is the next index
+    /// @param strideZ the same along z
     public int nearestCorner(final int blockX, final int blockY, final int blockZ, final int[] steps,
                              final int base, final int strideX, final int strideZ) {
         final double inX = ((blockX - HALF_CELL) & CELL_MASK) / CELL_SIZE;
@@ -192,11 +174,9 @@ public final class JitteredBiomeGrid {
         return stepX << (2 * STEP_BITS) | stepY << STEP_BITS | stepZ;
     }
 
-    /**
-     * {@return the squared distance from a block to a moved grid point}
-     *
-     * @param towardsX where the block is from the point before it was moved, in cells
-     */
+    /// {@return the squared distance from a block to a moved grid point}
+    ///
+    /// @param towardsX where the block is from the point before it was moved, in cells
     private double distanceTo(final int pointX, final int pointY, final int pointZ,
                               final double towardsX, final double towardsY, final double towardsZ) {
         long state = seed;

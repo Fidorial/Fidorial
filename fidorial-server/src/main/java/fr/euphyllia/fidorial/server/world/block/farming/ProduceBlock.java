@@ -8,10 +8,8 @@ import fr.fidorial.world.farming.FarmingWorld;
 
 import java.util.List;
 
-/**
- * What a plant bears and that only has to be picked up: a melon, a pumpkin, a cactus flower. It
- * neither grows nor needs anything, and gives its harvest when broken.
- */
+/// What a plant bears and that only has to be picked up: a melon, a pumpkin, a cactus flower. It
+/// neither grows nor needs anything, and gives its harvest when broken.
 public final class ProduceBlock implements FarmingBehaviour {
 
     public static final ProduceBlock INSTANCE = new ProduceBlock();

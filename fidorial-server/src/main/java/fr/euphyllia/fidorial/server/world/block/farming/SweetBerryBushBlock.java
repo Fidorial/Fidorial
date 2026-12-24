@@ -2,7 +2,7 @@ package fr.euphyllia.fidorial.server.world.block.farming;
 
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
-import fr.euphyllia.fidorial.server.world.farming.FarmingEffects;
+import fr.euphyllia.fidorial.server.world.block.BlockEffects;
 import fr.euphyllia.fidorial.server.world.farming.ServerFarmingWorld;
 import fr.euphyllia.fidorial.server.world.light.BlockLight;
 import fr.fidorial.entity.player.Player;
@@ -24,23 +24,19 @@ import fr.fidorial.world.farming.FarmingWorld;
 
 import java.util.List;
 
-/**
- * A sweet berry bush: it grows on soil of the {@code minecraft:supports_vegetation} tag, one stage
- * every fifth random tick on average while the block above it is lit, and bears berries from its
- * {@value #BEARING_AGE}th stage on.
- *
- * <p>A player using the bush picks the berries without breaking it: it goes back to the stage
- * right before bearing.</p>
- */
+/// A sweet berry bush: it grows on soil of the `minecraft:supports_vegetation` tag, one stage
+/// every fifth random tick on average while the block above it is lit, and bears berries from its
+/// {@value #BEARING\_AGE}th stage on.
+///
+/// A player using the bush picks the berries without breaking it: it goes back to the stage
+/// right before bearing.
 public final class SweetBerryBushBlock implements BlockBehaviour, FarmingBehaviour {
 
     public static final SweetBerryBushBlock INSTANCE = new SweetBerryBushBlock();
 
     public static final TypedKey<BlockType> KEY = BlockTypeKeys.SWEET_BERRY_BUSH;
 
-    /**
-     * The first stage with berries to pick.
-     */
+    /// The first stage with berries to pick.
     private static final int BEARING_AGE = 2;
     private static final int GROWTH_ODDS = 5;
 
@@ -69,10 +65,8 @@ public final class SweetBerryBushBlock implements BlockBehaviour, FarmingBehavio
         return BlockLight.opacity(data);
     }
 
-    /**
-     * Picks the berries of a bush bearing some. A bush that is not at its last stage is left to the
-     * fertilizer a player holds, so that it grows rather than being picked.
-     */
+    /// Picks the berries of a bush bearing some. A bush that is not at its last stage is left to the
+    /// fertilizer a player holds, so that it grows rather than being picked.
     @Override
     public boolean use(final Player player, final BlockPosition position, final BlockData data) {
         final int age = Farming.age(data);
@@ -92,10 +86,10 @@ public final class SweetBerryBushBlock implements BlockBehaviour, FarmingBehavio
         } else {
             picked.forEach(stack -> world.dropItem(position, stack));
         }
-        FarmingEffects.playSound(player.world(), position, SoundEventKeys.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES,
-                1.0f, 0.8f + world.random().nextFloat() * 0.4f, null);
+        BlockEffects.sound(player.world(), position, SoundEventKeys.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES,
+                1.0f, 0.8f + world.random().nextFloat() * 0.4f);
         world.setBlock(position, Farming.withAge(data, BEARING_AGE - 1));
-        FarmingEffects.gameEvent(player.world(), GameEventKeys.BLOCK_CHANGE, position);
+        BlockEffects.gameEvent(player.world(), GameEventKeys.BLOCK_CHANGE, position);
         return true;
     }
 

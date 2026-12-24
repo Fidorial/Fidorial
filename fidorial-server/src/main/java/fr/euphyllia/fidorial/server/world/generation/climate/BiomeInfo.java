@@ -10,29 +10,23 @@ import net.kyori.adventure.key.Key;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * What world generation needs to know about a biome: its climate, its carvers and its features.
- *
- * @param index               the number of the biome in its {@link BiomeTable}
- * @param key                 the biome
- * @param temperature         the base temperature
- * @param frozen              whether the temperature is lowered in patches, as in frozen oceans
- * @param downfall            how wet the biome is
- * @param hasPrecipitation    whether it rains or snows at all
- * @param carvers             the carvers started in the biome, by identifier
- * @param features            the placed features of each decoration step, by identifier
- */
+/// What world generation needs to know about a biome: its climate, its carvers and its features.
+///
+/// @param index               the number of the biome in its [BiomeTable]
+/// @param key                 the biome
+/// @param temperature         the base temperature
+/// @param frozen              whether the temperature is lowered in patches, as in frozen oceans
+/// @param downfall            how wet the biome is
+/// @param hasPrecipitation    whether it rains or snows at all
+/// @param carvers             the carvers started in the biome, by identifier
+/// @param features            the placed features of each decoration step, by identifier
 public record BiomeInfo(int index, TypedKey<BiomeDefinition> key, float temperature, boolean frozen, float downfall,
                         boolean hasPrecipitation, List<String> carvers, List<List<String>> features) {
 
-    /**
-     * The temperature modifier of the biomes whose water freezes in patches.
-     */
+    /// The temperature modifier of the biomes whose water freezes in patches.
     private static final Key FROZEN_MODIFIER = Key.key("frozen");
 
-    /**
-     * Reads the generation part of a biome definition.
-     */
+    /// Reads the generation part of a biome definition.
     static BiomeInfo read(final int index, final TypedKey<BiomeDefinition> key, final JsonObject definition) {
         final float temperature = definition.has("temperature") ? definition.get("temperature").getAsFloat() : 0.5F;
         final boolean frozen = definition.has("temperature_modifier")

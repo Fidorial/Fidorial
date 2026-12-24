@@ -27,11 +27,9 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Every chest the server knows, and what they share: finding the other half of a large chest, what
- * its window shows, its name, how full a comparator reads it, and when a solid block keeps a lid
- * shut.
- */
+/// Every chest the server knows, and what they share: finding the other half of a large chest, what
+/// its window shows, its name, how full a comparator reads it, and when a solid block keeps a lid
+/// shut.
 public final class ChestBlocks {
 
     public static final ChestBlock CHEST = new ChestBlock(BlockTypeKeys.CHEST, ChestFamily.WOODEN, 0, false,
@@ -39,9 +37,7 @@ public final class ChestBlocks {
 
     public static final TrappedChestBlock TRAPPED_CHEST = TrappedChestBlock.INSTANCE;
 
-    /**
-     * The copper chests, from the least oxidized to the most, the unwaxed ones first.
-     */
+    /// The copper chests, from the least oxidized to the most, the unwaxed ones first.
     public static final List<ChestBlock> COPPER = List.of(
             copper(BlockTypeKeys.COPPER_CHEST, 0, false),
             copper(BlockTypeKeys.EXPOSED_COPPER_CHEST, 1, false),
@@ -52,9 +48,7 @@ public final class ChestBlocks {
             copper(BlockTypeKeys.WAXED_WEATHERED_COPPER_CHEST, 2, true),
             copper(BlockTypeKeys.WAXED_OXIDIZED_COPPER_CHEST, 3, true));
 
-    /**
-     * Every chest, to register with the block registry and the redstone registry.
-     */
+    /// Every chest, to register with the block registry and the redstone registry.
     public static final List<ChestBlock> ALL = all();
 
     private static final Map<TypedKey<BlockType>, ChestBlock> BY_KEY =
@@ -89,45 +83,35 @@ public final class ChestBlocks {
         return List.copyOf(all);
     }
 
-    /**
-     * {@return the behaviour of a chest, {@code null} for a block that is not one}
-     *
-     * @param block the block type
-     */
+    /// {@return the behaviour of a chest, {@code null} for a block that is not one}
+    ///
+    /// @param block the block type
     public static @Nullable ChestBlock behaviour(final TypedKey<BlockType> block) {
         return BY_KEY.get(block);
     }
 
-    /**
-     * {@return the copper chest of an oxidation}
-     *
-     * @param oxidation from {@code 0} (none) to {@code 3}
-     * @param waxed     whether it is waxed
-     */
+    /// {@return the copper chest of an oxidation}
+    ///
+    /// @param oxidation from `0` (none) to `3`
+    /// @param waxed     whether it is waxed
     public static ChestBlock copper(final int oxidation, final boolean waxed) {
         return COPPER.get(Math.clamp(oxidation, 0, 3) + (waxed ? 4 : 0));
     }
 
-    /**
-     * {@return the state at a position, {@code null} when its chunk is not loaded}
-     */
+    /// {@return the state at a position, {@code null} when its chunk is not loaded}
     public static @Nullable BlockData stateAt(final ServerWorld world, final BlockPosition position) {
         return ContainerBlocks.stateAt(world, position);
     }
 
-    /**
-     * {@return the state of the chest at a position, empty when there is none or it is not loaded}
-     */
+    /// {@return the state of the chest at a position, empty when there is none or it is not loaded}
     public static Optional<Chest> chestAt(final ServerWorld world, final BlockPosition position) {
         return stateAt(world, position) instanceof final Chest chest && behaviour(chest.key()) != null
                 ? Optional.of(chest)
                 : Optional.empty();
     }
 
-    /**
-     * {@return the slots of the chest at a position, empty when there is none, it has no block entity
-     * or it is not loaded}
-     */
+    /// {@return the slots of the chest at a position, empty when there is none, it has no block entity
+    /// or it is not loaded}
     public static Optional<ChestInventory> inventoryAt(final ServerWorld world, final BlockPosition position) {
         if (chestAt(world, position).isEmpty() || world.blockEntityData(position) == null) {
             return Optional.empty();
@@ -135,14 +119,12 @@ public final class ChestBlocks {
         return Optional.of(new BlockChestInventory(world, position));
     }
 
-    /**
-     * {@return where the other half of a large chest is: beside it, on the side its state points to,
-     * a chest of its family facing the same way and pointing back; empty for a chest standing alone}
-     *
-     * @param world    the world of the chest
-     * @param position where the chest is
-     * @param chest    its state
-     */
+    /// {@return where the other half of a large chest is: beside it, on the side its state points to,
+    /// a chest of its family facing the same way and pointing back; empty for a chest standing alone}
+    ///
+    /// @param world    the world of the chest
+    /// @param position where the chest is
+    /// @param chest    its state
     public static Optional<BlockPosition> partner(final ServerWorld world, final BlockPosition position, final Chest chest) {
         final ChestBlock behaviour = behaviour(chest.key());
         final Optional<BlockFace> side = chest.partnerDirection();
@@ -158,10 +140,8 @@ public final class ChestBlocks {
         return Optional.empty();
     }
 
-    /**
-     * {@return the halves a chest opens: the chest alone, or the two halves of the large chest it
-     * belongs to, the {@code type=right} one first}
-     */
+    /// {@return the halves a chest opens: the chest alone, or the two halves of the large chest it
+    /// belongs to, the {@code type=right} one first}
     public static List<BlockPosition> halves(final ServerWorld world, final BlockPosition position, final Chest chest) {
         final Optional<BlockPosition> partner = partner(world, position, chest);
         if (partner.isEmpty()) {
@@ -170,19 +150,15 @@ public final class ChestBlocks {
         return chest.getType() == Chest.Type.RIGHT ? List.of(position, partner.get()) : List.of(partner.get(), position);
     }
 
-    /**
-     * {@return what the window of the halves shows: the slots of a chest, or those of a large chest}
-     *
-     * @param halves one chest, or the two halves of a large chest in the order of {@link #halves}
-     */
+    /// {@return what the window of the halves shows: the slots of a chest, or those of a large chest}
+    ///
+    /// @param halves one chest, or the two halves of a large chest in the order of [#halves]
     public static Container contents(final ServerWorld world, final List<BlockPosition> halves) {
         final BlockChestInventory first = new BlockChestInventory(world, halves.getFirst());
         return halves.size() < 2 ? first : new LargeChestInventory(first, new BlockChestInventory(world, halves.get(1)));
     }
 
-    /**
-     * {@return the large chest the chest at a position is half of, empty while it stands alone}
-     */
+    /// {@return the large chest the chest at a position is half of, empty while it stands alone}
     public static Optional<DoubleChestInventory> largeChest(final ServerWorld world, final BlockPosition position) {
         return chestAt(world, position)
                 .map(chest -> halves(world, position, chest))
@@ -190,12 +166,10 @@ public final class ChestBlocks {
                 .map(halves -> (DoubleChestInventory) contents(world, halves));
     }
 
-    /**
-     * {@return the title of a window: the name of a chest, of the first half of a large chest that has
-     * one, or the default name}
-     *
-     * @param contents what the window shows, from {@link #contents}
-     */
+    /// {@return the title of a window: the name of a chest, of the first half of a large chest that has
+    /// one, or the default name}
+    ///
+    /// @param contents what the window shows, from [#contents]
     public static Component title(final Container contents) {
         if (contents instanceof final DoubleChestInventory large) {
             return large.first().customName()
@@ -208,22 +182,18 @@ public final class ChestBlocks {
         return Component.translatable(SINGLE_TITLE);
     }
 
-    /**
-     * {@return {@code true} if a solid block sits on the lid of the chest at a position, keeping it
-     * shut}
-     */
+    /// {@return {@code true} if a solid block sits on the lid of the chest at a position, keeping it
+    /// shut}
     public static boolean isBlockedAbove(final ServerWorld world, final BlockPosition position) {
         return BlockSupport.isConductor(stateAt(world, position.relative(BlockFace.UP)));
     }
 
-    /**
-     * Tells the comparators reading a chest, and the other half of its large chest, that its
-     * contents changed, on the thread of the region owning it. Several changes in a row tell them
-     * once.
-     *
-     * @param world    the world of the chest
-     * @param position where the chest is
-     */
+    /// Tells the comparators reading a chest, and the other half of its large chest, that its
+    /// contents changed, on the thread of the region owning it. Several changes in a row tell them
+    /// once.
+    ///
+    /// @param world    the world of the chest
+    /// @param position where the chest is
     public static void contentsChanged(final ServerWorld world, final BlockPosition position) {
         ContainerBlocks.contentsChanged(world, position, redstone -> {
             redstone.analogOutputChanged(position);

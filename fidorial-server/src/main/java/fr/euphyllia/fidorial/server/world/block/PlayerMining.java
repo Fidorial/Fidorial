@@ -16,32 +16,24 @@ import fr.fidorial.world.block.BlockType;
 import java.util.List;
 import java.util.function.BiPredicate;
 
-/**
- * How fast a player mines a block, for the server to tell whether the block a client says it has
- * mined could have been mined in the time it took.
- *
- * <p>The estimate counts everything that speeds a player up: the speed of the tool, the mining
- * efficiency its enchantments give, Haste and Conduit Power, and the block break speed attribute.
- * It leaves out what slows a player down, mining underwater, in the air or under Mining Fatigue,
- * so that it never asks a player for more time than their client took: a player slowed down only
- * gets the block later than the estimate would allow.</p>
- */
+/// How fast a player mines a block, for the server to tell whether the block a client says it has
+/// mined could have been mined in the time it took.
+///
+/// The estimate counts everything that speeds a player up: the speed of the tool, the mining
+/// efficiency its enchantments give, Haste and Conduit Power, and the block break speed attribute.
+/// It leaves out what slows a player down, mining underwater, in the air or under Mining Fatigue,
+/// so that it never asks a player for more time than their client took: a player slowed down only
+/// gets the block later than the estimate would allow.
 public final class PlayerMining {
 
-    /**
-     * How many times its hardness, in ticks, a block takes to mine at speed {@code 1} with a tool
-     * that gets its drops.
-     */
+    /// How many times its hardness, in ticks, a block takes to mine at speed `1` with a tool
+    /// that gets its drops.
     private static final float HARVESTABLE_DIVISOR = 30.0f;
 
-    /**
-     * The same, with a tool that does not get its drops: stone with a bare hand.
-     */
+    /// The same, with a tool that does not get its drops: stone with a bare hand.
     private static final float UNHARVESTABLE_DIVISOR = 100.0f;
 
-    /**
-     * How much faster each level of Haste or Conduit Power mines.
-     */
+    /// How much faster each level of Haste or Conduit Power mines.
     private static final float HASTE_PER_LEVEL = 0.2f;
 
     private static final List<TypedKey<MobEffect>> HASTE_EFFECTS = List.of(MobEffectKeys.HASTE, MobEffectKeys.CONDUIT_POWER);
@@ -50,14 +42,12 @@ public final class PlayerMining {
         throw new UnsupportedOperationException("PlayerMining cannot be instantiated.");
     }
 
-    /**
-     * {@return how much of a block a player mines each tick with what they hold, at most: {@code 1}
-     * or more for a block they break as soon as they start, {@code 0} for air and for a block no
-     * player in survival mode breaks, such as bedrock}
-     *
-     * @param player the player mining
-     * @param block  the block mined
-     */
+    /// {@return how much of a block a player mines each tick with what they hold, at most: {@code 1}
+    /// or more for a block they break as soon as they start, {@code 0} for air and for a block no
+    /// player in survival mode breaks, such as bedrock}
+    ///
+    /// @param player the player mining
+    /// @param block  the block mined
     public static float progressPerTick(final ServerPlayer player, final BlockData block) {
         if (block.isAir()) {
             return 0.0f;
@@ -88,12 +78,10 @@ public final class PlayerMining {
         return speed / hardness / (harvestable ? HARVESTABLE_DIVISOR : UNHARVESTABLE_DIVISOR);
     }
 
-    /**
-     * {@return how many ticks of mining a player needs at {@code progressPerTick}, at least {@code 1};
-     * {@link Long#MAX_VALUE} when they never get through}
-     *
-     * @param progressPerTick what {@link #progressPerTick} gave
-     */
+    /// {@return how many ticks of mining a player needs at {@code progressPerTick}, at least {@code 1};
+    /// {@link Long#MAX\_VALUE} when they never get through}
+    ///
+    /// @param progressPerTick what [#progressPerTick] gave
     public static long ticksToMine(final float progressPerTick) {
         if (progressPerTick <= 0.0f || Float.isNaN(progressPerTick)) {
             return Long.MAX_VALUE;

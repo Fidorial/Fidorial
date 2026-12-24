@@ -48,20 +48,14 @@ public final class ChunkColumn {
 
     private volatile boolean lightPopulated;
     private @Nullable ChunkLightData lightData;
-    /**
-     * The ticks read with this column that are not scheduled yet.
-     */
+    /// The ticks read with this column that are not scheduled yet.
     private final AtomicReference<ChunkTicks> pendingTicks = new AtomicReference<>(ChunkTicks.NONE);
-    /**
-     * Bumped after a section is replaced or the palette of a section grows: what is worked out from
-     * the palettes stays right for as long as it does not change.
-     */
+    /// Bumped after a section is replaced or the palette of a section grows: what is worked out from
+    /// the palettes stays right for as long as it does not change.
     @SuppressWarnings("unused") // written through PALETTES_VERSION
     private volatile int palettesVersion;
-    /**
-     * The last answer of {@link #sectionsThatMayContain}. A plain field holding an immutable record:
-     * a thread reads either a whole answer or none, and a missed one is only worked out again.
-     */
+    /// The last answer of [#sectionsThatMayContain]. A plain field holding an immutable record:
+    /// a thread reads either a whole answer or none, and a missed one is only worked out again.
     private @Nullable SectionsCheck sectionsCheck;
 
     public ChunkColumn(final int chunkX, final int chunkZ, final int minY, final int height, final BlockState fillBlock, final @UnknownNullability TypedKey<BiomeDefinition> fillBiome) {
@@ -117,20 +111,18 @@ public final class ChunkColumn {
         }
     }
 
-    /**
-     * The sections in which a block may pass a test, as {@link ChunkSection#mayContain} tells,
-     * remembered until a section is replaced, the palette of one grows, or the test changes: so that
-     * a chunk with nothing of interest costs a single check.
-     * <p>
-     * A section listed may hold no such block, or be empty, but a section holding one is always
-     * listed.
-     *
-     * @param test    the test, run on each state of the palettes; pass the same instance every time,
-     *                so that the answer is remembered
-     * @param version a number that changes whenever the test may answer differently for a state
-     * @return the indices in {@link #sections()} of the sections listed, in ascending order; shared,
-     * so not to be changed
-     */
+    /// The sections in which a block may pass a test, as [ChunkSection#mayContain] tells,
+    /// remembered until a section is replaced, the palette of one grows, or the test changes: so that
+    /// a chunk with nothing of interest costs a single check.
+    ///
+    /// A section listed may hold no such block, or be empty, but a section holding one is always
+    /// listed.
+    ///
+    /// @param test    the test, run on each state of the palettes; pass the same instance every time,
+    ///                so that the answer is remembered
+    /// @param version a number that changes whenever the test may answer differently for a state
+    /// @return the indices in [#sections()] of the sections listed, in ascending order; shared,
+    /// so not to be changed
     public int[] sectionsThatMayContain(final Predicate<BlockState> test, final int version) {
         // read before the palettes, so that a palette growing in the meantime is caught next call
         final int palettes = palettesVersion;
@@ -213,11 +205,9 @@ public final class ChunkColumn {
         this.lightPopulated = populated;
     }
 
-    /**
-     * Returns every block entity of this column, in no particular order.
-     *
-     * @return an unmodifiable snapshot of the block entities
-     */
+    /// Returns every block entity of this column, in no particular order.
+    ///
+    /// @return an unmodifiable snapshot of the block entities
     public Collection<BlockEntity> blockEntities() {
         return Collections.unmodifiableCollection(blockEntities.valuesSnapshot());
     }
@@ -226,27 +216,21 @@ public final class ChunkColumn {
         return blockEntities.size();
     }
 
-    /**
-     * {@return the ticks read with this column that are not scheduled yet}: saved again with it
-     * until then
-     */
+    /// {@return the ticks read with this column that are not scheduled yet}: saved again with it
+    /// until then
     public ChunkTicks pendingTicks() {
         return pendingTicks.get();
     }
 
-    /**
-     * Sets the ticks read with this column, to schedule once it is loaded.
-     *
-     * @param ticks the ticks, all of blocks of this column
-     */
+    /// Sets the ticks read with this column, to schedule once it is loaded.
+    ///
+    /// @param ticks the ticks, all of blocks of this column
     public void setPendingTicks(final ChunkTicks ticks) {
         pendingTicks.set(ticks);
     }
 
-    /**
-     * {@return the ticks read with this column}, which are no longer pending: whoever takes them
-     * schedules them
-     */
+    /// {@return the ticks read with this column}, which are no longer pending: whoever takes them
+    /// schedules them
     public ChunkTicks takePendingTicks() {
         return pendingTicks.getAndSet(ChunkTicks.NONE);
     }
@@ -255,11 +239,9 @@ public final class ChunkColumn {
         return blockEntities.get(BlockEntity.positionKey(localX, worldY, localZ));
     }
 
-    /**
-     * Adds or replaces a block entity.
-     *
-     * @param blockEntity the block entity to store
-     */
+    /// Adds or replaces a block entity.
+    ///
+    /// @param blockEntity the block entity to store
     public void putBlockEntity(final BlockEntity blockEntity) {
         blockEntities.put(blockEntity.positionKey(), blockEntity);
     }

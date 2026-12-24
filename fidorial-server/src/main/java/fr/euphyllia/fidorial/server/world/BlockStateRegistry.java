@@ -87,12 +87,10 @@ public final class BlockStateRegistry {
         };
     }
 
-    /**
-     * {@return the block an item places, in its default state, {@code null} for an item placing
-     * none}: a block item places its block, a water or lava bucket its fluid
-     *
-     * @param itemId the item, {@code null} for none
-     */
+    /// {@return the block an item places, in its default state, {@code null} for an item placing
+    /// none}: a block item places its block, a water or lava bucket its fluid
+    ///
+    /// @param itemId the item, `null` for none
     public @Nullable BlockState blockForItem(final @Nullable TypedKey<Item> itemId) {
         if (itemId == null) {
             return null;

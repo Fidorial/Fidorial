@@ -21,17 +21,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Compiles the density functions of a world: every function of the data, a named one or one written inline, is
- * turned into a tree of {@link Density} nodes, with the noises drawn from the seed of the world.
- *
- * <p>A named function is compiled once, so that all the places using it share its caches. Where a function that
- * depends on the height uses one that does not, the latter is cached by column: it is computed once for the whole
- * column instead of once per block.</p>
- *
- * <p>Compiling is not thread-safe; once everything is compiled, the program and its functions are immutable and
- * every thread evaluates them with its own {@linkplain #context() context}.</p>
- */
+/// Compiles the density functions of a world: every function of the data, a named one or one written inline, is
+/// turned into a tree of [Density] nodes, with the noises drawn from the seed of the world.
+///
+/// A named function is compiled once, so that all the places using it share its caches. Where a function that
+/// depends on the height uses one that does not, the latter is cached by column: it is computed once for the whole
+/// column instead of once per block.
+///
+/// Compiling is not thread-safe; once everything is compiled, the program and its functions are immutable and
+/// every thread evaluates them with its own [context][#context()].
 public final class DensityProgram {
 
     private static final Key TERRAIN_SEED = Key.key("terrain");
@@ -48,12 +46,10 @@ public final class DensityProgram {
     private int cacheSlots;
     private int gridSlots;
 
-    /**
-     * @param data    where the named functions and noises are read
-     * @param heights the vertical extent heights are resolved against
-     * @param random  the positional factory of the world seed
-     * @param seed    the world seed
-     */
+    /// @param data    where the named functions and noises are read
+    /// @param heights the vertical extent heights are resolved against
+    /// @param random  the positional factory of the world seed
+    /// @param seed    the world seed
     public DensityProgram(final WorldgenData data, final HeightContext heights, final PositionalRandom random, final long seed) {
         this.data = data;
         this.heights = heights;
@@ -65,23 +61,17 @@ public final class DensityProgram {
         return heights;
     }
 
-    /**
-     * {@return the context of the calling thread}
-     */
+    /// {@return the context of the calling thread}
     public DensityContext context() {
         return contexts.get();
     }
 
-    /**
-     * {@return a new, empty context, for a caller that manages its own}
-     */
+    /// {@return a new, empty context, for a caller that manages its own}
     public synchronized DensityContext newContext() {
         return new DensityContext(cacheSlots, gridSlots);
     }
 
-    /**
-     * {@return the noise of an identifier, built once from the world seed}
-     */
+    /// {@return the noise of an identifier, built once from the world seed}
     public synchronized NoiseField noise(final TypedKey<NoiseDefinition> id) {
         final NoiseField known = noises.get(id);
         if (known != null) {
@@ -101,16 +91,12 @@ public final class DensityProgram {
         return created;
     }
 
-    /**
-     * {@return the stream the terrain noise is drawn from}: a legacy factory seeds it with the world seed itself
-     */
+    /// {@return the stream the terrain noise is drawn from}: a legacy factory seeds it with the world seed itself
     private BitRandom terrainRandom() {
         return random instanceof PositionalRandom.Legacy ? new LegacyRandom(seed) : random.named(TERRAIN_SEED);
     }
 
-    /**
-     * {@return a named function, compiled on first use}
-     */
+    /// {@return a named function, compiled on first use}
     public synchronized Density named(final TypedKey<DensityFunctionDefinition> id) {
         final Density known = named.get(id);
         if (known != null) {
@@ -140,10 +126,8 @@ public final class DensityProgram {
         return ((DensityNodes.Constant) function).value;
     }
 
-    /**
-     * {@return the child, cached by column when it is worth it: it does not depend on the height but what uses it
-     * does, and it does more than read a constant}
-     */
+    /// {@return the child, cached by column when it is worth it: it does not depend on the height but what uses it
+    /// does, and it does more than read a constant}
     private Density adopt(final Density child, final int parentAxes) {
         if ((parentAxes & Density.Y) == 0 || (child.axes() & Density.Y) != 0 || child.isConstant()
                 || child instanceof DensityNodes.Cache || child instanceof DensityNodes.Gradient) {
@@ -152,9 +136,7 @@ public final class DensityProgram {
         return columnCaches.computeIfAbsent(child, value -> new DensityNodes.Cache(value, cacheSlots++));
     }
 
-    /**
-     * {@return a function: a number, the identifier of a named function, or an inline definition}
-     */
+    /// {@return a function: a number, the identifier of a named function, or an inline definition}
     public synchronized Density compile(final DensityFunctionDefinition definition) {
         return switch (definition) {
             case DensityFunctionDefinition.Named(final TypedKey<DensityFunctionDefinition> id) -> named(id);

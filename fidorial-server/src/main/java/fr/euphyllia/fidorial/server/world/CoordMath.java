@@ -43,16 +43,14 @@ public final class CoordMath {
         return origin.offset(x, y, z);
     }
 
-    /**
-     * Applies local coordinates on the horizontal plane only ({@code ^left ^forwards}): only the yaw
-     * of the origin is taken into account and the height is left unchanged. Used by the
-     * two-dimensional local coordinates accepted.
-     *
-     * @param origin   the position and rotation the coordinates are relative to
-     * @param left     the distance to the left
-     * @param forwards the distance forwards
-     * @return the resulting location
-     */
+    /// Applies local coordinates on the horizontal plane only (`^left ^forwards`): only the yaw
+    /// of the origin is taken into account and the height is left unchanged. Used by the
+    /// two-dimensional local coordinates accepted.
+    ///
+    /// @param origin   the position and rotation the coordinates are relative to
+    /// @param left     the distance to the left
+    /// @param forwards the distance forwards
+    /// @return the resulting location
     @SinceMinecraft("26.4-snapshot-9")
     public static Location applyLocalHorizontalCoords(final Location origin, final double left, final double forwards) {
         final double yaw = Math.toRadians(origin.yaw());

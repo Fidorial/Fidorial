@@ -22,10 +22,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-/**
- * Which block states conduct redstone power and which of their faces hold other blocks, read from
- * the {@code block_support.json} dataset written by the {@code generateBlockSupport} task.
- */
+/// Which block states conduct redstone power and which of their faces hold other blocks, read from
+/// the `block_support.json` dataset written by the `generateBlockSupport` task.
 public final class BlockSupport {
 
     public static final String RESOURCE = "/fidorial-data/block_support.json";
@@ -44,11 +42,9 @@ public final class BlockSupport {
         throw new UnsupportedOperationException("BlockSupport cannot be instantiated.");
     }
 
-    /**
-     * Reads the bundled dataset. Without it, no block conducts nor holds anything.
-     *
-     * @param registry the block registry, with every vanilla block registered
-     */
+    /// Reads the bundled dataset. Without it, no block conducts nor holds anything.
+    ///
+    /// @param registry the block registry, with every vanilla block registered
     public static void bootstrap(final BlockRegistry registry) {
         try (final InputStream input = BlockSupport.class.getResourceAsStream(RESOURCE)) {
             if (input == null) {
@@ -91,22 +87,18 @@ public final class BlockSupport {
         return loaded;
     }
 
-    /**
-     * {@return {@code true} if the state conducts redstone power}
-     *
-     * @param data the state, {@code null} for a block that is not loaded
-     */
+    /// {@return {@code true} if the state conducts redstone power}
+    ///
+    /// @param data the state, `null` for a block that is not loaded
     public static boolean isConductor(final @Nullable BlockData data) {
         return (flagsOf(data) & CONDUCTOR) != 0;
     }
 
-    /**
-     * {@return {@code true} if a face of the state can hold a block attached to it}
-     *
-     * @param data    the state, {@code null} for a block that is not loaded
-     * @param face    the face, as seen from the block itself
-     * @param support how much of the face must be covered
-     */
+    /// {@return {@code true} if a face of the state can hold a block attached to it}
+    ///
+    /// @param data    the state, `null` for a block that is not loaded
+    /// @param face    the face, as seen from the block itself
+    /// @param support how much of the face must be covered
     public static boolean isFaceSturdy(final @Nullable BlockData data, final BlockFace face, final SupportType support) {
         final int shift = switch (support) {
             case FULL -> FULL_SHIFT;
@@ -116,18 +108,14 @@ public final class BlockSupport {
         return (flagsOf(data) & (1 << (shift + faceIndex(face)))) != 0;
     }
 
-    /**
-     * {@return {@code true} if entities collide with the state as with a full block}
-     *
-     * @param data the state, {@code null} for a block that is not loaded
-     */
+    /// {@return {@code true} if entities collide with the state as with a full block}
+    ///
+    /// @param data the state, `null` for a block that is not loaded
     public static boolean isCollisionShapeFullBlock(final @Nullable BlockData data) {
         return (flagsOf(data) & FULL_COLLISION) != 0;
     }
 
-    /**
-     * {@return the index of a face in the flags of the dataset: down, up, north, south, west, east}
-     */
+    /// {@return the index of a face in the flags of the dataset: down, up, north, south, west, east}
     private static int faceIndex(final BlockFace face) {
         return switch (face) {
             case DOWN -> 0;

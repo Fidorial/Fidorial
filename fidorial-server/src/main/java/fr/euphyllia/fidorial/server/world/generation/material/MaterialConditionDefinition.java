@@ -20,9 +20,7 @@ import net.kyori.adventure.key.Key;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * A condition of the material rules as the data writes it: a named one, or one written in place.
- */
+/// A condition of the material rules as the data writes it: a named one, or one written in place.
 public sealed interface MaterialConditionDefinition {
 
     Codec<MaterialConditionDefinition> CODEC = Codec.lazyInitialized(() -> {

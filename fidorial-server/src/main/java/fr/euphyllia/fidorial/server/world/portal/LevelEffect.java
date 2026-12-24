@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.BlockEffects;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
@@ -12,33 +13,25 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
 
-/**
- * A level event a portal plays: the sound and the particles a client knows by their number.
- *
- * @param event    the number of the event
- * @param data     what the event is given along with it
- * @param everyone whether, in a world, every player hears it wherever they are; {@code null} for
- *                 only the players around
- */
+/// A level event a portal plays: the sound and the particles a client knows by their number.
+///
+/// @param event    the number of the event
+/// @param data     what the event is given along with it
+/// @param everyone whether, in a world, every player hears it wherever they are; `null` for
+///                 only the players around
 record LevelEffect(int event, int data, @Nullable Predicate<World> everyone) {
 
-    /**
-     * How far from an event a player hears it where it is: farther away, a global event is heard this
-     * far from them in its direction.
-     */
+    /// How far from an event a player hears it where it is: farther away, a global event is heard this
+    /// far from them in its direction.
     private static final double GLOBAL_DISTANCE = 32.0;
 
-    /**
-     * Plays the event at a block: to the players around it, or to every player when it is global.
-     */
+    /// Plays the event at a block: to the players around it, or to every player when it is global.
     void play(final ServerWorld world, final BlockPosition position) {
         if (!FidorialServer.isInitialized()) {
             return;
         }
         if (everyone == null || !everyone.test(world)) {
-            FidorialServer.getInstance().players().broadcastNear(world,
-                    position.blockX() + 0.5, position.blockY() + 0.5, position.blockZ() + 0.5,
-                    new ClientboundLevelEventPacket(event, position, data, false), null);
+            BlockEffects.levelEvent(world, event, position, data);
             return;
         }
         final double x = position.blockX() + 0.5;
@@ -65,9 +58,7 @@ record LevelEffect(int event, int data, @Nullable Predicate<World> everyone) {
         }
     }
 
-    /**
-     * Plays the event to one player alone, wherever they are.
-     */
+    /// Plays the event to one player alone, wherever they are.
     void playTo(final ServerPlayer player) {
         player.connection().send(new ClientboundLevelEventPacket(event, Position.block(0, 0, 0), data, false));
     }

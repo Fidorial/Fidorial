@@ -27,21 +27,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
-/**
- * A world border: the one of a world, which goes to every player of the world shown no other, or one
- * a plugin made to show players in its place, which goes to the players it is shown to.
- *
- * <p>The size changes over the game ticks given by a clock: the age of the world for the border of a
- * world, the age of the overworld for the others. It is worked out from the tick the change started
- * at, so the border needs no ticking. Saved in {@code data/minecraft/world_border.dat} of its
- * dimension.</p>
- */
+/// A world border: the one of a world, which goes to every player of the world shown no other, or one
+/// a plugin made to show players in its place, which goes to the players it is shown to.
+///
+/// The size changes over the game ticks given by a clock: the age of the world for the border of a
+/// world, the age of the overworld for the others. It is worked out from the tick the change started
+/// at, so the border needs no ticking. Saved in `data/minecraft/world_border.dat` of its
+/// dimension.
 public final class ServerWorldBorder implements WorldBorder {
 
     public static final String FILE_NAME = "world_border.dat";
-    /**
-     * The farthest a teleport through a portal may take an entity, sent with the border.
-     */
+    /// The farthest a teleport through a portal may take an entity, sent with the border.
     public static final int ABSOLUTE_MAX_SIZE = (int) MAX_CENTER;
 
     private static final String TAG_DATA = "data";
@@ -58,10 +54,8 @@ public final class ServerWorldBorder implements WorldBorder {
 
     private final @Nullable Key world;
     private final LongSupplier clock;
-    /**
-     * The players of the world shown no other border, for the border of a world; {@code null} for
-     * a border made for players, which goes to {@link #shownTo}.
-     */
+    /// The players of the world shown no other border, for the border of a world; `null` for
+    /// a border made for players, which goes to [#shownTo].
     private final @Nullable Supplier<? extends Iterable<ServerPlayer>> worldViewers;
     private final Set<ServerPlayer> shownTo = ConcurrentHashMap.newKeySet();
 
@@ -83,13 +77,11 @@ public final class ServerWorldBorder implements WorldBorder {
         this.worldViewers = worldViewers;
     }
 
-    /**
-     * Creates the border of a world.
-     *
-     * @param world   the key of the world
-     * @param clock   the game time of the world
-     * @param viewers the players of the world who are shown no other border
-     */
+    /// Creates the border of a world.
+    ///
+    /// @param world   the key of the world
+    /// @param clock   the game time of the world
+    /// @param viewers the players of the world who are shown no other border
     public static ServerWorldBorder ofWorld(final Key world, final LongSupplier clock,
                                             final Supplier<? extends Iterable<ServerPlayer>> viewers) {
         Preconditions.checkNotNull(world, "The world of a world border must not be null");
@@ -97,18 +89,14 @@ public final class ServerWorldBorder implements WorldBorder {
         return new ServerWorldBorder(world, clock, viewers);
     }
 
-    /**
-     * Creates a border shown to no one yet, for plugins to show players.
-     *
-     * @param clock the game time its size changes with
-     */
+    /// Creates a border shown to no one yet, for plugins to show players.
+    ///
+    /// @param clock the game time its size changes with
     public static ServerWorldBorder detached(final LongSupplier clock) {
         return new ServerWorldBorder(null, clock, null);
     }
 
-    /**
-     * {@return the key of the world this border belongs to}, empty for a border made for players
-     */
+    /// {@return the key of the world this border belongs to}, empty for a border made for players
     public @Nullable Key world() {
         return world;
     }
@@ -117,9 +105,7 @@ public final class ServerWorldBorder implements WorldBorder {
         return worldViewers != null;
     }
 
-    /**
-     * Shows this border to a player; called when the player is given it. Sends nothing.
-     */
+    /// Shows this border to a player; called when the player is given it. Sends nothing.
     public void addViewer(final ServerPlayer player) {
         Preconditions.checkState(!isWorldBorder(), "The border of %s goes to its players on its own", world);
         shownTo.add(player);
@@ -169,9 +155,7 @@ public final class ServerWorldBorder implements WorldBorder {
         return fromSize + (toSize - fromSize) * ((double) elapsed / lerpTicks);
     }
 
-    /**
-     * Reads the edges once, under the lock, so that a border changing size meanwhile gives one answer.
-     */
+    /// Reads the edges once, under the lock, so that a border changing size meanwhile gives one answer.
     @Override
     public synchronized boolean contains(final double x, final double z) {
         final double half = sizeAt(clock.getAsLong()) / 2.0;
@@ -300,9 +284,7 @@ public final class ServerWorldBorder implements WorldBorder {
         broadcast(new ClientboundSetBorderWarningDelayPacket(ticks));
     }
 
-    /**
-     * {@return the packet giving a client the whole of this border, as it is now}
-     */
+    /// {@return the packet giving a client the whole of this border, as it is now}
     public synchronized ClientboundInitializeBorderPacket initializePacket() {
         final long now = clock.getAsLong();
         final long remaining = remainingAt(now);
@@ -332,11 +314,9 @@ public final class ServerWorldBorder implements WorldBorder {
                 "The size of a world border must be between %s and %s, not %s", MIN_SIZE, MAX_SIZE, size);
     }
 
-    /**
-     * Reads the border saved in a file, keeping the defaults for what it lacks.
-     *
-     * @return {@code false} when there is no such file
-     */
+    /// Reads the border saved in a file, keeping the defaults for what it lacks.
+    ///
+    /// @return `false` when there is no such file
     public boolean restore(final Path file) throws IOException {
         if (!Files.isRegularFile(file)) {
             return false;

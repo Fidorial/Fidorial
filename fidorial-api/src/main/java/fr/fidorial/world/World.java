@@ -145,23 +145,23 @@ public interface World extends Keyed, ForwardingAudience {
         return chunkIfLoaded(chunkX, chunkZ).isPresent();
     }
 
-    /// Unloads a chunk, saving it first.
+    /// Unloads a chunk, saving it first: nothing that happened to it until it goes is lost.
     ///
     /// The request is refused when the chunk is not loaded, is force-loaded, or is still viewed
-    /// by a player.
+    /// by a player. When the chunk cannot be saved, it stays loaded.
     ///
     /// @param chunkX the chunk X coordinate
     /// @param chunkZ the chunk Z coordinate
-    /// @return a future completing with `true` once the chunk is unloaded, or `false` if
-    /// the request was refused
+    /// @return a future completing with `true` once the chunk is unloaded and saved, or `false` if
+    /// it stays loaded
     /// @since 0.1.0
     CompletableFuture<Boolean> unloadChunkAsync(int chunkX, int chunkZ);
 
     /// Unloads a chunk, saving it first.
     ///
     /// @param pos the chunk position
-    /// @return a future completing with `true` once the chunk is unloaded, or `false` if
-    /// the request was refused
+    /// @return a future completing with `true` once the chunk is unloaded and saved, or `false` if
+    /// it stays loaded
     /// @see #unloadChunkAsync(int, int)
     /// @since 0.1.0
     default CompletableFuture<Boolean> unloadChunkAsync(final ChunkPos pos) {

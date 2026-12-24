@@ -14,10 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/**
- * Numbers the biomes a generator knows, so that chunks in the making store a {@code char} per biome cell, and
- * keeps what generation reads about each of them. Immutable, safe to share between threads.
- */
+/// Numbers the biomes a generator knows, so that chunks in the making store a `char` per biome cell, and
+/// keeps what generation reads about each of them. Immutable, safe to share between threads.
 public final class BiomeTable {
 
     private final List<BiomeInfo> biomes;
@@ -31,14 +29,12 @@ public final class BiomeTable {
         }
     }
 
-    /**
-     * Builds the table.
-     *
-     * @param ids         every biome the generator may use, in the order the numbers are given
-     * @param definitions the definition of a biome, from the registry of the server; {@code null} falls back to
-     *                    the bundled dataset
-     * @param data        the bundled dataset
-     */
+    /// Builds the table.
+    ///
+    /// @param ids         every biome the generator may use, in the order the numbers are given
+    /// @param definitions the definition of a biome, from the registry of the server; `null` falls back to
+    ///                    the bundled dataset
+    /// @param data        the bundled dataset
     public static BiomeTable of(final List<String> ids, final Function<String, @Nullable JsonElement> definitions, final WorldgenData data) {
         final List<BiomeInfo> biomes = new ArrayList<>(ids.size());
         for (final String raw : ids) {

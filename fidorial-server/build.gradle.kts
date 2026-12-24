@@ -77,6 +77,7 @@ dependencies {
     }
     implementation(libs.spark.api)
     implementation(libs.bundles.leafpile)
+    runtimeOnly(libs.jna) // of concurrentutil: a patched library comes without its dependencies
 
     compileOnly(libs.spotbugs.annotations)
     runtimeOnly(libs.jetbrains.annotations)
@@ -465,6 +466,17 @@ dependencyPatcher {
         dependencies {
             compileOnly(libs.dfu)
             compileOnly(libs.configurate.yaml)
+            compileOnly(libs.slf4j.api)
+        }
+    }
+
+    patchSet("concurrentutil") {
+        library.set(libs.leafpile.concurrentutil)
+        autoRebuild = true
+        dependencies {
+            compileOnly(libs.leafpile.common)
+            compileOnly(libs.fastutil)
+            compileOnly(libs.jna)
             compileOnly(libs.slf4j.api)
         }
     }

@@ -11,10 +11,8 @@ import fr.fidorial.world.generation.WorldGenerator;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The generator plugins get to create worlds shaped by noise. The server does not go through
- * {@link #generate(GeneratedChunk)}: it builds a {@link NoiseChunkGenerator} for the seed of each world.
- */
+/// The generator plugins get to create worlds shaped by noise. The server does not go through
+/// [#generate(GeneratedChunk)]: it builds a [NoiseChunkGenerator] for the seed of each world.
 public final class NoiseWorldGenerator implements WorldGenerator {
 
     private final NoiseTerrainService service;
@@ -28,16 +26,12 @@ public final class NoiseWorldGenerator implements WorldGenerator {
         this.preset = preset;
     }
 
-    /**
-     * {@return a new generator for a world of its own}
-     */
+    /// {@return a new generator for a world of its own}
     public NoiseChunkGenerator forSeed(final long seed) {
         return service.newGenerator(settings, preset, seed);
     }
 
-    /**
-     * {@return the generator used with the seed of the save, built on first use}
-     */
+    /// {@return the generator used with the seed of the save, built on first use}
     public NoiseChunkGenerator forSave() {
         NoiseChunkGenerator known = forSave;
         if (known == null) {
@@ -52,9 +46,7 @@ public final class NoiseWorldGenerator implements WorldGenerator {
         return known;
     }
 
-    /**
-     * {@return a short description for the logs}
-     */
+    /// {@return a short description for the logs}
     public String describe() {
         return "noise " + settings.asString() + " / " + preset.asString();
     }

@@ -33,10 +33,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.IntPredicate;
 
-/**
- * Stalactites and stalagmites of any pointed block, such as dripstone: single ones, clusters filling a cave
- * between floor and ceiling, and large columns of the base block.
- */
+/// Stalactites and stalagmites of any pointed block, such as dripstone: single ones, clusters filling a cave
+/// between floor and ceiling, and large columns of the base block.
 final class SpeleothemKinds {
 
     private static final int NONE = Integer.MIN_VALUE;
@@ -44,9 +42,7 @@ final class SpeleothemKinds {
     private SpeleothemKinds() {
     }
 
-    /**
-     * A single speleothem, as the data describes it.
-     */
+    /// A single speleothem, as the data describes it.
     record SingleConfig(BlockData baseBlock, BlockData pointedBlock, KeySet<BlockType> replaceableBlocks, float chanceOfTallerGeneration,
                         float chanceOfDirectionalSpread, float chanceOfSpreadRadius2, float chanceOfSpreadRadius3) implements Feature.Definition {
         static final MapCodec<SingleConfig> CODEC = RecordCodec.builder(SingleConfig.class)
@@ -88,9 +84,7 @@ final class SpeleothemKinds {
                 .build();
     }
 
-    /**
-     * A cluster of speleothems, as the data describes it.
-     */
+    /// A cluster of speleothems, as the data describes it.
     record ClusterConfig(BlockData baseBlock, BlockData pointedBlock, KeySet<BlockType> replaceableBlocks, int floorToCeilingSearchRange,
                          IntProvider height, IntProvider radius, int maxStalagmiteStalactiteHeightDiff, int heightDeviation,
                          IntProvider speleothemBlockLayerThickness, FloatSource density, FloatSource wetness,
@@ -122,9 +116,7 @@ final class SpeleothemKinds {
         }
     }
 
-    /**
-     * A large speleothem, as the data describes it.
-     */
+    /// A large speleothem, as the data describes it.
     record LargeConfig(BlockData baseBlock, KeySet<BlockType> replaceableBlocks, int floorToCeilingSearchRange, IntProvider columnRadius,
                        FloatSource heightScale, float maxColumnRadiusToCaveHeightRatio, FloatSource stalactiteBluntness,
                        FloatSource stalagmiteBluntness, FloatSource windSpeed, int minRadiusForWind, float minBluntnessForWind)
@@ -154,13 +146,11 @@ final class SpeleothemKinds {
             DispatchCodecs.Typed.of(FeatureTypeKeys.SPELEOTHEM_CLUSTER, ClusterConfig.class, ClusterConfig.CODEC),
             DispatchCodecs.Typed.of(FeatureTypeKeys.LARGE_SPELEOTHEM, LargeConfig.class, LargeConfig.CODEC));
 
-    /**
-     * The blocks a speleothem is made of.
-     *
-     * @param base        the block it grows from
-     * @param pointed     the block of the speleothem itself
-     * @param replaceable the blocks the base may replace
-     */
+    /// The blocks a speleothem is made of.
+    ///
+    /// @param base        the block it grows from
+    /// @param pointed     the block of the speleothem itself
+    /// @param replaceable the blocks the base may replace
     private record Blocks(char base, char pointed, StateFlags.Membership replaceable) {
 
         static Blocks of(final FeatureLibrary library, final BlockData base, final @Nullable BlockData pointed,
@@ -180,12 +170,10 @@ final class SpeleothemKinds {
             return false;
         }
 
-        /**
-         * Grows a speleothem from the block next to its base, as long as the base is there.
-         *
-         * @param down        {@code true} for a stalactite
-         * @param attachBase  {@code true} if the block against the base is marked as attached
-         */
+        /// Grows a speleothem from the block next to its base, as long as the base is there.
+        ///
+        /// @param down`true` for a stalactite
+        /// @param attachBase`true` if the block against the base is marked as attached
         void grow(final DecorationRegion region, final int x, final int y, final int z, final boolean down, final int length,
                   final boolean mergedTip, final boolean attachBase) {
             final StateFlags states = region.states();
@@ -225,12 +213,10 @@ final class SpeleothemKinds {
         return emptyOrWater(states, state) || states.isLavaBlock(state);
     }
 
-    /**
-     * The open part of a column between a floor and a ceiling, either may be missing.
-     *
-     * @param floor   the height of the block under the opening, {@link #NONE} when none was found
-     * @param ceiling the height of the block over the opening, {@link #NONE} when none was found
-     */
+    /// The open part of a column between a floor and a ceiling, either may be missing.
+    ///
+    /// @param floor   the height of the block under the opening, [#NONE] when none was found
+    /// @param ceiling the height of the block over the opening, [#NONE] when none was found
     private record Column(int floor, int ceiling) {
 
         boolean hasFloor() {
@@ -241,18 +227,14 @@ final class SpeleothemKinds {
             return ceiling != NONE;
         }
 
-        /**
-         * {@return the room between floor and ceiling, {@link #NONE} unless both are known}
-         */
+        /// {@return the room between floor and ceiling, {@link #NONE} unless both are known}
         int height() {
             return hasFloor() && hasCeiling() ? ceiling - floor - 1 : NONE;
         }
 
-        /**
-         * Scans up and down from a block that belongs to the opening, a limited number of steps each way.
-         *
-         * @return {@code null} when the starting block is not part of an opening
-         */
+        /// Scans up and down from a block that belongs to the opening, a limited number of steps each way.
+        ///
+        /// @return `null` when the starting block is not part of an opening
         static Column scan(final DecorationRegion region, final int x, final int y, final int z, final int range,
                            final IntPredicate inside, final IntPredicate edge) {
             if (!inside.test(region.id(x, y, z))) {
@@ -319,10 +301,8 @@ final class SpeleothemKinds {
         };
     }
 
-    /**
-     * A cluster: in each column of an area, a stalactite and a stalagmite whose height falls off from the
-     * middle, sometimes meeting, sometimes over a small pool.
-     */
+    /// A cluster: in each column of an area, a stalactite and a stalagmite whose height falls off from the
+    /// middle, sometimes meeting, sometimes over a small pool.
     private static final class Cluster implements Feature {
 
         private final Blocks blocks;
@@ -538,10 +518,8 @@ final class SpeleothemKinds {
         return toLow + t * (toHigh - toLow);
     }
 
-    /**
-     * A column of the base block, a stalactite and a stalagmite of the same width shaped by a smooth curve,
-     * sometimes bent by a sideways drift.
-     */
+    /// A column of the base block, a stalactite and a stalagmite of the same width shaped by a smooth curve,
+    /// sometimes bent by a sideways drift.
     private static final class Large implements Feature {
 
         private final Blocks blocks;
@@ -604,9 +582,7 @@ final class SpeleothemKinds {
         }
     }
 
-    /**
-     * A sideways drift that grows with the distance from a height.
-     */
+    /// A sideways drift that grows with the distance from a height.
     private static final class Wind {
 
         static final Wind CALM = new Wind();
@@ -644,9 +620,7 @@ final class SpeleothemKinds {
         }
     }
 
-    /**
-     * One half of a large speleothem.
-     */
+    /// One half of a large speleothem.
     private static final class Spike {
 
         private final int x;
@@ -675,12 +649,10 @@ final class SpeleothemKinds {
             return (int) curve(distance, width, scale, bluntness);
         }
 
-        /**
-         * Moves the root back into the rock until a circle around it is mostly rock, halving the width when it
-         * cannot.
-         *
-         * @return {@code false} if no root was found, or lava was met
-         */
+        /// Moves the root back into the rock until a circle around it is mostly rock, halving the width when it
+        /// cannot.
+        ///
+        /// @return `false` if no root was found, or lava was met
         boolean root(final DecorationRegion region, final Wind wind) {
             final StateFlags states = region.states();
             while (width > 1) {
@@ -752,10 +724,8 @@ final class SpeleothemKinds {
         }
     }
 
-    /**
-     * {@return the height of a speleothem at a distance from its axis}: a smooth bell that ends at its radius,
-     * flattened near the axis by the bluntness
-     */
+    /// {@return the height of a speleothem at a distance from its axis}: a smooth bell that ends at its radius,
+    /// flattened near the axis by the bluntness
     static double curve(double distance, final double radius, final double scale, final double bluntness) {
         if (distance < bluntness) {
             distance = bluntness;

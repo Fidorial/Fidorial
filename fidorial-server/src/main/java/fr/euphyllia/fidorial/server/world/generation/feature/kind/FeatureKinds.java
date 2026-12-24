@@ -12,23 +12,17 @@ import fr.euphyllia.fidorial.server.world.generation.feature.PlacedSet;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Every kind of feature the decorations know, and the codecs that read them.
- */
+/// Every kind of feature the decorations know, and the codecs that read them.
 public final class FeatureKinds {
 
-    /**
-     * Any feature written in place, by type.
-     */
+    /// Any feature written in place, by type.
     public static final Codec<Feature.Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.FEATURE_TYPE, types()));
 
     public static final Codec<FeatureReference> FEATURE = Codec.lazyInitialized(() -> FeatureReference.codec(CODEC));
 
     public static final Codec<PlacedReference> PLACED = Codec.lazyInitialized(() -> PlacedReference.codec(FEATURE));
 
-    /**
-     * A placed feature of the data: a feature and its placements.
-     */
+    /// A placed feature of the data: a feature and its placements.
     public static final Codec<PlacedReference.Inline> PLACED_DEFINITION = Codec.lazyInitialized(() -> PlacedReference.inlineCodec(FEATURE));
 
     public static final Codec<PlacedSet> PLACED_SET = Codec.lazyInitialized(() -> PlacedSet.codec(PLACED));

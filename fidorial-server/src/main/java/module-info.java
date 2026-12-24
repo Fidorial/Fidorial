@@ -57,6 +57,7 @@ module fr.fidorial.server {
 
     opens fr.euphyllia.fidorial.server.tests to fr.fidorial;
     opens fr.euphyllia.fidorial.server.tests.lighting to fr.fidorial;
+    opens fr.euphyllia.fidorial.server.tests.redstone to fr.fidorial;
     opens fr.euphyllia.fidorial.server.permission to com.google.gson;
     opens fr.euphyllia.fidorial.server.moderation to com.google.gson;
 

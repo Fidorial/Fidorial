@@ -25,10 +25,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The features of the End: the obsidian pillars around the main island, the platform players arrive on, the
- * chorus plants of the highlands, the gateways back to the main island, and the small floating islands.
- */
+/// The features of the End: the obsidian pillars around the main island, the platform players arrive on, the
+/// chorus plants of the highlands, the gateways back to the main island, and the small floating islands.
 final class EndKinds {
 
     private EndKinds() {
@@ -90,9 +88,7 @@ final class EndKinds {
         return region.state(x, y, z).name().equals(block.name());
     }
 
-    /**
-     * Lays a floor of obsidian under the given block and clears the three blocks above it, five blocks wide.
-     */
+    /// Lays a floor of obsidian under the given block and clears the three blocks above it, five blocks wide.
     private static boolean platform(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z) {
         final BlockState obsidian = region.blocks().state(BlockTypeKeys.OBSIDIAN);
         final BlockState air = region.blocks().air;
@@ -109,10 +105,8 @@ final class EndKinds {
         return true;
     }
 
-    /**
-     * A floating island of end stone: discs shrinking by a random step as they go down, from a radius of four to
-     * six.
-     */
+    /// A floating island of end stone: discs shrinking by a random step as they go down, from a radius of four to
+    /// six.
     private static boolean island(final DecorationRegion region, final BitRandom random, final int x, final int y, final int z) {
         final char endStone = region.id(region.blocks().state(BlockTypeKeys.END_STONE));
         float size = random.nextInt(3) + 4.0F;
@@ -130,10 +124,8 @@ final class EndKinds {
         return true;
     }
 
-    /**
-     * A gateway in a bedrock frame: a cross of bedrock above and below the portal block, its arms one block long,
-     * capped at both ends, with air around. The portal may lead to a known exit.
-     */
+    /// A gateway in a bedrock frame: a cross of bedrock above and below the portal block, its arms one block long,
+    /// capped at both ends, with air around. The portal may lead to a known exit.
     private static Feature gateway(final int @Nullable [] exit, final boolean exact) {
         return (region, random, x, y, z) -> {
             final BlockLookup blocks = region.blocks();
@@ -169,14 +161,12 @@ final class EndKinds {
         };
     }
 
-    /**
-     * The obsidian pillars standing in a ring around the origin, each built by the chunk holding its middle.
-     *
-     * <p>Without pillars of its own in the data, the ring follows from the world seed: ten pillars 42 blocks away,
-     * whose sizes are a shuffle of the seed, the two smallest caged in iron bars. A pillar clears the air above
-     * the islands around it, and ends in bedrock with a fire on top. The crystal resting on that fire is an
-     * entity, which the decorations do not make; its turn is still drawn so that nothing after it moves.</p>
-     */
+    /// The obsidian pillars standing in a ring around the origin, each built by the chunk holding its middle.
+    ///
+    /// Without pillars of its own in the data, the ring follows from the world seed: ten pillars 42 blocks away,
+    /// whose sizes are a shuffle of the seed, the two smallest caged in iron bars. A pillar clears the air above
+    /// the islands around it, and ends in bedrock with a fire on top. The crystal resting on that fire is an
+    /// entity, which the decorations do not make; its turn is still drawn so that nothing after it moves.
     private static final class Pillars {
 
         private static final int COUNT = 10;
@@ -208,9 +198,7 @@ final class EndKinds {
         }
 
 
-        /**
-         * {@return the ring of a world seed}
-         */
+        /// {@return the ring of a world seed}
         private static List<Pillar> ring(final long seed) {
             final long key = new LegacyRandom(seed).nextLong() & SIZES_KEY_MASK;
             final int[] order = new int[COUNT];
@@ -277,9 +265,7 @@ final class EndKinds {
             region.set(pillar.centerX(), pillar.height() + 1, pillar.centerZ(), blocks.state(BlockTypeKeys.FIRE));
         }
 
-        /**
-         * Surrounds the top of a pillar with iron bars, four walls and a roof, each bar joined to the bars beside it.
-         */
+        /// Surrounds the top of a pillar with iron bars, four walls and a roof, each bar joined to the bars beside it.
         private static void cage(final DecorationRegion region, final Pillar pillar) {
             final BlockLookup blocks = region.blocks();
             final BlockState bars = blocks.state(BlockTypeKeys.IRON_BARS);
@@ -305,11 +291,9 @@ final class EndKinds {
         }
     }
 
-    /**
-     * A chorus plant grown at once on the ground: a stem of a few blocks, then branches to the sides, each a
-     * smaller plant of its own, four levels deep at most and never more than seven blocks from the root. A branch
-     * that grows no further ends in a ripe flower.
-     */
+    /// A chorus plant grown at once on the ground: a stem of a few blocks, then branches to the sides, each a
+    /// smaller plant of its own, four levels deep at most and never more than seven blocks from the root. A branch
+    /// that grows no further ends in a ripe flower.
     private static final class Chorus {
 
         private static final int SPREAD = 8;
@@ -369,11 +353,9 @@ final class EndKinds {
             }
         }
 
-        /**
-         * {@return {@code true} if the four blocks beside a block are empty, but the one on a given side}
-         *
-         * @param ignored the side not looked at, {@code -1} for none
-         */
+        /// {@return {@code true} if the four blocks beside a block are empty, but the one on a given side}
+        ///
+        /// @param ignored the side not looked at, `-1` for none
         private static boolean sidesEmpty(final DecorationRegion region, final int x, final int y, final int z, final int ignored) {
             for (final int side : Facing.HORIZONTAL) {
                 if (side != ignored && !region.isAir(x + Facing.DX[side], y, z + Facing.DZ[side])) {
@@ -388,9 +370,7 @@ final class EndKinds {
             return state.name().equals(BlockTypeKeys.CHORUS_PLANT) || state.name().equals(BlockTypeKeys.CHORUS_FLOWER);
         }
 
-        /**
-         * Sets a chorus plant at a block, joined to the chorus around it, and down to the ground it stands on.
-         */
+        /// Sets a chorus plant at a block, joined to the chorus around it, and down to the ground it stands on.
         private static void join(final DecorationRegion region, final int x, final int y, final int z) {
             final BlockLookup blocks = region.blocks();
             BlockState plant = blocks.state(BlockTypeKeys.CHORUS_PLANT);

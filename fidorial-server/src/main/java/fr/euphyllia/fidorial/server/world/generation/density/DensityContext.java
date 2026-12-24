@@ -4,13 +4,11 @@ import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 
 import java.util.Arrays;
 
-/**
- * The caches of one thread evaluating the functions of a {@link DensityProgram}: the last value of every cache
- * point, and the samples taken on the coarse grids of the upscaled functions.
- *
- * <p>Nothing kept here changes a result; it only saves work. {@link #reset()} drops everything, which a caller
- * does between unrelated areas so that the grids do not grow without end. Not thread-safe.</p>
- */
+/// The caches of one thread evaluating the functions of a [DensityProgram]: the last value of every cache
+/// point, and the samples taken on the coarse grids of the upscaled functions.
+///
+/// Nothing kept here changes a result; it only saves work. [#reset()] drops everything, which a caller
+/// does between unrelated areas so that the grids do not grow without end. Not thread-safe.
 public final class DensityContext {
 
     private long[] keys;
@@ -44,23 +42,17 @@ public final class DensityContext {
         stamps = Arrays.copyOf(stamps, size);
     }
 
-    /**
-     * {@return a key for a block, unique within the heights world generation reaches}
-     */
+    /// {@return a key for a block, unique within the heights world generation reaches}
     static long blockKey(final int x, final int y, final int z) {
         return ((long) x & 0x3FFFFFFL) << 38 | ((long) z & 0x3FFFFFFL) << 12 | ((long) y & 0xFFFL);
     }
 
-    /**
-     * {@return a key for a column}
-     */
+    /// {@return a key for a column}
     static long columnKey(final int x, final int z) {
         return (long) x << 32 | ((long) z & 0xFFFFFFFFL);
     }
 
-    /**
-     * {@return the value of a function, reused when the last computation of this slot was for the same key}
-     */
+    /// {@return the value of a function, reused when the last computation of this slot was for the same key}
     float cached(final int slot, final long key, final Density input, final int x, final int y, final int z) {
         if (slot >= stamps.length) {
             // functions compiled after this context was made
@@ -76,10 +68,8 @@ public final class DensityContext {
         return value;
     }
 
-    /**
-     * {@return the coarse grid samples of an upscaled function, keyed by {@link #blockKey}; missing samples read
-     * as NaN}
-     */
+    /// {@return the coarse grid samples of an upscaled function, keyed by {@link #blockKey}; missing samples read
+    /// as NaN}
     Long2FloatOpenHashMap grid(final int slot) {
         if (slot >= grids.length) {
             growGrids(slot + 4);
@@ -87,9 +77,7 @@ public final class DensityContext {
         return grids[slot];
     }
 
-    /**
-     * {@return the corners an upscaled function read last, kept for the next block of the same cell}
-     */
+    /// {@return the corners an upscaled function read last, kept for the next block of the same cell}
     UpscaleDensity.CellCorners corners(final int slot) {
         if (slot >= corners.length) {
             final int old = corners.length;
@@ -101,9 +89,7 @@ public final class DensityContext {
         return corners[slot];
     }
 
-    /**
-     * Forgets every cached value.
-     */
+    /// Forgets every cached value.
     public void reset() {
         stamp++;
         if (stamp == 0) {

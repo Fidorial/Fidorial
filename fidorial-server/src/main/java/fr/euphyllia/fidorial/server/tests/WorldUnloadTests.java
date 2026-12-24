@@ -15,11 +15,11 @@ import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
 import fr.fidorial.registry.keys.BlockTypeKeys;
+import fr.fidorial.scheduler.TickPriority;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.WorldSpec;
-import fr.fidorial.world.redstone.TickPriority;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.Nullable;
 

@@ -7,11 +7,10 @@ import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundGameEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSoundPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.BlockEditService;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.BlockEffects;
 import fr.euphyllia.fidorial.server.world.block.CollisionShape;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
@@ -25,10 +24,7 @@ import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
 import fr.fidorial.math.Position;
-import fr.fidorial.registry.TypedKey;
-import fr.fidorial.registry.data.GameEvent;
 import fr.fidorial.registry.keys.GameEventKeys;
-import fr.fidorial.sound.SoundEventDefinition;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
@@ -37,7 +33,6 @@ import fr.fidorial.world.portal.PortalEngine;
 import fr.fidorial.world.portal.PortalExit;
 import fr.fidorial.world.portal.PortalFrame;
 import fr.fidorial.world.portal.PortalType;
-import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.jspecify.annotations.Nullable;
 
@@ -51,46 +46,34 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 
-/**
- * The built-in {@link PortalEngine}: what every portal shares, whatever its {@link PortalType}, the
- * types in effect being those of the {@link FidorialPortalRegistry}.
- *
- * <p>An entity going through a portal never blocks a region. Once it waited long enough, the type of
- * the portal works out its exit: the chunks it needs are loaded without blocking, what it builds is
- * built on the thread of the region owning it, and the entity is then handed over, on its own thread,
- * through {@link Entity#teleport(Location)}.</p>
- */
+/// The built-in [PortalEngine]: what every portal shares, whatever its [PortalType], the
+/// types in effect being those of the [FidorialPortalRegistry].
+///
+/// An entity going through a portal never blocks a region. Once it waited long enough, the type of
+/// the portal works out its exit: the chunks it needs are loaded without blocking, what it builds is
+/// built on the thread of the region owning it, and the entity is then handed over, on its own thread,
+/// through [Entity#teleport(Location)].
 public final class FidorialPortalEngine implements PortalEngine {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(FidorialPortalEngine.class);
 
-    /**
-     * How fast the time an entity spent in a portal counts down once it stepped out, per game tick.
-     */
+    /// How fast the time an entity spent in a portal counts down once it stepped out, per game tick.
     private static final int PORTAL_TIME_DECAY = 4;
 
-    /**
-     * How many game ticks the building of an exit waits at most for the chunks around it to fall into
-     * the region of the thread building it.
-     */
+    /// How many game ticks the building of an exit waits at most for the chunks around it to fall into
+    /// the region of the thread building it.
     private static final int MAX_BUILD_ATTEMPTS = 40;
 
-    /**
-     * How much the box of an entity is shrunk before looking at the blocks it stands in: an entity
-     * touching the side of a block does not stand in it.
-     */
+    /// How much the box of an entity is shrunk before looking at the blocks it stands in: an entity
+    /// touching the side of a block does not stand in it.
     private static final double INSIDE_MARGIN = 1.0E-5;
 
-    /**
-     * How far from one of its portal blocks the others of a portal are looked for, for a type that
-     * tells nothing of its shape.
-     */
+    /// How far from one of its portal blocks the others of a portal are looked for, for a type that
+    /// tells nothing of its shape.
     private static final int JOIN_LIMIT = 64;
 
-    /**
-     * Set while the portal blocks of a portal closing are being removed: their removal does not look
-     * at the portal again.
-     */
+    /// Set while the portal blocks of a portal closing are being removed: their removal does not look
+    /// at the portal again.
     private static final ThreadLocal<boolean[]> BREAKING = ThreadLocal.withInitial(() -> new boolean[1]);
 
     private final ThreadedRegionRegionizer regionizer;
@@ -98,12 +81,10 @@ public final class FidorialPortalEngine implements PortalEngine {
     private final Executor io;
     private final FidorialPortalRegistry registry;
 
-    /**
-     * @param regionizer the regions owning the blocks and the entities
-     * @param blockEdits writes the blocks of the portals
-     * @param io         runs what reads the recorded portals from the disk
-     * @param registry   the types in effect
-     */
+    /// @param regionizer the regions owning the blocks and the entities
+    /// @param blockEdits writes the blocks of the portals
+    /// @param io         runs what reads the recorded portals from the disk
+    /// @param registry   the types in effect
     public FidorialPortalEngine(final ThreadedRegionRegionizer regionizer, final BlockEditService blockEdits, final Executor io,
                                 final FidorialPortalRegistry registry) {
         this.regionizer = regionizer;
@@ -112,17 +93,13 @@ public final class FidorialPortalEngine implements PortalEngine {
         this.registry = registry;
     }
 
-    /**
-     * {@return the engine of the server, whether or not a plugin provides another one}, {@code null}
-     * before the server runs
-     */
+    /// {@return the engine of the server, whether or not a plugin provides another one}, `null`
+    /// before the server runs
     static @Nullable FidorialPortalEngine builtIn() {
         return FidorialServer.isInitialized() ? FidorialServer.getInstance().worlds().builtInPortals() : null;
     }
 
-    /**
-     * {@return the engine in effect: the one a plugin provides, the server's otherwise}
-     */
+    /// {@return the engine in effect: the one a plugin provides, the server's otherwise}
     static PortalEngine inEffect() {
         return FidorialServer.getInstance().worlds().portals();
     }
@@ -184,9 +161,7 @@ public final class FidorialPortalEngine implements PortalEngine {
         return true;
     }
 
-    /**
-     * {@return a frame as the blocks make it now}, {@code null} when they no longer make it
-     */
+    /// {@return a frame as the blocks make it now}, `null` when they no longer make it
     private static @Nullable PortalFrame again(final PortalType type, final ServerWorld world, final PortalFrame frame) {
         if (type instanceof final BuiltPortalType data) {
             return data.shape().again(data, world, frame);
@@ -234,7 +209,7 @@ public final class FidorialPortalEngine implements PortalEngine {
                 }
                 serverWorld.sendToChunkViewers(block.chunkX(), block.chunkZ(),
                         new ClientboundLevelEventPacket(ClientboundLevelEventPacket.BLOCK_BREAK, block, current.data().networkId(), false));
-                gameEvent(serverWorld, GameEventKeys.BLOCK_DESTROY, block);
+                BlockEffects.gameEvent(serverWorld, GameEventKeys.BLOCK_DESTROY, block);
             }
         } finally {
             breaking[0] = nested;
@@ -242,10 +217,8 @@ public final class FidorialPortalEngine implements PortalEngine {
         return true;
     }
 
-    /**
-     * {@return the portal blocks of one portal joined to a block}, no farther from it than its shape
-     * reaches
-     */
+    /// {@return the portal blocks of one portal joined to a block}, no farther from it than its shape
+    /// reaches
     private static List<BlockPosition> joinedPortalBlocks(final ServerWorld world, final BlockPosition start, final BlockState state,
                                                           final PortalType type) {
         final List<BlockFace> sides;
@@ -447,9 +420,7 @@ public final class FidorialPortalEngine implements PortalEngine {
         }
     }
 
-    /**
-     * Counts the time an entity spent in a portal, and sends it through once it waited long enough.
-     */
+    /// Counts the time an entity spent in a portal, and sends it through once it waited long enough.
     private void tickProgress(final AbstractEntity entity, final PortalProgress progress) {
         if (progress.insideThisTick) {
             progress.insideThisTick = false;
@@ -469,20 +440,16 @@ public final class FidorialPortalEngine implements PortalEngine {
         }
     }
 
-    /**
-     * A portal block an entity stands in.
-     *
-     * @param position where it is
-     * @param type     the type it is a portal block of
-     */
+    /// A portal block an entity stands in.
+    ///
+    /// @param position where it is
+    /// @param type     the type it is a portal block of
     private record Inside(BlockPosition position, PortalType type) {
     }
 
-    /**
-     * {@return the first portal block the box of an entity stands in}, {@code null} when it stands in
-     * none: the part of the block its type tells. The palettes of the sections it stands in are
-     * checked first, so that an entity far from any portal costs a few lookups
-     */
+    /// {@return the first portal block the box of an entity stands in}, `null` when it stands in
+    /// none: the part of the block its type tells. The palettes of the sections it stands in are
+    /// checked first, so that an entity far from any portal costs a few lookups
     private @Nullable Inside portalBlockInside(final AbstractEntity entity) {
         if (!(entity.world() instanceof final ServerWorld world)) {
             return null;
@@ -546,12 +513,10 @@ public final class FidorialPortalEngine implements PortalEngine {
         return false;
     }
 
-    /**
-     * Sends an entity through a portal: its type works out its exit, then it is handed over to it.
-     * Called on the thread owning the entity, its cooldown already set.
-     *
-     * @return a future completed with {@code true} once the entity came out on the other side
-     */
+    /// Sends an entity through a portal: its type works out its exit, then it is handed over to it.
+    /// Called on the thread owning the entity, its cooldown already set.
+    ///
+    /// @return a future completed with `true` once the entity came out on the other side
     private CompletableFuture<Boolean> depart(final AbstractEntity entity, final BlockPosition entry, final PortalType type) {
         final PortalProgress existing = entity.portalProgress();
         final PortalProgress progress = existing != null ? existing : new PortalProgress(entry, type);
@@ -584,10 +549,8 @@ public final class FidorialPortalEngine implements PortalEngine {
         });
     }
 
-    /**
-     * Works out where an entity goes, on the thread owning it, once the listeners saw it, then asks
-     * the type for its exit.
-     */
+    /// Works out where an entity goes, on the thread owning it, once the listeners saw it, then asks
+    /// the type for its exit.
     private CompletableFuture<Boolean> plan(final AbstractEntity entity, final BlockPosition entry, final PortalType type) {
         if (!(entity.world() instanceof final ServerWorld from)) {
             return CompletableFuture.completedFuture(false);
@@ -615,9 +578,7 @@ public final class FidorialPortalEngine implements PortalEngine {
                         : arriveAt(entity, from, entry, type, exit.get()));
     }
 
-    /**
-     * Sends an entity to the point it comes out at, from its own thread, once the listeners saw it.
-     */
+    /// Sends an entity to the point it comes out at, from its own thread, once the listeners saw it.
     private CompletableFuture<Boolean> arriveAt(final AbstractEntity entity, final ServerWorld from, final BlockPosition entry,
                                                 final PortalType type, final PortalExit exit) {
         final CompletableFuture<Boolean> result = new CompletableFuture<>();
@@ -662,28 +623,22 @@ public final class FidorialPortalEngine implements PortalEngine {
         return result;
     }
 
-    /**
-     * {@return what reads the recorded portals from the disk}
-     */
+    /// {@return what reads the recorded portals from the disk}
     Executor io() {
         return io;
     }
 
-    /**
-     * Writes a block.
-     *
-     * @param update whether the blocks around are told
-     * @return {@code true} if the block changed
-     */
+    /// Writes a block.
+    ///
+    /// @param update whether the blocks around are told
+    /// @return `true` if the block changed
     boolean setBlock(final ServerWorld world, final BlockPosition position, final BlockData block, final boolean update) {
         return blockEdits.set(world, position, BlockState.of(block), update);
     }
 
-    /**
-     * Keeps the region around a chunk ticking for a while.
-     *
-     * @param ticks how many game ticks
-     */
+    /// Keeps the region around a chunk ticking for a while.
+    ///
+    /// @param ticks how many game ticks
     void holdTicket(final World world, final ChunkPos chunk, final long ticks) {
         regionizer.addTicket(world.key(), chunk);
         if (!regionizer.executeDelayed(world.key(), chunk, () -> regionizer.removeTicket(world.key(), chunk), ticks)) {
@@ -691,12 +646,10 @@ public final class FidorialPortalEngine implements PortalEngine {
         }
     }
 
-    /**
-     * Builds a platform once the chunks around it are loaded, on the thread of their region: the
-     * blocks in its way break with their drops, once the listeners let it.
-     *
-     * @return a future completed with {@code false} when a listener stopped it
-     */
+    /// Builds a platform once the chunks around it are loaded, on the thread of their region: the
+    /// blocks in its way break with their drops, once the listeners let it.
+    ///
+    /// @return a future completed with `false` when a listener stopped it
     CompletableFuture<Boolean> buildPlatform(final ServerWorld world, final PortalType type, final Platform platform,
                                              final @Nullable Entity entity) {
         return buildAround(world, platform.center(), platform.reach(), () -> buildPlatformNow(world, type, platform, entity), false);
@@ -732,13 +685,11 @@ public final class FidorialPortalEngine implements PortalEngine {
         return true;
     }
 
-    /**
-     * Builds on the thread of the region of a point, once the chunks within a distance of it along X
-     * and Z are loaded and held by that region.
-     *
-     * @param build     what builds, on that thread
-     * @param otherwise what the result is completed with when it cannot run
-     */
+    /// Builds on the thread of the region of a point, once the chunks within a distance of it along X
+    /// and Z are loaded and held by that region.
+    ///
+    /// @param build     what builds, on that thread
+    /// @param otherwise what the result is completed with when it cannot run
     <T> CompletableFuture<T> buildAround(final ServerWorld world, final BlockPosition around, final int reach, final Supplier<T> build,
                                          final T otherwise) {
         final List<ChunkPos> chunks = chunksAround(around, reach);
@@ -753,9 +704,7 @@ public final class FidorialPortalEngine implements PortalEngine {
         return result;
     }
 
-    /**
-     * {@return the chunks within a distance of a block, along X and Z}
-     */
+    /// {@return the chunks within a distance of a block, along X and Z}
     private static List<ChunkPos> chunksAround(final BlockPosition around, final int reach) {
         final List<ChunkPos> chunks = new ArrayList<>();
         for (int chunkX = (around.blockX() - reach) >> 4; chunkX <= (around.blockX() + reach) >> 4; chunkX++) {
@@ -774,10 +723,8 @@ public final class FidorialPortalEngine implements PortalEngine {
         return CompletableFuture.allOf(loading.toArray(CompletableFuture[]::new));
     }
 
-    /**
-     * Builds on the thread of the region of a point, once that region holds every chunk around:
-     * right after they were loaded, they may still belong to regions about to merge.
-     */
+    /// Builds on the thread of the region of a point, once that region holds every chunk around:
+    /// right after they were loaded, they may still belong to regions about to merge.
     private <T> void runWhenOwned(final ServerWorld world, final BlockPosition around, final List<ChunkPos> chunks,
                                   final Supplier<T> build, final T otherwise, final int attempt, final CompletableFuture<T> result) {
         final Runnable run = () -> {
@@ -807,10 +754,8 @@ public final class FidorialPortalEngine implements PortalEngine {
         }
     }
 
-    /**
-     * Lifts the entities standing where a block grows onto it: those in the part of its new shape the
-     * old one did not cover go up to the top of that part.
-     */
+    /// Lifts the entities standing where a block grows onto it: those in the part of its new shape the
+    /// old one did not cover go up to the top of that part.
     void liftOnto(final ServerWorld world, final BlockPosition position, final BlockState before, final BlockState after) {
         final CollisionShape previous = shapeOf(before);
         final CollisionShape grown = shapeOf(after);
@@ -855,9 +800,7 @@ public final class FidorialPortalEngine implements PortalEngine {
         return shape == null ? CollisionShape.EMPTY : shape;
     }
 
-    /**
-     * {@return {@code true} if a box of a shape lies within one of another shape}
-     */
+    /// {@return {@code true} if a box of a shape lies within one of another shape}
     private static boolean covered(final CollisionShape by, final CollisionShape shape, final int box) {
         for (int other = 0; other < by.boxCount(); other++) {
             if (by.minX(other) <= shape.minX(box) && by.maxX(other) >= shape.maxX(box)
@@ -869,14 +812,12 @@ public final class FidorialPortalEngine implements PortalEngine {
         return false;
     }
 
-    /**
-     * Breaks a block and puts another in its place: what it drops is worked out while it still
-     * stands, but only falls once the block was replaced, then players see it break and the game
-     * event follows. A block that could not be replaced stays, and gives nothing.
-     *
-     * @param state       the block standing there
-     * @param replacement the block taking its place
-     */
+    /// Breaks a block and puts another in its place: what it drops is worked out while it still
+    /// stands, but only falls once the block was replaced, then players see it break and the game
+    /// event follows. A block that could not be replaced stays, and gives nothing.
+    ///
+    /// @param state       the block standing there
+    /// @param replacement the block taking its place
     private void breakAndReplace(final ServerWorld world, final BlockPosition position, final BlockState state,
                                  final BlockState replacement) {
         final List<ItemStack> drops = Harvests.rollDrops(world, position);
@@ -886,19 +827,15 @@ public final class FidorialPortalEngine implements PortalEngine {
         Harvests.dropAll(world, position, drops);
         world.sendToChunkViewers(position.chunkX(), position.chunkZ(),
                 new ClientboundLevelEventPacket(ClientboundLevelEventPacket.BLOCK_BREAK, position, state.data().networkId(), false));
-        gameEvent(world, GameEventKeys.BLOCK_DESTROY, position);
+        BlockEffects.gameEvent(world, GameEventKeys.BLOCK_DESTROY, position);
     }
 
-    /**
-     * {@return how many game ticks an entity waits before a portal takes it again}, never negative
-     */
+    /// {@return how many game ticks an entity waits before a portal takes it again}, never negative
     private static int cooldownOf(final PortalType type, final Entity entity) {
         return Math.max(0, type.cooldown(entity));
     }
 
-    /**
-     * {@return {@code true} while an entity is on its way to the other side of a portal}
-     */
+    /// {@return {@code true} while an entity is on its way to the other side of a portal}
     private static boolean isTravelling(final AbstractEntity entity) {
         final PortalProgress progress = entity.portalProgress();
         return progress != null && progress.travelling;
@@ -915,28 +852,22 @@ public final class FidorialPortalEngine implements PortalEngine {
         return serverWorld;
     }
 
-    /**
-     * {@return {@code true} if the calling thread owns a block}
-     */
+    /// {@return {@code true} if the calling thread owns a block}
     boolean owns(final ServerWorld world, final BlockPosition position) {
         return regionizer.isOwnedByCurrentThread(world.key(), position.chunk());
     }
 
-    /**
-     * Hands a task over to the region owning a block, unless its chunk is not loaded: there is
-     * nothing to look at there.
-     */
+    /// Hands a task over to the region owning a block, unless its chunk is not loaded: there is
+    /// nothing to look at there.
     void handOver(final ServerWorld world, final BlockPosition position, final Runnable task) {
         if (world.loadedColumn(position.chunkX(), position.chunkZ()) != null) {
             regionizer.execute(world.key(), position.chunk(), task);
         }
     }
 
-    /**
-     * Runs a task on the thread of the region owning a chunk.
-     *
-     * @return a future completed with what the task returns, on that thread
-     */
+    /// Runs a task on the thread of the region owning a chunk.
+    ///
+    /// @return a future completed with what the task returns, on that thread
     static <T> CompletableFuture<T> onRegion(final ServerWorld world, final ChunkPos chunk, final Supplier<T> task) {
         final CompletableFuture<T> result = new CompletableFuture<>();
         final boolean scheduled = world.scheduler().execute(world.key(), chunk, () -> {
@@ -950,24 +881,6 @@ public final class FidorialPortalEngine implements PortalEngine {
             result.completeExceptionally(new IllegalStateException("Could not run a task in the region of " + chunk + " in " + world.key()));
         }
         return result;
-    }
-
-    static void playSound(final ServerWorld world, final BlockPosition position, final TypedKey<SoundEventDefinition> sound, final float pitch,
-                          final @Nullable Player except) {
-        if (!FidorialServer.isInitialized()) {
-            return;
-        }
-        final double x = position.blockX() + 0.5;
-        final double y = position.blockY() + 0.5;
-        final double z = position.blockZ() + 0.5;
-        FidorialServer.getInstance().players().broadcastNear(world, x, y, z,
-                new ClientboundSoundPacket(sound, Sound.Source.BLOCK, new PositionData.Vec3D(x, y, z), 1.0f, pitch), except);
-    }
-
-    static void gameEvent(final ServerWorld world, final TypedKey<GameEvent> event, final BlockPosition position) {
-        if (FidorialServer.isInitialized()) {
-            FidorialServer.getInstance().debug().gameEvents().emit(world, event, position);
-        }
     }
 
     private static int floor(final double value) {

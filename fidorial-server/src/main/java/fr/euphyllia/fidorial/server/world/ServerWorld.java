@@ -75,13 +75,11 @@ import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
 import fr.fidorial.world.entity.EntitySpawnBridge;
-import fr.fidorial.world.tick.ScheduledTicks;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongIterable;
+import it.unimi.dsi.fastutil.HashCommon;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
@@ -99,9 +97,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
+import java.util.function.LongPredicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public final class ServerWorld implements World {
 
@@ -123,6 +127,7 @@ public final class ServerWorld implements World {
     private final WorldLightManager lightManager;
     private volatile @Nullable LightUpdateDispatcher lightDispatcher;
     private volatile @Nullable ChunkLoadListener chunkLoadListener;
+    private volatile @Nullable ChunkUnloadListener chunkUnloadListener;
     private volatile @Nullable BlockEntityListener blockEntityListener;
     private volatile @Nullable WorldScheduledTicks ticks;
     private final FloodFillLightEngine fallbackEngine;
@@ -138,18 +143,51 @@ public final class ServerWorld implements World {
     // two more for the player to walk on
     private static final int GENERATION_MARGIN = 4;
 
+    // chunks are saved away from the threads that change, light or load them. A save goes through its world one chunk
+    // at a time
+    private static final ExecutorService SAVES =
+            Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("fidorial-chunk-save-", 0).factory());
+
+    // never the thread of a save: whoever wants a chunk just unloaded again waits for it to be written. Few at a time,
+    // to leave the regions the time to tick
+    private static final ExecutorService WRITES = Executors.newFixedThreadPool(
+            Math.max(1, Runtime.getRuntime().availableProcessors() / 4),
+            Thread.ofPlatform().daemon().name("fidorial-chunk-write-", 1).factory());
+
+    // a chunk is better saved with light a little off than not at all
+    private static final long LIGHT_PATIENCE_SECONDS = 5L;
+
+    // a region that stops, as its world is unloaded, never answers
+    private static final long UNLOAD_PATIENCE_SECONDS = 30L;
+
+    // taking a chunk out of the world costs its region some of its time: there are only that many a tick in each square
+    // of this size, where many go at once as a player leaves
+    private static final int UNLOADS_PER_TICK = 32;
+    private static final int UNLOAD_SQUARE_SHIFT = 5;
+
     private final ConcurrentChainedLong2ReferenceHashTable<@Nullable ChunkColumn> loaded =
             ConcurrentChainedLong2ReferenceHashTable.createWithExpected(1024);
 
     private final ConcurrentChainedLong2ReferenceHashTable<CompletableFuture<@Nullable ChunkColumn>> loading =
             new ConcurrentChainedLong2ReferenceHashTable<>();
 
+    // set once a chunk changed, removed before it is read to be written: what changes meanwhile is written next time
     private final ConcurrentLongSet dirty = new ConcurrentLongSet(1024);
     private final ConcurrentLongSet entitiesDirty = new ConcurrentLongSet();
     private final ConcurrentLongSet entitiesLoaded = new ConcurrentLongSet(1024);
     // the entities of the loaded chunks that cannot be read: their data, saved again as it is
     private final ConcurrentChainedLong2ReferenceHashTable<List<CompoundBinaryTag>> unreadEntities =
             new ConcurrentChainedLong2ReferenceHashTable<>();
+
+    // the chunks the last attempt to write failed for
+    private final ConcurrentLongSet unwritten = new ConcurrentLongSet();
+
+    // one thread at a time writes a chunk, so that an older state of it never goes over a newer one
+    private final Object[] writeLocks = Stream.generate(Object::new).limit(64).toArray();
+    // the chunks taken out of this world that are not written yet, each completed once it is
+    private final Set<CompletableFuture<@Nullable ChunkColumn>> leaving = ConcurrentHashMap.newKeySet();
+    private final Object savesLock = new Object();
+    private CompletableFuture<@Nullable Void> lastSave = CompletableFuture.completedFuture(null); // guarded by savesLock
 
     private final COWArrayList<ChunkViewSource> viewers = new COWArrayList<>(ChunkViewSource.class);
     private volatile @Nullable AsyncChunkLoader chunkLoader;
@@ -207,10 +245,8 @@ public final class ServerWorld implements World {
         return dimension;
     }
 
-    /**
-     * {@return the seed this world was created with}; the one of the save for its vanilla dimensions,
-     * the one given at creation for the other worlds
-     */
+    /// {@return the seed this world was created with}; the one of the save for its vanilla dimensions,
+    /// the one given at creation for the other worlds
     public long seed() {
         return seed;
     }
@@ -239,10 +275,8 @@ public final class ServerWorld implements World {
         return height;
     }
 
-    /**
-     * {@return the height of the surface of the sea}; the same in every world for now, the one the
-     * client is told when it joins
-     */
+    /// {@return the height of the surface of the sea}; the same in every world for now, the one the
+    /// client is told when it joins
     public int seaLevel() {
         return SEA_LEVEL;
     }
@@ -266,10 +300,8 @@ public final class ServerWorld implements World {
         return border;
     }
 
-    /**
-     * {@return the players of this world who see its border}: all of them but those a plugin showed
-     * another one
-     */
+    /// {@return the players of this world who see its border}: all of them but those a plugin showed
+    /// another one
     private List<ServerPlayer> borderViewers() {
         final List<ServerPlayer> viewers = new ArrayList<>();
         for (final Audience audience : audiences()) {
@@ -405,16 +437,12 @@ public final class ServerWorld implements World {
         FidorialServer.getInstance().entities().awardExperience(this, location.x(), location.y(), location.z(), amount);
     }
 
-    /**
-     * {@return whether the server unloads this world}: nothing is to come into it any longer
-     */
+    /// {@return whether the server unloads this world}: nothing is to come into it any longer
     public boolean isUnloading() {
         return unloading;
     }
 
-    /**
-     * Marks this world as unloading, so that nothing comes into it any longer.
-     */
+    /// Marks this world as unloading, so that nothing comes into it any longer.
     public void markUnloading() {
         unloading = true;
     }
@@ -422,6 +450,7 @@ public final class ServerWorld implements World {
     public void addEntity(final AbstractEntity entity) {
         ThreadContexts.checkOwnedByCurrentThread(entity, "addEntity");
         entities.add(entity);
+        scheduler.keepActive(key(), entity.chunk());
         markEntitiesDirty(entity.chunk().x(), entity.chunk().z());
         if (entity instanceof ServerPlayer) {
             invalidateAudiences();
@@ -443,6 +472,7 @@ public final class ServerWorld implements World {
         if (!from.equals(to)) {
             markEntitiesDirty(from.x(), from.z());
             markEntitiesDirty(to.x(), to.z());
+            scheduler.keepActive(key(), to);
             if (entity instanceof AbstractMob) {
                 scheduler.moveTicket(key(), from, to);
             }
@@ -485,28 +515,37 @@ public final class ServerWorld implements World {
             dirty.add(key);
         }
         // read first: when this fails, the chunk stays unloaded
-        final CompoundBinaryTag savedEntities = readEntitiesFromDisk(chunkX, chunkZ);
+        putIn(column, readEntitiesFromDisk(chunkX, chunkZ));
+        return column;
+    }
+
+    /// Puts a chunk in this world, with its entities, while whoever asks for it waits in [#loading].
+    ///
+    /// @param savedEntities the data of its entities, `null` if it has none
+    private void putIn(final ChunkColumn column, final @Nullable CompoundBinaryTag savedEntities) {
+        final ChunkPos chunk = new ChunkPos(column.chunkX(), column.chunkZ());
         // the region around takes the chunk in before anything can find it loaded, and unload it
-        scheduler.addChunk(key(), chunkX, chunkZ);
-        loaded.put(key, column);
+        scheduler.addChunk(key(), chunk.x(), chunk.z());
+        loaded.put(chunk.key(), column);
         portalIndex.chunkLoaded(column);
-        loadEntities(chunkX, chunkZ, savedEntities);
-        ensureLight(column, chunkX, chunkZ);
+        loadEntities(chunk.x(), chunk.z(), savedEntities);
+        if (!entities.inChunk(chunk).isEmpty()) {
+            // what stayed there meanwhile, such as lit TNT, goes on with those just read
+            scheduler.keepActive(key(), chunk);
+        }
+        ensureLight(column, chunk.x(), chunk.z());
         final ChunkLoadListener listener = chunkLoadListener;
         if (listener != null) {
             listener.chunkLoaded(this, column);
         }
-        return column;
     }
 
-    /**
-     * Reads a chunk from its region file. Like vanilla since 26.4-rc-1, a chunk that cannot be read, whatever the
-     * failure but an {@link Error}, is reported and generated again, and the new one is saved over it. Its data is
-     * copied first ({@link ChunkStorage#backupUnreadable}): if that copy fails, nothing is overwritten and the
-     * failure is thrown, the chunk staying unloaded.
-     *
-     * @return the chunk, or {@code null} if it is to be generated
-     */
+    /// Reads a chunk from its region file. Like vanilla since 26.4-rc-1, a chunk that cannot be read, whatever the
+    /// failure but an [Error], is reported and generated again, and the new one is saved over it. Its data is
+    /// copied first ([ChunkStorage#backupUnreadable]): if that copy fails, nothing is overwritten and the
+    /// failure is thrown, the chunk staying unloaded.
+    ///
+    /// @return the chunk, or `null` if it is to be generated
     private @Nullable ChunkColumn readFromDisk(final int chunkX, final int chunkZ) throws IOException {
         try {
             return storage.load(dimension, chunkX, chunkZ, dimensionType.minY(), dimensionType.height());
@@ -528,12 +567,10 @@ public final class ServerWorld implements World {
         }
     }
 
-    /**
-     * Reads the data of the entities of a chunk from its region file. What cannot be read is copied like a chunk
-     * ({@link #readFromDisk}), as the entities to come in the chunk are saved over it.
-     *
-     * @return the data, or {@code null} if there is none that can be read
-     */
+    /// Reads the data of the entities of a chunk from its region file. What cannot be read is copied like a chunk
+    /// ([#readFromDisk]), as the entities to come in the chunk are saved over it.
+    ///
+    /// @return the data, or `null` if there is none that can be read
     private @Nullable CompoundBinaryTag readEntitiesFromDisk(final int chunkX, final int chunkZ) throws IOException {
         try {
             return entityStorage.load(dimension, chunkX, chunkZ);
@@ -563,17 +600,13 @@ public final class ServerWorld implements World {
         return gameRuleValues;
     }
 
-    /**
-     * {@return where the portal blocks of this world are}
-     */
+    /// {@return where the portal blocks of this world are}
     public PortalIndex portalIndex() {
         return portalIndex;
     }
 
-    /**
-     * Writes the portal blocks that changed since the last save, and forgets those of the chunks no
-     * longer loaded.
-     */
+    /// Writes the portal blocks that changed since the last save, and forgets those of the chunks no
+    /// longer loaded.
     public void savePortals() {
         portalIndex.save(loaded::containsKey);
     }
@@ -675,18 +708,21 @@ public final class ServerWorld implements World {
         }
     }
 
-    private void saveChunkEntities(final int chunkX, final int chunkZ, final List<AbstractEntity> inChunk) throws IOException {
-        if (inChunk.isEmpty() && !entityStorage.hasChunk(dimension, chunkX, chunkZ)) {
-            return;
-        }
-        final List<CompoundBinaryTag> unread = unreadEntities.getOrDefault(ChunkPos.chunkKey(chunkX, chunkZ), List.of());
-        final CompoundBinaryTag root = entitySerializer.toChunkNbt(chunkX, chunkZ, inChunk, unread);
-        entityStorage.save(dimension, chunkX, chunkZ, root);
+    private CompoundBinaryTag entitiesToNbt(final ChunkPos chunk, final List<AbstractEntity> inChunk) {
+        return entitySerializer.toChunkNbt(chunk.x(), chunk.z(), inChunk, unreadEntities.getOrDefault(chunk.key(), List.of()));
     }
 
-    private List<AbstractEntity> persistableEntities(final int chunkX, final int chunkZ) {
+    /// Writes the entities of a chunk, unless it has none and never had. Called holding the [lock][#writeLock]
+    /// of the chunk.
+    private void writeEntities(final ChunkPos chunk, final CompoundBinaryTag saved) throws IOException {
+        if (!saved.getList("Entities").isEmpty() || entityStorage.hasChunk(dimension, chunk.x(), chunk.z())) {
+            entityStorage.save(dimension, chunk.x(), chunk.z(), saved);
+        }
+    }
+
+    private List<AbstractEntity> persistableEntities(final ChunkPos chunk) {
         final List<AbstractEntity> result = new ArrayList<>();
-        for (final AbstractEntity entity : entities.inChunk(new ChunkPos(chunkX, chunkZ))) {
+        for (final AbstractEntity entity : entities.inChunk(chunk)) {
             if (AnvilEntitySerializer.isPersistable(entity)) {
                 result.add(entity);
             }
@@ -694,52 +730,50 @@ public final class ServerWorld implements World {
         return result;
     }
 
-    private Long2ObjectOpenHashMap<List<AbstractEntity>> bucketPersistableEntities() {
-        final Long2ObjectOpenHashMap<List<AbstractEntity>> byChunk = new Long2ObjectOpenHashMap<>();
-        for (final AbstractEntity entity : entities.all()) {
-            if (!AnvilEntitySerializer.isPersistable(entity)) {
-                continue;
-            }
-            final ChunkPos pos = entity.chunk();
-            final long key = ChunkPos.chunkKey(pos.x(), pos.z());
-            byChunk.computeIfAbsent(key, _ -> new ObjectArrayList<>()).add(entity);
+    /// Takes the entities of a chunk out of this world with it, on the thread owning them.
+    ///
+    /// @return their data, `null` if they were never read
+    private @Nullable CompoundBinaryTag takeOutEntities(final ChunkPos chunk) {
+        if (!entitiesLoaded.contains(chunk.key())) {
+            return null;
         }
-        return byChunk;
-    }
-
-    private void unloadChunkEntities(final int chunkX, final int chunkZ) throws IOException {
-        final long k = ChunkPos.chunkKey(chunkX, chunkZ);
-        if (!entitiesLoaded.remove(k)) {
-            return;
-        }
-        final List<AbstractEntity> inChunk = persistableEntities(chunkX, chunkZ);
-        saveChunkEntities(chunkX, chunkZ, inChunk);
-        unreadEntities.remove(k);
-        entitiesDirty.remove(k);
+        final List<AbstractEntity> inChunk = persistableEntities(chunk);
+        // before anything goes: when one cannot be written, the chunk stays with all of them
+        final CompoundBinaryTag saved = entitiesToNbt(chunk, inChunk);
+        entitiesLoaded.remove(chunk.key());
+        unreadEntities.remove(chunk.key());
+        entitiesDirty.remove(chunk.key());
 
         final EntitySpawnBridge bridge = this.entityBridge;
         for (final AbstractEntity entity : inChunk) {
             entities.remove(entity);
 
-            if (entity instanceof ServerPlayer) {
-                invalidateAudiences();
-            }
-
             if (bridge != null) {
-                bridge.onEntityDisappear(entity);
+                try {
+                    bridge.onEntityDisappear(entity);
+                } catch (final RuntimeException e) {
+                    LOGGER.error("Failed to let go of {}, unloaded with chunk {},{} of {}", entity, chunk.x(), chunk.z(), key(), e);
+                }
             }
         }
+        return saved;
     }
 
-    /**
-     * Writes a chunk with the ticks scheduled for its blocks and fluids.
-     */
-    private void save(final ChunkColumn chunk) throws IOException {
+    private ChunkTicks pendingTicks(final int chunkX, final int chunkZ) {
         final WorldScheduledTicks scheduled = ticks;
-        final ChunkTicks pending = scheduled == null
-                ? ChunkTicks.NONE
-                : scheduled.ticks().pendingIn(this, chunk.chunkX(), chunk.chunkZ());
-        storage.save(dimension, chunk, pending);
+        return scheduled == null ? ChunkTicks.NONE : scheduled.ticks().pendingIn(this, chunkX, chunkZ);
+    }
+
+    /// Takes the ticks of a chunk out of this world with it, on the thread owning it.
+    private ChunkTicks takeOutTicks(final ChunkColumn column, final ChunkPos chunk) {
+        final WorldScheduledTicks scheduled = ticks;
+        final ChunkTicks read = column.takePendingTicks();
+        return scheduled == null ? read : read.and(scheduled.ticks().takeOut(this, chunk));
+    }
+
+    /// {@return the lock held to write a chunk or its entities}: never taken by the thread owning the chunk
+    private Object writeLock(final long chunkKey) {
+        return writeLocks[(int) HashCommon.mix(chunkKey) & writeLocks.length - 1];
     }
 
     public void markDirty(final int chunkX, final int chunkZ) {
@@ -784,10 +818,8 @@ public final class ServerWorld implements World {
         return true;
     }
 
-    /**
-     * {@return {@code true} if the behaviour of the block being replaced hands its block entity over
-     * to its replacement, {@code false} when the block entity goes with it}
-     */
+    /// {@return {@code true} if the behaviour of the block being replaced hands its block entity over
+    /// to its replacement, {@code false} when the block entity goes with it}
     private boolean keepsBlockEntity(final ChunkColumn column, final BlockPosition pos,
                                      final BlockState previous, final BlockState state) {
         final TypedKey<BlockEntityType> type = state.blockEntityType();
@@ -856,10 +888,8 @@ public final class ServerWorld implements World {
         return DispenserBlock.inventoryAt(this, position);
     }
 
-    /**
-     * {@return the data of the block entity at {@code pos}, in its saved NBT form; empty when it
-     * has none yet; {@code null} when the block has no block entity or its chunk is not loaded}
-     */
+    /// {@return the data of the block entity at {@code pos}, in its saved NBT form; empty when it
+    /// has none yet; {@code null} when the block has no block entity or its chunk is not loaded}
     public @Nullable CompoundBinaryTag blockEntityData(final BlockPosition pos) {
         final ChunkColumn column = loadedColumn(pos.blockX() >> 4, pos.blockZ() >> 4);
         if (column == null) {
@@ -869,13 +899,11 @@ public final class ServerWorld implements World {
         return blockEntity == null ? null : blockEntity.dataOrEmpty();
     }
 
-    /**
-     * Removes the block entity at {@code pos} and leaves the block as it is, for a block about to be
-     * removed whose block entity must go first, such as a container whose slots were just taken out.
-     * Called on the thread owning the block.
-     *
-     * @return {@code true} if there was one
-     */
+    /// Removes the block entity at `pos` and leaves the block as it is, for a block about to be
+    /// removed whose block entity must go first, such as a container whose slots were just taken out.
+    /// Called on the thread owning the block.
+    ///
+    /// @return `true` if there was one
     public boolean removeBlockEntity(final BlockPosition pos) {
         ThreadContexts.checkOwnedByCurrentThread(this, pos, "removeBlockEntity");
         final ChunkColumn column = loadedColumn(pos.blockX() >> 4, pos.blockZ() >> 4);
@@ -886,11 +914,9 @@ public final class ServerWorld implements World {
         return true;
     }
 
-    /**
-     * Replaces the data of the block entity at {@code pos} and saves its chunk with the next save.
-     *
-     * @return {@code false} when the block has no block entity or its chunk is not loaded
-     */
+    /// Replaces the data of the block entity at `pos` and saves its chunk with the next save.
+    ///
+    /// @return `false` when the block has no block entity or its chunk is not loaded
     public boolean setBlockEntityData(final BlockPosition pos, final CompoundBinaryTag data) {
         final ChunkColumn column = loadedColumn(pos.blockX() >> 4, pos.blockZ() >> 4);
         if (column == null) {
@@ -934,91 +960,142 @@ public final class ServerWorld implements World {
         return column.getBiome(x & 15, y, z & 15);
     }
 
-    public void saveDirty() {
-        final LongSet snapshot = dirty.snapshot();
-        lightFlushFuture(snapshot).whenComplete((_, _) -> {
-            final LongIterator it = snapshot.iterator();
-            while (it.hasNext()) {
-                final long k = it.nextLong();
-                final ChunkColumn chunk = loaded.get(k);
-                // Each chunk is saved on its own: one that cannot be written (e.g. too large for a
-                // region file) is logged and skipped, so it never aborts the save of the others.
-                try {
-                    if (chunk != null) {
-                        save(chunk);
-                    }
-                    dirty.remove(k);
-                } catch (final IOException | RuntimeException e) {
-                    final ChunkPos at = ChunkPos.fromKey(k);
-                    LOGGER.error("Failed to save chunk {},{} of {}", at.x(), at.z(), key(), e);
-                }
+    /// Saves the chunks that changed since they were last saved, and the entities of those where they
+    /// changed, once their light is flushed. While a save is under way nothing else starts: what it misses
+    /// is still marked, and goes with the next one.
+    ///
+    /// @return when they are saved, or failed to be
+    public CompletableFuture<@Nullable Void> saveDirty() {
+        synchronized (savesLock) {
+            if (lastSave.isDone()) {
+                final LongSet changed = dirty.snapshot();
+                lastSave = lightSettled(changed).thenRunAsync(() -> write(changed), SAVES).exceptionally(failure -> {
+                    LOGGER.error("Failed to save {}", key(), failure);
+                    return null;
+                });
             }
-            saveLoadedEntities();
+            return lastSave;
+        }
+    }
+
+    /// Saves every chunk loaded, and the entities of those where they changed, once their light is
+    /// flushed and the chunks just unloaded are written.
+    ///
+    /// @return when they are saved, or failed to be
+    public CompletableFuture<@Nullable Void> saveAll() {
+        return whenWritten().thenCompose(_ -> {
+            final LongSet keys = loadedKeys();
+            return lightSettled(keys).thenRunAsync(() -> {
+                dirty.addAll(keys);
+                write(keys);
+            }, SAVES);
         });
     }
 
-    /**
-     * Saves every chunk loaded, and the entities of those where they changed, once their light is
-     * flushed.
-     *
-     * @return when they are saved
-     */
-    public CompletableFuture<@Nullable Void> saveAll() {
-        final LongSet keys = new LongOpenHashSet(loaded.size());
-        final BaseLongIterator loadedKeys = loaded.keyIterator();
-        while (loadedKeys.hasNext()) {
-            keys.add(loadedKeys.nextLong());
+    /// {@return when the save under way and the writing of the chunks just unloaded are over}
+    public CompletableFuture<@Nullable Void> whenWritten() {
+        final List<CompletableFuture<?>> pending = new ArrayList<>(leaving);
+        pending.add(lastSave());
+        return CompletableFuture.allOf(pending.toArray(CompletableFuture<?>[]::new));
+    }
+
+    private CompletableFuture<@Nullable Void> lastSave() {
+        synchronized (savesLock) {
+            return lastSave;
         }
-        return lightFlushFuture(keys).whenComplete((_, _) -> {
-            final BaseObjectIterator<@Nullable ChunkColumn> columns = loaded.valueIterator();
-            while (columns.hasNext()) {
-                final ChunkColumn column = columns.next();
-                if (column != null) {
-                    // One chunk that cannot be written is logged and skipped, so it never aborts
-                    // the save of the rest of the world (notably on shutdown).
-                    try {
-                        save(column);
-                    } catch (final IOException | RuntimeException e) {
-                        LOGGER.error("Failed to save chunk {},{} of {}",
-                                column.chunkX(), column.chunkZ(), key(), e);
-                    }
-                }
+    }
+
+    private LongSet loadedKeys() {
+        final LongSet keys = new LongOpenHashSet(loaded.size());
+        final BaseLongIterator iterator = loaded.keyIterator();
+        while (iterator.hasNext()) {
+            keys.add(iterator.nextLong());
+        }
+        return keys;
+    }
+
+    /// Writes the chunks that are marked as changed among some, then the entities of any chunk where they changed. Each
+    /// chunk is written on its own: one that cannot be (e.g. too large for a region file) is logged and written again at
+    /// the next save, so it never aborts the save of the others.
+    private void write(final LongSet chunkKeys) {
+        unwritten.clear(); // still marked as changed, they are tried again
+        final LongIterator it = chunkKeys.iterator();
+        while (it.hasNext()) {
+            final long k = it.nextLong();
+            try {
+                writeIfDirty(k);
+            } catch (final IOException | RuntimeException e) {
+                final ChunkPos at = ChunkPos.fromKey(k);
+                LOGGER.error("Failed to save chunk {},{} of {}", at.x(), at.z(), key(), e);
             }
-            dirty.clear();
-            saveLoadedEntities();
-        });
+        }
+        saveLoadedEntities();
+    }
+
+    private void writeIfDirty(final long k) throws IOException {
+        synchronized (writeLock(k)) {
+            // before the chunk is read: a change made from now on marks it again
+            if (!dirty.remove(k)) {
+                return;
+            }
+            final ChunkColumn column = loaded.get(k);
+            if (column == null) {
+                if (isOnItsWay(k)) {
+                    dirty.add(k);
+                }
+                return;
+            }
+            try {
+                storage.save(dimension, column, pendingTicks(column.chunkX(), column.chunkZ()));
+            } catch (final Throwable failure) {
+                dirty.add(k);
+                unwritten.add(k);
+                throw failure;
+            }
+            if (loaded.get(k) != column) {
+                // it was taken out meanwhile: its ticks went with it, maybe before they were read here
+                dirty.add(k);
+            }
+        }
+    }
+
+    /// {@return whether a chunk that was not loaded is on its way in or out, or came in meanwhile}: what changed there is
+    /// still to be written
+    private boolean isOnItsWay(final long chunkKey) {
+        return loading.containsKey(chunkKey) || loaded.containsKey(chunkKey);
     }
 
     public void markEntitiesDirty(final int chunkX, final int chunkZ) {
         entitiesDirty.add(ChunkPos.chunkKey(chunkX, chunkZ));
     }
 
-    /**
-     * Writes the entities of the chunks where they changed. Like chunks, each is written on its own:
-     * one whose entities cannot be written is logged and written again at the next save, so it never
-     * aborts the save of the others.
-     */
+    /// Writes the entities of the chunks where they changed. Like chunks, each is written on its own:
+    /// one whose entities cannot be written is logged and written again at the next save, so it never
+    /// aborts the save of the others.
     private void saveLoadedEntities() {
-        if (entitiesDirty.isEmpty()) {
-            return;
-        }
-        final Long2ObjectOpenHashMap<List<AbstractEntity>> byChunk = bucketPersistableEntities();
-
         final LongIterator it = entitiesDirty.snapshot().iterator();
         while (it.hasNext()) {
             final long k = it.nextLong();
-            if (!entitiesLoaded.contains(k)) {
-                entitiesDirty.remove(k);
-                continue;
-            }
-            final int cx = (int) (k >> 32);
-            final int cz = (int) k;
-            final List<AbstractEntity> inChunk = byChunk.getOrDefault(k, List.of());
-            try {
-                saveChunkEntities(cx, cz, inChunk);
-                entitiesDirty.remove(k);
-            } catch (final IOException | RuntimeException e) {
-                LOGGER.error("Failed to save the entities of chunk {},{} of {}", cx, cz, key(), e);
+            final ChunkPos chunk = ChunkPos.fromKey(k);
+            synchronized (writeLock(k)) {
+                // the mark goes first, as that of a chunk does
+                if (!entitiesDirty.remove(k)) {
+                    continue;
+                }
+                // they may not all be read yet, or some may be gone already
+                if (!entitiesLoaded.contains(k) || loading.containsKey(k)) {
+                    if (isOnItsWay(k)) {
+                        entitiesDirty.add(k);
+                    }
+                    continue;
+                }
+                try {
+                    writeEntities(chunk, entitiesToNbt(chunk, persistableEntities(chunk)));
+                } catch (final IOException | RuntimeException e) {
+                    entitiesDirty.add(k);
+                    unwritten.add(k);
+                    LOGGER.error("Failed to save the entities of chunk {},{} of {}", chunk.x(), chunk.z(), key(), e);
+                }
             }
         }
     }
@@ -1035,17 +1112,12 @@ public final class ServerWorld implements World {
         viewers.remove(viewer);
     }
 
-    /**
-     * Forgets what the generator of this world keeps for chunks no player is near and no generation asked for
-     * since a time: the terrain and the half-decorated chunks around the areas players went through.
-     *
-     * @param unusedSince a {@link System#nanoTime()} value
-     */
+    /// Forgets what the generator of this world keeps for chunks no player is near and no generation asked for
+    /// since a time: the terrain and the half-decorated chunks around the areas players went through.
+    ///
+    /// @param unusedSince a [System#nanoTime()] value
     public void expireGenerationCaches(final long unusedSince) {
-        final LongSet viewed = new LongOpenHashSet();
-        for (final ChunkViewSource viewer : viewers.getArray()) {
-            viewer.collectViewedChunks(viewed);
-        }
+        final LongSet viewed = viewedChunks();
         // the chunks a player sees, and those their decorations reach as the player walks on
         final LongSet near = new LongOpenHashSet(viewed.size() * 2);
         final LongIterator keys = viewed.iterator();
@@ -1062,75 +1134,189 @@ public final class ServerWorld implements World {
         generator.expireCaches(unusedSince, near::contains);
     }
 
+    /// Unloads the chunks nobody sees that are not force-loaded, once the save under way is over, saving what changed
+    /// there since. One that could not be saved stays until it is.
+    ///
+    /// @return how many are unloaded, once they are written: never to be waited for on a thread owning any
     public CompletableFuture<Integer> unloadUnusedChunks() {
-        if (loaded.isEmpty()) {
-            return CompletableFuture.completedFuture(0);
-        }
-        final LongSet wanted = new LongOpenHashSet();
-        for (final ChunkViewSource viewer : viewers.getArray()) {
-            viewer.collectViewedChunks(wanted);
-        }
-
-        final LongSet toUnload = new LongOpenHashSet();
-        final BaseLongIterator loadedKeys = loaded.keyIterator();
-        while (loadedKeys.hasNext()) {
-            final long k = loadedKeys.nextLong();
-            if (!wanted.contains(k) && !dirty.contains(k) && !forcedChunks.contains(k)) {
-                toUnload.add(k);
-            }
-        }
-        if (toUnload.isEmpty()) {
-            return CompletableFuture.completedFuture(0);
-        }
-
-        return lightFlushFuture(toUnload).thenApply(_ -> {
-            int unloaded = 0;
-            final LongIterator it = toUnload.iterator();
-            while (it.hasNext()) {
-                final long k = it.nextLong();
-                if (forcedChunks.contains(k)) {
-                    continue; // forced while the light was being flushed
-                }
-                if (loaded.remove(k) != null) {
-                    unloaded++;
-                    final int cx = (int) (k >> 32);
-                    final int cz = (int) k;
-                    scheduler.removeChunk(key(), cx, cz);
-                    lightManager.forgetChunk(cx, cz);
-                    try {
-                        unloadChunkEntities(cx, cz);
-                    } catch (final IOException exception) {
-                        throw new UncheckedIOException(
-                                "Unloading entities from chunk " + cx + "," + cz + "failed.", exception);
-                    }
-                }
-            }
-            return unloaded;
+        return lastSave().thenCompose(_ -> {
+            final LongSet unused = unusedChunks();
+            return lightSettled(unused).thenCompose(_ -> {
+                final List<CompletableFuture<Boolean>> chunks = new ArrayList<>(unused.size());
+                final Long2IntOpenHashMap inSquare = new Long2IntOpenHashMap();
+                unused.forEach(k -> {
+                    final ChunkPos chunk = ChunkPos.fromKey(k);
+                    final int before = inSquare.addTo(ChunkPos.chunkKey(chunk.x() >> UNLOAD_SQUARE_SHIFT, chunk.z() >> UNLOAD_SQUARE_SHIFT), 1);
+                    chunks.add(unload(chunk, this::isUsed, before / UNLOADS_PER_TICK));
+                });
+                return CompletableFuture.allOf(chunks.toArray(CompletableFuture<?>[]::new))
+                        .completeOnTimeout(null, UNLOAD_PATIENCE_SECONDS, TimeUnit.SECONDS)
+                        .thenApply(_ -> (int) chunks.stream().filter(unloaded -> unloaded.getNow(false)).count());
+            });
         });
     }
 
-    public CompletableFuture<@Nullable Void> unloadChunk(final int chunkX, final int chunkZ, final boolean flushLight) {
-        final CompletableFuture<@Nullable Void> flush = flushLight
-                ? lightFlushFuture(ChunkPos.chunkKey(chunkX, chunkZ))
-                : CompletableFuture.completedFuture(null);
-        return flush.whenComplete((_, _) -> {
+    private LongSet viewedChunks() {
+        final LongSet viewed = new LongOpenHashSet();
+        for (final ChunkViewSource viewer : viewers.getArray()) {
+            viewer.collectViewedChunks(viewed);
+        }
+        return viewed;
+    }
+
+    private LongSet unusedChunks() {
+        final LongSet viewed = viewedChunks();
+        final LongSet unused = loadedKeys();
+        unused.removeIf(k -> viewed.contains(k) || forcedChunks.contains(k) || unwritten.contains(k));
+        return unused;
+    }
+
+    /// {@return whether a chunk has to stay loaded}: it is force-loaded, or a player sees it
+    private boolean isUsed(final long chunkKey) {
+        return forcedChunks.contains(chunkKey) || isViewed(chunkKey);
+    }
+
+    /// Unloads a chunk, used or not.
+    ///
+    /// @return whether it is unloaded, once it is written
+    public CompletableFuture<Boolean> unloadChunk(final int chunkX, final int chunkZ) {
+        return unload(new ChunkPos(chunkX, chunkZ), _ -> false, 0);
+    }
+
+    /// Unloads a chunk without losing anything that happened to it. The thread owning it takes it out of this world,
+    /// between two changes, so that nothing changes it any longer. Then what is not on disk yet is written on another
+    /// thread, while whoever asks for the chunk again waits for it to be.
+    ///
+    /// @param stays      which chunks are to stay after all, asked on the thread owning the chunk
+    /// @param delayTicks how many ticks later it goes, `0` for right away
+    /// @return whether it is unloaded, once it is written
+    private CompletableFuture<Boolean> unload(final ChunkPos chunk, final LongPredicate stays, final int delayTicks) {
+        if (unloading) {
+            return CompletableFuture.completedFuture(false); // it goes with this world, whose regions stop
+        }
+        final CompletableFuture<Boolean> unloaded = new CompletableFuture<>();
+        final Runnable leave = () -> {
+            Leaving taken = null;
             try {
-                final long k = ChunkPos.chunkKey(chunkX, chunkZ);
-                if (dirty.remove(k)) {
-                    final ChunkColumn chunk = loaded.get(k);
-                    if (chunk != null) {
-                        save(chunk);
-                    }
-                }
-                unloadChunkEntities(chunkX, chunkZ);
-                if (loaded.remove(k) != null) {
-                    scheduler.removeChunk(key(), chunkX, chunkZ);
-                }
-                lightManager.forgetChunk(chunkX, chunkZ);
-            } catch (final IOException e) {
-                LOGGER.error("Failed to unload chunk {},{} in {}", chunkX, chunkZ, key(), e);
+                taken = takeOut(chunk, stays);
+            } catch (final RuntimeException e) {
+                LOGGER.error("Failed to unload chunk {},{} of {}: it stays loaded", chunk.x(), chunk.z(), key(), e);
             }
-        });
+            if (taken == null) {
+                unloaded.complete(false);
+                return;
+            }
+            final Leaving column = taken;
+            // the light still being worked out around it is its last change
+            lightSettled(LongSet.of(chunk.key())).thenRunAsync(() -> unloaded.complete(writeOut(column)), WRITES);
+        };
+        if (!(delayTicks == 0 ? scheduler.runOrExecute(key(), chunk, leave) : scheduler.executeDelayed(key(), chunk, leave, delayTicks))) {
+            unloaded.complete(false);
+        }
+        return unloaded;
+    }
+
+    /// Takes a chunk out of this world with its entities and its ticks, on the thread owning it.
+    ///
+    /// @return the chunk, to [write][#writeOut], or `null` if it is not loaded or has to stay
+    private @Nullable Leaving takeOut(final ChunkPos chunk, final LongPredicate stays) {
+        final long k = chunk.key();
+        if (unloading || !loaded.containsKey(k) || stays.test(k)) {
+            return null;
+        }
+        final ChunkUnloadListener listener = chunkUnloadListener;
+        if (listener != null) {
+            listener.chunkUnloading(this, chunk);
+        }
+        final CompletableFuture<@Nullable ChunkColumn> written = new CompletableFuture<>();
+        if (loading.putIfAbsent(k, written) != null) {
+            return null; // it has just been loaded
+        }
+        leaving.add(written);
+        final ChunkColumn column = loaded.remove(k);
+        Leaving taken = null;
+        try {
+            // asked again: whoever came to use it meanwhile found it, or waits for what comes of this
+            if (column != null && !stays.test(k)) {
+                // the only part that may fail comes first: the chunk stays as it is then
+                final CompoundBinaryTag savedEntities = takeOutEntities(chunk);
+                final ChunkTicks pending = takeOutTicks(column, chunk);
+                if (!pending.isEmpty()) {
+                    dirty.add(k); // saved again even if it did not change, for how long they still have to wait
+                }
+                taken = new Leaving(chunk, column, pending, savedEntities, written);
+                scheduler.removeChunk(key(), chunk.x(), chunk.z());
+                lightManager.forgetChunk(chunk.x(), chunk.z());
+            }
+            return taken;
+        } finally {
+            if (taken == null) {
+                if (column != null) {
+                    loaded.put(k, column);
+                }
+                arrived(k, written, column);
+            }
+        }
+    }
+
+    /// Writes what a chunk taken out of this world has that is not on disk yet. When that fails, it comes back as it was,
+    /// so that nothing of it is lost.
+    ///
+    /// @return `false` if the chunk came back
+    private boolean writeOut(final Leaving taken) {
+        final ChunkPos chunk = taken.pos();
+        final long k = chunk.key();
+        boolean back = false;
+        try {
+            synchronized (writeLock(k)) {
+                if (dirty.remove(k)) {
+                    storage.save(dimension, taken.column(), taken.ticks());
+                }
+                final CompoundBinaryTag savedEntities = taken.entities();
+                if (savedEntities != null) {
+                    writeEntities(chunk, savedEntities);
+                }
+            }
+        } catch (final Throwable failure) {
+            if (unloading) {
+                LOGGER.error("Failed to save chunk {},{} of {}, unloaded meanwhile: what changed there last is lost",
+                        chunk.x(), chunk.z(), key(), failure);
+            } else {
+                LOGGER.error("Failed to save chunk {},{} of {} to unload it: it is loaded again", chunk.x(), chunk.z(), key(), failure);
+                putBack(taken);
+                back = true;
+            }
+        } finally {
+            arrived(k, taken.written(), back ? taken.column() : null);
+        }
+        return !back;
+    }
+
+    private void putBack(final Leaving taken) {
+        final long k = taken.pos().key();
+        taken.column().setPendingTicks(taken.ticks());
+        unwritten.add(k);
+        putIn(taken.column(), taken.entities());
+        dirty.add(k);
+        entitiesDirty.add(k);
+    }
+
+    /// Lets those who wait for a chunk go on, now that it is written, or loaded after all.
+    ///
+    /// @param column the chunk, `null` if they are to load it
+    private void arrived(final long chunkKey, final CompletableFuture<@Nullable ChunkColumn> pending, final @Nullable ChunkColumn column) {
+        loading.remove(chunkKey);
+        pending.complete(column);
+        leaving.remove(pending);
+    }
+
+    /// A chunk taken out of its world.
+    ///
+    /// @param ticks    those scheduled for its blocks and fluids
+    /// @param entities the data of its entities, `null` if they were never read
+    /// @param written  completed once it is written
+    private record Leaving(ChunkPos pos, ChunkColumn column, ChunkTicks ticks, @Nullable CompoundBinaryTag entities,
+                           CompletableFuture<@Nullable ChunkColumn> written) {
     }
 
     private void invalidateAudiences() {
@@ -1152,13 +1338,7 @@ public final class ServerWorld implements World {
 
     @Override
     public CompletableFuture<Boolean> unloadChunkAsync(final int chunkX, final int chunkZ) {
-        final long k = ChunkPos.chunkKey(chunkX, chunkZ);
-        if (!loaded.containsKey(k) || forcedChunks.contains(k) || isViewed(k)) {
-            return CompletableFuture.completedFuture(false);
-        }
-        return lightFlushFuture(k)
-                .thenComposeAsync(_ -> unloadChunk(chunkX, chunkZ, false))
-                .thenApply(_ -> true);
+        return unload(new ChunkPos(chunkX, chunkZ), this::isUsed, 0);
     }
 
     @Override
@@ -1169,9 +1349,7 @@ public final class ServerWorld implements World {
                 .thenCompose(fresh -> replaceOnRegion(pos, fresh));
     }
 
-    /**
-     * Generates a chunk off the region threads, the loaded one staying as it is meanwhile.
-     */
+    /// Generates a chunk off the region threads, the loaded one staying as it is meanwhile.
     private CompletableFuture<ChunkColumn> generateAgain(final ChunkPos pos) {
         final CompletableFuture<ChunkColumn> generated = new CompletableFuture<>();
         final Runnable task = () -> {
@@ -1209,12 +1387,10 @@ public final class ServerWorld implements World {
         return replaced;
     }
 
-    /**
-     * Puts a chunk just generated in place of the loaded one, on the thread owning it: its sections,
-     * its block entities and the ticks its generation gave it. Nothing in the old chunk is told it is
-     * removed, so that no container spills; what still points at its blocks, such as a scheduled tick
-     * or a ticking block entity, finds another block there and is dropped.
-     */
+    /// Puts a chunk just generated in place of the loaded one, on the thread owning it: its sections,
+    /// its block entities and the ticks its generation gave it. Nothing in the old chunk is told it is
+    /// removed, so that no container spills; what still points at its blocks, such as a scheduled tick
+    /// or a ticking block entity, finds another block there and is dropped.
     private void replaceChunk(final ChunkPos pos, final ChunkColumn fresh) throws IOException {
         ThreadContexts.checkOwnedByCurrentThread(this, pos, "regenerateChunk");
         final ChunkColumn column = getChunk(pos.x(), pos.z());
@@ -1299,60 +1475,59 @@ public final class ServerWorld implements World {
         this.lightDispatcher = dispatcher;
     }
 
-    /**
-     * Sets who is told of the chunks loaded, read from disk or just generated: what a chunk holds
-     * mid-way, such as a block a piston was moving or a tick still due, moves on from there.
-     *
-     * @param listener listener told of every chunk of this world once loaded, on the thread that read or
-     *                 generated it
-     */
+    /// Sets who is told of the chunks loaded, read from disk or just generated: what a chunk holds
+    /// mid-way, such as a block a piston was moving or a tick still due, moves on from there.
+    ///
+    /// @param listener listener told of every chunk of this world once loaded, on the thread that read or
+    ///                 generated it
     public void setChunkLoadListener(final ChunkLoadListener listener) {
         this.chunkLoadListener = listener;
     }
 
-    /**
-     * Told of a chunk that was just loaded, read from disk or generated.
-     */
+    /// Told of a chunk that was just loaded, read from disk or generated.
     @FunctionalInterface
     public interface ChunkLoadListener {
         void chunkLoaded(ServerWorld world, ChunkColumn column);
     }
 
-    /**
-     * Sets who is told of the block entities placed, such as the one of a hopper, which ticks.
-     *
-     * @param listener told of every block entity a placed block brings, on the thread placing it
-     */
+    public void setChunkUnloadListener(final ChunkUnloadListener listener) {
+        this.chunkUnloadListener = listener;
+    }
+
+    /// Told of a chunk about to be unloaded, on the thread owning it: what is under way there and not in the chunk itself
+    /// is to be noted in its [ticks][ScheduledTickEngine], saved with it.
+    @FunctionalInterface
+    public interface ChunkUnloadListener {
+        void chunkUnloading(ServerWorld world, ChunkPos chunk);
+    }
+
+    /// Sets who is told of the block entities placed, such as the one of a hopper, which ticks.
+    ///
+    /// @param listener told of every block entity a placed block brings, on the thread placing it
     public void setBlockEntityListener(final BlockEntityListener listener) {
         this.blockEntityListener = listener;
     }
 
-    /**
-     * Told of a block entity a placed block brings: a block of another type took the place of the
-     * previous one. The block entities of a chunk just loaded go to the {@link ChunkLoadListener}.
-     */
+    /// Told of a block entity a placed block brings: a block of another type took the place of the
+    /// previous one. The block entities of a chunk just loaded go to the [ChunkLoadListener].
     @FunctionalInterface
     public interface BlockEntityListener {
         void blockEntityPlaced(ServerWorld world, BlockPosition position, TypedKey<BlockEntityType> type);
     }
 
-    /**
-     * Sets the scheduled ticks of every world, which this world schedules its ticks in and saves
-     * with its chunks.
-     *
-     * @param worldTicks the scheduled ticks of every world
-     */
+    /// Sets the scheduled ticks of every world, which this world schedules its ticks in and saves
+    /// with its chunks.
+    ///
+    /// @param worldTicks the scheduled ticks of every world
     public void setTicks(final ScheduledTickEngine worldTicks) {
         this.ticks = new WorldScheduledTicks(this, worldTicks);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws IllegalStateException if the ticks of the worlds are not set yet
-     */
+    /// {@inheritDoc}
+    ///
+    /// @throws IllegalStateException if the ticks of the worlds are not set yet
     @Override
-    public ScheduledTicks ticks() {
+    public WorldScheduledTicks ticks() {
         final WorldScheduledTicks scheduled = ticks;
         if (scheduled == null) {
             throw new IllegalStateException("The scheduled ticks of " + key().asString() + " are not set up yet");
@@ -1360,18 +1535,12 @@ public final class ServerWorld implements World {
         return scheduled;
     }
 
-    private CompletableFuture<@Nullable Void> lightFlushFuture(final LongIterable chunkKeys) {
+    /// {@return when the light of some chunks is worked out}, or it took too long
+    private CompletableFuture<@Nullable Void> lightSettled(final LongSet chunkKeys) {
         final LightUpdateDispatcher dispatcher = lightDispatcher;
         return dispatcher == null
                 ? CompletableFuture.completedFuture(null)
-                : dispatcher.flush(dimension.id(), chunkKeys);
-    }
-
-    private CompletableFuture<@Nullable Void> lightFlushFuture(final long chunkKey) {
-        final LightUpdateDispatcher dispatcher = lightDispatcher;
-        return dispatcher == null
-                ? CompletableFuture.completedFuture(null)
-                : dispatcher.flush(dimension.id(), chunkKey);
+                : dispatcher.flush(dimension.id(), chunkKeys).copy().completeOnTimeout(null, LIGHT_PATIENCE_SECONDS, TimeUnit.SECONDS);
     }
 
     public LongSet checkBlockLight(final int x, final int y, final int z, final LightEngine engine) {
@@ -1420,23 +1589,19 @@ public final class ServerWorld implements World {
         return configuration;
     }
 
-    /**
-     * Changes the configuration of this world while it runs: what reads it next follows the new one,
-     * such as the next hopper to tick.
-     *
-     * @param configuration the configuration of this world from now on
-     */
+    /// Changes the configuration of this world while it runs: what reads it next follows the new one,
+    /// such as the next hopper to tick.
+    ///
+    /// @param configuration the configuration of this world from now on
     public void setConfiguration(final WorldConfiguration configuration) {
         Preconditions.checkArgument(configuration != null, "The world %s needs a configuration, not null", key().asString());
         this.configuration = configuration;
     }
 
-    /**
-     * Gives where players join and respawn by default. The configured spawn is used, unless it was left to its
-     * default value on a world generated from noise: the spawn is then searched once, on dry ground near the origin.
-     *
-     * @return the spawn of this world
-     */
+    /// Gives where players join and respawn by default. The configured spawn is used, unless it was left to its
+    /// default value on a world generated from noise: the spawn is then searched once, on dry ground near the origin.
+    ///
+    /// @return the spawn of this world
     public Location spawnLocation() {
         final WorldConfiguration.Gameplay.Spawn configured = configuration.gameplay().spawn();
         final NoiseChunkGenerator noise = generator.noise();

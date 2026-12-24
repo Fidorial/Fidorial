@@ -2,9 +2,7 @@ package fr.euphyllia.fidorial.server.schedulers.tick;
 
 import java.util.concurrent.TimeUnit;
 
-/**
- * The tick settings of one ticker. Confined to that ticker's thread: no synchronisation.
- */
+/// The tick settings of one ticker. Confined to that ticker's thread: no synchronisation.
 public final class TickState {
 
     private static final long NANOS_PER_SECOND = TimeUnit.SECONDS.toNanos(1L);
@@ -19,9 +17,7 @@ public final class TickState {
         this.frozen = settings.frozen();
     }
 
-    /**
-     * {@return a copy of these settings, a step in progress included}: for a ticker split from this one
-     */
+    /// {@return a copy of these settings, a step in progress included}: for a ticker split from this one
     public TickState copy() {
         final TickState copy = new TickState(new TickSettings(rate, frozen));
         copy.stepTicks = stepTicks;
@@ -33,11 +29,9 @@ public final class TickState {
         return (long) (NANOS_PER_SECOND / rate);
     }
 
-    /**
-     * {@return whether the tick starting now runs game logic}
-     *
-     * <p>While frozen, spends one step tick if any are left.</p>
-     */
+    /// {@return whether the tick starting now runs game logic}
+    ///
+    /// While frozen, spends one step tick if any are left.
     public boolean beginTick() {
         if (!frozen) {
             return true;
@@ -49,11 +43,9 @@ public final class TickState {
         return false;
     }
 
-    /**
-     * {@return how many game ticks a ticker on a fixed schedule runs now}
-     *
-     * @param elapsedNanos time since that ticker's previous run
-     */
+    /// {@return how many game ticks a ticker on a fixed schedule runs now}
+    ///
+    /// @param elapsedNanos time since that ticker's previous run
     public int dueTicks(final long elapsedNanos) {
         accumulatedNanos += elapsedNanos;
         final long perTick = nanosPerTick();

@@ -2,10 +2,8 @@ package fr.euphyllia.fidorial.server.world.generation.noise;
 
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 
-/**
- * Two-dimensional simplex noise: the plane is cut in triangles and each of the three corners around a point adds
- * a contribution that fades with the distance. Values stay within {@code [-1, 1]}.
- */
+/// Two-dimensional simplex noise: the plane is cut in triangles and each of the three corners around a point adds
+/// a contribution that fades with the distance. Values stay within `[-1, 1]`.
 public final class SimplexNoise {
 
     private static final double SKEW = 0.5 * (Math.sqrt(3.0) - 1.0);
@@ -18,10 +16,8 @@ public final class SimplexNoise {
 
     private final NoiseLattice lattice;
 
-    /**
-     * @param random      the stream the lattice is drawn from
-     * @param originRange how far the lattice may be shifted on each axis, see {@link NoiseLattice}
-     */
+    /// @param random      the stream the lattice is drawn from
+    /// @param originRange how far the lattice may be shifted on each axis, see [NoiseLattice]
     public SimplexNoise(final BitRandom random, final double originRange) {
         this.lattice = new NoiseLattice(random, originRange);
     }
@@ -35,9 +31,7 @@ public final class SimplexNoise {
         return squared * squared * (NoiseLattice.gradientX(direction) * x + NoiseLattice.gradientY(direction) * y);
     }
 
-    /**
-     * {@return the noise at a point of the plane}
-     */
+    /// {@return the noise at a point of the plane}
     public float sample(final double x, final double y) {
         final double px = x + lattice.originX();
         final double py = y + lattice.originY();

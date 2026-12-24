@@ -18,30 +18,24 @@ import fr.fidorial.world.redstone.RedstoneBehaviour;
 import fr.fidorial.world.redstone.RedstoneWorld;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Water and lava as blocks: what wakes their fluid up, and what they make of what they touch.
- *
- * <p>A fluid block placed, or one whose neighbour changed, schedules a tick of its fluid, and so
- * does one next to which a block changed shape when either of them holds a source. Before that,
- * lava touching water from above or from a side hardens, into obsidian for a source and into
- * cobblestone otherwise; lava above soul soil touching blue ice turns into basalt; water touching
- * blue ice from a side turns into brittle ice.</p>
- *
- * <p>A water source above a block of the {@code enables_bubble_column_push_up} or
- * {@code enables_bubble_column_drag_down} tags turns into a bubble column a second later.</p>
- */
+/// Water and lava as blocks: what wakes their fluid up, and what they make of what they touch.
+///
+/// A fluid block placed, or one whose neighbour changed, schedules a tick of its fluid, and so
+/// does one next to which a block changed shape when either of them holds a source. Before that,
+/// lava touching water from above or from a side hardens, into obsidian for a source and into
+/// cobblestone otherwise; lava above soul soil touching blue ice turns into basalt; water touching
+/// blue ice from a side turns into brittle ice.
+///
+/// A water source above a block of the `enables_bubble_column_push_up` or
+/// `enables_bubble_column_drag_down` tags turns into a bubble column a second later.
 public final class FluidBlock implements RedstoneBehaviour {
 
     public static final FluidBlock WATER = new FluidBlock(FluidType.WATER);
     public static final FluidBlock LAVA = new FluidBlock(FluidType.LAVA);
 
-    /**
-     * How long a water source waits before turning into a bubble column, in game ticks.
-     */
+    /// How long a water source waits before turning into a bubble column, in game ticks.
     private static final int BUBBLE_COLUMN_DELAY = 20;
-    /**
-     * The sides lava looks for water on: above and around, never below.
-     */
+    /// The sides lava looks for water on: above and around, never below.
     private static final BlockFace[] LAVA_CONTACTS = {BlockFace.UP, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST};
     private static final BlockFace[] WATER_CONTACTS = {BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH, BlockFace.EAST};
 
@@ -51,9 +45,7 @@ public final class FluidBlock implements RedstoneBehaviour {
         this.type = type;
     }
 
-    /**
-     * {@return the block type of this fluid}
-     */
+    /// {@return the block type of this fluid}
     public TypedKey<BlockType> key() {
         return type.blockKey();
     }
@@ -91,9 +83,7 @@ public final class FluidBlock implements RedstoneBehaviour {
         }
     }
 
-    /**
-     * Lets the fluid of the block react to what it touches, then flow on.
-     */
+    /// Lets the fluid of the block react to what it touches, then flow on.
     private void wake(final RedstoneWorld world, final BlockPosition position, final BlockData state) {
         if (stillFlows(world, position)) {
             scheduleFluidTick(world, position);
@@ -118,10 +108,8 @@ public final class FluidBlock implements RedstoneBehaviour {
         }
     }
 
-    /**
-     * {@return {@code false} if the fluid turned into a block on touching another one}, and no
-     * longer flows
-     */
+    /// {@return {@code false} if the fluid turned into a block on touching another one}, and no
+    /// longer flows
     private boolean stillFlows(final RedstoneWorld world, final BlockPosition position) {
         if (type == FluidType.LAVA) {
             final boolean overSoulSoil = isBlock(world.blockAt(position.relative(BlockFace.DOWN)), BlockTypeKeys.SOUL_SOIL);
@@ -148,10 +136,8 @@ public final class FluidBlock implements RedstoneBehaviour {
         return true;
     }
 
-    /**
-     * Turns the fluid of a block into a block, unless a listener of the {@link FluidHardenEvent}
-     * refuses it or puts another block in its place.
-     */
+    /// Turns the fluid of a block into a block, unless a listener of the [FluidHardenEvent]
+    /// refuses it or puts another block in its place.
     private static void harden(final RedstoneWorld world, final BlockPosition position, final TypedKey<BlockType> block,
                                final boolean hiss) {
         final BlockType blockType = Blocks.type(block);
@@ -173,10 +159,8 @@ public final class FluidBlock implements RedstoneBehaviour {
         return state != null && state.key().equals(block);
     }
 
-    /**
-     * {@return {@code true} if a block is a fluid source a bubble column may take the place of}: a
-     * source of a fluid of the {@code bubble_column_can_occupy} tag
-     */
+    /// {@return {@code true} if a block is a fluid source a bubble column may take the place of}: a
+    /// source of a fluid of the `bubble_column_can_occupy` tag
     static boolean occupiedByBubbleColumn(final BlockData state) {
         final FluidStateImpl fluid = fluidOf(state);
         final FluidType fluidType = fluid.type();

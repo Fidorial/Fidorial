@@ -20,26 +20,18 @@ import java.util.function.LongSupplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * Builds the noise generators of the server, and the terrains plugins query.
- *
- * <p>Each world gets a generator of its own, since a generator remembers which chunks it decorated. The terrains
- * built only to be queried are shared and a few are kept.</p>
- */
+/// Builds the noise generators of the server, and the terrains plugins query.
+///
+/// Each world gets a generator of its own, since a generator remembers which chunks it decorated. The terrains
+/// built only to be queried are shared and a few are kept.
 public final class NoiseTerrainService implements NoiseTerrains {
 
-    /**
-     * The noise settings and biome preset of the overworld of a new save.
-     */
+    /// The noise settings and biome preset of the overworld of a new save.
     public static final Key OVERWORLD = Key.key("overworld");
 
-    /**
-     * The noise settings and biome preset of the nether.
-     */
+    /// The noise settings and biome preset of the nether.
     public static final Key NETHER = Key.key("nether");
-    /**
-     * The noise settings of the End, whose biomes come from {@link EndBiomes#PRESET}.
-     */
+    /// The noise settings of the End, whose biomes come from [EndBiomes#PRESET].
     public static final Key END = Key.key("end");
     private static final int KEPT_TERRAINS = 4;
 
@@ -58,11 +50,9 @@ public final class NoiseTerrainService implements NoiseTerrains {
     private record Shared(Key settings, Key preset, long seed) {
     }
 
-    /**
-     * @param environment    what the generators read from the server
-     * @param dimensionTypes the definition of a dimension type, as the registries hold it
-     * @param saveSeed       the seed of the save, for generators given no seed of their own
-     */
+    /// @param environment    what the generators read from the server
+    /// @param dimensionTypes the definition of a dimension type, as the registries hold it
+    /// @param saveSeed       the seed of the save, for generators given no seed of their own
     public NoiseTerrainService(final NoiseChunkGenerator.Environment environment,
                                final Function<Key, DimensionTypeDefinition> dimensionTypes, final LongSupplier saveSeed) {
         this.environment = environment;
@@ -81,9 +71,7 @@ public final class NoiseTerrainService implements NoiseTerrains {
         return saveSeed.getAsLong();
     }
 
-    /**
-     * {@return whether a generator can be built from these settings and this preset}
-     */
+    /// {@return whether a generator can be built from these settings and this preset}
     public boolean knows(final Key settingsKey, final Key presetKey) {
         return settings.contains(settingsKey) && presets.contains(presetKey);
     }
@@ -97,11 +85,9 @@ public final class NoiseTerrainService implements NoiseTerrains {
         }
     }
 
-    /**
-     * Builds a generator for one world.
-     *
-     * @throws IllegalArgumentException if the settings or the preset are unknown
-     */
+    /// Builds a generator for one world.
+    ///
+    /// @throws IllegalArgumentException if the settings or the preset are unknown
     public NoiseChunkGenerator newGenerator(final Key settingsKey, final Key presetKey, final long seed) {
         check(settingsKey, presetKey);
         return new NoiseChunkGenerator(environment, dimensionType(settingsKey), settingsKey, presetKey, seed);

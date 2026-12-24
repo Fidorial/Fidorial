@@ -1,13 +1,9 @@
 package fr.euphyllia.fidorial.server.schedulers.tick;
 
-/**
- * A change to tick settings, applied by each ticker on its own thread.
- */
+/// A change to tick settings, applied by each ticker on its own thread.
 public sealed interface TickChange {
 
-    /**
-     * {@return the defaults new tickers start from once this change is made}
-     */
+    /// {@return the defaults new tickers start from once this change is made}
     TickSettings applyTo(TickSettings settings);
 
     record SetFrozen(boolean frozen) implements TickChange {
@@ -24,9 +20,7 @@ public sealed interface TickChange {
         }
     }
 
-    /**
-     * Runs {@code ticks} game ticks while frozen, replacing any step in progress.
-     */
+    /// Runs `ticks` game ticks while frozen, replacing any step in progress.
     record Step(int ticks) implements TickChange {
         @Override
         public TickSettings applyTo(final TickSettings settings) {

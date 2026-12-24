@@ -36,27 +36,24 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 
-/**
- * The server's {@link FluidManager}: water and lava flowing on their fluid ticks.
- *
- * <p>On its tick, flowing fluid first works out its new amount: a full block falling when the same
- * fluid stands above it, a source when two sources stand beside it over a solid block or a source
- * (if the game rules let that fluid form sources), one step less than the fullest fluid beside it
- * otherwise, or nothing. Then it falls into the block below if it can, and only spreads sideways
- * when it cannot, or when three sources surround it: towards the nearest way down within a few
- * blocks, or every way when there is none. A source does the same without changing.</p>
- *
- * <p>Fluid goes into air and into the blocks of the {@code washed_away_by_fluids} tag, which break
- * and drop what they would drop. Water fills the waterloggable blocks it reaches from a source.
- * Fluids flow from a block into another only through faces their collision shapes leave open.
- * Water falling onto lava, or lava onto water, plays out as the game does: lava falling into water
- * turns it into stone, water takes the place of lava standing at least four ninths of a block
- * high.</p>
- *
- * <p>Writes go through the block updates of the redstone engine in effect, so that the blocks
- * around follow every change; ticks are scheduled in the {@linkplain World#ticks() ticks of the
- * world}.</p>
- */
+/// The server's [FluidManager]: water and lava flowing on their fluid ticks.
+///
+/// On its tick, flowing fluid first works out its new amount: a full block falling when the same
+/// fluid stands above it, a source when two sources stand beside it over a solid block or a source
+/// (if the game rules let that fluid form sources), one step less than the fullest fluid beside it
+/// otherwise, or nothing. Then it falls into the block below if it can, and only spreads sideways
+/// when it cannot, or when three sources surround it: towards the nearest way down within a few
+/// blocks, or every way when there is none. A source does the same without changing.
+///
+/// Fluid goes into air and into the blocks of the `washed_away_by_fluids` tag, which break
+/// and drop what they would drop. Water fills the waterloggable blocks it reaches from a source.
+/// Fluids flow from a block into another only through faces their collision shapes leave open.
+/// Water falling onto lava, or lava onto water, plays out as the game does: lava falling into water
+/// turns it into stone, water takes the place of lava standing at least four ninths of a block
+/// high.
+///
+/// Writes go through the block updates of the redstone engine in effect, so that the blocks
+/// around follow every change; ticks are scheduled in the [ticks of the world][World#ticks()].
 public final class FluidEngine implements FluidManager {
 
     private static final int WATER_TICK_DELAY = 5;
@@ -64,47 +61,29 @@ public final class FluidEngine implements FluidManager {
     private static final int FAST_LAVA_TICK_DELAY = 10;
     private static final int SLOPE_REACH = 4;
     private static final int SLOW_LAVA_SLOPE_REACH = 2;
-    /**
-     * How far away a way down may be for fluid to spread towards it, beyond any slope: more than
-     * any slope finding reaches.
-     */
+    /// How far away a way down may be for fluid to spread towards it, beyond any slope: more than
+    /// any slope finding reaches.
     private static final int NO_SLOPE = 1000;
-    /**
-     * How much falling fluid gives the blocks beside it, as if it held seven eighths.
-     */
+    /// How much falling fluid gives the blocks beside it, as if it held seven eighths.
     private static final int FALLING_SPREAD = 7;
-    /**
-     * How many sources around falling fluid make it spread sideways as well.
-     */
+    /// How many sources around falling fluid make it spread sideways as well.
     private static final int SOURCES_TO_SPREAD_WHILE_FALLING = 3;
-    /**
-     * How high lava stands, at least, for water to take its place.
-     */
+    /// How high lava stands, at least, for water to take its place.
     private static final float LAVA_HEIGHT_REPLACED_BY_WATER = 0.44444445f;
-    /**
-     * The level event of fluid hissing as it hardens: smoke and a sizzle.
-     */
+    /// The level event of fluid hissing as it hardens: smoke and a sizzle.
     private static final int HISS_EVENT = 1501;
-    /**
-     * Lava spreading further by flowing takes four times as long, three times out of four.
-     */
+    /// Lava spreading further by flowing takes four times as long, three times out of four.
     private static final int SLOW_SPREAD_FACTOR = 4;
 
-    /**
-     * The sides fluid looks around for neighbours and slopes.
-     */
+    /// The sides fluid looks around for neighbours and slopes.
     private static final BlockFace[] HORIZONTAL = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
 
-    /**
-     * The blocks always full of water that take no other fluid.
-     */
+    /// The blocks always full of water that take no other fluid.
     private static final Set<TypedKey<BlockType>> WATER_PLANTS = Set.of(
             BlockTypeKeys.KELP, BlockTypeKeys.KELP_PLANT, BlockTypeKeys.SEAGRASS, BlockTypeKeys.TALL_SEAGRASS);
 
     private static final BlockState AIR = BlockState.defaultOf(BlockTypeKeys.AIR);
-    /**
-     * What an unloaded block counts as: a wall fluid does not go through.
-     */
+    /// What an unloaded block counts as: a wall fluid does not go through.
     private static final BlockState UNLOADED = BlockState.defaultOf(BlockTypeKeys.BARRIER);
 
     private final ThreadedRegionRegionizer regionizer;
@@ -112,10 +91,8 @@ public final class FluidEngine implements FluidManager {
     private final Function<ServerWorld, RedstoneWorld> updates;
     private volatile @Nullable DebugGameEvents debugEvents;
 
-    /**
-     * @param regionizer the regions the blocks belong to
-     * @param updates    the block updates of a world, as the redstone engine in effect runs them
-     */
+    /// @param regionizer the regions the blocks belong to
+    /// @param updates    the block updates of a world, as the redstone engine in effect runs them
     public FluidEngine(final ThreadedRegionRegionizer regionizer, final Function<ServerWorld, RedstoneWorld> updates) {
         this.regionizer = regionizer;
         this.currents = new FluidCurrents();
@@ -126,18 +103,14 @@ public final class FluidEngine implements FluidManager {
         this.debugEvents = debugEvents;
     }
 
-    /**
-     * {@return how the currents push the entities in the fluids}
-     */
+    /// {@return how the currents push the entities in the fluids}
     public FluidCurrents currents() {
         return currents;
     }
 
 
-    /**
-     * {@return how many game ticks pass between two ticks of a fluid}: five for water, thirty for
-     * lava, ten where lava is fast
-     */
+    /// {@return how many game ticks pass between two ticks of a fluid}: five for water, thirty for
+    /// lava, ten where lava is fast
     public static int tickDelay(final ServerWorld world, final FluidType type) {
         if (type == FluidType.WATER) {
             return WATER_TICK_DELAY;
@@ -158,10 +131,8 @@ public final class FluidEngine implements FluidManager {
                 ? GameRuleKeys.WATER_SOURCE_CONVERSION : GameRuleKeys.LAVA_SOURCE_CONVERSION);
     }
 
-    /**
-     * {@return {@code true} if lava is fast in a world}, as in the Nether: it spreads further and
-     * three times as often
-     */
+    /// {@return {@code true} if lava is fast in a world}, as in the Nether: it spreads further and
+    /// three times as often
     public static boolean isFastLava(final ServerWorld world) {
         final Attribute<Boolean> fastLava = world.dimensionType().attributes().fastLava();
         return fastLava != null && Boolean.TRUE.equals(fastLava.value());
@@ -184,14 +155,12 @@ public final class FluidEngine implements FluidManager {
         return placeSource(world, position, type);
     }
 
-    /**
-     * Places a source of fluid, as {@link #placeSource(World, BlockPosition, TypedKey)} does.
-     *
-     * @param world    the world
-     * @param position the block
-     * @param type     the fluid
-     * @return {@code true} if the source was placed
-     */
+    /// Places a source of fluid, as [#placeSource(World, BlockPosition, TypedKey)] does.
+    ///
+    /// @param world    the world
+    /// @param position the block
+    /// @param type     the fluid
+    /// @return `true` if the source was placed
     public boolean placeSource(final World world, final BlockPosition position, final FluidType type) {
         Preconditions.checkArgument(world instanceof ServerWorld, "The fluids only flow in the worlds of the server, not %s", world);
         Preconditions.checkArgument(position != null, "The position passed to FluidManager.placeSource() must not be null");
@@ -265,20 +234,16 @@ public final class FluidEngine implements FluidManager {
     }
 
 
-    /**
-     * Runs a due fluid tick.
-     *
-     * @param world    the world of the fluid
-     * @param position where it is, owned by the calling thread
-     * @param type     the fluid the tick is for: nothing happens if the block holds another one
-     */
+    /// Runs a due fluid tick.
+    ///
+    /// @param world    the world of the fluid
+    /// @param position where it is, owned by the calling thread
+    /// @param type     the fluid the tick is for: nothing happens if the block holds another one
     public void tick(final ServerWorld world, final BlockPosition position, final FluidType type) {
         new Flow(world, type).tick(position);
     }
 
-    /**
-     * The flow of one fluid in one world, for one tick.
-     */
+    /// The flow of one fluid in one world, for one tick.
     private final class Flow {
 
         private final ServerWorld world;
@@ -316,10 +281,8 @@ public final class FluidEngine implements FluidManager {
             flowOn(position, state, fluid);
         }
 
-        /**
-         * {@return in how many game ticks fluid that changed ticks again}: lava rising in its block
-         * takes four times as long, three times out of four
-         */
+        /// {@return in how many game ticks fluid that changed ticks again}: lava rising in its block
+        /// takes four times as long, three times out of four
         private int flowDelay(final BlockPosition position, final FluidStateImpl before, final FluidStateImpl after) {
             final int delay = tickDelay(world, type);
             if (type == FluidType.LAVA && !before.isEmpty() && !after.isEmpty() && !before.isFalling() && !after.isFalling()
@@ -363,9 +326,7 @@ public final class FluidEngine implements FluidManager {
             }
         }
 
-        /**
-         * {@return the fluid a block would hold from the fluid around it}
-         */
+        /// {@return the fluid a block would hold from the fluid around it}
         private FluidStateImpl newFluid(final BlockPosition position, final BlockState state) {
             int fullest = 0;
             int sources = 0;
@@ -396,10 +357,8 @@ public final class FluidEngine implements FluidManager {
             return amount <= 0 ? FluidStateImpl.empty() : FluidStateImpl.flowing(type, amount);
         }
 
-        /**
-         * {@return the sides fluid spreads to, and the fluid it puts there}: those leading the
-         * soonest to a way down, all those it can flow to when none does
-         */
+        /// {@return the sides fluid spreads to, and the fluid it puts there}: those leading the
+        /// soonest to a way down, all those it can flow to when none does
         private Map<BlockFace, FluidStateImpl> sidewaysFlows(final BlockPosition position, final BlockState state) {
             int nearest = NO_SLOPE;
             final Map<BlockFace, FluidStateImpl> result = new EnumMap<>(BlockFace.class);
@@ -484,10 +443,8 @@ public final class FluidEngine implements FluidManager {
             return sources;
         }
 
-        /**
-         * {@return {@code true} if fluid can go down from a block into the one below}: falling into
-         * the same fluid, or into a block it can take the place of
-         */
+        /// {@return {@code true} if fluid can go down from a block into the one below}: falling into
+        /// the same fluid, or into a block it can take the place of
         private boolean isWayDown(final BlockState topState, final BlockState bottomState) {
             if (!isOpenBetween(BlockFace.DOWN, topState, bottomState)) {
                 return false;
@@ -510,11 +467,9 @@ public final class FluidEngine implements FluidManager {
             return fluid.type() == type && fluid.isSource();
         }
 
-        /**
-         * {@return {@code true} if fluid of this type may take the place of the fluid of a block}:
-         * any fluid replaces no fluid, only fluid falling from above replaces water and only if it
-         * is not water, and only water replaces lava standing high enough
-         */
+        /// {@return {@code true} if fluid of this type may take the place of the fluid of a block}:
+        /// any fluid replaces no fluid, only fluid falling from above replaces water and only if it
+        /// is not water, and only water replaces lava standing high enough
         private boolean givesWayTo(final FluidStateImpl fluid, final BlockPosition position, final FluidStateImpl other,
                                    final BlockFace direction) {
             final FluidType current = fluid.type();
@@ -527,9 +482,7 @@ public final class FluidEngine implements FluidManager {
             return height(position, fluid) >= LAVA_HEIGHT_REPLACED_BY_WATER && other.type() == FluidType.WATER;
         }
 
-        /**
-         * {@return how high a fluid stands in a block}: whole when the same fluid stands above
-         */
+        /// {@return how high a fluid stands in a block}: whole when the same fluid stands above
         private float height(final BlockPosition position, final FluidStateImpl fluid) {
             final FluidStateImpl above = FluidBlockCodec.fromBlock(stateAt(position.relative(BlockFace.UP)));
             return fluid.type() != null && above.type() == fluid.type() ? 1.0f : fluid.ownHeight();
@@ -540,9 +493,7 @@ public final class FluidEngine implements FluidManager {
             return state == null ? UNLOADED : state;
         }
 
-        /**
-         * The ways down around a block fluid spreads from, worked out once for its tick.
-         */
+        /// The ways down around a block fluid spreads from, worked out once for its tick.
         private final class Slopes {
 
             private final BlockPosition origin;
@@ -564,10 +515,8 @@ public final class FluidEngine implements FluidManager {
                 });
             }
 
-            /**
-             * {@return how many blocks away the nearest way down is, {@link #NO_SLOPE} for none
-             * within reach}, never going back the way it came
-             */
+            /// {@return how many blocks away the nearest way down is, {@link #NO\_SLOPE} for none
+            /// within reach}, never going back the way it came
             int distance(final BlockPosition position, final int pass, final BlockFace from, final BlockState state) {
                 int nearest = NO_SLOPE;
                 for (final BlockFace face : HORIZONTAL) {
@@ -596,18 +545,14 @@ public final class FluidEngine implements FluidManager {
     }
 
 
-    /**
-     * {@return {@code true} if a block takes fluid in some way}: a waterloggable block, a plant
-     * always under water, or a block fluids wash away
-     */
+    /// {@return {@code true} if a block takes fluid in some way}: a waterloggable block, a plant
+    /// always under water, or a block fluids wash away
     static boolean takesAnyFluid(final BlockState state) {
         return isFluidHolder(state) || state.isTagged(BlockTypeTagKeys.WASHED_AWAY_BY_FLUIDS);
     }
 
-    /**
-     * {@return {@code true} unless a block holding fluid in its own way refuses a fluid}: a
-     * waterloggable block only takes a source of water, a plant always under water takes nothing
-     */
+    /// {@return {@code true} unless a block holding fluid in its own way refuses a fluid}: a
+    /// waterloggable block only takes a source of water, a plant always under water takes nothing
     static boolean takesFluid(final BlockState state, final FluidStateImpl fluid) {
         if (isWaterloggable(state)) {
             return fluid.isSource() && fluid.type() == FluidType.WATER;
@@ -615,12 +560,10 @@ public final class FluidEngine implements FluidManager {
         return !WATER_PLANTS.contains(state.name());
     }
 
-    /**
-     * {@return {@code true} if a block holds water of its own, which wakes up whenever a block next
-     * to it changes shape}: a waterlogged block, or a plant always under water
-     *
-     * @param state the block
-     */
+    /// {@return {@code true} if a block holds water of its own, which wakes up whenever a block next
+    /// to it changes shape}: a waterlogged block, or a plant always under water
+    ///
+    /// @param state the block
     public static boolean holdsOwnWater(final BlockState state) {
         return state.isWaterlogged() || WATER_PLANTS.contains(state.name());
     }
@@ -637,10 +580,8 @@ public final class FluidEngine implements FluidManager {
         return state.with(BlockProperties.WATERLOGGED, waterlogged);
     }
 
-    /**
-     * {@return {@code true} if fluid flows from a block into the one beside it}: neither is a full
-     * block, and the faces they show each other leave an opening
-     */
+    /// {@return {@code true} if fluid flows from a block into the one beside it}: neither is a full
+    /// block, and the faces they show each other leave an opening
     static boolean isOpenBetween(final BlockFace direction, final BlockState source, final BlockState target) {
         final CollisionShape targetShape = BlockCollision.shape(target);
         if (targetShape.isFullBlock()) {
@@ -660,9 +601,7 @@ public final class FluidEngine implements FluidManager {
         return view.setBlock(position, state.data(), RedstoneWorld.Update.NEIGHBORS);
     }
 
-    /**
-     * Plays fluid hissing at a block: lava meeting water, or burning a block it flows into.
-     */
+    /// Plays fluid hissing at a block: lava meeting water, or burning a block it flows into.
     static void hiss(final ServerWorld world, final BlockPosition position) {
         world.sendToChunkViewers(position.chunkX(), position.chunkZ(), new ClientboundLevelEventPacket(HISS_EVENT, position, 0, false));
     }

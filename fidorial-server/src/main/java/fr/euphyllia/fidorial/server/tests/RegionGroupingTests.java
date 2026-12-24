@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.tests;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.fidorial.testing.ScenarioTestHelper;
+import fr.fidorial.testing.ScenarioTestSequence;
 import fr.fidorial.testing.annotation.ScenarioTest;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.World;
@@ -65,6 +66,30 @@ public final class RegionGroupingTests {
                     }
                 })
                 .build();
+    }
+
+    /// A region that ends, merged into another or gone with its world, leaves the others ticking, whichever the thread it
+    /// was on was waiting for. Here a single thread runs them all: nothing else wakes it up, nor takes over from it.
+    @ScenarioTest(timeoutTicks = 1200)
+    public static void aRegionThatEndsLeavesTheOthersTicking(final ScenarioTestHelper helper) {
+        final ThreadedRegionRegionizer regionizer = new ThreadedRegionRegionizer(1, ThreadedRegionRegionizer.sectionShift());
+        final ChunkPos chunk = new ChunkPos(0, 0);
+        final AtomicInteger ticks = new AtomicInteger();
+        final int[] waited = {0};
+        final int[] seen = {0};
+        final ScenarioTestSequence.Builder sequence = helper.sequence().execute(() -> regionizer.executeRepeating(
+                Key.key("scenario_test", "lasting"), chunk, _ -> ticks.incrementAndGet(), 1L, 1L));
+        for (int round = 0; round < 12; round++) {
+            final Key brief = Key.key("scenario_test", "brief_" + round);
+            sequence.execute(() -> regionizer.addTicket(brief, chunk))
+                    .waitUntil(() -> helper.assertTrue(++waited[0] % 5 == 0, "Waiting for five game ticks"))
+                    .execute(() -> {
+                        regionizer.forgetWorld(brief);
+                        seen[0] = ticks.get();
+                    })
+                    .waitUntil(() -> ticks.get() >= seen[0] + 5, "The other region should go on ticking");
+        }
+        sequence.execute(regionizer::shutdown).build();
     }
 
     /// A world the server unloads stops its regions: none of them ticks any longer, and its sections

@@ -18,9 +18,7 @@ import fr.fidorial.world.block.BlockData;
 
 import java.util.List;
 
-/**
- * The features of the seas: icebergs, and the coral trees and claws grown from a coral block feature.
- */
+/// The features of the seas: icebergs, and the coral trees and claws grown from a coral block feature.
 final class WaterKinds {
 
     private WaterKinds() {
@@ -37,9 +35,7 @@ final class WaterKinds {
         }
     }
 
-    /**
-     * A coral feature grown from a placed coral block feature, as the data describes it.
-     */
+    /// A coral feature grown from a placed coral block feature, as the data describes it.
     record CoralConfig(PlacedReference feature, boolean claw) implements Feature.Definition {
         static final MapCodec<CoralConfig> TREE = codec(false);
         static final MapCodec<CoralConfig> CLAW = codec(true);
@@ -147,10 +143,8 @@ final class WaterKinds {
         };
     }
 
-    /**
-     * A floating mass of ice: round and sometimes very tall, or elliptic and low, with a part under the sea,
-     * sometimes topped with snow and sometimes cut through by a channel.
-     */
+    /// A floating mass of ice: round and sometimes very tall, or elliptic and low, with a part under the sea,
+    /// sometimes topped with snow and sometimes cut through by a channel.
     private record Iceberg(char main) implements Feature {
 
         @Override

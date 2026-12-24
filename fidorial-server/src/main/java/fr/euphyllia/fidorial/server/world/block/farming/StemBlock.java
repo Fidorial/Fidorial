@@ -15,13 +15,11 @@ import fr.fidorial.world.farming.FarmingWorld;
 
 import java.util.List;
 
-/**
- * The stem of a melon or a pumpkin: it grows like a crop, and once fully grown bears a fruit on
- * one of the four blocks beside it, then stays attached to it.
- *
- * <p>The fruit needs air to grow into and soil of its own tag under it. The side is picked at
- * random on each try, so that a stem hemmed in on three sides still finds the fourth.</p>
- */
+/// The stem of a melon or a pumpkin: it grows like a crop, and once fully grown bears a fruit on
+/// one of the four blocks beside it, then stays attached to it.
+///
+/// The fruit needs air to grow into and soil of its own tag under it. The side is picked at
+/// random on each try, so that a stem hemmed in on three sides still finds the fourth.
 public final class StemBlock implements FarmingBehaviour {
 
     public static final StemBlock MELON = new StemBlock(BlockTypeKeys.MELON_STEM, BlockTypeKeys.ATTACHED_MELON_STEM,
@@ -48,16 +46,12 @@ public final class StemBlock implements FarmingBehaviour {
         return key;
     }
 
-    /**
-     * {@return the stem this one turns into while it holds a fruit}
-     */
+    /// {@return the stem this one turns into while it holds a fruit}
     public TypedKey<BlockType> attached() {
         return attached;
     }
 
-    /**
-     * {@return the fruit this stem bears}
-     */
+    /// {@return the fruit this stem bears}
     public TypedKey<BlockType> fruit() {
         return fruit;
     }

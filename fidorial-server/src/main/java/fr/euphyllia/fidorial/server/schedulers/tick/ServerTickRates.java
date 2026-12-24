@@ -12,20 +12,16 @@ import fr.euphyllia.fidorial.server.world.weather.WeatherEngine;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Server-wide entry point for {@code /tick}: forwards each change to every region and to the
- * global tickers, which apply it on their own threads, and keeps clients in sync.
- */
+/// Server-wide entry point for `/tick`: forwards each change to every region and to the
+/// global tickers, which apply it on their own threads, and keeps clients in sync.
 public final class ServerTickRates {
 
     private final ThreadedRegionRegionizer regionizer;
     private final DayNightThread dayNight;
     private final WeatherEngine weather;
 
-    /**
-     * When the current step is expected to end, in {@link System#nanoTime()}; regions step on
-     * their own, so this is an estimate at the current rate.
-     */
+    /// When the current step is expected to end, in [System#nanoTime()]; regions step on
+    /// their own, so this is an estimate at the current rate.
     private volatile long stepEndsAt;
 
     public ServerTickRates(final ThreadedRegionRegionizer regionizer, final DayNightThread dayNight, final WeatherEngine weather) {
@@ -63,11 +59,9 @@ public final class ServerTickRates {
         broadcast(statePacket());
     }
 
-    /**
-     * Runs {@code ticks} game ticks while frozen.
-     *
-     * @return {@code false} when the game is not frozen
-     */
+    /// Runs `ticks` game ticks while frozen.
+    ///
+    /// @return `false` when the game is not frozen
     public boolean step(final int ticks) {
         if (!isFrozen()) {
             return false;
@@ -78,9 +72,7 @@ public final class ServerTickRates {
         return true;
     }
 
-    /**
-     * @return {@code false} when no step was in progress
-     */
+    /// @return `false` when no step was in progress
     public boolean stopStepping() {
         if (!isStepping()) {
             return false;
@@ -91,9 +83,7 @@ public final class ServerTickRates {
         return true;
     }
 
-    /**
-     * Sends the current state to a joining player.
-     */
+    /// Sends the current state to a joining player.
     public void syncTo(final Consumer<ClientboundPacket<?>> sender) {
         sender.accept(statePacket());
         sender.accept(new ClientboundTickingStepPacket(remainingSteps()));

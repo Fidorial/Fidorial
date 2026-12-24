@@ -29,52 +29,36 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * The pieces of a mineshaft and how each one is dug: the room it starts from, the corridors, the crossings and the
- * stairs between them.
- *
- * <p>Each chunk digs its part of a piece once its terrain is generated, after the pieces before it. A piece with water
- * or lava along its sides, or in the deep dark, is left out of the chunk. The others replace anything but the wood of
- * the mineshaft, so that the tunnels dug later do not cut through the supports.</p>
- */
+/// The pieces of a mineshaft and how each one is dug: the room it starts from, the corridors, the crossings and the
+/// stairs between them.
+///
+/// Each chunk digs its part of a piece once its terrain is generated, after the pieces before it. A piece with water
+/// or lava along its sides, or in the deep dark, is left out of the chunk. The others replace anything but the wood of
+/// the mineshaft, so that the tunnels dug later do not cut through the supports.
 final class MineshaftPieces {
 
-    /**
-     * The tallest wooden pillar put under a floor, and the longest chain hung above it.
-     */
+    /// The tallest wooden pillar put under a floor, and the longest chain hung above it.
     private static final int MAX_PILLAR = 20;
     private static final int MAX_CHAIN = 50;
-    /**
-     * The chance that a block of the top of a corridor is dug, and that a block of a corridor of spiders holds a web.
-     */
+    /// The chance that a block of the top of a corridor is dug, and that a block of a corridor of spiders holds a web.
     private static final float CEILING_CHANCE = 0.8F;
     private static final float SPIDER_WEB_CHANCE = 0.6F;
-    /**
-     * The chances of the webs next to a support: right next to it, and one block further.
-     */
+    /// The chances of the webs next to a support: right next to it, and one block further.
     private static final float NEAR_WEB_CHANCE = 0.1F;
     private static final float FAR_WEB_CHANCE = 0.05F;
     private static final float TORCH_CHANCE = 0.05F;
-    /**
-     * The chance of the rails on a block of a corridor: inside the ground, and where the ground is open above.
-     */
+    /// The chance of the rails on a block of a corridor: inside the ground, and where the ground is open above.
     private static final float RAIL_CHANCE = 0.7F;
     private static final float OPEN_RAIL_CHANCE = 0.9F;
     private static final int CHEST_CHANCE = 100;
-    /**
-     * The blocks a fence does not join to, whole as their sides are.
-     */
+    /// The blocks a fence does not join to, whole as their sides are.
     private static final Set<TypedKey<BlockType>> NOT_JOINED = Set.of(BlockTypeKeys.BARRIER, BlockTypeKeys.PUMPKIN,
             BlockTypeKeys.CARVED_PUMPKIN, BlockTypeKeys.JACK_O_LANTERN, BlockTypeKeys.MELON);
-    /**
-     * The blocks that fall when nothing holds them: no chain hangs from them.
-     */
+    /// The blocks that fall when nothing holds them: no chain hangs from them.
     private static final Set<TypedKey<BlockType>> FALLING = Set.of(BlockTypeKeys.SAND, BlockTypeKeys.RED_SAND,
             BlockTypeKeys.GRAVEL);
 
-    /**
-     * Salts of the draws left to chance, one per kind of choice.
-     */
+    /// Salts of the draws left to chance, one per kind of choice.
     private static final long CEILING = 0x2B7E151628AED2A6L;
     private static final long WEBS = 0x3C6EF372FE94F82BL;
     private static final long SUPPORT = 0x510E527FADE682D1L;
@@ -86,33 +70,23 @@ final class MineshaftPieces {
     private MineshaftPieces() {
     }
 
-    /**
-     * A piece of a mineshaft.
-     */
+    /// A piece of a mineshaft.
     sealed interface Shaft extends GrownPieces.Piece<Shaft> permits Room, Corridor, Crossing, Stairs {
 
-        /**
-         * {@return the way the piece leads, {@code null} for the room}
-         */
+        /// {@return the way the piece leads, {@code null} for the room}
         @Nullable Direction facing();
 
-        /**
-         * {@return how many pieces lead from the room to this one, 0 for the room}
-         */
+        /// {@return how many pieces lead from the room to this one, 0 for the room}
         int depth();
 
-        /**
-         * Digs the part of the piece in a chunk.
-         */
+        /// Digs the part of the piece in a chunk.
         void dig(PieceCanvas canvas, Blocks blocks);
     }
 
-    /**
-     * The room the mineshaft starts from: the ground as its floor under a vault, with an opening where each piece
-     * around it starts.
-     *
-     * @param entrances the openings, in the world
-     */
+    /// The room the mineshaft starts from: the ground as its floor under a vault, with an opening where each piece
+    /// around it starts.
+    ///
+    /// @param entrances the openings, in the world
     record Room(Box box, List<Box> entrances) implements Shaft {
 
         static Room drawn(final LegacyRandom random, final int x, final int y, final int z) {
@@ -159,12 +133,10 @@ final class MineshaftPieces {
         }
     }
 
-    /**
-     * A corridor three blocks wide and high, held up every five blocks by a support of wood, sometimes with rails or,
-     * where there are no rails, sometimes full of webs around a spawner of cave spiders.
-     *
-     * @param sections the number of five blocks long sections, each with its support in the middle
-     */
+    /// A corridor three blocks wide and high, held up every five blocks by a support of wood, sometimes with rails or,
+    /// where there are no rails, sometimes full of webs around a spawner of cave spiders.
+    ///
+    /// @param sections the number of five blocks long sections, each with its support in the middle
     record Corridor(Box box, Direction facing, int depth, boolean rails, boolean spiders, int sections)
             implements Shaft {
 
@@ -227,10 +199,8 @@ final class MineshaftPieces {
             }
         }
 
-        /**
-         * {@return the posts of the supports of the corridor in the world, {@code x, y, z} and the side they lean
-         * against when nothing else holds them}
-         */
+        /// {@return the posts of the supports of the corridor in the world, {@code x, y, z} and the side they lean
+        /// against when nothing else holds them}
         List<Post> posts() {
             final List<Post> posts = new ArrayList<>();
             final PieceFrame frame = new PieceFrame(box, facing);
@@ -246,10 +216,8 @@ final class MineshaftPieces {
             return posts;
         }
 
-        /**
-         * Puts up the support of a section where the ground holds above it: two posts of fence and a beam of planks,
-         * or only the tops of the posts, sometimes with a torch on either side of the beam.
-         */
+        /// Puts up the support of a section where the ground holds above it: two posts of fence and a beam of planks,
+        /// or only the tops of the posts, sometimes with a torch on either side of the beam.
         private static void support(final PieceCanvas canvas, final Blocks blocks, final int z) {
             for (int x = 0; x <= 2; x++) {
                 if (canvas.get(x, 3, z).isAir()) {
@@ -273,9 +241,7 @@ final class MineshaftPieces {
             }
         }
 
-        /**
-         * Hangs a web in a corner under the top of the corridor, where two of the blocks around hold it.
-         */
+        /// Hangs a web in a corner under the top of the corridor, where two of the blocks around hold it.
         private static void web(final PieceCanvas canvas, final Blocks blocks, final float chance, final int x,
                                 final int z) {
             if (!canvas.interior(x, 2, z) || canvas.random(x, 2, z, WEBS).nextFloat() >= chance) {
@@ -293,11 +259,9 @@ final class MineshaftPieces {
             }
         }
 
-        /**
-         * Lays a rail where a minecart with a chest stood, on a floor that holds it.
-         *
-         * <p>The minecart itself is an entity, which the generation of the chunks does not add yet.</p>
-         */
+        /// Lays a rail where a minecart with a chest stood, on a floor that holds it.
+        ///
+        /// The minecart itself is an entity, which the generation of the chunks does not add yet.
         private static void chest(final PieceCanvas canvas, final Blocks blocks, final int x, final int z) {
             if (!canvas.inChunk(x, 0, z) || !canvas.get(x, 0, z).isAir() || canvas.get(x, -1, z).isAir()) {
                 return;
@@ -306,10 +270,8 @@ final class MineshaftPieces {
             canvas.set(x, 0, z, across != canvas.alongX() ? blocks.railEastWest() : blocks.railNorthSouth());
         }
 
-        /**
-         * Puts the spawner of the corridor in the middle of its floor, near the support of the first section where
-         * the ground is above it.
-         */
+        /// Puts the spawner of the corridor in the middle of its floor, near the support of the first section where
+        /// the ground is above it.
         private void spawner(final PieceCanvas canvas, final Blocks blocks) {
             for (int section = 0; section < sections; section++) {
                 final int z = 1 + section * 5 + canvas.random(1, 0, 2 + section * 5, SPAWNER).nextInt(3);
@@ -322,19 +284,15 @@ final class MineshaftPieces {
             }
         }
 
-        /**
-         * {@return whether a block of the piece is under the floor of the oceans, whatever chunk it is in}: unlike
-         * {@link PieceCanvas#interior}, every chunk answers the same
-         */
+        /// {@return whether a block of the piece is under the floor of the oceans, whatever chunk it is in}: unlike
+        /// [PieceCanvas#interior], every chunk answers the same
         private static boolean underground(final PieceCanvas canvas, final int x, final int y, final int z) {
             final int wx = canvas.worldX(x, z);
             final int wz = canvas.worldZ(x, z);
             return canvas.worldY(y + 1) < canvas.terrain().oceanFloor(wx, wz);
         }
 
-        /**
-         * Holds up the floor at both posts of a support, where the floor was laid over a hole.
-         */
+        /// Holds up the floor at both posts of a support, where the floor was laid over a hole.
         private static void pillars(final PieceCanvas canvas, final Blocks blocks, final int z) {
             for (final int x : new int[]{0, 2}) {
                 if (canvas.get(x, -1, z).name().equals(blocks.planks().name())) {
@@ -344,11 +302,9 @@ final class MineshaftPieces {
         }
     }
 
-    /**
-     * Where the tunnels cross, on one floor, or on two around a well between them.
-     *
-     * @param direction the way the crossing was entered
-     */
+    /// Where the tunnels cross, on one floor, or on two around a well between them.
+    ///
+    /// @param direction the way the crossing was entered
     record Crossing(Box box, Direction direction, int depth) implements Shaft {
 
         boolean twoFloors() {
@@ -398,9 +354,7 @@ final class MineshaftPieces {
         }
     }
 
-    /**
-     * A tunnel going down five blocks along its length, without steps.
-     */
+    /// A tunnel going down five blocks along its length, without steps.
     record Stairs(Box box, Direction facing, int depth) implements Shaft {
 
         @Override
@@ -421,19 +375,15 @@ final class MineshaftPieces {
         }
     }
 
-    /**
-     * A post of a support, in the world.
-     *
-     * @param leans the side it leans against when nothing else holds it
-     */
+    /// A post of a support, in the world.
+    ///
+    /// @param leans the side it leans against when nothing else holds it
     record Post(int x, int y, int z, Direction leans) {
     }
 
-    /**
-     * Joins the posts of the supports to the blocks around them that a fence leans on, once every piece is dug in
-     * the chunk: those whose side toward the post is whole, and the wooden fences. A side outside the chunk is joined
-     * if it is the one the post leans against.
-     */
+    /// Joins the posts of the supports to the blocks around them that a fence leans on, once every piece is dug in
+    /// the chunk: those whose side toward the post is whole, and the wooden fences. A side outside the chunk is joined
+    /// if it is the one the post leans against.
     static void joinPosts(final List<Post> posts, final BlockTarget target, final Blocks blocks) {
         for (final Post post : posts) {
             if (!target.contains(post.x(), post.y(), post.z())
@@ -461,14 +411,12 @@ final class MineshaftPieces {
         }
     }
 
-    /**
-     * The blocks a mineshaft is made of, its wood depending on its kind.
-     *
-     * @param joinedFences the fences by the sides they join
-     * @param spawnerData  what the spawner of a corridor of spiders spawns
-     * @param wood         the blocks of the mineshaft no later piece replaces: its planks, logs, fences and chains
-     * @param blocking     the biomes no piece is dug in
-     */
+    /// The blocks a mineshaft is made of, its wood depending on its kind.
+    ///
+    /// @param joinedFences the fences by the sides they join
+    /// @param spawnerData  what the spawner of a corridor of spiders spawns
+    /// @param wood         the blocks of the mineshaft no later piece replaces: its planks, logs, fences and chains
+    /// @param blocking     the biomes no piece is dug in
     record Blocks(
             BlockState air,
             BlockState planks,
@@ -486,9 +434,7 @@ final class MineshaftPieces {
             Set<TypedKey<BiomeDefinition>> blocking
     ) {
 
-        /**
-         * {@return the blocks of a mineshaft, {@code null} if one of them is unknown}
-         */
+        /// {@return the blocks of a mineshaft, {@code null} if one of them is unknown}
         static @Nullable Blocks resolve(final BlockValidator validator, final MineshaftLayout.Kind kind,
                                         final Set<TypedKey<BiomeDefinition>> blocking) {
             final BlockState air = validator.resolve(BlockTypeKeys.CAVE_AIR, Map.of());
@@ -538,23 +484,17 @@ final class MineshaftPieces {
                     Set.of(kind.planks(), kind.log(), kind.fence(), BlockTypeKeys.IRON_CHAIN), blocking);
         }
 
-        /**
-         * {@return a fence joined toward one side}
-         */
+        /// {@return a fence joined toward one side}
         BlockState fence(final Direction side) {
             return fence(Set.of(side));
         }
 
-        /**
-         * {@return a fence joined toward the given sides}
-         */
+        /// {@return a fence joined toward the given sides}
         BlockState fence(final Set<Direction> sides) {
             return Objects.requireNonNull(joinedFences.get(Set.copyOf(sides)), "fence");
         }
 
-        /**
-         * {@return a torch on a wall, facing away from it}
-         */
+        /// {@return a torch on a wall, facing away from it}
         BlockState torch(final Direction facing) {
             return Objects.requireNonNull(torches.get(facing), "torch");
         }
@@ -581,10 +521,8 @@ final class MineshaftPieces {
         }
     }
 
-    /**
-     * {@return whether a piece is left out of the chunk}: the deep dark is at the middle of its part of the chunk, or
-     * water or lava touches the sides of its box
-     */
+    /// {@return whether a piece is left out of the chunk}: the deep dark is at the middle of its part of the chunk, or
+    /// water or lava touches the sides of its box
     private static boolean blocked(final PieceCanvas canvas, final Blocks blocks) {
         final Box area = canvas.chunkPart(1);
         if (area == null) {
@@ -620,9 +558,7 @@ final class MineshaftPieces {
         return false;
     }
 
-    /**
-     * {@return whether a block of the world, read in the chunk being dug, holds what leans on one of its faces}
-     */
+    /// {@return whether a block of the world, read in the chunk being dug, holds what leans on one of its faces}
     private static boolean sturdy(final PieceCanvas canvas, final int x, final int y, final int z,
                                   final BlockFace face) {
         final BlockState state = canvas.world(x, y, z);
@@ -634,9 +570,7 @@ final class MineshaftPieces {
         return state != null && (state.name().equals(BlockTypeKeys.WATER) || state.name().equals(BlockTypeKeys.LAVA));
     }
 
-    /**
-     * Lays a plank where a block of the floor does not hold what stands on it, inside the ground.
-     */
+    /// Lays a plank where a block of the floor does not hold what stands on it, inside the ground.
     private static void floor(final PieceCanvas canvas, final Blocks blocks, final int x, final int y, final int z) {
         if (!canvas.interior(x, y, z)) {
             return;
@@ -647,11 +581,9 @@ final class MineshaftPieces {
         }
     }
 
-    /**
-     * Holds up a plank of a floor: with a pillar of logs down to the first block that holds it, if there is one
-     * close enough, or else with a chain hung from the first block above that holds it, a fence between the chain
-     * and the plank. Whichever is the closer wins.
-     */
+    /// Holds up a plank of a floor: with a pillar of logs down to the first block that holds it, if there is one
+    /// close enough, or else with a chain hung from the first block above that holds it, a fence between the chain
+    /// and the plank. Whichever is the closer wins.
     private static void pillar(final PieceCanvas canvas, final Blocks blocks, final int x, final int y, final int z) {
         if (!canvas.inChunk(x, y, z)) {
             return;
@@ -691,10 +623,8 @@ final class MineshaftPieces {
         }
     }
 
-    /**
-     * {@return whether a structure may take the place of a block}: air, a fluid, or the glow lichen and the seagrass
-     * that grow in them
-     */
+    /// {@return whether a structure may take the place of a block}: air, a fluid, or the glow lichen and the seagrass
+    /// that grow in them
     private static boolean replaceable(final BlockState state) {
         return state.isAir() || state.name().equals(BlockTypeKeys.WATER) || state.name().equals(BlockTypeKeys.LAVA)
                 || state.name().equals(BlockTypeKeys.GLOW_LICHEN) || state.name().equals(BlockTypeKeys.SEAGRASS)

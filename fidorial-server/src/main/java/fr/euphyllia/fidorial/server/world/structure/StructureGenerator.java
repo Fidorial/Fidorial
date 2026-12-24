@@ -42,19 +42,15 @@ public final class StructureGenerator {
     private record StartKey(int set, int chunkX, int chunkZ) {
     }
 
-    /**
-     * The start chunks of a set placed on concentric rings, worked out once per world.
-     */
+    /// The start chunks of a set placed on concentric rings, worked out once per world.
     private record Rings(long[] chunks, Set<Long> lookup) {
     }
 
-    /**
-     * A structure that may start in a chunk: its position is known, its pieces are laid out already for the template
-     * structures and on demand for the jigsaw ones.
-     *
-     * @param stub  where a jigsaw structure begins, {@code null} for the other types
-     * @param start the laid out structure, {@code null} for a jigsaw structure
-     */
+    /// A structure that may start in a chunk: its position is known, its pieces are laid out already for the template
+    /// structures and on demand for the jigsaw ones.
+    ///
+    /// @param stub  where a jigsaw structure begins, `null` for the other types
+    /// @param start the laid out structure, `null` for a jigsaw structure
     public record Candidate(StructureDefinition structure, int x, int y, int z,
                             JigsawAssembler.@Nullable Stub stub, @Nullable StructureStart start) {
     }
@@ -82,12 +78,10 @@ public final class StructureGenerator {
         return placer;
     }
 
-    /**
-     * Forgets the structure starts no chunk asked for since a time; a start is assembled again, the same, if a
-     * chunk it reaches is generated later.
-     *
-     * @param unusedSince a {@link System#nanoTime()} value
-     */
+    /// Forgets the structure starts no chunk asked for since a time; a start is assembled again, the same, if a
+    /// chunk it reaches is generated later.
+    ///
+    /// @param unusedSince a [System#nanoTime()] value
     public void expire(final long unusedSince) {
         starts.expire(unusedSince);
     }
@@ -126,9 +120,7 @@ public final class StructureGenerator {
         return placed;
     }
 
-    /**
-     * {@return the chunks within {@code reach} of a chunk where a structure of the set may start}
-     */
+    /// {@return the chunks within {@code reach} of a chunk where a structure of the set may start}
     private List<Long> startChunksNear(final StructureSet set, final int chunkX, final int chunkZ, final int reach) {
         final List<Long> found = new ArrayList<>();
         switch (set.placement()) {
@@ -178,9 +170,7 @@ public final class StructureGenerator {
         });
     }
 
-    /**
-     * {@return whether a structure of the set may start in a chunk, the structure aside}
-     */
+    /// {@return whether a structure of the set may start in a chunk, the structure aside}
     public boolean isStartChunk(final StructureSet set, final int chunkX, final int chunkZ) {
         return switch (set.placement()) {
             case final StructurePlacement.RandomSpread spread -> isStartChunk(spread, chunkX, chunkZ, 0);
@@ -236,9 +226,7 @@ public final class StructureGenerator {
         });
     }
 
-    /**
-     * {@return the pieces of a candidate, assembling them for a jigsaw structure}
-     */
+    /// {@return the pieces of a candidate, assembling them for a jigsaw structure}
     public StructureStart build(final Candidate candidate, final int chunkX, final int chunkZ) {
         if (candidate.start() != null) {
             return candidate.start();
@@ -257,10 +245,8 @@ public final class StructureGenerator {
         return start;
     }
 
-    /**
-     * {@return a structure of the set that may start in a chunk}: one of them drawn by weight, the next one tried
-     * when it does not fit there
-     */
+    /// {@return a structure of the set that may start in a chunk}: one of them drawn by weight, the next one tried
+    /// when it does not fit there
     public @Nullable Candidate select(final StructureSet set, final int chunkX, final int chunkZ) {
         final List<StructureSet.Entry> entries = set.structures();
         if (entries.size() == 1) {
@@ -299,11 +285,9 @@ public final class StructureGenerator {
         return null;
     }
 
-    /**
-     * {@return the structure starting in a chunk, or {@code null} if it does not fit there}
-     *
-     * @param checkBiome whether the biomes of the structure are enforced
-     */
+    /// {@return the structure starting in a chunk, or {@code null} if it does not fit there}
+    ///
+    /// @param checkBiome whether the biomes of the structure are enforced
     public @Nullable Candidate candidate(final StructureDefinition structure, final int chunkX, final int chunkZ,
                                          final boolean checkBiome) {
         switch (structure) {
@@ -334,9 +318,7 @@ public final class StructureGenerator {
         }
     }
 
-    /**
-     * {@return the structure built at a chunk whatever its biome, {@link StructureStart#EMPTY} if it does not fit}
-     */
+    /// {@return the structure built at a chunk whatever its biome, {@link StructureStart#EMPTY} if it does not fit}
     public StructureStart generate(final StructureDefinition structure, final int chunkX, final int chunkZ) {
         final Candidate candidate = candidate(structure, chunkX, chunkZ, false);
         return candidate == null ? StructureStart.EMPTY : build(candidate, chunkX, chunkZ);
@@ -431,9 +413,7 @@ public final class StructureGenerator {
         return dx * dx + dz * dz;
     }
 
-    /**
-     * {@return {x, y, z, chunkX, chunkZ} of the structure if the set starts it in a chunk, {@code null} otherwise}
-     */
+    /// {@return {x, y, z, chunkX, chunkZ} of the structure if the set starts it in a chunk, {@code null} otherwise}
     private long @Nullable [] locateIn(final StructureSet set, final Key structureId, final int chunkX, final int chunkZ) {
         final Candidate candidate = select(set, chunkX, chunkZ);
         if (candidate == null || !candidate.structure().id().equals(structureId)) {

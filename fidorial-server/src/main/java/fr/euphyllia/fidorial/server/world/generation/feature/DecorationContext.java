@@ -14,12 +14,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Everything the decorations of one generator share: the block states, the survival rules, the biomes with the
- * features each one lists, and the library of parsed features.
- *
- * <p>Immutable once built, apart from the caches it holds, which are thread-safe.</p>
- */
+/// Everything the decorations of one generator share: the block states, the survival rules, the biomes with the
+/// features each one lists, and the library of parsed features.
+///
+/// Immutable once built, apart from the caches it holds, which are thread-safe.
 public final class DecorationContext {
 
     private static final Key REGION_RANDOM = Key.key("worldgen_region_random");
@@ -85,16 +83,12 @@ public final class DecorationContext {
         return library;
     }
 
-    /**
-     * {@return {@code true} if a biome lists a placed feature, in any step}
-     */
+    /// {@return {@code true} if a biome lists a placed feature, in any step}
     public boolean biomeHasFeature(final BiomeInfo biome, final String placedFeature) {
         return featuresByBiome.get(biome.index()).contains(placedFeature);
     }
 
-    /**
-     * {@return the noise of the vegetation patches, the same in every world}
-     */
+    /// {@return the noise of the vegetation patches, the same in every world}
     public double vegetationNoise(final double x, final double z) {
         return generator.biomeClimate().vegetationNoise(x, z);
     }

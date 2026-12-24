@@ -19,10 +19,8 @@ public final class TerrainClassifier {
     public static final byte FLUID = 1;
     public static final byte GROUND = 2;
 
-    /**
-     * The fluids, what lives in them and the ice they freeze into, which count as water: a structure does not stand
-     * on them. The corals count dead or alive.
-     */
+    /// The fluids, what lives in them and the ice they freeze into, which count as water: a structure does not stand
+    /// on them. The corals count dead or alive.
     private static final Set<TypedKey<BlockType>> FLUIDS = Set.of(BlockTypeKeys.WATER, BlockTypeKeys.LAVA,
             BlockTypeKeys.BUBBLE_COLUMN, BlockTypeKeys.KELP, BlockTypeKeys.KELP_PLANT, BlockTypeKeys.SEAGRASS,
             BlockTypeKeys.TALL_SEAGRASS, BlockTypeKeys.SEA_PICKLE, BlockTypeKeys.ICE, BlockTypeKeys.PACKED_ICE,
@@ -31,14 +29,10 @@ public final class TerrainClassifier {
             BlockTypeKeys.DEAD_FIRE_CORAL_BLOCK, BlockTypeKeys.DEAD_HORN_CORAL_BLOCK);
     private static final List<TagKey<BlockType>> FLUID_TAGS = List.of(BlockTypeTagKeys.CORAL_BLOCKS,
             BlockTypeTagKeys.CORALS, BlockTypeTagKeys.WALL_CORALS);
-    /**
-     * Blocks lower than a full block that are ground all the same.
-     */
+    /// Blocks lower than a full block that are ground all the same.
     private static final Set<TypedKey<BlockType>> SOFT_GROUND = Set.of(BlockTypeKeys.DIRT_PATH, BlockTypeKeys.FARMLAND,
             BlockTypeKeys.MUD, BlockTypeKeys.SOUL_SAND);
-    /**
-     * Blocks that grow on the ground rather than being part of it, with the logs of the trees.
-     */
+    /// Blocks that grow on the ground rather than being part of it, with the logs of the trees.
     private static final Set<TypedKey<BlockType>> PLANTS = Set.of(BlockTypeKeys.MUSHROOM_STEM,
             BlockTypeKeys.BROWN_MUSHROOM_BLOCK, BlockTypeKeys.RED_MUSHROOM_BLOCK, BlockTypeKeys.PUMPKIN,
             BlockTypeKeys.CARVED_PUMPKIN, BlockTypeKeys.JACK_O_LANTERN, BlockTypeKeys.MELON, BlockTypeKeys.BEE_NEST,

@@ -27,9 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * A question about the world around a block, such as "is it air" or "can a sapling grow here".
- */
+/// A question about the world around a block, such as "is it air" or "can a sapling grow here".
 @FunctionalInterface
 public interface BlockTest {
 
@@ -43,9 +41,7 @@ public interface BlockTest {
         return (region, x, y, z) -> !test(region, x, y, z);
     }
 
-    /**
-     * A block test as the data writes it, made into a {@link BlockTest} for the palette of a generator.
-     */
+    /// A block test as the data writes it, made into a [BlockTest] for the palette of a generator.
     sealed interface Definition {
 
         Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.BLOCK_PREDICATE_TYPE, List.of(

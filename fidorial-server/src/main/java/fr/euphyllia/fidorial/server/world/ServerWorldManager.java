@@ -43,6 +43,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -77,6 +78,7 @@ public final class ServerWorldManager implements AutoCloseable {
     private final Map<Key, ServerWorld> worlds = new ConcurrentHashMap<>();
     private volatile @Nullable LightUpdateDispatcher lightDispatcher;
     private volatile ServerWorld.@Nullable ChunkLoadListener chunkLoadListener;
+    private volatile ServerWorld.@Nullable ChunkUnloadListener chunkUnloadListener;
     private volatile Supplier<PortalPois> portalPois = () -> PortalPois.NONE;
     private volatile ServerWorld.@Nullable BlockEntityListener blockEntityListener;
     private volatile @Nullable ScheduledTickEngine ticks;
@@ -188,6 +190,9 @@ public final class ServerWorldManager implements AutoCloseable {
         }
         if (chunkLoadListener != null) {
             world.setChunkLoadListener(chunkLoadListener);
+        }
+        if (chunkUnloadListener != null) {
+            world.setChunkUnloadListener(chunkUnloadListener);
         }
         if (blockEntityListener != null) {
             world.setBlockEntityListener(blockEntityListener);
@@ -376,6 +381,13 @@ public final class ServerWorldManager implements AutoCloseable {
         }
     }
 
+    public void setChunkUnloadListener(final ServerWorld.ChunkUnloadListener listener) {
+        this.chunkUnloadListener = listener;
+        for (final ServerWorld world : worlds.values()) {
+            world.setChunkUnloadListener(listener);
+        }
+    }
+
     public void setBlockEntityListener(final ServerWorld.BlockEntityListener listener) {
         this.blockEntityListener = listener;
         for (final ServerWorld world : worlds.values()) {
@@ -516,7 +528,8 @@ public final class ServerWorldManager implements AutoCloseable {
         world.forcedChunks().releaseTickets();
         // its chunks go with it, without being unloaded one by one: its regions stop with it
         return FidorialServer.getInstance().workers().regionizer().forgetWorld(key)
-                .thenComposeAsync(_ -> save ? saveWorld(world) : CompletableFuture.completedFuture(null), UNLOADS)
+                // even unsaved, nothing of it may still be written once it is unloaded
+                .thenComposeAsync(_ -> save ? saveWorld(world) : world.whenWritten(), UNLOADS)
                 .handleAsync((_, failure) -> {
                     if (failure != null) {
                         LOGGER.error("Saving world {} before unloading it failed", key, failure);
@@ -598,12 +611,15 @@ public final class ServerWorldManager implements AutoCloseable {
         return paths;
     }
 
+    /// Saves every world, and waits for all of it to be written.
     public void saveAll() throws IOException {
         captureTimes();
         levelData.write(paths.dataDir(), paths.levelDat());
+        final List<CompletableFuture<?>> saves = new ArrayList<>(worlds.size());
         for (final ServerWorld w : worlds.values()) {
-            saveFiles(w);
+            saves.add(saveFiles(w));
         }
+        CompletableFuture.allOf(saves.toArray(CompletableFuture<?>[]::new)).join();
         LOGGER.info("World saved ({} dimension(s))", worlds.size());
     }
 
@@ -667,6 +683,7 @@ public final class ServerWorldManager implements AutoCloseable {
     public void close() throws IOException {
         saveAll();
         storage.close();
+        entityStorage.close();
         poiStorage.close();
     }
 }

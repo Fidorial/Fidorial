@@ -19,9 +19,7 @@ import java.util.Objects;
 
 public final class SimpleBlock implements BlockBehaviour {
 
-    /**
-     * Light that follows the state, see {@link BlockLight}.
-     */
+    /// Light that follows the state, see [BlockLight].
     private static final int PER_STATE = -1;
 
     private final TypedKey<BlockType> key;
@@ -46,9 +44,7 @@ public final class SimpleBlock implements BlockBehaviour {
         return new SimpleBlock(key, opacity, emission);
     }
 
-    /**
-     * {@return a block that emits and stops light as vanilla does in each of its states, see {@link BlockLight}}
-     */
+    /// {@return a block that emits and stops light as vanilla does in each of its states, see {@link BlockLight}}
     public static SimpleBlock vanilla(final TypedKey<BlockType> key) {
         return new SimpleBlock(key, PER_STATE, PER_STATE);
     }
@@ -73,17 +69,15 @@ public final class SimpleBlock implements BlockBehaviour {
         return placementState(type(), context);
     }
 
-    /**
-     * Places a block the generic way: its facing, axis, rail shape, half and waterlogging follow the
-     * placing player, every other property keeps its default value.
-     *
-     * <p>Behaviours that only add to the generic placement, such as the redstone ones powering a door
-     * placed next to a signal, start from it.</p>
-     *
-     * @param type    the block to place
-     * @param context where and how the player places it
-     * @return the state to place
-     */
+    /// Places a block the generic way: its facing, axis, rail shape, half and waterlogging follow the
+    /// placing player, every other property keeps its default value.
+    ///
+    /// Behaviours that only add to the generic placement, such as the redstone ones powering a door
+    /// placed next to a signal, start from it.
+    ///
+    /// @param type    the block to place
+    /// @param context where and how the player places it
+    /// @return the state to place
     public static BlockData placementState(final BlockType type, final BlockPlaceContext context) {
         BlockData data = type.defaultData();
 

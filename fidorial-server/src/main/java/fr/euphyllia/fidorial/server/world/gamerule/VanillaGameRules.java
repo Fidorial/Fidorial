@@ -16,22 +16,18 @@ import java.util.Map;
 import static fr.fidorial.gamerule.GameRuleDefinition.ofBoolean;
 import static fr.fidorial.gamerule.GameRuleDefinition.ofInteger;
 
-/**
- * Types, vanilla defaults and bounds of every entry of the {@code minecraft:game_rule} registry
- * (Minecraft 26.3).
- *
- * <p>The {@code implemented} flag says whether Fidorial wires the rule into its gameplay. Flip it
- * to {@code true} here once the matching mechanic exists: the rule then shows up in
- * {@code /gamerule} and becomes editable from the client's game rule screen.</p>
- */
+/// Types, vanilla defaults and bounds of every entry of the `minecraft:game_rule` registry
+/// (Minecraft 26.3).
+///
+/// The `implemented` flag says whether Fidorial wires the rule into its gameplay. Flip it
+/// to `true` here once the matching mechanic exists: the rule then shows up in
+/// `/gamerule` and becomes editable from the client's game rule screen.
 public final class VanillaGameRules {
 
     private static final int MAX = Integer.MAX_VALUE;
 
-    /**
-     * Every known rule, sorted by identifier. The index of a definition in this list is its slot
-     * in {@link FidorialGameRules}.
-     */
+    /// Every known rule, sorted by identifier. The index of a definition in this list is its slot
+    /// in [FidorialGameRules].
     public static final List<GameRuleDefinition> ALL;
 
     private static final Map<TypedKey<GameRule>, Integer> INDEX_BY_KEY = new LinkedHashMap<>();

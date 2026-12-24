@@ -2,6 +2,7 @@ package fr.fidorial.world.redstone;
 
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
+import fr.fidorial.scheduler.TickPriority;
 import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
@@ -11,9 +12,18 @@ import fr.fidorial.world.tick.ScheduledTicks;
 /// A world as the redstone engine drives it: the signals of [SignalGetter], plus changing
 /// blocks, telling their neighbours, and scheduling ticks.
 ///
-/// Neighbour updates run in the order vanilla runs them, one chain at a time: an update caused
-/// while another one is running is queued and runs right after it, rather than nested inside it.
-/// Updates reaching a block of another region are handed over to the thread of that region.
+/// A change spreads in this order: the block that went tells the blocks it powered, the one in place
+/// tells those it powers, then the six neighbours are told that
+/// [something changed][RedstoneBehaviour#neighborChanged], then the comparators reading the block,
+/// and last the [shape][RedstoneBehaviour#updateShape] of the neighbours follows.
+///
+/// Updates chain depth first, one at a time: what an update causes waits for that update to end,
+/// then runs, with all it causes in turn, before what was already waiting. When `A` tells `B` then
+/// `C`, and `B` tells `D`, they are told in the order `B`, `D`, `C`. Updates reaching a block of
+/// another region are handed over to the thread of that region.
+///
+/// A block too close to a chunk that is not loaded [waits for it][#waitsForSurroundings]: it stays as it
+/// is, its ticks included, and catches up once that chunk is loaded.
 ///
 /// @see RedstoneEngine#world(World)
 /// @since 0.1.0
@@ -43,8 +53,8 @@ public interface RedstoneWorld extends SignalGetter {
     /// @since 0.1.0
     boolean destroyBlock(BlockPosition position);
 
-    /// Tells the six neighbours of a block that something changed there, in vanilla order: west,
-    /// east, down, up, north, south.
+    /// Tells the six neighbours of a block that something changed there, in this order: west, east,
+    /// down, up, north, south.
     ///
     /// @param position the block that changed
     /// @param source   the block type that caused the update
@@ -77,7 +87,8 @@ public interface RedstoneWorld extends SignalGetter {
     void neighborShapeChanged(BlockPosition position, BlockFace direction);
 
     /// Tells the comparators reading a block, next to it or behind a conductor, that its
-    /// [analog output][SignalGetter#analogOutput(BlockPosition, BlockFace)] changed. Call it
+    /// [analog output][SignalGetter#analogOutput(BlockPosition, BlockFace)] changed, north first,
+    /// then east, south and west. Changing the state of a block already tells them; call it
     /// when what a comparator reads changes without the block state changing, such as the
     /// contents of a container.
     ///
@@ -138,7 +149,9 @@ public interface RedstoneWorld extends SignalGetter {
     /// Block events run once the scheduled ticks due on that game tick have run, in the order they
     /// were queued. One queued while block events run still runs on that game tick, after those
     /// already queued. The event only runs if the block is still of type `block` by then, and
-    /// queuing an event equal to one that is waiting does nothing.
+    /// queuing an event equal to one that is waiting does nothing. One still waiting as its chunk is
+    /// unloaded does not run: the block [catches up][RedstoneBehaviour#surroundingsLoaded] once that
+    /// chunk is loaded again.
     ///
     /// The players seeing the block are told of every event its behaviour accepts, before they are
     /// told of the blocks that event changed: their client plays the event out from the world as it
@@ -164,9 +177,38 @@ public interface RedstoneWorld extends SignalGetter {
     /// @since 0.1.0
     void blockChanged(BlockPosition position, BlockData previous, BlockData current);
 
+    /// Tells whether a block is to stay as it is for now, as a chunk within two blocks of it, as far as a
+    /// signal is read from, is not loaded: what stands there may power it.
+    ///
+    /// The engine asks it before it tells a block of a change around it, and before it runs its ticks and its
+    /// block events. A behaviour only has to when it looks around on another occasion.
+    ///
+    /// The block is noted with its chunk, and [looked at again][RedstoneBehaviour#surroundingsLoaded] once what it
+    /// waits for is loaded. In a [force-loaded chunk][World#isChunkForceLoaded(int, int)], whose neighbours may
+    /// never be, a block is noted as well but does not wait: it goes on as if nothing stood there.
+    ///
+    /// @param position the block
+    /// @return `true` if the block has to wait; always `false` for an engine that knows of no such thing
+    /// @since 0.1.0
+    default boolean waitsForSurroundings(final BlockPosition position) {
+        return false;
+    }
+
+    /// Tells the same of a block that looks farther than two blocks away, such as a piston or a rail, once
+    /// it found a block it has to know in a chunk that is not loaded.
+    ///
+    /// @param position the block
+    /// @param beyond   the block it looks at, in a chunk that is not loaded
+    /// @return `true` if the block has to wait for that chunk
+    /// @see #waitsForSurroundings(BlockPosition)
+    /// @since 0.1.0
+    default boolean waitsFor(final BlockPosition position, final BlockPosition beyond) {
+        return false;
+    }
+
     /// How far a block change made through [#setBlock(BlockPosition, BlockData, Update)]
-    /// spreads. Whatever it is, the [RedstoneBehaviour#onPlace] of the new state runs, as in
-    /// vanilla.
+    /// spreads. Whatever it is, the [RedstoneBehaviour#onPlace] of the new state runs, and the
+    /// comparators reading the block are told.
     ///
     /// @since 0.1.0
     enum Update {

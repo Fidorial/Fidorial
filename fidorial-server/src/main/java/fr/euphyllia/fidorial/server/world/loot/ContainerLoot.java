@@ -23,14 +23,12 @@ import java.util.Optional;
 import java.util.SplittableRandom;
 import java.util.random.RandomGenerator;
 
-/**
- * The loot table a container still has to roll, saved in its block entity as vanilla does
- * ({@code LootTable}, {@code LootTableSeed}), and what rolling it puts into the container.
- *
- * <p>The loot only goes into the empty slots, in a random order. Large stacks are spread over a
- * few more slots, so that a chest is not filled in lumps, but at most half of the empty slots
- * fill up that way; what finds no room is lost, as in vanilla.</p>
- */
+/// The loot table a container still has to roll, saved in its block entity as vanilla does
+/// (`LootTable`, `LootTableSeed`), and what rolling it puts into the container.
+///
+/// The loot only goes into the empty slots, in a random order. Large stacks are spread over a
+/// few more slots, so that a chest is not filled in lumps, but at most half of the empty slots
+/// fill up that way; what finds no room is lost, as in vanilla.
 public final class ContainerLoot {
 
     public static final String LOOT_TABLE = "LootTable";
@@ -43,12 +41,10 @@ public final class ContainerLoot {
         throw new UnsupportedOperationException("ContainerLoot cannot be instantiated.");
     }
 
-    /**
-     * {@return the loot table the data of a block entity has yet to roll, empty when it has none or
-     * an unreadable one}
-     *
-     * @param data the data of the block entity
-     */
+    /// {@return the loot table the data of a block entity has yet to roll, empty when it has none or
+    /// an unreadable one}
+    ///
+    /// @param data the data of the block entity
     public static Optional<Key> table(final CompoundBinaryTag data) {
         final BinaryTag tag = data.get(LOOT_TABLE);
         if (!(tag instanceof final StringBinaryTag name) || name.value().isEmpty()) {
@@ -61,13 +57,11 @@ public final class ContainerLoot {
         }
     }
 
-    /**
-     * {@return the data of a block entity given another loot table, or none}
-     *
-     * @param data  the data of the block entity
-     * @param table the table to roll, {@code null} for none
-     * @param seed  the seed of the roll, {@code 0} for a random one
-     */
+    /// {@return the data of a block entity given another loot table, or none}
+    ///
+    /// @param data  the data of the block entity
+    /// @param table the table to roll, `null` for none
+    /// @param seed  the seed of the roll, `0` for a random one
     public static CompoundBinaryTag withTable(final CompoundBinaryTag data, final @Nullable Key table, final long seed) {
         if (table == null) {
             return data.remove(LOOT_TABLE).remove(LOOT_TABLE_SEED);
@@ -76,16 +70,14 @@ public final class ContainerLoot {
         return seed == 0 ? named.remove(LOOT_TABLE_SEED) : named.putLong(LOOT_TABLE_SEED, seed);
     }
 
-    /**
-     * Rolls the loot table of a container and puts the loot into its empty shown slots.
-     *
-     * @param data       the data of the block entity of the container, holding its {@code Items}
-     * @param storedSize the number of slots the block entity keeps, whose items are all kept
-     * @param shownSize  the number of slots shown, the first ones, the only ones the loot goes into
-     * @param position   where the container is, for the logs
-     * @return the data with the loot in its {@code Items} and without the loot table, which is
-     *         forgotten even when it could not be rolled
-     */
+    /// Rolls the loot table of a container and puts the loot into its empty shown slots.
+    ///
+    /// @param data       the data of the block entity of the container, holding its `Items`
+    /// @param storedSize the number of slots the block entity keeps, whose items are all kept
+    /// @param shownSize  the number of slots shown, the first ones, the only ones the loot goes into
+    /// @param position   where the container is, for the logs
+    /// @return the data with the loot in its `Items` and without the loot table, which is
+    ///         forgotten even when it could not be rolled
     public static CompoundBinaryTag unpack(final CompoundBinaryTag data, final int storedSize, final int shownSize,
                                            final BlockPosition position) {
         Preconditions.checkArgument(shownSize >= 0 && shownSize <= storedSize,
@@ -116,15 +108,13 @@ public final class ContainerLoot {
         }
     }
 
-    /**
-     * Puts stacks into the empty slots of a container, in a random order, spreading the larger
-     * ones over a few more slots.
-     *
-     * @param container the container
-     * @param slots     how many of its first slots may take the loot
-     * @param loot      what to put in it
-     * @param random    the source of randomness
-     */
+    /// Puts stacks into the empty slots of a container, in a random order, spreading the larger
+    /// ones over a few more slots.
+    ///
+    /// @param container the container
+    /// @param slots     how many of its first slots may take the loot
+    /// @param loot      what to put in it
+    /// @param random    the source of randomness
     public static void fill(final Container container, final int slots, final List<ItemStack> loot,
                             final RandomGenerator random) {
         final List<Integer> empty = new ArrayList<>();

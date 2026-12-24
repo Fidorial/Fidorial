@@ -29,30 +29,22 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * {@code minecraft:woodland_mansion}: a house drawn by {@link MansionPlan} and built from the {@code woodland_mansion}
- * templates of the data packs.
- *
- * <p>Each cell of the plan is {@link #CELL} blocks wide: 7 blocks of room, then the line its walls stand on. The cell
- * east of the hall's north-west one has its room corner at the start of the structure. The floors start 0, 8 and 19
- * blocks up; the first one is 8 blocks high, the others 11.</p>
- */
+/// `minecraft:woodland_mansion`: a house drawn by [MansionPlan] and built from the `woodland_mansion`
+/// templates of the data packs.
+///
+/// Each cell of the plan is [#CELL] blocks wide: 7 blocks of room, then the line its walls stand on. The cell
+/// east of the hall's north-west one has its room corner at the start of the structure. The floors start 0, 8 and 19
+/// blocks up; the first one is 8 blocks high, the others 11.
 public final class MansionLayout implements StructureLayout {
 
     private static final int CELL = 8;
     private static final int[] FLOOR_Y = {0, 8, 19};
-    /**
-     * Where the roof slopes begin over the first two floors and over the top floor; the flat roof is 3 blocks above.
-     */
+    /// Where the roof slopes begin over the first two floors and over the top floor; the flat roof is 3 blocks above.
     private static final int LOWER_ROOF_Y = 16;
     private static final int TOP_ROOF_Y = 27;
-    /**
-     * A mansion whose ground floor would be lower is left out.
-     */
+    /// A mansion whose ground floor would be lower is left out.
     private static final int MIN_FLOOR_Y = 60;
-    /**
-     * How deep the cobblestone under the ground floor goes at most to meet the terrain.
-     */
+    /// How deep the cobblestone under the ground floor goes at most to meet the terrain.
     private static final int FOUNDATION_DEPTH = 64;
     private static final String CHEST_MARKER = "Chest";
     private static final Key ENTRANCE = Key.key("woodland_mansion/entrance");
@@ -78,9 +70,7 @@ public final class MansionLayout implements StructureLayout {
     private static final Key INDOORS_DOOR_2 = Key.key("woodland_mansion/indoors_door_2");
     private static final Key STAIRS_1X2_C = Key.key("woodland_mansion/1x2_c_stairs");
     private static final Key STAIRS_1X2_D = Key.key("woodland_mansion/1x2_d_stairs");
-    /**
-     * The rooms, each drawn in several numbered templates: {@code 1x1_a} stands for {@code 1x1_a1}, {@code 1x1_a2}...
-     */
+    /// The rooms, each drawn in several numbered templates: `1x1_a` stands for `1x1_a1`, `1x1_a2`...
     private static final Key ROOM_1X1_A = Key.key("woodland_mansion/1x1_a");
     private static final Key ROOM_1X1_B = Key.key("woodland_mansion/1x1_b");
     private static final Key SECRET_1X1 = Key.key("woodland_mansion/1x1_as");
@@ -121,10 +111,8 @@ public final class MansionLayout implements StructureLayout {
         return new Plan(startX, floorY, startZ, builder.pieces());
     }
 
-    /**
-     * {@return a handler turning the {@code ChestNorth}... markers into chests of the mansion loot, facing that way
-     * once the piece is turned}
-     */
+    /// {@return a handler turning the {@code ChestNorth}... markers into chests of the mansion loot, facing that way
+    /// once the piece is turned}
     private static TemplatePiece.MarkerHandler chests(final BlockValidator validator, final StructureRotation turned) {
         return (marker, x, y, z, target, random) -> {
             if (!marker.metadata().startsWith(CHEST_MARKER) || !target.contains(x, y, z)) {
@@ -142,9 +130,7 @@ public final class MansionLayout implements StructureLayout {
         };
     }
 
-    /**
-     * Turns a plan into pieces, first in the frame of the plan (x east, z south from the start), then in the world.
-     */
+    /// Turns a plan into pieces, first in the frame of the plan (x east, z south from the start), then in the world.
     private static final class Builder {
 
         private final LayoutContext context;
@@ -172,9 +158,7 @@ public final class MansionLayout implements StructureLayout {
             return pieces;
         }
 
-        /**
-         * {@return whether every template the plan needs was found}
-         */
+        /// {@return whether every template the plan needs was found}
         boolean build(final MansionPlan plan) {
             final List<Floor> floors = plan.floors();
             final Floor ground = floors.getFirst();
@@ -212,10 +196,8 @@ public final class MansionLayout implements StructureLayout {
             return template;
         }
 
-        /**
-         * {@return one of the numbered templates of a room the data packs provide, {@code 1x1_a1}, {@code 1x1_a2}...
-         * for {@code 1x1_a}; the first one, reported as missing, if none does}
-         */
+        /// {@return one of the numbered templates of a room the data packs provide, {@code 1x1\_a1}, {@code 1x1\_a2}...
+        /// for {@code 1x1\_a}; the first one, reported as missing, if none does}
         private @Nullable StructureTemplateImpl variant(final Key room) {
             final List<StructureTemplateImpl> found = variants.computeIfAbsent(room, key -> {
                 final List<StructureTemplateImpl> list = new ArrayList<>();
@@ -245,11 +227,9 @@ public final class MansionLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Adds a template placed at {@code x, y, z} of the frame of the plan, turned by {@code local} in it.
-         *
-         * @param chests whether its {@code Chest*} markers become chests of the mansion loot
-         */
+        /// Adds a template placed at `x, y, z` of the frame of the plan, turned by `local` in it.
+        ///
+        /// @param chests whether its `Chest*` markers become chests of the mansion loot
         private void add(final StructureTemplateImpl template, final int x, final int y, final int z,
                          final StructureRotation local, final boolean chests) {
             final StructureRotation turned = local.then(rotation);
@@ -263,9 +243,7 @@ public final class MansionLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Adds a template so that its turned box starts at {@code minX, minZ} of the frame of the plan.
-         */
+        /// Adds a template so that its turned box starts at `minX, minZ` of the frame of the plan.
         private void addAt(final @Nullable StructureTemplateImpl template, final int minX, final int y, final int minZ,
                            final StructureRotation local, final boolean chests) {
             if (template == null) {
@@ -280,13 +258,11 @@ public final class MansionLayout implements StructureLayout {
             return StructureRotation.ofQuarterTurns(quarterTurns);
         }
 
-        /**
-         * Walks around a floor with the house on its right, a wall on each side of a cell that faces outside and a
-         * corner post where the walk turns outward. Pieces placed later win, so walls meeting at an inner corner end
-         * on the wall walked last.
-         *
-         * @param skipHall whether the sides of the hall are left to the entrance, which has its own front
-         */
+        /// Walks around a floor with the house on its right, a wall on each side of a cell that faces outside and a
+        /// corner post where the walk turns outward. Pieces placed later win, so walls meeting at an inner corner end
+        /// on the wall walked last.
+        ///
+        /// @param skipHall whether the sides of the hall are left to the entrance, which has its own front
         private void outerWalls(final Floor floor, final int y, final Key wall, final boolean skipHall) {
             final StructureTemplateImpl flat = template(wall);
             final StructureTemplateImpl corner = template(WALL_CORNER);
@@ -323,10 +299,8 @@ public final class MansionLayout implements StructureLayout {
             } while ((!cell.equals(start) || side != Direction.NORTH) && --guard > 0);
         }
 
-        /**
-         * Places a wall template along a side of a cell: its x towards the outside, its 8 blocks along the room and
-         * the line ahead in the walk.
-         */
+        /// Places a wall template along a side of a cell: its x towards the outside, its 8 blocks along the room and
+        /// the line ahead in the walk.
         private void wallPiece(final StructureTemplateImpl template, final Cell cell, final Direction side,
                                final int y) {
             final int ox = cellX(cell);
@@ -340,9 +314,7 @@ public final class MansionLayout implements StructureLayout {
             add(template, origin[0], y, origin[1], turn(Direction.EAST, side), false);
         }
 
-        /**
-         * Places the post of an outer corner of a cell, on the lines of its two outer sides and the blocks outside.
-         */
+        /// Places the post of an outer corner of a cell, on the lines of its two outer sides and the blocks outside.
         private void cornerPost(final StructureTemplateImpl template, final Cell cell, final Direction a,
                                 final Direction b, final int y) {
             final int minX = lineAndOutside(cellX(cell), a.stepX() != 0 ? a : b);
@@ -351,21 +323,17 @@ public final class MansionLayout implements StructureLayout {
             add(template, minX - 7, y, minZ, StructureRotation.NONE, false);
         }
 
-        /**
-         * {@return the lower of the two coordinates of a cell's wall line on side {@code side} and of the block
-         * outside it}
-         */
+        /// {@return the lower of the two coordinates of a cell's wall line on side {@code side} and of the block
+        /// outside it}
         private static int lineAndOutside(final int origin, final Direction side) {
             return side.stepX() + side.stepZ() > 0 ? origin + 7 : origin - 2;
         }
 
-        /**
-         * Puts the roof on the cells of a floor that nothing stands on: a flat roof over each cell, its sloped edges
-         * and corners, and short walls where the top floor rises from the edge of the floor below.
-         *
-         * @param above the floor standing on part of this one, {@code null} for none
-         * @param y     where the slopes begin, the flat roof is 3 blocks above
-         */
+        /// Puts the roof on the cells of a floor that nothing stands on: a flat roof over each cell, its sloped edges
+        /// and corners, and short walls where the top floor rises from the edge of the floor below.
+        ///
+        /// @param above the floor standing on part of this one, `null` for none
+        /// @param y     where the slopes begin, the flat roof is 3 blocks above
         private void roof(final Floor floor, final @Nullable Floor above, final int y) {
             final StructureTemplateImpl flat = template(ROOF);
             final StructureTemplateImpl front = template(ROOF_FRONT);
@@ -426,13 +394,11 @@ public final class MansionLayout implements StructureLayout {
             return floor.kind(cell).house() && (above == null || !above.kind(cell).house());
         }
 
-        /**
-         * Places a 4x4 roof corner at a corner of a cell: one block inside each wall line, two beyond it.
-         *
-         * @param a      the first side of the corner, as seen from the cell whose origin is given
-         * @param b      the second side, clockwise from {@code a} or not
-         * @param inward whether {@code a} and {@code b} point into the cell, for an inner corner seen from outside
-         */
+        /// Places a 4x4 roof corner at a corner of a cell: one block inside each wall line, two beyond it.
+        ///
+        /// @param a      the first side of the corner, as seen from the cell whose origin is given
+        /// @param b      the second side, clockwise from `a` or not
+        /// @param inward whether `a` and `b` point into the cell, for an inner corner seen from outside
         private void corner(final StructureTemplateImpl template, final int ox, final int oz, final Direction a,
                             final Direction b, final int y, final boolean inward) {
             final int minX = roofSpan(ox, a.stepX() != 0 ? a : b, inward);
@@ -443,11 +409,9 @@ public final class MansionLayout implements StructureLayout {
             addAt(template, minX, y, minZ, turn(Direction.EAST, inward ? second : first), false);
         }
 
-        /**
-         * {@return the lowest coordinate of a 4 blocks span across a wall line: 1 inside, the line, 2 outside}
-         *
-         * @param inward whether {@code side} points from the outside to the house rather than the other way
-         */
+        /// {@return the lowest coordinate of a 4 blocks span across a wall line: 1 inside, the line, 2 outside}
+        ///
+        /// @param inward whether `side` points from the outside to the house rather than the other way
         private static int roofSpan(final int origin, final Direction side, final boolean inward) {
             final boolean positive = side.stepX() + side.stepZ() > 0;
             if (!inward) {
@@ -458,10 +422,8 @@ public final class MansionLayout implements StructureLayout {
             return positive ? origin - 2 : origin + 5;
         }
 
-        /**
-         * Places short walls under the edge of the top floor where it rises from the outer wall of the floor below,
-         * up to where the top floor walls begin.
-         */
+        /// Places short walls under the edge of the top floor where it rises from the outer wall of the floor below,
+        /// up to where the top floor walls begin.
         private void shortWalls(final Floor floor, final Floor above, final int y) {
             final StructureTemplateImpl wall = template(SMALL_WALL);
             final StructureTemplateImpl post = template(SMALL_WALL_CORNER);
@@ -526,10 +488,8 @@ public final class MansionLayout implements StructureLayout {
             }
         }
 
-        /**
-         * {@return whether a corridor runs on into the cell on one side}: another corridor, or the hall where it
-         * opens
-         */
+        /// {@return whether a corridor runs on into the cell on one side}: another corridor, or the hall where it
+        /// opens
         private static boolean opens(final Floor floor, final int index, final Cell cell, final Direction side) {
             final Cell next = cell.relative(side);
             return floor.kind(next) == Kind.CORRIDOR || (index < 2 && MansionPlan.hallOpensTo(next, side.opposite()));
@@ -572,10 +532,8 @@ public final class MansionLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Places the template of a room. The templates have their door looking east, or south at the end of a 1x2
-         * room; a secret room is turned by its shape alone.
-         */
+        /// Places the template of a room. The templates have their door looking east, or south at the end of a 1x2
+        /// room; a secret room is turned by its shape alone.
         private void roomTemplate(final Room room, final int index, final int y) {
             final boolean ground = index == 0;
             final Cell min = MansionPlan.minCorner(room.cells());
@@ -622,9 +580,7 @@ public final class MansionLayout implements StructureLayout {
             }
         }
 
-        /**
-         * Fills with cobblestone the air and water below the ground floor, down to the terrain.
-         */
+        /// Fills with cobblestone the air and water below the ground floor, down to the terrain.
         private void foundation() {
             final Box box = footprint;
             final BlockState cobblestone = StructureBlocks.resolve(context.validator(), BlockTypeKeys.COBBLESTONE,

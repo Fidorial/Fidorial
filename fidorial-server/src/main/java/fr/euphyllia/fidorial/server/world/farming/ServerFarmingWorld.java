@@ -3,10 +3,12 @@ package fr.euphyllia.fidorial.server.world.farming;
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.combat.ItemWear;
+import fr.euphyllia.fidorial.server.entity.ai.BlockView;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundLevelEventPacket;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.BlockEffects;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.fidorial.entity.Entity;
@@ -55,6 +57,13 @@ public final class ServerFarmingWorld implements FarmingWorld {
     /// How much light the sky loses at midnight.
     private static final int NIGHT_DARKENING = 11;
 
+    /// The level event of a fertilizer taking: green particles and its sound, the data being how
+    /// many particles.
+    private static final int FERTILIZER_USE = 1505;
+
+    /// How many particles a fertilizer raises.
+    private static final int FERTILIZER_PARTICLES = 15;
+
     /// How deep the plants around a change may break one another before the rest is put off to a
     /// later task of the region, so that a long row of plants never exhausts the stack.
     private static final int MAX_CASCADE_DEPTH = 256;
@@ -90,15 +99,7 @@ public final class ServerFarmingWorld implements FarmingWorld {
 
     @Override
     public @Nullable BlockData blockAt(final BlockPosition position) {
-        final int y = position.blockY();
-        if (y < world.minY() || y >= world.minY() + world.height()) {
-            return air;
-        }
-        final ChunkColumn column = world.loadedColumn(position.blockX() >> 4, position.blockZ() >> 4);
-        if (column == null) {
-            return null;
-        }
-        return column.getBlock(position.blockX() & 15, y, position.blockZ() & 15).data();
+        return BlockView.dataAt(world, position);
     }
 
     @Override
@@ -131,7 +132,7 @@ public final class ServerFarmingWorld implements FarmingWorld {
     }
 
     /// {@return how much light the sky loses right now, from {@code 0} at noon under a clear sky to
-    /// {@value #NIGHT\_DARKENING} at midnight}: the sun gives its full light for most of the day,
+    /// {@value #NIGHT_DARKENING} at midnight}: the sun gives its full light for most of the day,
     /// fades over dusk and dawn, and rain then thunder dim it further
     private int skyDarkening() {
         final double dayFraction = world.dayNightCycle().timeOfDay() / (double) DayNightCycle.DAY_LENGTH;
@@ -259,7 +260,7 @@ public final class ServerFarmingWorld implements FarmingWorld {
         }
         world.sendToChunkViewers(position.chunkX(), position.chunkZ(),
                 new ClientboundLevelEventPacket(ClientboundLevelEventPacket.BLOCK_BREAK, position, state.networkId(), false));
-        FarmingEffects.gameEvent(world, GameEventKeys.BLOCK_DESTROY, position);
+        BlockEffects.gameEvent(world, GameEventKeys.BLOCK_DESTROY, position);
         return true;
     }
 
@@ -423,8 +424,8 @@ public final class ServerFarmingWorld implements FarmingWorld {
             fail(state, "was fertilized", position, exception);
             return true;
         }
-        FarmingEffects.levelEvent(world, FarmingEffects.FERTILIZER_USE, position, FarmingEffects.FERTILIZER_PARTICLES);
-        FarmingEffects.gameEvent(world, GameEventKeys.ITEM_INTERACT_FINISH, position);
+        BlockEffects.levelEvent(world, FERTILIZER_USE, position, FERTILIZER_PARTICLES);
+        BlockEffects.gameEvent(world, GameEventKeys.ITEM_INTERACT_FINISH, position);
         return true;
     }
 
@@ -450,8 +451,8 @@ public final class ServerFarmingWorld implements FarmingWorld {
             fail(state, "was fertilized", position, exception);
             return true;
         }
-        FarmingEffects.levelEvent(world, FarmingEffects.FERTILIZER_USE, position, FarmingEffects.FERTILIZER_PARTICLES);
-        FarmingEffects.gameEvent(world, GameEventKeys.ITEM_INTERACT_FINISH, position);
+        BlockEffects.levelEvent(world, FERTILIZER_USE, position, FERTILIZER_PARTICLES);
+        BlockEffects.gameEvent(world, GameEventKeys.ITEM_INTERACT_FINISH, position);
         return true;
     }
 
@@ -475,8 +476,8 @@ public final class ServerFarmingWorld implements FarmingWorld {
         if (!setBlock(position, tilled)) {
             return false;
         }
-        FarmingEffects.playSound(world, position, SoundEventKeys.ITEM_HOE_TILL, 1.0f, 1.0f, player);
-        FarmingEffects.gameEvent(world, GameEventKeys.BLOCK_CHANGE, position);
+        BlockEffects.sound(world, position, SoundEventKeys.ITEM_HOE_TILL, 1.0f, 1.0f, player);
+        BlockEffects.gameEvent(world, GameEventKeys.BLOCK_CHANGE, position);
         for (final ItemStack stack : tillage.drops(random())) {
             dropItem(position.relative(face), stack);
         }

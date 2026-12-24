@@ -6,9 +6,11 @@ import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.block.BlockCollision;
 import fr.euphyllia.fidorial.server.world.block.CollisionShape;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
+import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
 import fr.euphyllia.fidorial.server.world.fluid.FluidBlockCodec;
 import fr.euphyllia.fidorial.server.world.fluid.FluidStateImpl;
 import fr.euphyllia.fidorial.server.world.fluid.FluidType;
+import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.RegistryKey;
 import fr.fidorial.registry.TagKey;
 import fr.fidorial.registry.TypedKey;
@@ -16,6 +18,7 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.world.Chunk;
 import fr.fidorial.world.biome.BiomeDefinition;
+import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
 import org.jspecify.annotations.Nullable;
 
@@ -32,10 +35,14 @@ public class BlockView {
         if (y < world.minY() || y >= world.minY() + world.height()) {
             return BlockState.defaultOf(BlockTypeKeys.AIR);
         }
-        final Optional<Chunk> optionalChunk = world.chunkIfLoaded(x >> 4, z >> 4);
-        if (optionalChunk.isEmpty()) return null;
-        final Chunk chunk = optionalChunk.get();
-        return chunk instanceof final ServerChunk serverChunk ? serverChunk.column().getBlock(x & 15, y, z & 15) : null;
+        final ChunkColumn column = world.loadedColumn(x >> 4, z >> 4);
+        return column == null ? null : column.getBlock(x & 15, y, z & 15);
+    }
+
+    /// {@return the state at a position}: air over and under the world, `null` when its chunk is not loaded
+    public static @Nullable BlockData dataAt(final ServerWorld world, final BlockPosition position) {
+        final BlockState state = blockAt(world, position.blockX(), position.blockY(), position.blockZ());
+        return state == null ? null : state.data();
     }
 
     public static boolean isPassable(final ServerWorld world, final int x, final int y, final int z) {

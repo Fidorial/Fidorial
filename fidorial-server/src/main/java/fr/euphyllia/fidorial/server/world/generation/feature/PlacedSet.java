@@ -9,9 +9,7 @@ import fr.fidorial.registry.TagKey;
 
 import java.util.List;
 
-/**
- * Placed features given by a tag, or listed, at least one.
- */
+/// Placed features given by a tag, or listed, at least one.
 public sealed interface PlacedSet {
 
     static Codec<PlacedSet> codec(final Codec<PlacedReference> placed) {

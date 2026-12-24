@@ -14,10 +14,12 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.Cli
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.redstone.ProjectileHits;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.projectile.IceBall;
 import fr.fidorial.math.Location;
+import fr.fidorial.math.Position;
 import fr.fidorial.registry.keys.SoundEventKeys;
 import net.kyori.adventure.sound.Sound;
 import org.jspecify.annotations.Nullable;
@@ -159,6 +161,8 @@ public final class IceBallEntity extends AbstractEntity implements IceBall {
             }
             if (!BlockView.isPassable(state)) {
                 moveTo(world, from, x, y, z);
+                ProjectileHits.hit(world, Position.block((int) Math.floor(nextX), (int) Math.floor(nextY), (int) Math.floor(nextZ)),
+                        this, false, nextX, nextY, nextZ);
                 shatter();
                 return;
             }

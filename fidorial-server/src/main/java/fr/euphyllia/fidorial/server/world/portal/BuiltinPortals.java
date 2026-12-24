@@ -27,91 +27,63 @@ import static fr.fidorial.world.block.BlockProperties.EYE;
 import static fr.fidorial.world.block.BlockProperties.HORIZONTAL_AXIS;
 import static fr.fidorial.world.block.BlockProperties.HORIZONTAL_FACING;
 
-/**
- * The portals the server provides, put together with the {@link PortalType.Builder} as a plugin
- * would: the Nether portal, an upright rectangle of any size opened by fire, and the End portal, a
- * ring of frames completed one at a time.
- *
- * <p>Every set of blocks and items they match is a tag, the built-in data pack defining those of the
- * {@code fidorial} namespace: a data pack changes what makes them up through the tags, without
- * touching them.</p>
- */
+/// The portals the server provides, put together with the [PortalType.Builder] as a plugin
+/// would: the Nether portal, an upright rectangle of any size opened by fire, and the End portal, a
+/// ring of frames completed one at a time.
+///
+/// Every set of blocks and items they match is a tag, the built-in data pack defining those of the
+/// `fidorial` namespace: a data pack changes what makes them up through the tags, without
+/// touching them.
 public final class BuiltinPortals {
 
-    /**
-     * The key of the Nether portal.
-     */
+    /// The key of the Nether portal.
     public static final Key NETHER = Key.key("fidorial", "nether");
 
-    /**
-     * The key of the End portal.
-     */
+    /// The key of the End portal.
     public static final Key END = Key.key("fidorial", "end");
 
-    /**
-     * The blocks a traveller stands in to reach the Nether.
-     */
+    /// The blocks a traveller stands in to reach the Nether.
     public static final TagKey<BlockType> NETHER_PORTALS = TagKey.withRegistry(RegistryKey.BLOCK, "fidorial:portals/nether");
 
-    /**
-     * The blocks a traveller stands in to reach the End.
-     */
+    /// The blocks a traveller stands in to reach the End.
     public static final TagKey<BlockType> END_PORTALS = TagKey.withRegistry(RegistryKey.BLOCK, "fidorial:portals/end");
 
-    /**
-     * The blocks the ring of an End portal is made of.
-     */
+    /// The blocks the ring of an End portal is made of.
     public static final TagKey<BlockType> END_PORTAL_FRAMES = TagKey.withRegistry(RegistryKey.BLOCK, "fidorial:portal_frames/end");
 
-    /**
-     * The items opening a Nether portal by striking a spark: their client plays their sound itself.
-     */
+    /// The items opening a Nether portal by striking a spark: their client plays their sound itself.
     public static final TagKey<Item> STRIKERS = TagKey.withRegistry(RegistryKey.ITEM, "fidorial:portal_igniters/strikers");
 
-    /**
-     * The items opening a Nether portal by being thrown in.
-     */
+    /// The items opening a Nether portal by being thrown in.
     public static final TagKey<Item> CHARGES = TagKey.withRegistry(RegistryKey.ITEM, "fidorial:portal_igniters/charges");
 
-    /**
-     * The items completing the frames of an End portal.
-     */
+    /// The items completing the frames of an End portal.
     public static final TagKey<Item> END_PORTAL_FILLERS = TagKey.withRegistry(RegistryKey.ITEM, "fidorial:portal_fillers/end");
 
-    /**
-     * The name the blocks of the Nether portal are recorded under in the region files of the points of
-     * interest, read by the other tools opening those worlds too.
-     */
+    /// The name the blocks of the Nether portal are recorded under in the region files of the points of
+    /// interest, read by the other tools opening those worlds too.
     private static final Key NETHER_POI = Key.key("minecraft", "nether_portal");
 
-    /**
-     * The level events clients know: a travel through a portal, heard by the traveller; a frame of
-     * the End portal completed; the End portal opening.
-     */
+    /// The level events clients know: a travel through a portal, heard by the traveller; a frame of
+    /// the End portal completed; the End portal opening.
     private static final int TRAVEL_EVENT = 1032;
     private static final int END_FRAME_FILLED_EVENT = 1503;
     private static final int END_PORTAL_OPENED_EVENT = 1038;
 
-    /**
-     * How many game ticks a player waits before a portal takes them again, and any other entity.
-     */
+    /// How many game ticks a player waits before a portal takes them again, and any other entity.
     private static final int PLAYER_COOLDOWN = 10;
     private static final int ENTITY_COOLDOWN = 300;
 
-    /**
-     * How many game ticks the region a traveller came out in keeps ticking.
-     */
+    /// How many game ticks the region a traveller came out in keeps ticking.
     private static final int ARRIVAL_TICKET = 300;
 
     private BuiltinPortals() {
         throw new UnsupportedOperationException("BuiltinPortals cannot be instantiated.");
     }
 
-    /**
-     * Registers the portals of the server, below whatever plugins register.
-     *
-     * @param registry the registry
-     */
+    /// Registers the portals of the server, below whatever plugins register.
+    ///
+    /// @param registry the registry
     public static void register(final FidorialPortalRegistry registry) {
         registry.registerBuiltin(nether(registry.builder(NETHER)));
         registry.registerBuiltin(end(registry.builder(END)));

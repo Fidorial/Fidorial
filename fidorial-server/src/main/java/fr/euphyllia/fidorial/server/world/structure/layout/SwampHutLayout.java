@@ -18,20 +18,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * {@code minecraft:swamp_hut}: a spruce hut on four oak legs, standing at the average height of the ground or of the
- * water under it, the legs reaching down to the ground.
- *
- * <p>The hut is drawn with its porch to the south: x across it, z from the back wall to the porch.</p>
- */
+/// `minecraft:swamp_hut`: a spruce hut on four oak legs, standing at the average height of the ground or of the
+/// water under it, the legs reaching down to the ground.
+///
+/// The hut is drawn with its porch to the south: x across it, z from the back wall to the porch.
 public final class SwampHutLayout implements StructureLayout {
 
     private static final Key KEY = Key.key("fidorial", "swamp_hut");
     private static final int WIDTH = 7;
     private static final int DEPTH = 9;
-    /**
-     * The legs, which are also the corner posts of the walls.
-     */
+    /// The legs, which are also the corner posts of the walls.
     private static final int[][] LEGS = {{1, 1}, {5, 1}, {1, 6}, {5, 6}};
 
     @Override
@@ -69,9 +65,7 @@ public final class SwampHutLayout implements StructureLayout {
                 Buildings.columnsDown(hut, rotation, origin[0], originY, origin[1], legs, log))));
     }
 
-    /**
-     * {@return the hut, its legs standing at y 0}
-     */
+    /// {@return the hut, its legs standing at y 0}
     static TemplateBuilder draw(final BlockValidator validator) {
         final TemplateBuilder hut = new TemplateBuilder(KEY, validator, 0, 0, 0, WIDTH - 1, 4, DEPTH - 1);
         // the floor, with the porch and its step, then the walls and the roof

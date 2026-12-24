@@ -16,6 +16,7 @@ import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.schedulers.WorkerModule;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.ServerWorldManager;
 import fr.fidorial.combat.CombatService;
 import fr.fidorial.entity.Entity;
 import fr.fidorial.entity.ExperienceOrb;
@@ -66,9 +67,11 @@ public final class EntityModule implements ServerModule {
         services.provide(CombatService.class, combat);
     }
 
-    @Override
-    public void start() {
-        regionizer.registerTickHandler(new EntityTickHandler(server.worlds().manager(), server));
+    /// {@return what ticks the entities, for the worlds to run at the right moment of a game tick}
+    ///
+    /// @param worlds the worlds of the server
+    public EntityTickHandler tickHandler(final ServerWorldManager worlds) {
+        return new EntityTickHandler(worlds, server);
     }
 
     /// Adds an entity to its world and starts ticking and tracking it. A mob coming anew goes through

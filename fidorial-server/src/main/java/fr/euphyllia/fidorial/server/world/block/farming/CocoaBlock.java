@@ -20,10 +20,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * A cocoa pod: it hangs from the side of a block of the {@code minecraft:supports_cocoa} tag, which
- * it faces, and ripens one stage every fifth random tick on average, in any light.
- */
+/// A cocoa pod: it hangs from the side of a block of the `minecraft:supports_cocoa` tag, which
+/// it faces, and ripens one stage every fifth random tick on average, in any light.
 public final class CocoaBlock implements BlockBehaviour, FarmingBehaviour {
 
     public static final CocoaBlock INSTANCE = new CocoaBlock();
@@ -47,10 +45,8 @@ public final class CocoaBlock implements BlockBehaviour, FarmingBehaviour {
         return type;
     }
 
-    /**
-     * Hangs the pod from the block the player clicked the side of, or failing that from the one
-     * they look towards.
-     */
+    /// Hangs the pod from the block the player clicked the side of, or failing that from the one
+    /// they look towards.
     @Override
     public @Nullable BlockData placementState(final BlockPlaceContext context) {
         if (!(type().defaultData() instanceof final Directional pod)) {

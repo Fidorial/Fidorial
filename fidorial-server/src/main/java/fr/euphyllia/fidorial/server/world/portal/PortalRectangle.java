@@ -5,26 +5,22 @@ import fr.fidorial.world.block.data.Orientable;
 
 import java.util.function.Predicate;
 
-/**
- * An upright rectangle of blocks: a portal as a traveller sees it, so that it comes out of the other
- * portal at the same place, relative to its size, as it went in.
- *
- * @param minCorner the lowest block, at the western or northern end
- * @param axis      the horizontal axis the rectangle spreads along
- * @param width     how many blocks it spreads along its axis
- * @param height    how many blocks high it is
- */
+/// An upright rectangle of blocks: a portal as a traveller sees it, so that it comes out of the other
+/// portal at the same place, relative to its size, as it went in.
+///
+/// @param minCorner the lowest block, at the western or northern end
+/// @param axis      the horizontal axis the rectangle spreads along
+/// @param width     how many blocks it spreads along its axis
+/// @param height    how many blocks high it is
 record PortalRectangle(BlockPosition minCorner, Orientable.Axis axis, int width, int height) {
 
-    /**
-     * {@return the largest rectangle of blocks passing a test that holds a block}, no farther than
-     * {@code limit} blocks from it along any direction; the first found of those equally large
-     *
-     * @param center the block, which must pass the test
-     * @param axis   the horizontal axis the rectangle spreads along
-     * @param test   whether a block belongs to the rectangle
-     * @param limit  how far from the block the rectangle is looked for, along each direction
-     */
+    /// {@return the largest rectangle of blocks passing a test that holds a block}, no farther than
+    /// `limit` blocks from it along any direction; the first found of those equally large
+    ///
+    /// @param center the block, which must pass the test
+    /// @param axis   the horizontal axis the rectangle spreads along
+    /// @param test   whether a block belongs to the rectangle
+    /// @param limit  how far from the block the rectangle is looked for, along each direction
     static PortalRectangle around(final BlockPosition center, final Orientable.Axis axis, final Predicate<BlockPosition> test,
                                   final int limit) {
         final int stepX = axis == Orientable.Axis.X ? 1 : 0;
@@ -78,10 +74,8 @@ record PortalRectangle(BlockPosition minCorner, Orientable.Axis axis, int width,
         return new PortalRectangle(minCorner, axis, bestWidth, bestHeight);
     }
 
-    /**
-     * {@return how many blocks in a row pass the test past a block along a direction, at most
-     * {@code limit}}
-     */
+    /// {@return how many blocks in a row pass the test past a block along a direction, at most
+    /// {@code limit}}
     private static int run(final BlockPosition from, final int dx, final int dy, final int dz, final Predicate<BlockPosition> test,
                            final int limit) {
         int count = 0;

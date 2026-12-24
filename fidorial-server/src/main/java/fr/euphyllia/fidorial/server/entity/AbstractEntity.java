@@ -2,10 +2,13 @@ package fr.euphyllia.fidorial.server.entity;
 
 import com.google.common.base.Preconditions;
 import fr.euphyllia.fidorial.server.FidorialServer;
+import fr.euphyllia.fidorial.server.combat.Hitboxes;
+import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.ClientboundPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundAddEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityPositionSyncPacket;
+import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMotionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.schedulers.RepeatingTask;
@@ -126,6 +129,36 @@ public abstract class AbstractEntity implements Entity {
         }
     }
 
+    /// Pushes this entity as far as the blocks around let it go, as a block that a piston moves does. The
+    /// players see it move at its next tick.
+    ///
+    /// @param dx how far along X
+    /// @param dy how far along Y
+    /// @param dz how far along Z
+    public void shove(final double dx, final double dy, final double dz) {
+        if (!isRemoved() && world() instanceof final ServerWorld world) {
+            moveUntilBlocked(world, dx, dy, dz, false);
+        }
+    }
+
+    /// Moves this entity as far as the blocks around let it go.
+    ///
+    /// @param world    the world of this entity
+    /// @param dx       how far along X
+    /// @param dy       how far along Y
+    /// @param dz       how far along Z
+    /// @param onGround whether it stands on a block
+    /// @return how far it went
+    protected final BlockCollider.Movement moveUntilBlocked(final ServerWorld world, final double dx, final double dy, final double dz,
+                                                            final boolean onGround) {
+        final BlockCollider.Movement moved = BlockCollider.move(world, BlockCollider.Shapes.DEFAULT,
+                Hitboxes.box(this, 0.0), dx, dy, dz, 0.0, onGround);
+        if (moved.x() != 0.0 || moved.y() != 0.0 || moved.z() != 0.0) {
+            moveWithin(world, location.with(location.x() + moved.x(), location.y() + moved.y(), location.z() + moved.z()));
+        }
+        return moved;
+    }
+
     @Override
     public final boolean isRemoved() {
         return removed.get();
@@ -159,6 +192,25 @@ public abstract class AbstractEntity implements Entity {
 
     public final void sendToTrackers(final ClientboundPacket<?> packet) {
         server().entities().tracker().sendToViewers(this, packet);
+    }
+
+    /// Tells the players that see this entity where it is.
+    ///
+    /// @param onGround whether it stands on a block
+    protected final void sendPosition(final boolean onGround) {
+        final Location at = location();
+        sendToTrackers(new ClientboundEntityPositionSyncPacket(
+                entityId(),
+                new PositionData.LinearPositionPath(LocationPositionData.vec3(at)),
+                LocationPositionData.floatRotation(at),
+                0.0f,
+                onGround));
+    }
+
+    /// Tells the players that see this entity how fast it goes: their client moves it from there.
+    protected final void sendMotion() {
+        sendToTrackers(new ClientboundSetEntityMotionPacket(entityId(),
+                new PositionData.VelocityVec3D(velocityX(), velocityY(), velocityZ())));
     }
 
     public void sendSpawnPackets(final ClientConnection connection) {

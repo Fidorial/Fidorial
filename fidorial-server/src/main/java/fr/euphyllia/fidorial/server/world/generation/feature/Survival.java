@@ -15,15 +15,13 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Whether a block can stay where a decoration wants to put it: a plant needs ground it grows on, a hanging block
- * needs a ceiling, a crystal needs a face to cling to. Blocks without a rule stay anywhere.
- *
- * <p>The ground a plant needs is a tag of the game, such as {@code minecraft:supports_vegetation}; which plants
- * need it is a tag of the data pack bundled with the server, which other data packs can change.</p>
- *
- * <p>The rule of each state number is looked up once. Thread-safe.</p>
- */
+/// Whether a block can stay where a decoration wants to put it: a plant needs ground it grows on, a hanging block
+/// needs a ceiling, a crystal needs a face to cling to. Blocks without a rule stay anywhere.
+///
+/// The ground a plant needs is a tag of the game, such as `minecraft:supports_vegetation`; which plants
+/// need it is a tag of the data pack bundled with the server, which other data packs can change.
+///
+/// The rule of each state number is looked up once. Thread-safe.
 public final class Survival {
 
     @FunctionalInterface
@@ -31,20 +29,14 @@ public final class Survival {
         boolean test(DecorationRegion region, char id, int x, int y, int z);
     }
 
-    /**
-     * The plants that stand on a block of {@code minecraft:supports_vegetation}: grasses, ferns, bushes, flowers and
-     * saplings. A plant with a rule of its own, such as the wither rose or the azaleas, follows that rule instead.
-     */
+    /// The plants that stand on a block of `minecraft:supports_vegetation`: grasses, ferns, bushes, flowers and
+    /// saplings. A plant with a rule of its own, such as the wither rose or the azaleas, follows that rule instead.
     public static final TagKey<BlockType> VEGETATION = TagKey.withRegistry(RegistryKey.BLOCK, Key.key("fidorial", "vegetation"));
 
-    /**
-     * The plants that stand on a block of {@code minecraft:supports_dry_vegetation}.
-     */
+    /// The plants that stand on a block of `minecraft:supports_dry_vegetation`.
     public static final TagKey<BlockType> DRY_VEGETATION = TagKey.withRegistry(RegistryKey.BLOCK, Key.key("fidorial", "dry_vegetation"));
 
-    /**
-     * The crystals that grow on a face, and only stay while the block behind them holds them on that face.
-     */
+    /// The crystals that grow on a face, and only stay while the block behind them holds them on that face.
     public static final TagKey<BlockType> CRYSTALS = TagKey.withRegistry(RegistryKey.BLOCK, Key.key("fidorial", "crystals"));
 
     private static final Rule ANYWHERE = (region, id, x, y, z) -> true;
@@ -100,9 +92,7 @@ public final class Survival {
         named.put(BlockTypeKeys.FIRE, (region, id, x, y, z) -> states.sturdy(region.id(x, y - 1, z), BlockFace.UP));
     }
 
-    /**
-     * {@return {@code true} if a state can stay at a block}
-     */
+    /// {@return {@code true} if a state can stay at a block}
     public boolean canSurvive(final DecorationRegion region, final char id, final int x, final int y, final int z) {
         return rule(id).test(region, id, x, y, z);
     }

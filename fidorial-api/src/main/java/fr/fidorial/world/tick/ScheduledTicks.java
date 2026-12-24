@@ -4,9 +4,9 @@ import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.Fluid;
 import fr.fidorial.registry.keys.FluidKeys;
+import fr.fidorial.scheduler.TickPriority;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockType;
-import fr.fidorial.world.redstone.TickPriority;
 
 /// The ticks scheduled in a world: a block or a fluid asks to be ticked again some game ticks later,
 /// as a repeater does to switch or water to flow on.

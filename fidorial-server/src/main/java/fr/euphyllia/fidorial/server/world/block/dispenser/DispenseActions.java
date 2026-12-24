@@ -8,6 +8,7 @@ import fr.euphyllia.fidorial.server.FidorialServer;
 import fr.euphyllia.fidorial.server.codecs.api.sound.SoundEventCodecs;
 import fr.euphyllia.fidorial.server.combat.Hitboxes;
 import fr.euphyllia.fidorial.server.entity.AbstractEntity;
+import fr.euphyllia.fidorial.server.entity.block.PrimedTntEntity;
 import fr.euphyllia.fidorial.server.entity.physics.BlockCollider;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.entity.projectile.ArrowEntity;
@@ -16,10 +17,11 @@ import fr.euphyllia.fidorial.server.entity.projectile.IceBallEntity;
 import fr.euphyllia.fidorial.server.entity.projectile.SpectralArrowEntity;
 import fr.euphyllia.fidorial.server.item.enchantment.effect.FloatSource;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.BlockEffects;
 import fr.euphyllia.fidorial.server.world.block.ContainerBlocks;
 import fr.euphyllia.fidorial.server.world.block.hopper.Hoppers;
+import fr.euphyllia.fidorial.server.world.block.redstone.TntBlock;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
-import fr.euphyllia.fidorial.server.world.farming.FarmingEffects;
 import fr.euphyllia.fidorial.server.world.fluid.FluidType;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.entity.mob.Shearable;
@@ -53,32 +55,24 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
-/**
- * The {@code minecraft:dispense_behavior_type}s the server knows, and how each is read from an
- * entry of a {@code minecraft:dispense_behavior}.
- *
- * <p>Known: {@code drop_item}, {@code insert_into_container}, {@code shoot_projectile} (arrows and
- * ice balls: the other projectiles do not exist yet), {@code grow_plant}, {@code shear} (the mobs
- * that can be shorn), {@code equip} (the armour of players), {@code fill_bucket} and
- * {@code empty_bucket} (water and lava). The other types need entities or blocks the server does not
- * simulate yet, such as boats, minecarts or primed TNT: an action of such a type never applies, and
- * the next action of the behaviour tries instead.</p>
- */
+/// The `minecraft:dispense_behavior_type`s the server knows, and how each is read from an
+/// entry of a `minecraft:dispense_behavior`.
+///
+/// Known: `drop_item`, `insert_into_container`, `shoot_projectile` (arrows and
+/// ice balls: the other projectiles do not exist yet), `grow_plant`, `shear` (the mobs
+/// that can be shorn), `equip` (the armour of players), `fill_bucket` and
+/// `empty_bucket` (water and lava). The other types need entities or blocks the server does not
+/// simulate yet, such as boats or minecarts: an action of such a type never applies, and
+/// the next action of the behaviour tries instead.
 public final class DispenseActions {
 
-    /**
-     * How far off its aim an item thrown out of the front face may fly.
-     */
+    /// How far off its aim an item thrown out of the front face may fly.
     static final int DROP_ACCURACY = 6;
 
-    /**
-     * How far off its aim a thrown item may fly, per unit of inaccuracy, along each axis.
-     */
+    /// How far off its aim a thrown item may fly, per unit of inaccuracy, along each axis.
     private static final double INACCURACY_UNIT = 0.0172275;
 
-    /**
-     * An item a dispenser throws out can be picked up at once.
-     */
+    /// An item a dispenser throws out can be picked up at once.
     private static final int NO_PICKUP_DELAY = 0;
 
     private static final float DEFAULT_LAUNCH_VOLUME = 1.0f;
@@ -93,13 +87,11 @@ public final class DispenseActions {
         throw new UnsupportedOperationException("DispenseActions cannot be instantiated.");
     }
 
-    /**
-     * Reads one action of a behaviour.
-     *
-     * @param definition the action, an object naming its {@code type}
-     * @return the action; one that never applies when its type is not known
-     * @throws IllegalArgumentException if the action cannot be read
-     */
+    /// Reads one action of a behaviour.
+    ///
+    /// @param definition the action, an object naming its `type`
+    /// @return the action; one that never applies when its type is not known
+    /// @throws IllegalArgumentException if the action cannot be read
     static DispenseAction parse(final JsonObject definition) {
         final JsonElement typeElement = definition.get("type");
         if (typeElement == null || !typeElement.isJsonPrimitive()) {
@@ -131,43 +123,56 @@ public final class DispenseActions {
         if (type.equals(DispenseBehaviorTypeKeys.EMPTY_BUCKET)) {
             return EmptyBucket.INSTANCE;
         }
+        if (type.equals(DispenseBehaviorTypeKeys.SPAWN_TNT)) {
+            return SpawnTnt.INSTANCE;
+        }
         LOGGER.debug("Dispensers do not {} yet: that action never applies", type.key().asString());
         return new Unsupported(type);
     }
 
-    /**
-     * Throws an item out of the front face of the block, as vanilla: from the point items come
-     * out of, a little lower, with a push forward and up, off by a random amount.
-     *
-     * @param source   the dispenser
-     * @param item     the item, out of any slot
-     * @param accuracy how far off its aim it may fly
-     */
+    /// Throws an item out of the front face of the block, as vanilla: from the point items come
+    /// out of, a little lower, with a push forward and up, off by a random amount.
+    ///
+    /// @param source   the dispenser
+    /// @param item     the item, out of any slot
+    /// @param accuracy how far off its aim it may fly
     static void spawnItem(final DispenseSource source, final ItemStack item, final int accuracy) {
+        throwOut(source.world(), source.dispensePosition(), source.facing(), item, accuracy);
+    }
+
+    /// Throws an item out of the front face of a block that is no dispenser, such as a crafter, as a dropper
+    /// does.
+    ///
+    /// @param world    the world of the block
+    /// @param position where the block is
+    /// @param facing   the side its front face looks to
+    /// @param item     the item
+    public static void throwOut(final ServerWorld world, final BlockPosition position, final BlockFace facing, final ItemStack item) {
+        throwOut(world, DispenseSource.pointInFront(position, facing), facing, item, DROP_ACCURACY);
+    }
+
+    private static void throwOut(final ServerWorld world, final double[] at, final BlockFace facing, final ItemStack item,
+                                 final int accuracy) {
         if (!FidorialServer.isInitialized()) {
             return;
         }
-        final BlockFace facing = source.facing();
-        final double[] at = source.dispensePosition();
         // the item sits lower than the point, so that it looks to come out of the middle of the face
         final double y = at[1] - (facing.dy() != 0 ? 0.125 : 0.15625);
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final double speed = random.nextDouble() * 0.1 + 0.2;
         final double spread = INACCURACY_UNIT * accuracy;
-        FidorialServer.getInstance().entities().dropItem(source.world(), at[0], y, at[2], item,
+        FidorialServer.getInstance().entities().dropItem(world, at[0], y, at[2], item,
                 facing.dx() * speed + triangle(random, spread),
                 0.2 + triangle(random, spread),
                 facing.dz() * speed + triangle(random, spread),
                 NO_PICKUP_DELAY, null);
     }
 
-    /**
-     * Uses one item of a stack up, as vanilla does with an item leaving something behind: what the
-     * last item leaves takes its place in the slot, what another one leaves goes into another slot
-     * once the block is done, or out of its front when the block is full.
-     *
-     * @return the success, with what is left of the stack
-     */
+    /// Uses one item of a stack up, as vanilla does with an item leaving something behind: what the
+    /// last item leaves takes its place in the slot, what another one leaves goes into another slot
+    /// once the block is done, or out of its front when the block is full.
+    ///
+    /// @return the success, with what is left of the stack
     static DispenseResult consumeWithRemainder(final DispenseSource source, final ItemStack stack, final ItemStack remainder) {
         final ItemStack left = minusOne(stack);
         if (left.isEmpty()) {
@@ -177,18 +182,14 @@ public final class DispenseActions {
         return DispenseResult.success(left);
     }
 
-    /**
-     * {@return the state of a block the calling thread may change, {@code null} when its chunk is not
-     * loaded or another region owns it}
-     */
+    /// {@return the state of a block the calling thread may change, {@code null} when its chunk is not
+    /// loaded or another region owns it}
     private static @Nullable BlockData ownedStateAt(final DispenseSource source, final BlockPosition block) {
         final ServerWorld world = source.world();
         return world.scheduler().isOwnedByCurrentThread(world.key(), block.chunk()) ? ContainerBlocks.stateAt(world, block) : null;
     }
 
-    /**
-     * {@return a stack with one item fewer, empty once none is left}
-     */
+    /// {@return a stack with one item fewer, empty once none is left}
     static ItemStack minusOne(final ItemStack stack) {
         return stack.count() <= 1 ? ItemStack.EMPTY : stack.withCount(stack.count() - 1);
     }
@@ -197,9 +198,7 @@ public final class DispenseActions {
         return deviation * (random.nextDouble() - random.nextDouble());
     }
 
-    /**
-     * {@return the entities of a kind owned by the calling thread whose box reaches into a block}
-     */
+    /// {@return the entities of a kind owned by the calling thread whose box reaches into a block}
     private static <T> List<T> entitiesIn(final DispenseSource source, final BlockPosition block, final Class<T> kind,
                                           final Predicate<? super T> filter) {
         final BlockCollider.Box space = new BlockCollider.Box(block.blockX(), block.blockY(), block.blockZ(),
@@ -218,9 +217,7 @@ public final class DispenseActions {
         return found;
     }
 
-    /**
-     * {@code minecraft:drop_item}: throws one item out of the front face. Always acts.
-     */
+    /// `minecraft:drop_item`: throws one item out of the front face. Always acts.
     enum DropItem implements DispenseAction {
         INSTANCE;
 
@@ -231,11 +228,24 @@ public final class DispenseActions {
         }
     }
 
-    /**
-     * {@code minecraft:insert_into_container}: puts one item into the container the front face looks
-     * at. Does not apply when there is no container there; stops the behaviour when the container
-     * is full. Silent: no click and no smoke.
-     */
+    /// `minecraft:spawn_tnt`: puts lit TNT in front of the block. Does not apply while the
+    /// `tnt_explodes` game rule is off.
+    enum SpawnTnt implements DispenseAction {
+        INSTANCE;
+
+        @Override
+        public DispenseResult execute(final DispenseSource source, final ItemStack stack) {
+            if (!TntBlock.explodes(source.world())) {
+                return DispenseResult.failure();
+            }
+            TntBlock.spawn(source.world(), source.front(), PrimedTntEntity.FUSE);
+            return DispenseResult.success(minusOne(stack));
+        }
+    }
+
+    /// `minecraft:insert_into_container`: puts one item into the container the front face looks
+    /// at. Does not apply when there is no container there; stops the behaviour when the container
+    /// is full. Silent: no click and no smoke.
     enum InsertIntoContainer implements DispenseAction {
         INSTANCE;
 
@@ -261,19 +271,17 @@ public final class DispenseActions {
         }
     }
 
-    /**
-     * {@code minecraft:shoot_projectile}: shoots the item out of the front face, straight ahead.
-     * Does not apply to an item that is not a projectile.
-     *
-     * @param offsetX     how far the projectile starts from the point items come out of, along the x
-     *                    axis
-     * @param offsetY     the same along the y axis
-     * @param offsetZ     the same along the z axis
-     * @param scale       how far that point is from the center of the block, toward the front
-     * @param power       the speed of the projectile, in blocks per tick
-     * @param uncertainty how far off its aim it may fly
-     * @param sound       the sound played, {@code null} for the launch sound of a dispenser
-     */
+    /// `minecraft:shoot_projectile`: shoots the item out of the front face, straight ahead.
+    /// Does not apply to an item that is not a projectile.
+    ///
+    /// @param offsetX     how far the projectile starts from the point items come out of, along the x
+    ///                    axis
+    /// @param offsetY     the same along the y axis
+    /// @param offsetZ     the same along the z axis
+    /// @param scale       how far that point is from the center of the block, toward the front
+    /// @param power       the speed of the projectile, in blocks per tick
+    /// @param uncertainty how far off its aim it may fly
+    /// @param sound       the sound played, `null` for the launch sound of a dispenser
     record ShootProjectile(double offsetX, double offsetY, double offsetZ, double scale, float power, float uncertainty,
                            @Nullable LaunchSound sound) implements DispenseAction {
 
@@ -336,14 +344,12 @@ public final class DispenseActions {
         }
     }
 
-    /**
-     * The sound a {@code minecraft:shoot_projectile} action plays instead of the launch sound of a
-     * dispenser.
-     *
-     * @param sound  the sound event
-     * @param volume how loud, drawn on every shot
-     * @param pitch  how high, drawn on every shot
-     */
+    /// The sound a `minecraft:shoot_projectile` action plays instead of the launch sound of a
+    /// dispenser.
+    ///
+    /// @param sound  the sound event
+    /// @param volume how loud, drawn on every shot
+    /// @param pitch  how high, drawn on every shot
     record LaunchSound(Reference<SoundEventDefinition> sound, FloatSource volume, FloatSource pitch) {
 
         static LaunchSound parse(final JsonObject definition) {
@@ -359,10 +365,8 @@ public final class DispenseActions {
         }
     }
 
-    /**
-     * {@code minecraft:grow_plant}: feeds the plant the front face looks at with the item, as bone
-     * meal does. Does not apply when the plant does not take it.
-     */
+    /// `minecraft:grow_plant`: feeds the plant the front face looks at with the item, as bone
+    /// meal does. Does not apply when the plant does not take it.
     enum GrowPlant implements DispenseAction {
         INSTANCE;
 
@@ -377,13 +381,11 @@ public final class DispenseActions {
         }
     }
 
-    /**
-     * {@code minecraft:shear}: shears the first mob in front of the block that can be shorn, and
-     * wears the shears. Does not apply when none can be.
-     *
-     * <p>The shears lose one point of durability whatever their enchantments: Unbreaking needs a
-     * holder to be worked out, and a dispenser is none.</p>
-     */
+    /// `minecraft:shear`: shears the first mob in front of the block that can be shorn, and
+    /// wears the shears. Does not apply when none can be.
+    ///
+    /// The shears lose one point of durability whatever their enchantments: Unbreaking needs a
+    /// holder to be worked out, and a dispenser is none.
     enum Shear implements DispenseAction {
         INSTANCE;
 
@@ -402,9 +404,7 @@ public final class DispenseActions {
             return DispenseResult.success(worn(stack));
         }
 
-        /**
-         * {@return the shears once they lost one point of durability, empty once they broke}
-         */
+        /// {@return the shears once they lost one point of durability, empty once they broke}
         private static ItemStack worn(final ItemStack shears) {
             final int durability = ItemDefaults.maxDamage(shears.id(), shears);
             if (durability <= 0) {
@@ -415,13 +415,11 @@ public final class DispenseActions {
         }
     }
 
-    /**
-     * {@code minecraft:equip}: puts the item on the first player in front of the block whose slot
-     * for it is empty, a piece of armour in its armour slot. Does not apply when there is none.
-     *
-     * <p>Only players wear what a dispenser hands out: the mobs of the server do not keep equipment
-     * yet.</p>
-     */
+    /// `minecraft:equip`: puts the item on the first player in front of the block whose slot
+    /// for it is empty, a piece of armour in its armour slot. Does not apply when there is none.
+    ///
+    /// Only players wear what a dispenser hands out: the mobs of the server do not keep equipment
+    /// yet.
     enum Equip implements DispenseAction {
         INSTANCE;
 
@@ -441,11 +439,9 @@ public final class DispenseActions {
         }
     }
 
-    /**
-     * {@code minecraft:fill_bucket}: fills an empty bucket with the water or the lava source the
-     * front face looks at, which leaves the world. Does not apply to anything else: waterlogged
-     * blocks and powder snow are not picked up yet.
-     */
+    /// `minecraft:fill_bucket`: fills an empty bucket with the water or the lava source the
+    /// front face looks at, which leaves the world. Does not apply to anything else: waterlogged
+    /// blocks and powder snow are not picked up yet.
     enum FillBucket implements DispenseAction {
         INSTANCE;
 
@@ -467,20 +463,18 @@ public final class DispenseActions {
             if (!server.worlds().blockEdits().set(source.world(), front, BlockState.defaultOf(BlockTypeKeys.AIR), true)) {
                 return DispenseResult.failure();
             }
-            FarmingEffects.playSound(source.world(), front,
-                    fluid == FluidType.LAVA ? SoundEventKeys.ITEM_BUCKET_FILL_LAVA : SoundEventKeys.ITEM_BUCKET_FILL, 1.0f, 1.0f, null);
-            FarmingEffects.gameEvent(source.world(), GameEventKeys.FLUID_PICKUP, front);
+            BlockEffects.sound(source.world(), front,
+                    fluid == FluidType.LAVA ? SoundEventKeys.ITEM_BUCKET_FILL_LAVA : SoundEventKeys.ITEM_BUCKET_FILL, 1.0f, 1.0f);
+            BlockEffects.gameEvent(source.world(), GameEventKeys.FLUID_PICKUP, front);
             return consumeWithRemainder(source, stack,
                     ItemStack.of(fluid == FluidType.LAVA ? ItemKeys.LAVA_BUCKET : ItemKeys.WATER_BUCKET));
         }
     }
 
-    /**
-     * {@code minecraft:empty_bucket}: pours the water or the lava of a bucket out in front of the
-     * block, a source where there is air or the same fluid flowing, as a player does; the bucket is
-     * left empty. Does not apply to anything else: fish, axolotls and powder snow are not poured
-     * yet.
-     */
+    /// `minecraft:empty_bucket`: pours the water or the lava of a bucket out in front of the
+    /// block, a source where there is air or the same fluid flowing, as a player does; the bucket is
+    /// left empty. Does not apply to anything else: fish, axolotls and powder snow are not poured
+    /// yet.
     enum EmptyBucket implements DispenseAction {
         INSTANCE;
 
@@ -500,18 +494,16 @@ public final class DispenseActions {
             if (!room || !server.worlds().blockEdits().set(source.world(), front, BlockState.defaultOf(fluid.blockKey()), true)) {
                 return DispenseResult.failure();
             }
-            FarmingEffects.playSound(source.world(), front,
-                    fluid == FluidType.LAVA ? SoundEventKeys.ITEM_BUCKET_EMPTY_LAVA : SoundEventKeys.ITEM_BUCKET_EMPTY, 1.0f, 1.0f, null);
-            FarmingEffects.gameEvent(source.world(), GameEventKeys.FLUID_PLACE, front);
+            BlockEffects.sound(source.world(), front,
+                    fluid == FluidType.LAVA ? SoundEventKeys.ITEM_BUCKET_EMPTY_LAVA : SoundEventKeys.ITEM_BUCKET_EMPTY, 1.0f, 1.0f);
+            BlockEffects.gameEvent(source.world(), GameEventKeys.FLUID_PLACE, front);
             return consumeWithRemainder(source, stack, ItemStack.of(ItemKeys.BUCKET));
         }
     }
 
-    /**
-     * An action of a type the server does not know or simulate yet: it never applies.
-     *
-     * @param type the type of the action
-     */
+    /// An action of a type the server does not know or simulate yet: it never applies.
+    ///
+    /// @param type the type of the action
     record Unsupported(TypedKey<DispenseBehaviorType> type) implements DispenseAction {
 
         @Override

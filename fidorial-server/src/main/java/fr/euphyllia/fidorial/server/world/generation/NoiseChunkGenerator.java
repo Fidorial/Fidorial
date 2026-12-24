@@ -53,10 +53,10 @@ import fr.fidorial.registry.TypedKey;
 import fr.fidorial.registry.data.BlockEntityType;
 import fr.fidorial.registry.keys.BiomeKeys;
 import fr.fidorial.registry.keys.BlockTypeTagKeys;
+import fr.fidorial.scheduler.TickPriority;
 import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
-import fr.fidorial.world.redstone.TickPriority;
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.chars.Char2IntOpenHashMap;
 import net.kyori.adventure.key.Key;
@@ -73,15 +73,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.LongPredicate;
 
-/**
- * Generates a dimension from noise settings and a biome source: the terrain shaped by the density
- * functions, the aquifers, the material rules and the carvers, then the features of the biomes.
- *
- * <p>Everything follows from the seed and the data: the terrain of a chunk does not depend on the chunks generated
- * before it. Decorations spread over the neighbouring chunks, so a feature crossing a chunk border may meet what an
- * earlier neighbour already placed. The terrain of a chunk is kept for a while, since the decoration of its
- * neighbours reads it. Safe to use from several threads.</p>
- */
+/// Generates a dimension from noise settings and a biome source: the terrain shaped by the density
+/// functions, the aquifers, the material rules and the carvers, then the features of the biomes.
+///
+/// Everything follows from the seed and the data: the terrain of a chunk does not depend on the chunks generated
+/// before it. Decorations spread over the neighbouring chunks, so a feature crossing a chunk border may meet what an
+/// earlier neighbour already placed. The terrain of a chunk is kept for a while, since the decoration of its
+/// neighbours reads it. Safe to use from several threads.
 public final class NoiseChunkGenerator implements ChunkGenerator {
 
     private static final int TERRAIN_CACHE = 1024;
@@ -91,14 +89,12 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
 
     private static final Key AQUIFER_RANDOM = Key.key( "aquifer");
 
-    /**
-     * What the generator reads from the server.
-     *
-     * @param data             the world generation definitions
-     * @param blocks           the block states and tags
-     * @param biomeDefinitions the definition of a biome from the biome registry, or {@code null}
-     * @param templates        a structure template of the loaded data packs, or {@code null} when none has that key
-     */
+    /// What the generator reads from the server.
+    ///
+    /// @param data             the world generation definitions
+    /// @param blocks           the block states and tags
+    /// @param biomeDefinitions the definition of a biome from the biome registry, or `null`
+    /// @param templates        a structure template of the loaded data packs, or `null` when none has that key
     public record Environment(WorldgenData data, BlockLookup blocks, Function<String, @Nullable JsonElement> biomeDefinitions,
                               Function<Key, @Nullable StructureTemplateImpl> templates) {
     }
@@ -128,9 +124,7 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
     private final ThreadLocal<Worker> workers;
     private final Decorator decorator;
 
-    /**
-     * The state a thread keeps to generate chunks.
-     */
+    /// The state a thread keeps to generate chunks.
     private final class Worker {
         final DensityContext density = program.newContext();
         final BiomeSource.Sampler biomeSampler = biomeSource.newSampler();
@@ -143,14 +137,12 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         }
     }
 
-    /**
-     * @param environment   what the generator reads from the server
-     * @param dimensionType the dimension the chunks are made for; its height has to hold the terrain
-     * @param settingsKey   the noise settings, such as {@code minecraft:overworld}
-     * @param presetKey     the parameter list of the biome source, such as {@code minecraft:overworld}, or
-     *                      {@link EndBiomes#PRESET} for the biomes of the End
-     * @param seed          the seed of the world
-     */
+    /// @param environment   what the generator reads from the server
+    /// @param dimensionType the dimension the chunks are made for; its height has to hold the terrain
+    /// @param settingsKey   the noise settings, such as `minecraft:overworld`
+    /// @param presetKey     the parameter list of the biome source, such as `minecraft:overworld`, or
+    ///                      [EndBiomes#PRESET] for the biomes of the End
+    /// @param seed          the seed of the world
     public NoiseChunkGenerator(final Environment environment, final DimensionTypeDefinition dimensionType,
                                final Key settingsKey, final Key presetKey, final long seed) {
         this.environment = environment;
@@ -277,17 +269,13 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         return presetKey;
     }
 
-    /**
-     * {@return the number of the biome of a cell of 4 by 4 by 4 blocks}
-     */
+    /// {@return the number of the biome of a cell of 4 by 4 by 4 blocks}
     public char noiseBiome(final int quartX, final int quartY, final int quartZ) {
         final Worker worker = workers.get();
         return worker.biomeSampler.biomeAt(worker.density, quartX, quartY, quartZ);
     }
 
-    /**
-     * {@return the biome of a block, the jitter between cells included}
-     */
+    /// {@return the biome of a block, the jitter between cells included}
     public BiomeInfo biomeAt(final int x, final int y, final int z) {
         final int clampedY = Math.clamp(y, heights.minY(), heights.maxY());
         final int corner = zoom.nearestCorner(x, clampedY, z);
@@ -297,9 +285,7 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         return biomes.get(noiseBiome(cellX, cellY, cellZ));
     }
 
-    /**
-     * {@return the value of a density function at a block, evaluated with the context of the calling thread}
-     */
+    /// {@return the value of a density function at a block, evaluated with the context of the calling thread}
     public float sample(final Density function, final int x, final int y, final int z) {
         return function.compute(workers.get().density, x, y, z);
     }
@@ -331,11 +317,9 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         return carver;
     }
 
-    /**
-     * The biome cells of a chunk for its {@link NoiseBiomeGrid}, read from the cells of the chunk and of the eight
-     * around it. Each chunk samples the climate of its own 4 by 4 columns of cells once, and its neighbours reuse
-     * them for their margins, instead of every grid sampling its 6 by 6 columns. One per terrain being built.
-     */
+    /// The biome cells of a chunk for its [NoiseBiomeGrid], read from the cells of the chunk and of the eight
+    /// around it. Each chunk samples the climate of its own 4 by 4 columns of cells once, and its neighbours reuse
+    /// them for their margins, instead of every grid sampling its 6 by 6 columns. One per terrain being built.
     private final class SharedCells implements NoiseBiomeGrid.CellBiome {
         private final Worker worker;
         private final int minQuartY;
@@ -392,19 +376,15 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         }
     }
 
-    /**
-     * {@return the terrain of a chunk, before any feature: computed once, then kept for a while}
-     */
+    /// {@return the terrain of a chunk, before any feature: computed once, then kept for a while}
     public GenChunk terrain(final int chunkX, final int chunkZ) {
         return terrainCache.get(ChunkPos.chunkKey(chunkX, chunkZ), key -> buildTerrain(chunkX, chunkZ));
     }
 
-    /**
-     * Builds the terrain of a chunk on the calling thread if no thread has started it, without waiting for the
-     * thread that has.
-     *
-     * @return whether this thread built it
-     */
+    /// Builds the terrain of a chunk on the calling thread if no thread has started it, without waiting for the
+    /// thread that has.
+    ///
+    /// @return whether this thread built it
     public boolean prefetchTerrain(final int chunkX, final int chunkZ) {
         return terrainCache.prefetch(ChunkPos.chunkKey(chunkX, chunkZ), key -> buildTerrain(chunkX, chunkZ));
     }
@@ -477,16 +457,12 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         decorator.expire(unusedSince, near);
     }
 
-    /**
-     * {@return what the decorations of this generator share}
-     */
+    /// {@return what the decorations of this generator share}
     public Decorator decorator() {
         return decorator;
     }
 
-    /**
-     * Copies a generated chunk into the storage of the server, its biomes and block entities included.
-     */
+    /// Copies a generated chunk into the storage of the server, its biomes and block entities included.
     private ChunkColumn toColumn(final GenChunk chunk, final Map<Integer, CompoundBinaryTag> blockEntityData) {
         final int minY = dimensionType.minY();
         final int height = dimensionType.height();
@@ -570,11 +546,9 @@ public final class NoiseChunkGenerator implements ChunkGenerator {
         return PalettedContainer.fromNbt(ChunkSection.BIOME_COUNT, 1, keys, BitPacking.pack(indices, BitPacking.bitsFor(keys.size(), 1)));
     }
 
-    /**
-     * Gives the blocks that need one a block entity, with the data the features wrote for it.
-     *
-     * @param data the data by {@link BlockEntity#positionKey}
-     */
+    /// Gives the blocks that need one a block entity, with the data the features wrote for it.
+    ///
+    /// @param data the data by [BlockEntity#positionKey]
     private void addBlockEntities(final GenChunk chunk, final ChunkColumn column, final Map<Integer, CompoundBinaryTag> data) {
         for (int section = 0; section < chunk.sectionCount(); section++) {
             final char[] blocks = chunk.sectionData(section);

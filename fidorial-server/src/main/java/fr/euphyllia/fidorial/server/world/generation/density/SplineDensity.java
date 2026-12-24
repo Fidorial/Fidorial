@@ -1,10 +1,8 @@
 package fr.euphyllia.fidorial.server.world.generation.density;
 
-/**
- * A cubic spline of another function: between two points the curve follows a cubic Hermite segment whose slopes
- * are given at the points, outside the points it goes on along a straight line. A point may hold a spline of its
- * own instead of a value, which makes the curve depend on several functions.
- */
+/// A cubic spline of another function: between two points the curve follows a cubic Hermite segment whose slopes
+/// are given at the points, outside the points it goes on along a straight line. A point may hold a spline of its
+/// own instead of a value, which makes the curve depend on several functions.
 final class SplineDensity extends Density {
 
     private final Curve curve;
@@ -24,9 +22,7 @@ final class SplineDensity extends Density {
         return curve.axes();
     }
 
-    /**
-     * A spline or a constant value.
-     */
+    /// A spline or a constant value.
     sealed interface Curve permits Flat, Multipoint {
 
         float evaluate(DensityContext context, int x, int y, int z);
@@ -81,10 +77,8 @@ final class SplineDensity extends Density {
             this.high = bounds[1];
         }
 
-        /**
-         * {@return a range sure to hold the curve}: the values of the points, the straight extensions at both ends
-         * over the range of the coordinate, and around each segment the most a cubic term can bulge.
-         */
+        /// {@return a range sure to hold the curve}: the values of the points, the straight extensions at both ends
+        /// over the range of the coordinate, and around each segment the most a cubic term can bulge.
         private float[] bounds() {
             float min = Float.POSITIVE_INFINITY;
             float max = Float.NEGATIVE_INFINITY;

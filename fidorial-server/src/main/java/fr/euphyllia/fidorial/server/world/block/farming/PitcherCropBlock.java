@@ -15,22 +15,18 @@ import fr.fidorial.world.farming.FarmingWorld;
 
 import java.util.List;
 
-/**
- * The pitcher crop: planted as one block, it grows a second one above itself from its
- * {@value #TALL_AGE}th stage on, both halves then ripening together.
- *
- * <p>The lower half does the growing and holds the harvest; the upper half only stands as long as
- * the lower one does, and the lower one, once tall, as long as its upper half does.</p>
- */
+/// The pitcher crop: planted as one block, it grows a second one above itself from its
+/// {@value #TALL\_AGE}th stage on, both halves then ripening together.
+///
+/// The lower half does the growing and holds the harvest; the upper half only stands as long as
+/// the lower one does, and the lower one, once tall, as long as its upper half does.
 public final class PitcherCropBlock implements FarmingBehaviour {
 
     public static final PitcherCropBlock INSTANCE = new PitcherCropBlock();
 
     public static final TypedKey<BlockType> KEY = BlockTypeKeys.PITCHER_CROP;
 
-    /**
-     * The stage from which the crop is two blocks tall.
-     */
+    /// The stage from which the crop is two blocks tall.
     private static final int TALL_AGE = 3;
 
 
@@ -78,7 +74,7 @@ public final class PitcherCropBlock implements FarmingBehaviour {
     public boolean canSurvive(final FarmingWorld world, final BlockPosition position, final BlockData state) {
         if (isUpper(state)) {
             final BlockData below = world.blockAt(position.relative(BlockFace.DOWN));
-            return below != null && Farming.is(below, KEY) && !isUpper(below);
+            return Farming.is(below, KEY) && !isUpper(below);
         }
         if (!world.isTagged(position.relative(BlockFace.DOWN), BlockTypeTagKeys.SUPPORTS_CROPS)
                 || !Farming.hasSurvivalLight(world, position)) {
@@ -88,7 +84,7 @@ public final class PitcherCropBlock implements FarmingBehaviour {
             return true;
         }
         final BlockData above = world.blockAt(position.relative(BlockFace.UP));
-        return above != null && Farming.is(above, KEY) && isUpper(above);
+        return Farming.is(above, KEY) && isUpper(above);
     }
 
     @Override

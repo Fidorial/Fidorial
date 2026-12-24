@@ -9,9 +9,7 @@ import fr.fidorial.registry.TypedKey;
 
 import java.util.List;
 
-/**
- * A placed feature named in the data, or written in place.
- */
+/// A placed feature named in the data, or written in place.
 public sealed interface PlacedReference {
 
     static Codec<Inline> inlineCodec(final Codec<FeatureReference> feature) {

@@ -3,10 +3,8 @@ package fr.euphyllia.fidorial.server.world.generation.noise;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * A sum of noise layers, each read at its own frequency and weighted by its own amplitude. The layers are added
- * in the order they were given, in single precision.
- */
+/// A sum of noise layers, each read at its own frequency and weighted by its own amplitude. The layers are added
+/// in the order they were given, in single precision.
 public final class OctaveStack implements NoiseField {
 
     private final NoiseField[] layers;
@@ -48,9 +46,7 @@ public final class OctaveStack implements NoiseField {
         return bound;
     }
 
-    /**
-     * Collects the layers of a stack.
-     */
+    /// Collects the layers of a stack.
     public static final class Builder {
 
         private final List<NoiseField> layers = new ArrayList<>();
@@ -68,10 +64,8 @@ public final class OctaveStack implements NoiseField {
             return this;
         }
 
-        /**
-         * Adds every layer of a stack, its frequencies multiplied by {@code frequency} and its amplitudes by
-         * {@code amplitude}.
-         */
+        /// Adds every layer of a stack, its frequencies multiplied by `frequency` and its amplitudes by
+        /// `amplitude`.
         public Builder addStack(final OctaveStack stack, final double frequency, final float amplitude) {
             for (int i = 0; i < stack.layers.length; i++) {
                 add(stack.layers[i], stack.frequencies[i] * frequency, stack.amplitudes[i] * amplitude);
@@ -79,9 +73,7 @@ public final class OctaveStack implements NoiseField {
             return this;
         }
 
-        /**
-         * Replaces the bound worked out from the layers, which assumes they all peak together, by an expected one.
-         */
+        /// Replaces the bound worked out from the layers, which assumes they all peak together, by an expected one.
         public Builder bound(final float expected) {
             this.bound = expected;
             return this;

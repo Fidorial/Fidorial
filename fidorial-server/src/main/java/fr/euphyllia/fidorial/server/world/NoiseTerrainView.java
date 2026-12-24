@@ -11,9 +11,7 @@ import fr.fidorial.world.biome.BiomeDefinition;
 import fr.fidorial.world.generation.NoiseTerrain;
 import net.kyori.adventure.key.Key;
 
-/**
- * What plugins see of a noise generator.
- */
+/// What plugins see of a noise generator.
 final class NoiseTerrainView implements NoiseTerrain {
 
     private final NoiseChunkGenerator generator;

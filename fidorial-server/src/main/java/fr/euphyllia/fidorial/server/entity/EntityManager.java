@@ -75,8 +75,8 @@ public final class EntityManager {
 
     @ApiStatus.Internal
     public void moved(final AbstractEntity entity, final ChunkPos from, final ChunkPos to) {
-        if (from.equals(to)) {
-            return;
+        if (from.equals(to) || byId.get(entity.entityId()) != entity) {
+            return; // one that left with its chunk meanwhile would be there twice once that chunk is back
         }
         byChunk.computeIfPresent(ChunkPos.chunkKey(from), (_, set) -> {
             set.remove(entity);

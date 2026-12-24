@@ -6,6 +6,7 @@ import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.ServerWorldManager;
+import fr.euphyllia.fidorial.server.world.block.redstone.Contacts;
 import fr.fidorial.scheduler.RegionTickHandler;
 import fr.fidorial.world.portal.PortalEngine;
 import net.kyori.adventure.key.Key;
@@ -36,11 +37,13 @@ public final class EntityTickHandler implements RegionTickHandler {
         final List<ServerPlayer> players = server.players().online();
         final boolean gameTick = ThreadedRegionRegionizer.isGameTick();
         final PortalEngine portals = server.worlds().portals();
+        boolean occupied = false;
 
         for (final AbstractEntity entity : world.entityManager().inSection(sectionX, sectionZ)) {
             if (entity.isRemoved()) {
                 continue;
             }
+            occupied = occupied || world.isChunkLoaded(entity.chunk().x(), entity.chunk().z());
             // the tasks of plugins count the ticks of the region, frozen game or not
             entity.tickRepeatingTasks(currentTick);
             if (entity.isRemoved() || !gameTick && !(entity instanceof ServerPlayer)) {
@@ -48,6 +51,9 @@ public final class EntityTickHandler implements RegionTickHandler {
             }
             try {
                 entity.tick(currentTick);
+                if (gameTick) {
+                    Contacts.touch(world, entity);
+                }
                 if (entity instanceof final AbstractMovingMob mob) {
                     server.debug().entities().tick(mob);
                 }
@@ -67,6 +73,10 @@ public final class EntityTickHandler implements RegionTickHandler {
                     LOGGER.error("Error while tracking {}", entity, t);
                 }
             }
+        }
+        if (occupied) {
+            // for as long as there is any: an item falls and lit TNT explodes where no player nor mob stands
+            server.workers().regionizer().keepActive(worldId, sectionX, sectionZ);
         }
     }
 }

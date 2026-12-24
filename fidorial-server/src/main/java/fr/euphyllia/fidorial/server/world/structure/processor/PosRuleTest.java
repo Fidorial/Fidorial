@@ -19,9 +19,7 @@ public interface PosRuleTest {
 
     boolean test(int lx, int ly, int lz, int wx, int wy, int wz, int px, int py, int pz, LegacyRandom random);
 
-    /**
-     * A position test, as the data describes it.
-     */
+    /// A position test, as the data describes it.
     sealed interface Definition {
 
         Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.POS_RULE_TEST, "predicate_type", List.of(
@@ -81,10 +79,8 @@ public interface PosRuleTest {
         }
     }
 
-    /**
-     * {@return the chance at a distance}: the minimum up to the nearest distance, the maximum from the farthest one,
-     * and a straight line between them
-     */
+    /// {@return the chance at a distance}: the minimum up to the nearest distance, the maximum from the farthest one,
+    /// and a straight line between them
     private static float chance(final float minChance, final float maxChance, final int distance, final int minDist, final int maxDist) {
         final float delta = (float) (distance - minDist) / (maxDist - minDist);
         if (delta < 0.0F) {

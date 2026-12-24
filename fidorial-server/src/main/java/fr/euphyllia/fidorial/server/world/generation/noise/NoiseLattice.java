@@ -2,14 +2,12 @@ package fr.euphyllia.fidorial.server.world.generation.noise;
 
 import fr.euphyllia.fidorial.server.world.generation.random.BitRandom;
 
-/**
- * A shuffled table of 256 hashes with a random origin, the part every gradient noise of this package shares.
- *
- * <p>The origin is drawn first, one axis after the other, then the table is shuffled. Two lattices built from
- * generators in the same state are therefore identical, which is what makes a noise reproducible from a seed.</p>
- *
- * <p>Immutable once built, so it can be sampled from several threads.</p>
- */
+/// A shuffled table of 256 hashes with a random origin, the part every gradient noise of this package shares.
+///
+/// The origin is drawn first, one axis after the other, then the table is shuffled. Two lattices built from
+/// generators in the same state are therefore identical, which is what makes a noise reproducible from a seed.
+///
+/// Immutable once built, so it can be sampled from several threads.
 public final class NoiseLattice {
 
     private static final int SIZE = 256;
@@ -26,11 +24,9 @@ public final class NoiseLattice {
     private final double originY;
     private final double originZ;
 
-    /**
-     * @param random      the stream to draw the origin and the shuffle from
-     * @param originRange the origin of each axis is drawn in {@code [0, originRange)}; with zero the lattice
-     *                    stays on the coordinate origin, the three numbers being drawn all the same
-     */
+    /// @param random      the stream to draw the origin and the shuffle from
+    /// @param originRange the origin of each axis is drawn in `[0, originRange)`; with zero the lattice
+    ///                    stays on the coordinate origin, the three numbers being drawn all the same
     public NoiseLattice(final BitRandom random, final double originRange) {
         this.originX = random.nextDouble() * originRange;
         this.originY = random.nextDouble() * originRange;
@@ -70,16 +66,12 @@ public final class NoiseLattice {
         return originZ;
     }
 
-    /**
-     * {@return the hash of a lattice index, from 0 to 255; the index wraps around the table}
-     */
+    /// {@return the hash of a lattice index, from 0 to 255; the index wraps around the table}
     public int hash(final int index) {
         return hashes[index & MASK] & MASK;
     }
 
-    /**
-     * {@return the slot of the gradient the lattice gives to an index}
-     */
+    /// {@return the slot of the gradient the lattice gives to an index}
     public int gradient(final int index) {
         return hash(index) & GRADIENT_MASK;
     }

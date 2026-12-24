@@ -15,15 +15,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * Draws a template in code, for the structure types whose buildings no data pack provides: a desert pyramid, a
- * jungle temple, a swamp hut. The template is then placed as any other, turned with its blocks.
- *
- * <p>The builder works in the coordinates of the building, which may be negative, between the bounds it is given.
- * Blocks are given by their key with the properties they differ from their default by; a cell never set is left
- * out of the template, so the terrain stays there, while air set on purpose clears it. A later block replaces an
- * earlier one.</p>
- */
+/// Draws a template in code, for the structure types whose buildings no data pack provides: a desert pyramid, a
+/// jungle temple, a swamp hut. The template is then placed as any other, turned with its blocks.
+///
+/// The builder works in the coordinates of the building, which may be negative, between the bounds it is given.
+/// Blocks are given by their key with the properties they differ from their default by; a cell never set is left
+/// out of the template, so the terrain stays there, while air set on purpose clears it. A later block replaces an
+/// earlier one.
 public final class TemplateBuilder {
 
     private final Key key;
@@ -38,10 +36,8 @@ public final class TemplateBuilder {
     private final @Nullable CompoundBinaryTag[] data;
     private final Map<Block, BlockState> resolved = new HashMap<>();
 
-    /**
-     * @param key       the name of the template, for the logs
-     * @param validator resolves the blocks
-     */
+    /// @param key       the name of the template, for the logs
+    /// @param validator resolves the blocks
     public TemplateBuilder(final Key key, final BlockValidator validator, final int minX, final int minY,
                            final int minZ, final int maxX, final int maxY, final int maxZ) {
         this.key = key;
@@ -56,9 +52,7 @@ public final class TemplateBuilder {
         this.data = new CompoundBinaryTag[blocks.length];
     }
 
-    /**
-     * {@return the lowest x of the building}: its cell becomes the corner of the template
-     */
+    /// {@return the lowest x of the building}: its cell becomes the corner of the template
     public int minX() {
         return minX;
     }
@@ -80,9 +74,7 @@ public final class TemplateBuilder {
         set(x, y, z, block, properties, null);
     }
 
-    /**
-     * Sets a block with its block entity, a chest with its loot table for example.
-     */
+    /// Sets a block with its block entity, a chest with its loot table for example.
     public void set(final int x, final int y, final int z, final TypedKey<BlockType> block,
                     final Map<String, String> properties, final @Nullable CompoundBinaryTag nbt) {
         final int index = index(x, y, z);
@@ -90,9 +82,7 @@ public final class TemplateBuilder {
         data[index] = nbt;
     }
 
-    /**
-     * Fills a box, its corners given in any order.
-     */
+    /// Fills a box, its corners given in any order.
     public void fill(final int x1, final int y1, final int z1, final int x2, final int y2, final int z2,
                      final TypedKey<BlockType> block) {
         fill(x1, y1, z1, x2, y2, z2, block, Map.of());
@@ -112,9 +102,7 @@ public final class TemplateBuilder {
         }
     }
 
-    /**
-     * Fills a box with a block picked for each cell, such as cobblestone some of which is mossy.
-     */
+    /// Fills a box with a block picked for each cell, such as cobblestone some of which is mossy.
     public void fill(final int x1, final int y1, final int z1, final int x2, final int y2, final int z2,
                      final Supplier<TypedKey<BlockType>> block) {
         for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
@@ -126,17 +114,13 @@ public final class TemplateBuilder {
         }
     }
 
-    /**
-     * Builds the four walls around a box, from its lowest to its highest layer, leaving its inside as it is.
-     */
+    /// Builds the four walls around a box, from its lowest to its highest layer, leaving its inside as it is.
     public void walls(final int x1, final int y1, final int z1, final int x2, final int y2, final int z2,
                       final TypedKey<BlockType> block) {
         walls(x1, y1, z1, x2, y2, z2, () -> block);
     }
 
-    /**
-     * Builds the four walls around a box with a block picked for each cell.
-     */
+    /// Builds the four walls around a box with a block picked for each cell.
     public void walls(final int x1, final int y1, final int z1, final int x2, final int y2, final int z2,
                       final Supplier<TypedKey<BlockType>> block) {
         final int lowX = Math.min(x1, x2);
@@ -149,9 +133,7 @@ public final class TemplateBuilder {
         fill(highX, y1, lowZ + 1, highX, y2, highZ - 1, block);
     }
 
-    /**
-     * {@return whether a cell holds a block, whatever its properties}
-     */
+    /// {@return whether a cell holds a block, whatever its properties}
     public boolean is(final int x, final int y, final int z, final TypedKey<BlockType> block) {
         final BlockState state = blocks[index(x, y, z)];
         return state != null && state.name().equals(block);
@@ -212,9 +194,7 @@ public final class TemplateBuilder {
         });
     }
 
-    /**
-     * A block and the properties it is wanted with, as the builder caches what they resolve to.
-     */
+    /// A block and the properties it is wanted with, as the builder caches what they resolve to.
     private record Block(TypedKey<BlockType> type, Map<String, String> properties) {
     }
 }

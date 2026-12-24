@@ -26,11 +26,9 @@ public interface RuleTest {
         return (state, _, random) -> state.name().equals(block) && random.nextFloat() < probability;
     }
 
-    /**
-     * {@return the test of a definition}
-     *
-     * @param tags the blocks of a tag of the data packs
-     */
+    /// {@return the test of a definition}
+    ///
+    /// @param tags the blocks of a tag of the data packs
     static RuleTest of(final RuleTestDefinition definition, final Function<TagKey<BlockType>, Set<TypedKey<BlockType>>> tags) {
         return switch (definition) {
             case RuleTestDefinition.AlwaysTrue() -> ALWAYS_TRUE;

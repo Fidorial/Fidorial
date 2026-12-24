@@ -10,9 +10,7 @@ import java.util.List;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
 
-/**
- * A height of the data: absolute, or relative to the bottom, the top or the sea level of the dimension.
- */
+/// A height of the data: absolute, or relative to the bottom, the top or the sea level of the dimension.
 public sealed interface HeightAnchor {
 
     Codec<HeightAnchor> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.singleKey(List.of(

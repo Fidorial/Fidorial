@@ -26,9 +26,7 @@ public interface BlockEntityModifier {
 
     @Nullable CompoundBinaryTag apply(LegacyRandom random, @Nullable CompoundBinaryTag nbt);
 
-    /**
-     * A change to the block entity of a replaced block, as the data describes it.
-     */
+    /// A change to the block entity of a replaced block, as the data describes it.
     sealed interface Definition {
 
         Codec<Definition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.RULE_BLOCK_ENTITY_MODIFIER, List.of(
@@ -54,9 +52,7 @@ public interface BlockEntityModifier {
         }
 
         record AppendStatic(CompoundBinaryTag data) implements Definition {
-            /**
-             * A compound written as an object or as a string of its text form.
-             */
+            /// A compound written as an object or as a string of its text form.
             private static final Codec<CompoundBinaryTag> COMPOUND = Codec.withAlternative(NbtCodecs.COMPOUND_BINARY_TAG_CODEC,
                     Codec.STRING.comapFlatMap(AppendStatic::parse, AppendStatic::write));
 

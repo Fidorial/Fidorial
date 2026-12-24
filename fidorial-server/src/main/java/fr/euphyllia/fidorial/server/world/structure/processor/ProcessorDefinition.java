@@ -20,9 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * A processor, as the data describes it, shared by the structures and the template features.
- */
+/// A processor, as the data describes it, shared by the structures and the template features.
 public sealed interface ProcessorDefinition {
 
     Codec<ProcessorDefinition> CODEC = Codec.lazyInitialized(() -> DispatchCodecs.byType(ServerRegistryKey.STRUCTURE_PROCESSOR, "processor_type", List.of(
@@ -38,15 +36,11 @@ public sealed interface ProcessorDefinition {
             DispatchCodecs.Typed.of(StructureProcessorTypeKeys.PROTECTED_BLOCKS, ProtectedBlocks.class, ProtectedBlocks.CODEC),
             DispatchCodecs.Typed.of(StructureProcessorTypeKeys.CAPPED, Capped.class, Capped.CODEC))));
 
-    /**
-     * A list of processors: bare, or under a {@code processors} key.
-     */
+    /// A list of processors: bare, or under a `processors` key.
     Codec<List<ProcessorDefinition>> LIST_CODEC = Codec.withAlternative(
             CODEC.listOf().fieldOf("processors").codec(), CODEC.listOf());
 
-    /**
-     * Leaves out the blocks of some types; the data names them by states, of which only the type counts.
-     */
+    /// Leaves out the blocks of some types; the data names them by states, of which only the type counts.
     record BlockIgnore(List<BlockData> blocks) implements ProcessorDefinition {
         static final MapCodec<BlockIgnore> CODEC = RecordCodec.builder(BlockIgnore.class)
                 .required("blocks", BlockIgnore::blocks, BlockStateCodecs.STATE.listOf())
@@ -76,9 +70,7 @@ public sealed interface ProcessorDefinition {
                 .buildMap();
     }
 
-    /**
-     * A rule of a rule processor: what it matches, and what it puts instead.
-     */
+    /// A rule of a rule processor: what it matches, and what it puts instead.
     record Replacement(RuleTestDefinition inputPredicate, RuleTestDefinition locationPredicate, PosRuleTest.Definition positionPredicate,
                        BlockData outputState, BlockEntityModifier.Definition blockEntityModifier) {
         static final Codec<Replacement> CODEC = RecordCodec.builder(Replacement.class)

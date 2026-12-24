@@ -51,33 +51,25 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-/**
- * The features that copy a structure template into the world: springs, wells, and fossils buried under the
- * surface. The templates come from the data packs the server loaded; a feature whose template is not there places
- * nothing.
- */
+/// The features that copy a structure template into the world: springs, wells, and fossils buried under the
+/// surface. The templates come from the data packs the server loaded; a feature whose template is not there places
+/// nothing.
 final class TemplateKinds {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(TemplateKinds.class);
     private static final StructureRotation[] ROTATIONS = StructureRotation.values();
-    /**
-     * The block entities filled from a loot table, which get their own seed when a template places them.
-     */
+    /// The block entities filled from a loot table, which get their own seed when a template places them.
     private static final Set<TypedKey<BlockEntityType>> LOOT_CONTAINERS = Set.of(BlockEntityTypeKeys.CHEST,
             BlockEntityTypeKeys.TRAPPED_CHEST, BlockEntityTypeKeys.BARREL, BlockEntityTypeKeys.HOPPER,
             BlockEntityTypeKeys.DISPENSER, BlockEntityTypeKeys.DROPPER, BlockEntityTypeKeys.SHULKER_BOX);
-    /**
-     * The shapes made from each template, forgotten with the template when the data packs are reloaded.
-     */
+    /// The shapes made from each template, forgotten with the template when the data packs are reloaded.
     private static final Map<StructureTemplateImpl, Shape> SHAPES = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Shape NO_SHAPE = new Shape(0, 0, 0, List.of());
 
     private TemplateKinds() {
     }
 
-    /**
-     * Processors named as a list of the data, or listed in place.
-     */
+    /// Processors named as a list of the data, or listed in place.
     private static final Codec<Either<TypedKey<ProcessorList>, List<ProcessorDefinition>>> PROCESSORS =
             Codec.either(ReferenceCodecs.key(ServerRegistryKey.PROCESSOR_LIST), ProcessorDefinition.LIST_CODEC);
 
@@ -136,16 +128,12 @@ final class TemplateKinds {
             DispatchCodecs.Typed.of(FeatureTypeKeys.TEMPLATE, TemplateConfig.class, TemplateConfig.CODEC),
             DispatchCodecs.Typed.of(FeatureTypeKeys.FOSSIL, FossilConfig.class, FossilConfig.CODEC));
 
-    /**
-     * A block of a template, relative to its corner.
-     */
+    /// A block of a template, relative to its corner.
     private record Block(int x, int y, int z, char state, @Nullable CompoundBinaryTag nbt) {
     }
 
-    /**
-     * A template ready to be placed: its size, and its blocks in the order they are processed, full blocks first,
-     * then the others, then those holding data, each group from the bottom up.
-     */
+    /// A template ready to be placed: its size, and its blocks in the order they are processed, full blocks first,
+    /// then the others, then those holding data, each group from the bottom up.
     private record Shape(int sizeX, int sizeY, int sizeZ, List<List<Block>> palettes) {
 
         boolean isEmpty() {
@@ -153,10 +141,8 @@ final class TemplateKinds {
         }
     }
 
-    /**
-     * A template named by a feature. It is looked up each time it is placed, so that reloading the data packs
-     * takes effect at once.
-     */
+    /// A template named by a feature. It is looked up each time it is placed, so that reloading the data packs
+    /// takes effect at once.
     private record TemplateRef(FeatureLibrary library, Key key) {
 
         Shape shape() {
@@ -195,15 +181,11 @@ final class TemplateKinds {
         return states.has(block.state(), StateFlags.FULL_COLLISION) ? 0 : 1;
     }
 
-    /**
-     * A block about to be placed, in world coordinates.
-     */
+    /// A block about to be placed, in world coordinates.
     private record Placed(int x, int y, int z, char state, @Nullable CompoundBinaryTag nbt) {
     }
 
-    /**
-     * A step that changes or drops the blocks of a template before they are placed.
-     */
+    /// A step that changes or drops the blocks of a template before they are placed.
     @FunctionalInterface
     private interface Processor {
         @Nullable Placed process(DecorationRegion region, BitRandom random, Block local, int originX, int originY, int originZ, Placed block);
@@ -252,9 +234,7 @@ final class TemplateKinds {
         };
     }
 
-    /**
-     * A rule of a rule processor: what it matches, and what it puts instead.
-     */
+    /// A rule of a rule processor: what it matches, and what it puts instead.
     private record Rule(TargetTest input, TargetTest location, PosRuleTest position, char output, BlockEntityModifier modifier) {
 
         static Rule of(final FeatureLibrary library, final ProcessorDefinition.Replacement replacement) {
@@ -263,13 +243,11 @@ final class TemplateKinds {
         }
     }
 
-    /**
-     * Copies a template into the world, turned and moved, through its processors.
-     *
-     * @param bounds the area outside which nothing is processed nor set: minX, minY, minZ, maxX, maxY, maxZ;
-     *               {@code null} for no limit
-     * @return {@code true} if the template has blocks
-     */
+    /// Copies a template into the world, turned and moved, through its processors.
+    ///
+    /// @param bounds the area outside which nothing is processed nor set: minX, minY, minZ, maxX, maxY, maxZ;
+    ///               `null` for no limit
+    /// @return `true` if the template has blocks
     private static boolean placeTemplate(final DecorationRegion region, final BitRandom random, final Shape shape,
                                          final int x, final int y, final int z, final StructureRotation rotation,
                                          final List<Processor> processors, final int @Nullable [] bounds) {
@@ -323,9 +301,7 @@ final class TemplateKinds {
         return true;
     }
 
-    /**
-     * {@return {@code true} for the data of a container whose content comes from a loot table}
-     */
+    /// {@return {@code true} for the data of a container whose content comes from a loot table}
     private static boolean isContainer(final CompoundBinaryTag nbt) {
         final String id = nbt.getString("id");
         return Key.parseable(id) && LOOT_CONTAINERS.contains(TypedKey.withRegistry(RegistryKey.BLOCK_ENTITY_TYPE, id));
@@ -335,9 +311,7 @@ final class TemplateKinds {
         return bounds == null || x >= bounds[0] && y >= bounds[1] && z >= bounds[2] && x <= bounds[3] && y <= bounds[4] && z <= bounds[5];
     }
 
-    /**
-     * {@return the step one block along a horizontal direction, after a rotation}
-     */
+    /// {@return the step one block along a horizontal direction, after a rotation}
     private static int[] rotatedStep(final StructureRotation rotation, final int dx, final int dz) {
         return new int[] {Rotations.x(rotation, dx, dz), Rotations.z(rotation, dx, dz)};
     }

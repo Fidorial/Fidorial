@@ -5,10 +5,8 @@ import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Numbers the block states a generator places, so that chunks in the making can store a {@code char} per block.
- * Numbers are handed out on first use and never change. Safe to share between threads.
- */
+/// Numbers the block states a generator places, so that chunks in the making can store a `char` per block.
+/// Numbers are handed out on first use and never change. Safe to share between threads.
 public final class StatePalette {
 
     private static final int MAX_STATES = Character.MAX_VALUE + 1;
@@ -17,13 +15,11 @@ public final class StatePalette {
     private volatile BlockState[] states = new BlockState[64];
     private int size;
 
-    /**
-     * {@return the number of a state, given one if it has none yet}
-     *
-     * <p>Lock-free once the state has a number: only the first use of a state takes the lock. Every chunk worker
-     * comes through here for each block it places, so a lock on this path makes them all queue behind each
-     * other.</p>
-     */
+    /// {@return the number of a state, given one if it has none yet}
+    ///
+    /// Lock-free once the state has a number: only the first use of a state takes the lock. Every chunk worker
+    /// comes through here for each block it places, so a lock on this path makes them all queue behind each
+    /// other.
     public char id(final BlockState state) {
         final Character known = ids.get(state);
         if (known != null) {
@@ -53,9 +49,7 @@ public final class StatePalette {
         return id;
     }
 
-    /**
-     * {@return the state of a number handed out before}
-     */
+    /// {@return the state of a number handed out before}
     public BlockState state(final char id) {
         return states[id];
     }

@@ -8,6 +8,11 @@ import fr.fidorial.world.block.BlockGetter;
 
 /// Read access to the blocks of a world and to the redstone signals running through them.
 ///
+/// A signal goes from `0`, none, to `15`. A block that conducts power, a [conductor][#isConductor],
+/// is *strongly* powered by a power component, a repeater or a comparator, and *weakly* powered by
+/// redstone dust. Both work the mechanisms, repeaters and comparators around it; only a strongly
+/// powered block gives a signal back to dust, which reads [#signalToDust] rather than [#signal].
+///
 /// @see RedstoneEngine#world(World)
 /// @since 0.1.0
 public interface SignalGetter extends BlockGetter {
@@ -25,6 +30,17 @@ public interface SignalGetter extends BlockGetter {
     /// @return the signal, from `0` to `15`
     /// @since 0.1.0
     int signal(BlockPosition position, BlockFace direction);
+
+    /// Gets the signal a block powers redstone dust next to it with: as [#signal], but for what
+    /// [powers weakly][RedstoneBehaviour#powersWeakly], redstone dust itself, which counts for
+    /// nothing. Dust takes the power of other dust on its own, one less per block, and a conductor
+    /// only dust powers gives nothing back to dust.
+    ///
+    /// @param position  the block emitting the signal
+    /// @param direction the direction from the dust reading the signal to `position`
+    /// @return the signal, from `0` to `15`
+    /// @since 0.1.0
+    int signalToDust(BlockPosition position, BlockFace direction);
 
     /// {@return `true` if [#signal(BlockPosition, BlockFace)] is above `0`}
     ///
@@ -63,7 +79,9 @@ public interface SignalGetter extends BlockGetter {
     /// @since 0.1.0
     boolean hasNeighborSignal(BlockPosition position);
 
-    /// Gets the signal a block feeds into the side of a repeater or a comparator.
+    /// Gets the signal a block feeds into the side of a repeater or a comparator: what it powers a
+    /// block there with [directly][#directSignal], redstone dust, repeaters, comparators and
+    /// observers pointing at it, or a block of redstone. A powered block beside it feeds nothing.
     ///
     /// @param position    the block on the side of the repeater or comparator
     /// @param direction   the direction from the repeater or comparator to `position`

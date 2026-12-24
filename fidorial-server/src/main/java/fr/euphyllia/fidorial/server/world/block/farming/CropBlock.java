@@ -14,15 +14,13 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * A crop ripening in stages on farmland: wheat, carrots, potatoes, beetroots and the seedling of
- * the torchflower.
- *
- * <p>It needs soil of the {@code minecraft:supports_crops} tag under it, and either a view of the
- * sky or a light of {@value Farming#SURVIVAL_LIGHT} to stay planted. With a light of
- * {@value Farming#GROWTH_LIGHT} it gains one stage on a random tick, the more often the better its
- * field {@linkplain FarmingWorld#growthSpeed feeds} it.</p>
- */
+/// A crop ripening in stages on farmland: wheat, carrots, potatoes, beetroots and the seedling of
+/// the torchflower.
+///
+/// It needs soil of the `minecraft:supports_crops` tag under it, and either a view of the
+/// sky or a light of {@value Farming#SURVIVAL\_LIGHT} to stay planted. With a light of
+/// {@value Farming#GROWTH\_LIGHT} it gains one stage on a random tick, the more often the better its
+/// field [feeds][FarmingWorld#growthSpeed] it.
 public final class CropBlock implements FarmingBehaviour {
 
     public static final CropBlock WHEAT = new CropBlock(BlockTypeKeys.WHEAT, false, null);
@@ -37,12 +35,10 @@ public final class CropBlock implements FarmingBehaviour {
     private final boolean slow;
     private final @Nullable TypedKey<BlockType> ripe;
 
-    /**
-     * @param slow {@code true} for a crop skipping one growth in three, and gaining at most one
-     *             stage from a fertilizer
-     * @param ripe the block the crop turns into past its last stage, {@code null} for a crop that
-     *             stays itself once ripe
-     */
+    /// @param slow`true` for a crop skipping one growth in three, and gaining at most one
+    ///             stage from a fertilizer
+    /// @param ripe the block the crop turns into past its last stage, `null` for a crop that
+    ///             stays itself once ripe
     private CropBlock(final TypedKey<BlockType> key, final boolean slow,
                       final @Nullable TypedKey<BlockType> ripe) {
         this.key = key;
@@ -54,9 +50,7 @@ public final class CropBlock implements FarmingBehaviour {
         return key;
     }
 
-    /**
-     * {@return {@code true} if the crop has stages left to grow through}
-     */
+    /// {@return {@code true} if the crop has stages left to grow through}
     private boolean isGrowing(final BlockData state) {
         return ripe != null || Farming.age(state) < Farming.maxAge(state);
     }
@@ -76,9 +70,7 @@ public final class CropBlock implements FarmingBehaviour {
         }
     }
 
-    /**
-     * {@return a crop a few stages further, the block it ripens into once past the last one}
-     */
+    /// {@return a crop a few stages further, the block it ripens into once past the last one}
     private BlockData grown(final BlockData state, final int stages) {
         final int age = Farming.age(state) + stages;
         final int last = Farming.maxAge(state);

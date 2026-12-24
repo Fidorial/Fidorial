@@ -26,23 +26,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Cracks opened in a frozen surface: a winding cut, wide in its middle and narrowing toward both ends, flooded up
- * to a level below the rim and capped with a thin crust.
- */
+/// Cracks opened in a frozen surface: a winding cut, wide in its middle and narrowing toward both ends, flooded up
+/// to a level below the rim and capped with a thin crust.
 final class CrevasseKinds {
 
-    /**
-     * Height step between two columns beyond which the ground is too steep to cut through.
-     */
+    /// Height step between two columns beyond which the ground is too steep to cut through.
     private static final int MAX_STEP = 1;
 
     private CrevasseKinds() {
     }
 
-    /**
-     * A crevasse, as the data describes it.
-     */
+    /// A crevasse, as the data describes it.
     record Config(int maxWidth, int maxLength, int minFootprint, int cursorSurfaceSearchRange, int columnSurfaceSearchRange,
                   float twistiness, float tapering, float turnFactor, IntProvider carveDepth, IntProvider fillDepth,
                   StateSource.Definition surfaceBlock, StateSource.Definition fillBlock, BlockTest.Definition carvableBlocks,
@@ -76,9 +70,7 @@ final class CrevasseKinds {
     static final List<DispatchCodecs.Typed<FeatureType, Feature.Definition>> TYPES = List.of(
             DispatchCodecs.Typed.of(FeatureTypeKeys.CREVASSE, Config.class, Config.CODEC));
 
-    /**
-     * A column to cut: its top, the block that was there, and how far below it the cut goes.
-     */
+    /// A column to cut: its top, the block that was there, and how far below it the cut goes.
     private record Column(int x, int y, int z, char top, int depth) {
 
         int bottom() {
@@ -90,17 +82,13 @@ final class CrevasseKinds {
         }
     }
 
-    /**
-     * The settings of a kind of crevasse.
-     */
+    /// The settings of a kind of crevasse.
     private record Shape(int maxWidth, int maxLength, int minFootprint, int cursorSearch, int columnSearch, float twistiness,
                          float tapering, float turnFactor, IntSource carveDepth, IntSource fillDepth, StateSource crust,
                          StateSource fill, BlockTest carvable, BlockTest barrier) {
     }
 
-    /**
-     * One crevasse being cut.
-     */
+    /// One crevasse being cut.
     private static final class Cut {
 
         private final DecorationRegion region;
@@ -150,11 +138,9 @@ final class CrevasseKinds {
             return true;
         }
 
-        /**
-         * Finds, going down from a little above a spot, the first carvable block with air over it.
-         *
-         * @return the spot and its block as {x, y, z, block}, {@code null} when there is none in reach
-         */
+        /// Finds, going down from a little above a spot, the first carvable block with air over it.
+        ///
+        /// @return the spot and its block as {x, y, z, block}, `null` when there is none in reach
         private int @Nullable [] surface(final int x, final int y, final int z, final int range) {
             final int top = y + range / 2;
             boolean openAbove = states.isAir(region.id(x, top + 1, z));
@@ -169,9 +155,7 @@ final class CrevasseKinds {
             return null;
         }
 
-        /**
-         * Walks one half of the crevasse from its middle, gathering the columns to cut.
-         */
+        /// Walks one half of the crevasse from its middle, gathering the columns to cut.
         private void trace(final BitRandom random, final int startX, final int startY, final int startZ, final int length,
                            final int carveDepth, final float startHeading) {
             float heading = startHeading;
@@ -231,9 +215,7 @@ final class CrevasseKinds {
             return false;
         }
 
-        /**
-         * Keeps only the columns joined to the middle one through gentle slopes.
-         */
+        /// Keeps only the columns joined to the middle one through gentle slopes.
         private void keepConnected(final int x, final int z) {
             final Column middle = column(x, z);
             if (middle == null || steep(middle)) {
@@ -297,9 +279,7 @@ final class CrevasseKinds {
             }
         }
 
-        /**
-         * Walls the cut where it would open onto something that does not hold liquids back.
-         */
+        /// Walls the cut where it would open onto something that does not hold liquids back.
         private void closeSides(final Column column, final int y, final char placed) {
             for (final int direction : Facing.HORIZONTAL) {
                 final int nx = column.x() + Facing.DX[direction];

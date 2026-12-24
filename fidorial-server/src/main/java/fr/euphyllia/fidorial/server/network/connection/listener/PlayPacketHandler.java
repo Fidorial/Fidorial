@@ -109,6 +109,7 @@ import fr.euphyllia.fidorial.server.world.block.ContainerBlocks;
 import fr.euphyllia.fidorial.server.world.block.InfestedBlocks;
 import fr.euphyllia.fidorial.server.world.block.PlayerMining;
 import fr.euphyllia.fidorial.server.world.block.ServerBlockPlaceContext;
+import fr.euphyllia.fidorial.server.world.block.redstone.BuiltinRedstone;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.euphyllia.fidorial.server.world.chunk.BlockStates;
 import fr.euphyllia.fidorial.server.world.chunk.ChunkColumn;
@@ -886,7 +887,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final boolean farmingTool = !held.isEmpty() && plant == null
                 && (farmingItems.isHoe(held.id()) || farmingItems.isFertilizer(held.id()));
         final BlockState state = target == null
-                ? null : blockToPlace(acting, world, held, plant, target, clickedFace, packet.cursorY());
+                ? null : blockToPlace(acting, world, held, plant, target, clickedFace, packet);
         final boolean survival = acting.gameMode() != GameMode.CREATIVE;
         // the client takes the item out of the stack as soon as it expects a block to be placed
         final boolean expectsPlacement = !held.isEmpty() && !farmingTool
@@ -951,10 +952,11 @@ public final class PlayPacketHandler implements PlayPacketListener {
 
     /// Works out the block an item places, `null` for none.
     ///
-    /// @param plant the block the item plants when it is a seed, `null` for any other item
+    /// @param plant  the block the item plants when it is a seed, `null` for any other item
+    /// @param packet the click, which tells where in the block it landed
     private @Nullable BlockState blockToPlace(
             final ServerPlayer player, final ServerWorld world, final ItemStack held, final @Nullable TypedKey<BlockType> plant,
-            final BlockPosition target, final BlockFace clickedFace, final float cursorY) {
+            final BlockPosition target, final BlockFace clickedFace, final ServerboundUseItemOnPacket packet) {
         final FarmingWorld farming = server.worlds().farming().world(world);
         final BlockStateRegistry blockStates = server.registries().blockStates();
         final BlockState state = plant != null ? BlockStates.defaultStateOf(plant) : blockStates.blockForItem(held.id());
@@ -969,7 +971,8 @@ public final class PlayPacketHandler implements PlayPacketListener {
             }
         }
         final BlockPlaceContext context = new ServerBlockPlaceContext(
-                target, clickedFace, player.location(), blockStates.view(world), cursorY, player.isSneaking());
+                target, clickedFace, player.location(), blockStates.view(world),
+                packet.cursorX(), packet.cursorY(), packet.cursorZ(), player.isSneaking());
         final BlockState placed = blockStates.placementState(state, context);
         if (placed == null) {
             return null;
@@ -1307,6 +1310,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 Harvests.harvest(world, position, block, acting, tool);
             }
             Harvests.dropAll(world, position, event.drops());
+            BuiltinRedstone.beforeBreak(world, position, block, tool, survival);
             server.worlds().blockEdits().set(world, position, BlockState.defaultOf(BlockTypeKeys.AIR), true);
             server.debug().gameEvents().emit(world, GameEventKeys.BLOCK_DESTROY, position);
             if (survival) {

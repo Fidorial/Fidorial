@@ -13,15 +13,13 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/**
- * The order of the features of each decoration step, the same for every chunk of a generator.
- *
- * <p>Each biome lists its features in an order the others must not contradict: a feature listed before another
- * by one biome comes first everywhere. Every feature gets a number, by order of first mention when the biomes
- * are read one after the other; the steps are then laid out by a depth-first walk that respects every biome,
- * starting from the lowest numbers. The position of a feature in its step seeds its stream, so the same feature
- * draws the same values in every chunk.</p>
- */
+/// The order of the features of each decoration step, the same for every chunk of a generator.
+///
+/// Each biome lists its features in an order the others must not contradict: a feature listed before another
+/// by one biome comes first everywhere. Every feature gets a number, by order of first mention when the biomes
+/// are read one after the other; the steps are then laid out by a depth-first walk that respects every biome,
+/// starting from the lowest numbers. The position of a feature in its step seeds its stream, so the same feature
+/// draws the same values in every chunk.
 public final class FeatureOrder {
 
     private record Node(int step, int number, String feature) {
@@ -44,11 +42,9 @@ public final class FeatureOrder {
         }
     }
 
-    /**
-     * Lays out the steps.
-     *
-     * @param biomes the biomes the generator can place, in the order its biome source lists them
-     */
+    /// Lays out the steps.
+    ///
+    /// @param biomes the biomes the generator can place, in the order its biome source lists them
     public static FeatureOrder of(final List<BiomeInfo> biomes, final WorldgenData data) {
         final Map<String, Integer> numbers = new HashMap<>();
         final Map<Node, Set<Node>> edges = new TreeMap<>(ORDER);
@@ -95,11 +91,9 @@ public final class FeatureOrder {
         return new FeatureOrder(List.copyOf(steps));
     }
 
-    /**
-     * Visits a feature after everything that must follow it.
-     *
-     * @return {@code true} if a loop was found
-     */
+    /// Visits a feature after everything that must follow it.
+    ///
+    /// @return `true` if a loop was found
     private static boolean walk(final Map<Node, Set<Node>> edges, final Set<Node> done, final Set<Node> visiting,
                                 final List<Node> laidOut, final Node node) {
         if (done.contains(node)) {
@@ -120,9 +114,7 @@ public final class FeatureOrder {
         return false;
     }
 
-    /**
-     * {@return the placed features an entry of a biome stands for: itself, or every member of a tag}
-     */
+    /// {@return the placed features an entry of a biome stands for: itself, or every member of a tag}
     static List<String> expand(final WorldgenData data, final String entry) {
         if (entry.startsWith("#")) {
             return data.tag(WorldgenData.Section.PLACED_FEATURE_TAG, entry.substring(1));
@@ -134,16 +126,12 @@ public final class FeatureOrder {
         return steps.size();
     }
 
-    /**
-     * {@return the features of a step, in order}
-     */
+    /// {@return the features of a step, in order}
     public List<String> step(final int step) {
         return steps.get(step);
     }
 
-    /**
-     * {@return the position of a feature in a step, {@code -1} when it is not part of it}
-     */
+    /// {@return the position of a feature in a step, {@code -1} when it is not part of it}
     public int position(final int step, final String feature) {
         return positions.get(step).getOrDefault(feature, -1);
     }

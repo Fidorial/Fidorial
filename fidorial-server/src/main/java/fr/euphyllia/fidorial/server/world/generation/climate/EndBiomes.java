@@ -9,29 +9,23 @@ import net.kyori.adventure.key.Key;
 
 import java.util.List;
 
-/**
- * The biomes of the End, picked chunk by chunk: one biome over the main island, then, outside, from the land the
- * islands give at the middle of the chunk, highlands, midlands, barrens and small islands from the most land to
- * the least. All the cells of a chunk share its biome, at any height.
- *
- * @param islands      the land function, the erosion of the noise settings
- * @param mainIsland   the number of the biome around the origin
- * @param highlands    the number of the biome of the hearts of the islands
- * @param midlands     the number of the biome of their slopes
- * @param barrens      the number of the biome of their shores
- * @param smallIslands the number of the biome over the void
- */
+/// The biomes of the End, picked chunk by chunk: one biome over the main island, then, outside, from the land the
+/// islands give at the middle of the chunk, highlands, midlands, barrens and small islands from the most land to
+/// the least. All the cells of a chunk share its biome, at any height.
+///
+/// @param islands      the land function, the erosion of the noise settings
+/// @param mainIsland   the number of the biome around the origin
+/// @param highlands    the number of the biome of the hearts of the islands
+/// @param midlands     the number of the biome of their slopes
+/// @param barrens      the number of the biome of their shores
+/// @param smallIslands the number of the biome over the void
 public record EndBiomes(Density islands, char mainIsland, char highlands, char midlands, char barrens,
                         char smallIslands) implements BiomeSource {
 
-    /**
-     * The biome preset standing for these biomes, beside the parameter lists.
-     */
+    /// The biome preset standing for these biomes, beside the parameter lists.
     public static final Key PRESET = Key.key("the_end");
 
-    /**
-     * Every biome these may give, in the order the features of a step are numbered from.
-     */
+    /// Every biome these may give, in the order the features of a step are numbered from.
     public static final List<TypedKey<BiomeDefinition>> BIOMES = List.of(BiomeKeys.THE_END, BiomeKeys.END_HIGHLANDS,
             BiomeKeys.END_MIDLANDS, BiomeKeys.SMALL_END_ISLANDS, BiomeKeys.END_BARRENS);
 
@@ -42,12 +36,10 @@ public record EndBiomes(Density islands, char mainIsland, char highlands, char m
     private static final double SMALL_ISLANDS_BELOW = -0.21875;
     private static final int HALF_CHUNK = 8;
 
-    /**
-     * {@return the biomes of the End, numbered as in a table holding {@link #BIOMES}}
-     *
-     * @param islands the land function
-     * @param table   the biomes of the generator
-     */
+    /// {@return the biomes of the End, numbered as in a table holding {@link #BIOMES}}
+    ///
+    /// @param islands the land function
+    /// @param table   the biomes of the generator
     public static EndBiomes of(final Density islands, final BiomeTable table) {
         return new EndBiomes(islands, number(table, BiomeKeys.THE_END), number(table, BiomeKeys.END_HIGHLANDS),
                 number(table, BiomeKeys.END_MIDLANDS), number(table, BiomeKeys.END_BARRENS),

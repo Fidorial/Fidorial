@@ -12,18 +12,16 @@ import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.dimension.DimensionTypeDefinition;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The noise settings of a dimension, as a data pack writes them: the height of the terrain, the sea, the
- * aquifers, the material rule and the functions of the noise router.
- *
- * @param noise              the vertical extent of the terrain
- * @param defaultFluid       the fluid of the seas
- * @param noiseRouter        the noise router
- * @param materialRule       the material rule, an identifier or an inline rule
- * @param seaLevel           the sea level
- * @param aquifers           the aquifer functions, {@code null} when the settings have none
- * @param legacyRandomSource whether the streams of the generator come from the legacy 48-bit generator
- */
+/// The noise settings of a dimension, as a data pack writes them: the height of the terrain, the sea, the
+/// aquifers, the material rule and the functions of the noise router.
+///
+/// @param noise              the vertical extent of the terrain
+/// @param defaultFluid       the fluid of the seas
+/// @param noiseRouter        the noise router
+/// @param materialRule       the material rule, an identifier or an inline rule
+/// @param seaLevel           the sea level
+/// @param aquifers           the aquifer functions, `null` when the settings have none
+/// @param legacyRandomSource whether the streams of the generator come from the legacy 48-bit generator
 public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRouter, MaterialRuleDefinition materialRule, int seaLevel,
                             @Nullable Aquifers aquifers, boolean legacyRandomSource) {
 
@@ -37,17 +35,13 @@ public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRou
             .required("legacy_random_source", NoiseSettings::legacyRandomSource, Codec.BOOL)
             .build();
 
-    /**
-     * Reads the noise settings of an identifier.
-     */
+    /// Reads the noise settings of an identifier.
     public static NoiseSettings read(final WorldgenData data, final TypedKey<NoiseSettings> id) {
         return Values.decode(CODEC, data.get(id));
     }
 
-    /**
-     * @param minY   the lowest block of the terrain
-     * @param height how many blocks the terrain is high
-     */
+    /// @param minY   the lowest block of the terrain
+    /// @param height how many blocks the terrain is high
     public record Noise(int minY, int height) {
         static final Codec<Noise> CODEC = RecordCodec.builder(Noise.class)
                 .required("min_y", Noise::minY, Codec.intRange(DimensionTypeDefinition.LOWEST_Y, DimensionTypeDefinition.HIGHEST_Y))

@@ -12,10 +12,8 @@ import fr.fidorial.world.block.property.WallHeight;
 
 import java.util.List;
 
-/**
- * Lays a pale moss carpet: a base on the ground that climbs the walls around it, and sometimes a second layer
- * hanging on the walls above, each side kept at random.
- */
+/// Lays a pale moss carpet: a base on the ground that climbs the walls around it, and sometimes a second layer
+/// hanging on the walls above, each side kept at random.
 final class MossCarpets {
 
     private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
@@ -42,9 +40,7 @@ final class MossCarpets {
         return region.states().sturdy(region.id(x + side.dx(), y, z + side.dz()), side.opposite());
     }
 
-    /**
-     * {@return the carpet with its sides worked out from the walls around}
-     */
+    /// {@return the carpet with its sides worked out from the walls around}
     private static char shape(final DecorationRegion region, char state, final int x, final int y, final int z, boolean newSides) {
         final StateFlags states = region.states();
         final boolean isBase = Boolean.TRUE.equals(states.get(state, BlockProperties.BOTTOM));

@@ -1,6 +1,7 @@
 package fr.euphyllia.fidorial.server.world.block.blockentity;
 
 import com.google.common.base.Preconditions;
+import fr.euphyllia.fidorial.server.schedulers.SectionKey;
 import fr.euphyllia.fidorial.server.schedulers.ThreadedRegionRegionizer;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
 import fr.euphyllia.fidorial.server.world.ServerWorldManager;
@@ -20,17 +21,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * The block entities ticked on every game tick, as vanilla ticks a hopper: each type given a
- * {@link Ticker} is ticked while its chunk is loaded and its region ticks, after the scheduled
- * ticks, the block events and the blocks pistons move, in the order the block entities appeared.
- *
- * <p>A block entity is tracked when its block is placed, and when its chunk is generated or read
- * from disk. It is dropped once its chunk is unloaded or its block replaced, on the next game tick
- * of its region; its ticker is then told to {@linkplain Ticker#forget forget} it.</p>
- *
- * <p>The block entities of one region are only ever touched by the thread ticking it.</p>
- */
+/// The block entities ticked on every game tick, as vanilla ticks a hopper: each type given a
+/// [Ticker] is ticked while its chunk is loaded and its region ticks, after the scheduled
+/// ticks, the block events and the blocks pistons move, in the order the block entities appeared.
+/// They keep the section they are in ticking, whether a player or a mob is there or not.
+///
+/// A block entity is tracked when its block is placed, and when its chunk is generated or read
+/// from disk. It is dropped once its chunk is unloaded or its block replaced, on the next game tick
+/// of its region; its ticker is then told to [forget][Ticker#forget] it.
+///
+/// The block entities of one region are only ever touched by the thread ticking it.
 public final class TickingBlockEntities implements RegionTickHandler {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(TickingBlockEntities.class);
@@ -38,12 +38,10 @@ public final class TickingBlockEntities implements RegionTickHandler {
     private final ServerWorldManager worlds;
     private final ThreadedRegionRegionizer regionizer;
     private final Map<TypedKey<BlockEntityType>, Ticker> tickers = new ConcurrentHashMap<>();
-    private final Map<RegionKey, RegionEntries> regions = new ConcurrentHashMap<>();
+    private final Map<SectionKey, RegionEntries> regions = new ConcurrentHashMap<>();
 
-    /**
-     * @param worlds     the worlds of the server
-     * @param regionizer who owns which chunk
-     */
+    /// @param worlds     the worlds of the server
+    /// @param regionizer who owns which chunk
     public TickingBlockEntities(final ServerWorldManager worlds, final ThreadedRegionRegionizer regionizer) {
         Preconditions.checkArgument(worlds != null, "The ticking block entities need the worlds of the server");
         Preconditions.checkArgument(regionizer != null, "The ticking block entities need to know who owns which chunk");
@@ -51,13 +49,11 @@ public final class TickingBlockEntities implements RegionTickHandler {
         this.regionizer = regionizer;
     }
 
-    /**
-     * Ticks every block entity of a type on every game tick.
-     *
-     * @param type   the type of block entity
-     * @param ticker what ticks them
-     * @throws IllegalArgumentException if the type already has a ticker
-     */
+    /// Ticks every block entity of a type on every game tick.
+    ///
+    /// @param type   the type of block entity
+    /// @param ticker what ticks them
+    /// @throws IllegalArgumentException if the type already has a ticker
     public void register(final TypedKey<BlockEntityType> type, final Ticker ticker) {
         Preconditions.checkArgument(type != null, "Only a type of block entity can be ticked, not null");
         Preconditions.checkArgument(ticker != null, "The block entities of %s need something to tick them", type);
@@ -65,20 +61,16 @@ public final class TickingBlockEntities implements RegionTickHandler {
                 "The block entities of %s are already ticked", type);
     }
 
-    /**
-     * {@return {@code true} if the block entities of a type are ticked}
-     */
+    /// {@return {@code true} if the block entities of a type are ticked}
     public boolean isTicked(final TypedKey<BlockEntityType> type) {
         return tickers.containsKey(type);
     }
 
-    /**
-     * Starts ticking a block entity just placed, on the thread of the region owning it.
-     *
-     * @param world    the world of the block entity
-     * @param position where it is
-     * @param type     its type
-     */
+    /// Starts ticking a block entity just placed, on the thread of the region owning it.
+    ///
+    /// @param world    the world of the block entity
+    /// @param position where it is
+    /// @param type     its type
     public void placed(final ServerWorld world, final BlockPosition position, final TypedKey<BlockEntityType> type) {
         if (!tickers.containsKey(type)) {
             return;
@@ -91,13 +83,11 @@ public final class TickingBlockEntities implements RegionTickHandler {
         }
     }
 
-    /**
-     * Starts ticking the block entities of a chunk just loaded, read from disk or generated, on the
-     * thread of the region owning it.
-     *
-     * @param world  the world of the chunk
-     * @param column the chunk
-     */
+    /// Starts ticking the block entities of a chunk just loaded, read from disk or generated, on the
+    /// thread of the region owning it.
+    ///
+    /// @param world  the world of the chunk
+    /// @param column the chunk
     public void resume(final ServerWorld world, final ChunkColumn column) {
         if (column.blockEntityCount() == 0 || tickers.isEmpty()) {
             return;
@@ -123,19 +113,21 @@ public final class TickingBlockEntities implements RegionTickHandler {
 
     private void track(final ServerWorld world, final BlockPosition position, final TypedKey<BlockEntityType> type) {
         if (isThere(world, position, type)) {
-            regions.computeIfAbsent(RegionKey.of(world.key(), position.chunk()), _ -> new RegionEntries()).add(position, type);
+            regions.computeIfAbsent(SectionKey.of(world.key(), position.chunk()), _ -> new RegionEntries()).add(position, type);
+            regionizer.keepActive(world.key(), position.chunk());
         }
     }
 
     @Override
     public void tick(final Key world, final int sectionX, final int sectionZ, final long currentTick) {
-        if (!ThreadedRegionRegionizer.isGameTick()) {
-            return; // frozen: the block entities wait
-        }
-        final RegionKey key = new RegionKey(world, sectionX, sectionZ);
+        final SectionKey key = new SectionKey(world, sectionX, sectionZ);
         final RegionEntries entries = regions.get(key);
         if (entries == null) {
             return;
+        }
+        regionizer.keepActive(world, sectionX, sectionZ);
+        if (!ThreadedRegionRegionizer.isGameTick()) {
+            return; // frozen: the block entities wait
         }
         final ServerWorld serverWorld = worlds.world(world);
         if (serverWorld == null) {
@@ -148,9 +140,7 @@ public final class TickingBlockEntities implements RegionTickHandler {
         }
     }
 
-    /**
-     * {@return {@code true} if a block entity of the type is at the position, in a loaded chunk}
-     */
+    /// {@return {@code true} if a block entity of the type is at the position, in a loaded chunk}
     private static boolean isThere(final ServerWorld world, final BlockPosition position, final TypedKey<BlockEntityType> type) {
         final ChunkColumn column = world.loadedColumn(position.chunkX(), position.chunkZ());
         if (column == null) {
@@ -160,45 +150,26 @@ public final class TickingBlockEntities implements RegionTickHandler {
         return blockEntity != null && blockEntity.type().equals(type);
     }
 
-    /**
-     * Ticks the block entities of one type.
-     */
+    /// Ticks the block entities of one type.
     @FunctionalInterface
     public interface Ticker {
 
-        /**
-         * Ticks a block entity, on the thread of the region owning it.
-         *
-         * @param world       the world of the block entity
-         * @param position    where it is
-         * @param currentTick the game tick of its region
-         */
+        /// Ticks a block entity, on the thread of the region owning it.
+        ///
+        /// @param world       the world of the block entity
+        /// @param position    where it is
+        /// @param currentTick the game tick of its region
         void tick(ServerWorld world, BlockPosition position, long currentTick);
 
-        /**
-         * Told that a block entity is no longer ticked: its chunk was unloaded or its block replaced.
-         *
-         * @param world    the world of the block entity
-         * @param position where it was
-         */
+        /// Told that a block entity is no longer ticked: its chunk was unloaded or its block replaced.
+        ///
+        /// @param world    the world of the block entity
+        /// @param position where it was
         default void forget(final ServerWorld world, final BlockPosition position) {
         }
     }
 
-    /**
-     * One region of a world.
-     */
-    private record RegionKey(Key world, int sectionX, int sectionZ) {
-
-        static RegionKey of(final Key world, final ChunkPos chunk) {
-            return new RegionKey(world, ThreadedRegionRegionizer.chunkToSection(chunk.x()),
-                    ThreadedRegionRegionizer.chunkToSection(chunk.z()));
-        }
-    }
-
-    /**
-     * The block entities ticked in one region, in the order they appeared.
-     */
+    /// The block entities ticked in one region, in the order they appeared.
     private final class RegionEntries {
 
         private final Map<BlockPosition, TypedKey<BlockEntityType>> entries = new LinkedHashMap<>();

@@ -61,15 +61,13 @@ public final class FutureCache<K, V> {
         }
     }
 
-    /**
-     * Computes the value of a key on the calling thread when no thread has started it yet, and returns at once
-     * when one has, without waiting for it.
-     *
-     * <p>Threads that will soon all {@link #get} the same keys call this first: each one takes the keys nobody is
-     * on, instead of every thread queueing behind the one computing the first key.</p>
-     *
-     * @return whether this thread computed the value
-     */
+    /// Computes the value of a key on the calling thread when no thread has started it yet, and returns at once
+    /// when one has, without waiting for it.
+    ///
+    /// Threads that will soon all [#get] the same keys call this first: each one takes the keys nobody is
+    /// on, instead of every thread queueing behind the one computing the first key.
+    ///
+    /// @return whether this thread computed the value
     public boolean prefetch(final K key, final Function<K, V> loader) {
         final Slot<V> slot;
         synchronized (entries) {
@@ -107,24 +105,20 @@ public final class FutureCache<K, V> {
         }
     }
 
-    /**
-     * Forgets the values nobody asked for since a time; the values still being computed stay.
-     *
-     * @param unusedSince a {@link System#nanoTime()} value: the values last asked for before it go
-     * @return how many values were forgotten
-     */
+    /// Forgets the values nobody asked for since a time; the values still being computed stay.
+    ///
+    /// @param unusedSince a [System#nanoTime()] value: the values last asked for before it go
+    /// @return how many values were forgotten
     public int expire(final long unusedSince) {
         return expire(unusedSince, key -> false);
     }
 
-    /**
-     * Forgets the values nobody asked for since a time, but those of the keys to keep; the values still being
-     * computed stay.
-     *
-     * @param unusedSince a {@link System#nanoTime()} value: the values last asked for before it go
-     * @param keep        the keys whose values stay, however old
-     * @return how many values were forgotten
-     */
+    /// Forgets the values nobody asked for since a time, but those of the keys to keep; the values still being
+    /// computed stay.
+    ///
+    /// @param unusedSince a [System#nanoTime()] value: the values last asked for before it go
+    /// @param keep        the keys whose values stay, however old
+    /// @return how many values were forgotten
     public int expire(final long unusedSince, final Predicate<? super K> keep) {
         int removed = 0;
         synchronized (entries) {
@@ -151,10 +145,8 @@ public final class FutureCache<K, V> {
         }
     }
 
-    /**
-     * A value, computed or being computed, and when it was last asked for, by {@link System#nanoTime()}. Guarded
-     * by the map.
-     */
+    /// A value, computed or being computed, and when it was last asked for, by [System#nanoTime()]. Guarded
+    /// by the map.
     private static final class Slot<V> {
         final CompletableFuture<V> future;
         long lastUse;

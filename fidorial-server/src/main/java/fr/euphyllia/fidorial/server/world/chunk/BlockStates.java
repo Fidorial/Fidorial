@@ -21,11 +21,9 @@ public final class BlockStates {
         throw new UnsupportedOperationException("BlockStates cannot be instantiated.");
     }
 
-    /**
-     * Creates the state of every registered block.
-     *
-     * @param registry the block registry, already populated by {@code BlockStateIds.registerAll}
-     */
+    /// Creates the state of every registered block.
+    ///
+    /// @param registry the block registry, already populated by `BlockStateIds.registerAll`
     public static void bootstrap(final BlockRegistry registry) {
         for (final BlockType type : registry.types()) {
             statesOf(type);

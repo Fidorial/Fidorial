@@ -18,13 +18,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 
-/**
- * Turns the block states written in world generation data into server states, and answers the questions
- * generation asks about blocks: tags, fluids, air.
- *
- * <p>States are always complete: properties a definition leaves out keep the default value of the block. Safe to
- * share between threads.</p>
- */
+/// Turns the block states written in world generation data into server states, and answers the questions
+/// generation asks about blocks: tags, fluids, air.
+///
+/// States are always complete: properties a definition leaves out keep the default value of the block. Safe to
+/// share between threads.
 public final class BlockLookup {
 
     private final BiPredicate<TypedKey<BlockType>, TagKey<BlockType>> tagged;
@@ -36,9 +34,7 @@ public final class BlockLookup {
     public final BlockState lava;
     public final BlockState stone;
 
-    /**
-     * @param tagged tells whether a block is in a tag, data packs included
-     */
+    /// @param tagged tells whether a block is in a tag, data packs included
     public BlockLookup(final BiPredicate<TypedKey<BlockType>, TagKey<BlockType>> tagged) {
         this.tagged = tagged;
         this.air = state(BlockTypeKeys.AIR);
@@ -48,42 +44,32 @@ public final class BlockLookup {
         this.stone = state(BlockTypeKeys.STONE);
     }
 
-    /**
-     * {@return the typed key of a block identifier}
-     */
+    /// {@return the typed key of a block identifier}
     public static TypedKey<BlockType> key(final String id) {
         return TypedKey.withRegistry(RegistryKey.BLOCK, Key.key(id));
     }
 
-    /**
-     * {@return the default state of a block}
-     *
-     * @throws IllegalArgumentException if the block does not exist
-     */
+    /// {@return the default state of a block}
+    ///
+    /// @throws IllegalArgumentException if the block does not exist
     public BlockState state(final TypedKey<BlockType> block) {
         return BlockState.defaultOf(block);
     }
 
-    /**
-     * {@return the default state of a block named in the data}
-     *
-     * @throws IllegalArgumentException if the block does not exist
-     */
+    /// {@return the default state of a block named in the data}
+    ///
+    /// @throws IllegalArgumentException if the block does not exist
     public BlockState state(final String id) {
         return state(key(id));
     }
 
-    /**
-     * {@return a state read from data: an identifier, or an object with an {@code id} and optional {@code properties}}
-     */
+    /// {@return a state read from data: an identifier, or an object with an {@code id} and optional {@code properties}}
     public BlockState parse(final JsonElement element) {
         return BlockState.of(BlockStateCodecs.STATE.parse(JsonOps.INSTANCE, element)
                 .getOrThrow(message -> new IllegalArgumentException("Invalid block state " + element + ": " + message)));
     }
 
-    /**
-     * {@return the tag key of a tag identifier, with or without the leading {@code #}}
-     */
+    /// {@return the tag key of a tag identifier, with or without the leading {@code #}}
     public TagKey<BlockType> tag(final String id) {
         return tags.computeIfAbsent(WorldgenData.normalize(id), name -> TagKey.withRegistry(RegistryKey.BLOCK, name));
     }
@@ -104,9 +90,7 @@ public final class BlockLookup {
         return state.isAir();
     }
 
-    /**
-     * {@return {@code true} for water itself, still or flowing}
-     */
+    /// {@return {@code true} for water itself, still or flowing}
     public boolean isWaterBlock(final BlockState state) {
         return FluidType.byBlockKey(state.name()) == FluidType.WATER;
     }
@@ -115,9 +99,7 @@ public final class BlockLookup {
         return FluidType.byBlockKey(state.name()) == FluidType.LAVA;
     }
 
-    /**
-     * {@return {@code true} for a source of water or lava, or a block holding a source of water}
-     */
+    /// {@return {@code true} for a source of water or lava, or a block holding a source of water}
     public boolean isSource(final BlockState state) {
         return FluidBlockCodec.fromBlock(state).isSource();
     }

@@ -34,10 +34,20 @@ public interface BlockPlaceContext {
     /// @since 0.1.0
     BlockGetter world();
 
+    /// {@return where the block was clicked along the X axis, from `0` to `1`}
+    ///
+    /// @since 0.1.0
+    float cursorX();
+
     /// {@return the height of the click on the clicked face, from `0` to `1`}
     ///
     /// @since 0.1.0
     float cursorY();
+
+    /// {@return where the block was clicked along the Z axis, from `0` to `1`}
+    ///
+    /// @since 0.1.0
+    float cursorZ();
 
     /// {@return `true` when the player sneaks while placing the block: a chest then stays alone,
     /// unless it is placed against the side of another chest, which it joins}
@@ -49,12 +59,7 @@ public interface BlockPlaceContext {
     ///
     /// @since 0.1.0
     default BlockFace horizontalFacing() {
-        return switch (Math.floorMod(Math.round(placer().yaw() / 90f), 4)) {
-            case 0 -> BlockFace.SOUTH;
-            case 1 -> BlockFace.WEST;
-            case 2 -> BlockFace.NORTH;
-            default -> BlockFace.EAST;
-        };
+        return BlockFace.fromYaw(placer().yaw());
     }
 
     /// {@return the direction the player looks towards, vertical ones included}

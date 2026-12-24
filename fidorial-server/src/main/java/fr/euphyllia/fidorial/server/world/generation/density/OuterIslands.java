@@ -3,15 +3,13 @@ package fr.euphyllia.fidorial.server.world.generation.density;
 import fr.euphyllia.fidorial.server.world.generation.noise.SimplexNoise;
 import fr.euphyllia.fidorial.server.world.generation.random.LegacyRandom;
 
-/**
- * The scattered islands of the End, out past the void around the main one: the {@code end_outer_islands}
- * function.
- *
- * <p>The world is cut into squares of 16 blocks, and a noise marks some of them, far enough from the origin, as
- * the heart of an island. A column takes its value from the marked squares in reach, each with a slope of its own
- * derived from where it lies, and the highest one wins. The value does not depend on the height. Immutable, safe
- * to share between threads.</p>
- */
+/// The scattered islands of the End, out past the void around the main one: the `end_outer_islands`
+/// function.
+///
+/// The world is cut into squares of 16 blocks, and a noise marks some of them, far enough from the origin, as
+/// the heart of an island. A column takes its value from the marked squares in reach, each with a slope of its own
+/// derived from where it lies, and the highest one wins. The value does not depend on the height. Immutable, safe
+/// to share between threads.
 final class OuterIslands extends Density {
 
     // the noise is drawn after this many integers of the stream of the world seed
@@ -32,9 +30,7 @@ final class OuterIslands extends Density {
 
     private final SimplexNoise marks;
 
-    /**
-     * @param seed the seed of the world
-     */
+    /// @param seed the seed of the world
     OuterIslands(final long seed) {
         super((LOWEST - BASELINE) / RANGE, (HIGHEST - BASELINE) / RANGE);
         final LegacyRandom random = new LegacyRandom(seed);
@@ -52,12 +48,10 @@ final class OuterIslands extends Density {
         return X | Z;
     }
 
-    /**
-     * {@return the height of the land at a column, {@value #LOWEST} when no island reaches it}
-     *
-     * @param halfX the column, in half squares
-     * @param halfZ the same along z
-     */
+    /// {@return the height of the land at a column, {@value #LOWEST} when no island reaches it}
+    ///
+    /// @param halfX the column, in half squares
+    /// @param halfZ the same along z
     private float height(final int halfX, final int halfZ) {
         final int squareX = halfX / 2;
         final int squareZ = halfZ / 2;

@@ -13,15 +13,14 @@ import fr.euphyllia.fidorial.server.inventory.PlayerInventories;
 import fr.euphyllia.fidorial.server.item.enchantment.EnchantmentEngine;
 import fr.euphyllia.fidorial.server.network.connection.ClientConnection;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundAddEntityPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundEntityPositionSyncPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundGameEventPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMetadataPacket;
-import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundSetEntityMotionPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.clientbound.play.ClientboundTakeItemEntityPacket;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.LocationPositionData;
 import fr.euphyllia.fidorial.server.network.protocol.packet.util.PositionData;
 import fr.euphyllia.fidorial.server.util.threading.ThreadContexts;
 import fr.euphyllia.fidorial.server.world.ServerWorld;
+import fr.euphyllia.fidorial.server.world.block.redstone.ProjectileHits;
 import fr.euphyllia.fidorial.server.world.chunk.BlockState;
 import fr.fidorial.combat.DamageSource;
 import fr.fidorial.entity.Entity;
@@ -166,7 +165,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         this.velocityY = y;
         this.velocityZ = z;
         if (!isRemoved()) {
-            syncMotion();
+            sendMotion();
         }
     }
 
@@ -346,7 +345,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
                 velocityZ = random.nextDouble() * 0.2;
                 stuckTicks = 0;
                 sendToTrackers(metadata());
-                syncMotion();
+                sendMotion();
             } else {
                 stuckTicks++;
                 whileStuck();
@@ -454,6 +453,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
                 final double speed = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 moveTo(world, from, hx - dx / speed * BACK_OFF, hy - dy / speed * BACK_OFF, hz - dz / speed * BACK_OFF);
                 stickInto(blockHit.block());
+                ProjectileHits.hit(world, blockHit.block(), this, isOnFire(), hx, hy, hz);
                 return;
             }
         }
@@ -675,7 +675,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
             discard();
             return;
         }
-        syncMotion();
+        sendMotion();
     }
 
     /// Sticks in a block.
@@ -693,7 +693,7 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         playSound(blockHitSound(), 1.0f, 1.2f / (ThreadLocalRandom.current().nextFloat() * 0.2f + 0.9f));
         sendToTrackers(metadata());
         syncPosition();
-        syncMotion();
+        sendMotion();
     }
 
     protected Reference<SoundEventDefinition> hitSound() {
@@ -797,31 +797,20 @@ public abstract class ArrowProjectileEntity extends AbstractEntity implements Ar
         }
         if (throughBlocks) {
             syncPosition();
-            syncMotion();
+            sendMotion();
             return;
         }
         if (++ticksSinceSync >= SYNC_INTERVAL) {
             syncPosition();
             if (!stuck) {
-                syncMotion();
+                sendMotion();
             }
         }
     }
 
     protected final void syncPosition() {
         ticksSinceSync = 0;
-        final Location at = location();
-        sendToTrackers(new ClientboundEntityPositionSyncPacket(
-                entityId(),
-                new PositionData.LinearPositionPath(LocationPositionData.vec3(at)),
-                LocationPositionData.floatRotation(at),
-                0.0f,
-                false));
-    }
-
-    protected final void syncMotion() {
-        sendToTrackers(new ClientboundSetEntityMotionPacket(entityId(),
-                new PositionData.VelocityVec3D(velocityX, velocityY, velocityZ)));
+        sendPosition(false);
     }
 
     /// {@return the data of this projectile the viewers render it with}

@@ -31,10 +31,8 @@ import fr.fidorial.world.dimension.IntProvider;
 
 import java.util.List;
 
-/**
- * The features that reshape the ground a little: disks of sand or clay, lakes, springs, the frozen top layer,
- * mossy boulders, ice spikes, blue ice, magma under the sea.
- */
+/// The features that reshape the ground a little: disks of sand or clay, lakes, springs, the frozen top layer,
+/// mossy boulders, ice spikes, blue ice, magma under the sea.
 final class TerrainKinds {
 
     private static final int[][] HORIZONTAL = {{0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}};
@@ -73,9 +71,7 @@ final class TerrainKinds {
         }
     }
 
-    /**
-     * A fluid state; only the fluid counts.
-     */
+    /// A fluid state; only the fluid counts.
     record FluidState(TypedKey<Fluid> name) {
         private static final Codec<TypedKey<Fluid>> KEY = ReferenceCodecs.key(RegistryKey.FLUID);
 
@@ -327,9 +323,7 @@ final class TerrainKinds {
         return region.generator().biomeClimate().coldEnoughToSnow(biome, x, y, z, region.heights().seaLevel());
     }
 
-    /**
-     * {@return {@code true} if the water at a block turns to ice}: a still water block in a cold place
-     */
+    /// {@return {@code true} if the water at a block turns to ice}: a still water block in a cold place
     static boolean shouldFreeze(final DecorationRegion region, final int x, final int y, final int z) {
         if (region.isOutsideHeight(y)) {
             return false;
@@ -342,10 +336,8 @@ final class TerrainKinds {
         return coldAt(region, region.biome(x, y, z), x, y, z);
     }
 
-    /**
-     * {@return {@code true} if snow settles at a block}: an empty block or a snow layer, cold, where it snows,
-     * on ground that holds snow
-     */
+    /// {@return {@code true} if snow settles at a block}: an empty block or a snow layer, cold, where it snows,
+    /// on ground that holds snow
     static boolean shouldSnow(final DecorationRegion region, final BiomeInfo biome, final int x, final int y, final int z) {
         if (!biome.hasPrecipitation() || !coldAt(region, biome, x, y, z) || region.isOutsideHeight(y)) {
             return false;
@@ -384,9 +376,7 @@ final class TerrainKinds {
         return true;
     }
 
-    /**
-     * Like {@link #shouldFreeze}, with the biome of the block above.
-     */
+    /// Like [#shouldFreeze], with the biome of the block above.
     private static boolean shouldFreezeIn(final DecorationRegion region, final BiomeInfo biome, final int x, final int y, final int z) {
         if (region.isOutsideHeight(y)) {
             return false;
@@ -609,10 +599,8 @@ final class TerrainKinds {
         };
     }
 
-    /**
-     * {@return the height of the floor under the water column through a block, {@code Integer.MIN_VALUE} when the
-     * column does not end on a floor in range}
-     */
+    /// {@return the height of the floor under the water column through a block, {@code Integer.MIN\_VALUE} when the
+    /// column does not end on a floor in range}
     private static int waterFloor(final DecorationRegion region, final int x, final int y, final int z, final int range) {
         final StateFlags states = region.states();
         if (!states.isWaterBlock(region.id(x, y, z))) {
@@ -641,9 +629,7 @@ final class TerrainKinds {
         return true;
     }
 
-    /**
-     * {@return {@code true} if a block lets the one next to it be seen: it is not a full solid cube}
-     */
+    /// {@return {@code true} if a block lets the one next to it be seen: it is not a full solid cube}
     private static boolean open(final DecorationRegion region, final StateFlags states, final int x, final int y, final int z) {
         return !states.has(region.id(x, y, z), StateFlags.FULL_COLLISION);
     }

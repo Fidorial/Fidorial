@@ -21,43 +21,37 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 
-/**
- * Fills a chunk from its densities: solid where the final density is positive, the aquifers decide the rest; then
- * the material rules turn each solid block into stone, soil, sand or ore, and the carvers hollow out their
- * tunnels. The water and lava left against a body of another level, or against air, are marked to start flowing
- * once the chunk is done, as are the fluids the material rules give.
- *
- * <p>One builder per thread: it reuses its buffers from chunk to chunk.</p>
- */
+/// Fills a chunk from its densities: solid where the final density is positive, the aquifers decide the rest; then
+/// the material rules turn each solid block into stone, soil, sand or ore, and the carvers hollow out their
+/// tunnels. The water and lava left against a body of another level, or against air, are marked to start flowing
+/// once the chunk is done, as are the fluids the material rules give.
+///
+/// One builder per thread: it reuses its buffers from chunk to chunk.
 public final class TerrainBuilder {
 
     private static final int WAY_BELOW = -32512;
 
-    /**
-     * What the builder needs from the generator, shared by every thread.
-     *
-     * @param finalDensity   the final density of the noise router
-     * @param aquifers       the aquifer functions, {@code null} when the settings have none
-     * @param globalFluid    the fluid of a world without aquifers
-     * @param aquiferRandom  the positional factory of the aquifers
-     * @param blocks         the block states
-     * @param biomes         the biomes of the generator
-     * @param climate        the temperatures of the biomes
-     * @param seaLevel       the sea level
-     * @param uncarvable     the blocks the carvers leave alone
-     * @param badlands       the noises of the eroded badlands pillars
-     * @param icebergs       the noises of the frozen ocean icebergs
-     * @param worldRandom    the positional factory of the world
-     */
+    /// What the builder needs from the generator, shared by every thread.
+    ///
+    /// @param finalDensity   the final density of the noise router
+    /// @param aquifers       the aquifer functions, `null` when the settings have none
+    /// @param globalFluid    the fluid of a world without aquifers
+    /// @param aquiferRandom  the positional factory of the aquifers
+    /// @param blocks         the block states
+    /// @param biomes         the biomes of the generator
+    /// @param climate        the temperatures of the biomes
+    /// @param seaLevel       the sea level
+    /// @param uncarvable     the blocks the carvers leave alone
+    /// @param badlands       the noises of the eroded badlands pillars
+    /// @param icebergs       the noises of the frozen ocean icebergs
+    /// @param worldRandom    the positional factory of the world
     public record Shared(Density finalDensity, AquiferSampler.@Nullable Inputs aquifers, AquiferSampler.FluidPicker globalFluid,
                          PositionalRandom aquiferRandom, BlockLookup blocks, BiomeTable biomes, BiomeClimate climate, int seaLevel,
                          TagKey<BlockType> uncarvable, ExtensionNoises badlands, ExtensionNoises icebergs, PositionalRandom worldRandom,
                          int erodedBadlands, int frozenOcean, int deepFrozenOcean) {
     }
 
-    /**
-     * The three noises of a surface extension: where it rises, how high, and its cap.
-     */
+    /// The three noises of a surface extension: where it rises, how high, and its cap.
     public record ExtensionNoises(NoiseField surface, NoiseField pillar, NoiseField roof) {
     }
 
@@ -77,10 +71,8 @@ public final class TerrainBuilder {
     private @Nullable BlockState lastPlaced;
     private char lastPlacedId;
 
-    /**
-     * @param materials the material context the rule reads
-     * @param rule      the material rule of the noise settings, compiled for {@code materials}
-     */
+    /// @param materials the material context the rule reads
+    /// @param rule      the material rule of the noise settings, compiled for `materials`
     public TerrainBuilder(final Shared shared, final MaterialContext materials, final MaterialRules.Rule rule) {
         this.shared = shared;
         this.dirt = shared.blocks().state(BlockTypeKeys.DIRT);
@@ -92,13 +84,11 @@ public final class TerrainBuilder {
         return ((x << 4) | z) * height + y;
     }
 
-    /**
-     * Fills a chunk.
-     *
-     * @param chunk   the chunk, all air, its biomes known
-     * @param context the density context of this thread, reset for the chunk
-     * @param mask    the blocks the carvers reach, {@code null} for none
-     */
+    /// Fills a chunk.
+    ///
+    /// @param chunk   the chunk, all air, its biomes known
+    /// @param context the density context of this thread, reset for the chunk
+    /// @param mask    the blocks the carvers reach, `null` for none
     public void fill(final GenChunk chunk, final DensityContext context, final @Nullable CarvingMask mask) {
         final int minY = chunk.minY();
         final int height = chunk.height();
@@ -182,11 +172,9 @@ public final class TerrainBuilder {
         return shared.globalFluid().at(x, y, z).at(y, shared.blocks().air);
     }
 
-    /**
-     * Fills the column buffer from the densities, up to the top of the column.
-     *
-     * @return the index of the highest block that is not air, -1 for none
-     */
+    /// Fills the column buffer from the densities, up to the top of the column.
+    ///
+    /// @return the index of the highest block that is not air, -1 for none
     private int prepareColumn(final @Nullable AquiferSampler aquifer, final int x, final int z, final int blockX, final int blockZ,
                               final int minY, final int height) {
         final BlockState air = shared.blocks().air;
@@ -205,12 +193,10 @@ public final class TerrainBuilder {
         return top;
     }
 
-    /**
-     * Raises the pillars of the eroded badlands above the terrain: where two noises allow it, the empty space of
-     * the column becomes solid up to a height drawn from them, unless water lies in the way.
-     *
-     * @return the index of the highest block that is not air
-     */
+    /// Raises the pillars of the eroded badlands above the terrain: where two noises allow it, the empty space of
+    /// the column becomes solid up to a height drawn from them, unless water lies in the way.
+    ///
+    /// @return the index of the highest block that is not air
     private int extendErodedBadlands(final int blockX, final int blockZ, final int minY, final int height, final int top) {
         final ExtensionNoises noises = shared.badlands();
         final double pillar = Math.min(Math.abs(noises.surface().sample(blockX, 0.0, blockZ) * 8.25),
@@ -321,11 +307,9 @@ public final class TerrainBuilder {
         }
     }
 
-    /**
-     * Places a block, reusing the palette number of the previous one when it is the same state. The palette of a
-     * generator never renumbers a state, and a builder serves one generator, so the number stays valid from chunk
-     * to chunk.
-     */
+    /// Places a block, reusing the palette number of the previous one when it is the same state. The palette of a
+    /// generator never renumbers a state, and a builder serves one generator, so the number stays valid from chunk
+    /// to chunk.
     private void place(final GenChunk chunk, final int x, final int y, final int z, final BlockState state) {
         if (state != lastPlaced) {
             lastPlacedId = chunk.palette().id(state);
@@ -342,10 +326,8 @@ public final class TerrainBuilder {
         return lastRuleFluid;
     }
 
-    /**
-     * Grows the icebergs of the frozen oceans: packed ice with a cap of snow, rising above the sea where two noises
-     * allow it.
-     */
+    /// Grows the icebergs of the frozen oceans: packed ice with a cap of snow, rising above the sea where two noises
+    /// allow it.
     private void extendFrozenOcean(final GenChunk chunk, final BiomeInfo biome, final int x, final int z,
                                    final int blockX, final int blockZ, final int initialHeight, final @Nullable CarvingMask mask) {
         final ExtensionNoises noises = shared.icebergs();
