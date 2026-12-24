@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
+import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.math.Position;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
@@ -122,6 +123,10 @@ public final class CommonNetworkCodecs {
          */
         public static final NetworkCodec<PacketBuffer, Position> BLOCK_POS =
                 NetworkCodec.of(PacketBuffer::readPosition, (buf, pos) -> buf.writePosition(pos.blockX(), pos.blockY(), pos.blockZ()));
+
+        /// The hand a player acts with, either [EquipmentSlot#MAIN_HAND] or [EquipmentSlot#OFF_HAND].
+        public static final NetworkCodec<PacketBuffer, EquipmentSlot> HAND = enumByOrdinal(EquipmentSlot.class)
+                .validate(slot -> slot == EquipmentSlot.MAIN_HAND || slot == EquipmentSlot.OFF_HAND, slot -> slot + " is not a hand");
 
         private PrimitiveCodecs() {
             throw new UnsupportedOperationException("PrimitiveCodecs cannot be instantiated.");

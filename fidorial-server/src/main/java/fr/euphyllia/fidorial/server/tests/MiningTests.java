@@ -10,6 +10,7 @@ import fr.fidorial.registry.keys.BlockTypeKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
+import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -30,9 +31,6 @@ import static fr.euphyllia.fidorial.server.tests.BlockDropTests.set;
 @SuppressWarnings("unused")
 public final class MiningTests {
 
-    /// The network id of the top face, the face the client says it mines.
-    private static final int FACE_UP = 1;
-
     /// In the chunk the test owns, but out of the reach of the players of [BlockDropTests].
     private static final BlockPosition OUT_OF_REACH = Position.block(8, Y, 14);
 
@@ -44,7 +42,7 @@ public final class MiningTests {
     }
 
     private static void send(final ServerPlayer player, final int action, final BlockPosition position) {
-        player.connection().mockReceive(new ServerboundPlayerActionPacket(action, position, FACE_UP, 0));
+        player.connection().mockReceive(new ServerboundPlayerActionPacket(action, position, BlockFace.UP, 0));
     }
 
     private static void start(final ServerPlayer player, final BlockPosition position) {

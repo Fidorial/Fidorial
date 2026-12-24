@@ -17,10 +17,8 @@ import java.util.Map;
 
 public record ChunkData(Map<Heightmap, long[]> heightmaps, byte[] sections, List<BlockEntityInfo> blockEntities) {
 
-    private static final NetworkEncoder<PacketBuffer, Heightmap> HEIGHTMAP = PrimitiveCodecs.VAR_INT.comap(Heightmap::networkId);
-
     public static final NetworkEncoder<CodecAwarePacketBuffer, ChunkData> CODEC = NetworkEncoder
-            .field(PrimitiveCodecs.prefixedMap(HEIGHTMAP, PrimitiveCodecs.LONG_ARRAY), ChunkData::heightmaps)
+            .field(PrimitiveCodecs.prefixedMap(Heightmap.CODEC.network(), PrimitiveCodecs.LONG_ARRAY), ChunkData::heightmaps)
             .then(PrimitiveCodecs.BYTE_ARRAY, ChunkData::sections)
             .then(BlockEntityInfo.CODEC.listOf(PacketBuffer::writeVarInt), ChunkData::blockEntities);
 

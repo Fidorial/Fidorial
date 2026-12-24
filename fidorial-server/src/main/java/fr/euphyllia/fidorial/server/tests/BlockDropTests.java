@@ -58,9 +58,6 @@ public final class BlockDropTests {
     static final BlockPosition TARGET = Position.block(8, Y, 8);
     private static final BlockPosition OTHER_TARGET = Position.block(12, Y, 8);
 
-    /// The network id of the top face, the face the client says it mines: breaking ignores it.
-    private static final int FACE_UP = 1;
-
     /// How many ticks to wait after a break before checking that nothing dropped: an item dropped
     /// would have shown up long before.
     static final int SETTLE_TICKS = 10;
@@ -98,10 +95,10 @@ public final class BlockDropTests {
     /// then finishing to mine it, the block breaking once the player has mined it.
     private static void breakBlock(final ServerPlayer player, final BlockPosition position) {
         player.connection().mockReceive(new ServerboundPlayerActionPacket(
-                ServerboundPlayerActionPacket.START_DESTROY_BLOCK, position, FACE_UP, 0));
+                ServerboundPlayerActionPacket.START_DESTROY_BLOCK, position, BlockFace.UP, 0));
         if (player.gameMode() != GameMode.CREATIVE) {
             player.connection().mockReceive(new ServerboundPlayerActionPacket(
-                    ServerboundPlayerActionPacket.FINISH_DESTROY_BLOCK, position, FACE_UP, 0));
+                    ServerboundPlayerActionPacket.FINISH_DESTROY_BLOCK, position, BlockFace.UP, 0));
         }
     }
 

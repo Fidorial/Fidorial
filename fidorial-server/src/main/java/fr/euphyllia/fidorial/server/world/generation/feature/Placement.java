@@ -255,7 +255,7 @@ public interface Placement {
 
         record OnHeightmap(Heightmap heightmap) implements Definition {
             static final MapCodec<OnHeightmap> CODEC = RecordCodec.builder(OnHeightmap.class)
-                    .required("heightmap", OnHeightmap::heightmap, Heightmap.CODEC)
+                    .required("heightmap", OnHeightmap::heightmap, Heightmap.CODEC.data())
                     .buildMap();
 
             @Override
@@ -387,7 +387,7 @@ public interface Placement {
 
         record SurfaceRelativeThresholdFilter(Heightmap heightmap, int minInclusive, int maxInclusive) implements Definition {
             static final MapCodec<SurfaceRelativeThresholdFilter> CODEC = RecordCodec.builder(SurfaceRelativeThresholdFilter.class)
-                    .required("heightmap", SurfaceRelativeThresholdFilter::heightmap, Heightmap.CODEC)
+                    .required("heightmap", SurfaceRelativeThresholdFilter::heightmap, Heightmap.CODEC.data())
                     .field("min_inclusive", SurfaceRelativeThresholdFilter::minInclusive, Codec.INT, Integer.MIN_VALUE)
                     .field("max_inclusive", SurfaceRelativeThresholdFilter::maxInclusive, Codec.INT, Integer.MAX_VALUE)
                     .buildMap();
