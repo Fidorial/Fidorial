@@ -7,8 +7,9 @@ import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
+import fr.fidorial.world.BlockFace;
 
-public record ServerboundPlayerActionPacket(int status, BlockPosition position, int face, int sequence)
+public record ServerboundPlayerActionPacket(int status, BlockPosition position, BlockFace face, int sequence)
         implements ServerboundPacket {
 
     public static final int START_DESTROY_BLOCK = 0;
@@ -28,7 +29,7 @@ public record ServerboundPlayerActionPacket(int status, BlockPosition position, 
     public static final NetworkDecoder<PacketBuffer, ServerboundPlayerActionPacket> DECODER = NetworkDecoder.composite(
             PrimitiveCodecs.VAR_INT,
             POSITION,
-            PrimitiveCodecs.UNSIGNED_BYTE,
+            PrimitiveCodecs.enumByOrdinal(BlockFace.class),
             PrimitiveCodecs.VAR_INT,
             ServerboundPlayerActionPacket::new);
 

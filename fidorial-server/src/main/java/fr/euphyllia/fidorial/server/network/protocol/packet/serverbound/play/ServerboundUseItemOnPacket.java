@@ -1,16 +1,19 @@
 package fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play;
 
+import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.PrimitiveCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkDecoder;
 import fr.euphyllia.fidorial.server.network.protocol.packet.listener.PlayPacketListener;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
+import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
+import fr.fidorial.world.BlockFace;
 
 public record ServerboundUseItemOnPacket(
-        int hand,
+        EquipmentSlot hand,
         BlockPosition target,
-        int face,
+        BlockFace face,
         float cursorX,
         float cursorY,
         float cursorZ,
@@ -18,23 +21,18 @@ public record ServerboundUseItemOnPacket(
         int sequence)
         implements ServerboundPacket {
 
-    public static final NetworkDecoder<PacketBuffer, ServerboundUseItemOnPacket> DECODER = ServerboundUseItemOnPacket::decode;
-
-    private static ServerboundUseItemOnPacket decode(final PacketBuffer buf) {
-        final int hand = buf.readVarInt();
-        final BlockPosition target = buf.readPosition();
-        final int face = buf.readVarInt();
-        final float cursorX = buf.readFloat();
-        final float cursorY = buf.readFloat();
-        final float cursorZ = buf.readFloat();
-        final boolean insideBlock = buf.readBoolean();
-
-        if (buf.readableBytes() > 0) {
-            buf.readBoolean();
-        }
-        final int sequence = buf.readableBytes() > 0 ? buf.readVarInt() : 0;
-        return new ServerboundUseItemOnPacket(hand, target, face, cursorX, cursorY, cursorZ, insideBlock, sequence);
-    }
+    public static final NetworkDecoder<PacketBuffer, ServerboundUseItemOnPacket> DECODER = NetworkDecoder.composite(
+            PrimitiveCodecs.HAND,
+            PacketBuffer::readPosition,
+            PrimitiveCodecs.enumByOrdinal(BlockFace.class),
+            PrimitiveCodecs.FLOAT,
+            PrimitiveCodecs.FLOAT,
+            PrimitiveCodecs.FLOAT,
+            PrimitiveCodecs.BOOL,
+            PrimitiveCodecs.BOOL, // world border hit
+            PrimitiveCodecs.VAR_INT,
+            (hand, target, face, cursorX, cursorY, cursorZ, insideBlock, _, sequence) ->
+                    new ServerboundUseItemOnPacket(hand, target, face, cursorX, cursorY, cursorZ, insideBlock, sequence));
 
     @Override
     public void handle(final PacketListener listener) {
