@@ -96,4 +96,35 @@ public interface RegionizedScheduler {
         Preconditions.checkArgument(location != null, "The location must not be null");
         return tpsAt(location.world().key(), location.chunk());
     }
+
+    /// Gets the size of the sections regions are made of: squares of `1 << shift` chunks.
+    ///
+    /// @return the section shift, set by `threading.region-section-shift`
+    /// @see TickRegion#sections()
+    /// @since 0.1.0
+    int regionSectionShift();
+
+    /// Takes a snapshot of the regions of every world, those that have not ticked yet included.
+    ///
+    /// @return the regions, in no particular order
+    /// @since 0.1.0
+    List<? extends TickRegion> regions();
+
+    /// Adds an observer, told from now on what the regions do. Those already there are not told as
+    /// created: get them from [#regions()].
+    ///
+    /// Observers are not released with the plugin that added them: remove yours when it is disabled.
+    ///
+    /// @param observer the observer
+    /// @throws IllegalArgumentException if `observer` is null
+    /// @see #removeObserver(RegionObserver)
+    /// @since 0.1.0
+    void addObserver(RegionObserver observer);
+
+    /// Removes an observer. It is still told the end of the ticks and tasks it was told the start of.
+    ///
+    /// @param observer the observer; does nothing if it was not added
+    /// @throws IllegalArgumentException if `observer` is null
+    /// @since 0.1.0
+    void removeObserver(RegionObserver observer);
 }

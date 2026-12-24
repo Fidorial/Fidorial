@@ -16,10 +16,12 @@ import fr.euphyllia.fidorial.server.network.connection.OutboundFlusher;
 import fr.euphyllia.fidorial.server.schedulers.tick.TickChange;
 import fr.euphyllia.fidorial.server.schedulers.tick.TickSettings;
 import fr.euphyllia.fidorial.server.schedulers.tick.TickState;
+import fr.fidorial.scheduler.RegionObserver;
 import fr.fidorial.scheduler.RegionTickHandler;
 import fr.fidorial.scheduler.RegionTps;
 import fr.fidorial.scheduler.RegionizedScheduler;
 import fr.fidorial.scheduler.ScheduledTask;
+import fr.fidorial.scheduler.TickRegion;
 import fr.fidorial.world.ChunkPos;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -116,6 +118,7 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
     private final ConcurrentMap<Key, WorldRegions> worlds = new ConcurrentHashMap<>();
     private final COWArrayList<RegionTickHandler> tickHandlers = new COWArrayList<>(RegionTickHandler.class);
     private final COWArrayList<RegionTickProfiler> tickProfilers = new COWArrayList<>(RegionTickProfiler.class);
+    private final COWArrayList<RegionObserver> observers = new COWArrayList<>(RegionObserver.class);
     private final AtomicLong regionIds = new AtomicLong();
 
     private volatile boolean shutdown;
@@ -514,6 +517,42 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
         tickProfilers.remove(profiler);
     }
 
+    @Override
+    public int regionSectionShift() {
+        return sectionShift;
+    }
+
+    @Override
+    public List<TickRegion> regions() {
+        final List<TickRegion> out = new ArrayList<>();
+        for (final WorldRegions world : worlds.values()) {
+            out.addAll(world.regions);
+        }
+        return out;
+    }
+
+    @Override
+    public void addObserver(final RegionObserver observer) {
+        Preconditions.checkArgument(observer != null, "The observer must not be null");
+        observers.add(observer);
+    }
+
+    @Override
+    public void removeObserver(final RegionObserver observer) {
+        Preconditions.checkArgument(observer != null, "The observer must not be null");
+        observers.remove(observer);
+    }
+
+    private static void tell(final RegionObserver[] observers, final Consumer<RegionObserver> event) {
+        for (final RegionObserver observer : observers) {
+            try {
+                event.accept(observer);
+            } catch (final Throwable ex) {
+                LOGGER.error("Error in the region observer {}", observer.getClass().getName(), ex);
+            }
+        }
+    }
+
     public void shutdown() {
         shutdown = true;
         scheduler.halt();
@@ -718,6 +757,7 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
         }
 
         private void schedule(final Region region) {
+            tell(observers.getArray(), observer -> observer.created(region));
             region.startSchedule(System.nanoTime());
             region.hasTasksHint = true;
             scheduler.schedule(region);
@@ -751,6 +791,7 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             }
             into.refreshSnapshot();
             into.hasTasksHint = true;
+            tell(observers.getArray(), observer -> observer.merged(from, into));
             kill(from);
             LOGGER.debug("Region {} merged into {}", from, into);
         }
@@ -760,6 +801,7 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             region.refreshSnapshot();
             regions.remove(region);
             scheduler.cancel(region);
+            tell(observers.getArray(), observer -> observer.removed(region));
             stopIfForgotten();
         }
 
@@ -889,6 +931,7 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             if (parts.size() == 1) {
                 return;
             }
+            final List<Region> split = new ArrayList<>(parts.size());
             for (final List<Section> part : parts) {
                 final Region into = newRegion(region);
                 for (final Section section : part) {
@@ -898,12 +941,25 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
                 into.startSchedule(region.nextScheduledStart());
                 into.hasTasksHint = true;
                 scheduler.schedule(into);
+                split.add(into);
             }
             region.members.clear();
             region.state = RegionState.DEAD;
             region.refreshSnapshot();
             regions.remove(region);
+            tellSplit(region, List.copyOf(split));
             LOGGER.debug("Region {} split in {}", region, parts.size());
+        }
+
+        /// Tells the observers about a split. The parts are already scheduled, but none of them runs before
+        /// [#lock] is released.
+        private void tellSplit(final Region from, final List<Region> into) {
+            final RegionObserver[] watching = observers.getArray();
+            tell(watching, observer -> observer.split(from, into));
+            for (final Region part : into) {
+                tell(watching, observer -> observer.created(part));
+            }
+            tell(watching, observer -> observer.removed(from));
         }
     }
 
@@ -1002,7 +1058,7 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
     }
 
     /// A group of sections lying close together, run by a single thread at a time on one clock.
-    final class Region extends SchedulableTick {
+    final class Region extends SchedulableTick implements TickRegion {
 
         final WorldRegions world;
         final long regionId;
@@ -1056,6 +1112,35 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             owned = members.toArray(new Section[0]);
         }
 
+        @Override
+        public long id() {
+            return regionId;
+        }
+
+        @Override
+        public Key world() {
+            return world.key;
+        }
+
+        @Override
+        public long[] sections() {
+            final Section[] sections = owned;
+            final long[] keys = new long[sections.length];
+            for (int i = 0; i < sections.length; i++) {
+                keys[i] = sections[i].key;
+            }
+            return keys;
+        }
+
+        @Override
+        public int loadedChunks() {
+            int chunks = 0;
+            for (final Section section : owned) {
+                chunks += Math.max(0, section.presence.get() - section.tickets.get());
+            }
+            return chunks;
+        }
+
         boolean covers(final Key worldName, final ChunkPos pos) {
             if (!world.key.equals(worldName)) {
                 return false;
@@ -1102,7 +1187,7 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             final long start = System.nanoTime();
             final long startCpu = currentThreadCpuNanos();
             // the pool never runs the tick and the tasks of a region at once
-            final boolean alive = world.tryMarkTicking(this) ? runTasksMarked(canContinue) : state != RegionState.DEAD;
+            final boolean alive = world.tryMarkTicking(this) ? runTasksMarked(canContinue, start) : state != RegionState.DEAD;
             final long endCpu = currentThreadCpuNanos();
             intermediateTimeNS += System.nanoTime() - start;
             if (startCpu >= 0 && endCpu >= 0) {
@@ -1111,7 +1196,9 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             return alive;
         }
 
-        private boolean runTasksMarked(final BooleanSupplier canContinue) {
+        private boolean runTasksMarked(final BooleanSupplier canContinue, final long start) {
+            final RegionObserver[] watching = observers.getArray();
+            tell(watching, observer -> observer.tasksStarted(this, start));
             enter();
             try {
                 drainTasks(canContinue, Integer.MAX_VALUE);
@@ -1120,6 +1207,8 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             } finally {
                 exit();
             }
+            final long end = System.nanoTime();
+            tell(watching, observer -> observer.tasksEnded(this, start, end));
             return world.markNotTicking(this, false);
         }
 
@@ -1135,7 +1224,7 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             final long tickStartCpu = currentThreadCpuNanos();
 
             final boolean ticked = world.tryMarkTicking(this);
-            final boolean alive = ticked ? tickMarked() : state != RegionState.DEAD;
+            final boolean alive = ticked ? tickMarked(tickStart) : state != RegionState.DEAD;
             if (!alive) {
                 return false;
             }
@@ -1158,7 +1247,9 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             return true;
         }
 
-        private boolean tickMarked() {
+        private boolean tickMarked(final long start) {
+            final RegionObserver[] watching = observers.getArray();
+            tell(watching, observer -> observer.tickStarted(this, start));
             enter();
             try {
                 currentTick++;
@@ -1177,6 +1268,9 @@ public final class ThreadedRegionRegionizer implements RegionizedScheduler {
             } finally {
                 exit();
             }
+            // told first: this region may be gone once it no longer ticks
+            final long end = System.nanoTime();
+            tell(watching, observer -> observer.tickEnded(this, start, end));
             return world.markNotTicking(this, true);
         }
 
