@@ -4,6 +4,7 @@ import fr.euphyllia.fidorial.server.codecs.networking.CommonNetworkCodecs.Primit
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkDecoder;
 import fr.euphyllia.fidorial.server.network.protocol.packet.listener.PlayPacketListener;
 import fr.euphyllia.fidorial.server.network.serialization.PacketBuffer;
+import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.protocol.PacketListener;
 import fr.fidorial.protocol.ServerboundPacket;
 
@@ -11,22 +12,18 @@ import fr.fidorial.protocol.ServerboundPacket;
 ///
 /// [Use Item](https://minecraft.wiki/w/Java_Edition_protocol/Packets#Use_Item)
 ///
-/// @param hand`0` for the main hand, `1` for the off hand
+/// @param hand     the hand holding the item
 /// @param sequence the block change sequence to acknowledge
 /// @param yaw      the yaw of the player
 /// @param pitch    the pitch of the player
-public record ServerboundUseItemPacket(int hand, int sequence, float yaw, float pitch) implements ServerboundPacket {
+public record ServerboundUseItemPacket(EquipmentSlot hand, int sequence, float yaw, float pitch) implements ServerboundPacket {
 
     public static final NetworkDecoder<PacketBuffer, ServerboundUseItemPacket> DECODER = NetworkDecoder.composite(
-            PrimitiveCodecs.VAR_INT,
+            PrimitiveCodecs.HAND,
             PrimitiveCodecs.VAR_INT,
             PrimitiveCodecs.FLOAT,
             PrimitiveCodecs.FLOAT,
             ServerboundUseItemPacket::new);
-
-    public boolean isOffHand() {
-        return hand == 1;
-    }
 
     @Override
     public void handle(final PacketListener listener) {

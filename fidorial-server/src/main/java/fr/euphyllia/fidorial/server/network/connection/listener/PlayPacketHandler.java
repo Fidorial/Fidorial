@@ -765,30 +765,38 @@ public final class PlayPacketHandler implements PlayPacketListener {
     @Override
     public void handleUseItem(final ServerboundUseItemPacket packet) {
         final ServerPlayer acting = playerOrThrow();
-        final boolean offHand = packet.isOffHand();
 
         // acknowledged once the use is done, and not as soon as the packet is read
         acting.execute(() -> {
             try {
-                useItem(acting, offHand);
+                useItem(acting, packet);
             } finally {
                 connection.send(new ClientboundBlockChangedAckPacket(packet.sequence()));
             }
         });
     }
 
-    private void useItem(final ServerPlayer acting, final boolean offHand) {
-        final ItemStack held = acting.inventory().get(offHand ? PlayerInventory.OFF_HAND : acting.selectedSlot());
-        final PlayerUseItemEvent event = server.events().post(new PlayerUseItemEventImpl(acting,
-                offHand ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND, held));
+    private void useItem(final ServerPlayer acting, final ServerboundUseItemPacket packet) {
+        final EquipmentSlot hand = packet.hand();
+        final ItemStack held = acting.equipment(hand);
+        final Location location = acting.location();
+        if (!held.isEmpty() && (packet.yaw() != location.yaw() || packet.pitch() != location.pitch())) {
+            // the client may have turned since its last move, and the item goes where it looked
+            move(acting, location.withRotation(packet.yaw(), packet.pitch()), acting.onGround());
+        }
+        final PlayerUseItemEvent event = server.events().post(new PlayerUseItemEventImpl(acting, handGroup(hand), held));
         if (event.isCancelled()) {
             acting.updateInventory();
             return;
         }
-        if (server.entities().combat().items().use(acting, offHand ? EquipmentSlot.OFF_HAND : EquipmentSlot.MAIN_HAND)) {
+        if (server.entities().combat().items().use(acting, hand)) {
             return;
         }
-        server.maps().useEmptyMap(acting, offHand);
+        server.maps().useEmptyMap(acting, hand == EquipmentSlot.OFF_HAND);
+    }
+
+    private static EquipmentSlotGroup handGroup(final EquipmentSlot hand) {
+        return hand == EquipmentSlot.OFF_HAND ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND;
     }
 
     /// Clicks a block, on the thread of the player, after the slot change, the swap or the move the
@@ -824,14 +832,15 @@ public final class PlayPacketHandler implements PlayPacketListener {
             acting.updateInventory();
             return;
         }
-        final BlockFace clickedFace = BlockFace.byId(packet.face());
-        final int slot = packet.hand() == 0 ? acting.selectedSlot() : PlayerInventory.OFF_HAND;
-        if (!interactionAllowed(acting, world, clicked, clickedFace, packet.hand() == 0, slot)) {
+        final BlockFace clickedFace = packet.face();
+        final boolean mainHand = packet.hand() == EquipmentSlot.MAIN_HAND;
+        final int slot = mainHand ? acting.selectedSlot() : PlayerInventory.OFF_HAND;
+        if (!interactionAllowed(acting, world, clicked, clickedFace, mainHand, slot)) {
             acting.updateInventory();
             return;
         }
         if (interactWithBlock(acting, world, clicked)
-                || (packet.hand() == 0 && server.maps().useMapOn(acting, clicked))
+                || (mainHand && server.maps().useMapOn(acting, clicked))
                 || !acting.buildingAllowed()) {
             return;
         }
@@ -840,7 +849,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 || server.worlds().portals().useItem(acting, slot, clicked, clickedFace)) {
             // a hoe tilled, a fertilizer took, or an item opened or filled a portal: the item is worn or used up
             acting.updateInventory();
-            acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), packet.hand() == 0, SwingAnimation.DEFAULT));
+            acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), mainHand, SwingAnimation.DEFAULT));
             return;
         }
         final TypedKey<BlockType> placing = blockPlacedBy(acting.inventory().get(slot));
@@ -903,7 +912,7 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 ContainerBlocks.nameFromItem(world, target, held);
                 server.debug().gameEvents().emit(world, GameEventKeys.BLOCK_PLACE, target);
                 final SwingAnimation animation = held.getOrDefault(DataComponentTypes.INTERACT_ANIMATION, SwingAnimation.DEFAULT);
-                acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), packet.hand() == 0, animation));
+                acting.sendToTrackers(new ClientboundSwingAnimationPacket(acting.entityId(), packet.hand() == EquipmentSlot.MAIN_HAND, animation));
                 placed = true;
             }
         }
@@ -1408,51 +1417,58 @@ public final class PlayPacketHandler implements PlayPacketListener {
         final ServerPlayer moving = playerOrThrow();
         final boolean isOnGround = (flags & 0x01) != 0;
 
-        moving.execute(() -> {
-            if (moving.isAwaitingTeleport()) {
-                resendUnconfirmedTeleport(moving);
-                return; // sent before the client saw the teleport
-            }
-            teleportIgnoredSince = 0L;
-            final ServerWorld world = (ServerWorld) moving.world();
-            final Location previous = moving.location();
-            final ChunkPos fromChunk = previous.chunk();
-            final boolean wasOnGround = moving.onGround();
-            final Location current = destination.apply(previous);
-            final float yaw = current.yaw();
-            if (server.events().post(new PlayerMoveEventImpl(moving, previous, current)).isCancelled()) {
-                sendTeleport(moving, previous);
-                return;
-            }
-            trackFall(previous, current, wasOnGround, isOnGround);
-            moving.setKnownMovement(current.x() - previous.x(), current.y() - previous.y(), current.z() - previous.z());
-            moving.setLocation(current);
-            moving.setOnGround(isOnGround);
+        moving.execute(() -> move(moving, destination.apply(moving.location()), isOnGround));
+    }
 
-            world.entityMoved(moving, fromChunk, current.chunk());
-            final boolean moved = current.x() != previous.x() || current.y() != previous.y() || current.z() != previous.z();
-            final boolean turned = yaw != previous.yaw();
-            if (moved || turned || current.pitch() != previous.pitch() || isOnGround != wasOnGround) {
-                moving.sendToTrackers(new ClientboundEntityPositionSyncPacket(
-                        moving.entityId(),
-                        new PositionData.LinearPositionPath(LocationPositionData.vec3(current)),
-                        LocationPositionData.floatRotation(current),
-                        yaw,
-                        moving.onGround()));
-            }
-            if (turned) {
-                moving.sendToTrackers(new ClientboundRotateHeadPacket(moving.entityId(), yaw));
-            }
+    /// Moves the player to where its client says it is, on its thread.
+    private void move(final ServerPlayer moving, final Location destination, final boolean isOnGround) {
+        final float yaw = destination.yaw();
+        final float pitch = Math.clamp(destination.pitch(), -90f, 90f);
+        if (!Float.isFinite(yaw) || !Float.isFinite(pitch)) {
+            return; // invalid
+        }
+        if (moving.isAwaitingTeleport()) {
+            resendUnconfirmedTeleport(moving);
+            return; // sent before the client saw the teleport
+        }
+        teleportIgnoredSince = 0L;
+        final ServerWorld world = (ServerWorld) moving.world();
+        final Location previous = moving.location();
+        final ChunkPos fromChunk = previous.chunk();
+        final boolean wasOnGround = moving.onGround();
+        final Location current = pitch == destination.pitch() ? destination : destination.withRotation(yaw, pitch);
+        if (server.events().post(new PlayerMoveEventImpl(moving, previous, current)).isCancelled()) {
+            sendTeleport(moving, previous);
+            return;
+        }
+        trackFall(previous, current, wasOnGround, isOnGround);
+        moving.setKnownMovement(current.x() - previous.x(), current.y() - previous.y(), current.z() - previous.z());
+        moving.setLocation(current);
+        moving.setOnGround(isOnGround);
 
-            server.entities().tracker().update(moving, server.players().online());
+        world.entityMoved(moving, fromChunk, current.chunk());
+        final boolean moved = current.x() != previous.x() || current.y() != previous.y() || current.z() != previous.z();
+        final boolean turned = yaw != previous.yaw();
+        if (moved || turned || current.pitch() != previous.pitch() || isOnGround != wasOnGround) {
+            moving.sendToTrackers(new ClientboundEntityPositionSyncPacket(
+                    moving.entityId(),
+                    new PositionData.LinearPositionPath(LocationPositionData.vec3(current)),
+                    LocationPositionData.floatRotation(current),
+                    yaw,
+                    moving.onGround()));
+        }
+        if (turned) {
+            moving.sendToTrackers(new ClientboundRotateHeadPacket(moving.entityId(), yaw));
+        }
 
-            final ChunkPos chunk = current.chunk();
-            if (chunkView == null || !chunkView.moveTo(chunk.x(), chunk.z()) || ticket == null) {
-                return;
-            }
-            server.workers().regionizer().moveTicket(worldId(), ticket, chunk);
-            ticket = chunk;
-        });
+        server.entities().tracker().update(moving, server.players().online());
+
+        final ChunkPos chunk = current.chunk();
+        if (chunkView == null || !chunkView.moveTo(chunk.x(), chunk.z()) || ticket == null) {
+            return;
+        }
+        server.workers().regionizer().moveTicket(worldId(), ticket, chunk);
+        ticket = chunk;
     }
 
     /// Sends the pending teleport again once the client has kept moving for a while without confirming it.
@@ -1625,11 +1641,11 @@ public final class PlayPacketHandler implements PlayPacketListener {
                 LOGGER.debug("{} interacts with the entity {} out of reach.", player.name(), packet.entityId());
                 return;
             }
-            final EquipmentSlotGroup hand = packet.isOffHand() ? EquipmentSlotGroup.OFF_HAND : EquipmentSlotGroup.MAIN_HAND;
+            final EquipmentSlotGroup hand = handGroup(packet.hand());
             final PositionData.VelocityVec3D point = packet.relativePosition();
             final PlayerInteractEntityEvent event = server.events().post(new PlayerInteractEntityEventImpl(player, target,
                     Position.fine(point.x(), point.y(), point.z()), hand,
-                    player.inventory().get(packet.isOffHand() ? PlayerInventory.OFF_HAND : player.selectedSlot())));
+                    player.equipment(packet.hand())));
             if (event.isCancelled()) {
                 player.updateInventory();
                 return;

@@ -3,6 +3,7 @@ package fr.euphyllia.fidorial.server.tests;
 import fr.euphyllia.fidorial.server.entity.player.ServerPlayer;
 import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.ServerboundUseItemOnPacket;
 import fr.fidorial.entity.GameMode;
+import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Position;
@@ -13,6 +14,7 @@ import fr.fidorial.registry.keys.BlockTypeTagKeys;
 import fr.fidorial.registry.keys.ItemKeys;
 import fr.fidorial.testing.ScenarioTestHelper;
 import fr.fidorial.testing.annotation.ScenarioTest;
+import fr.fidorial.world.BlockFace;
 import fr.fidorial.world.World;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.Blocks;
@@ -196,7 +198,7 @@ public final class CustomPortalTests {
                     }
                     player.set(player(helper, "pool_opener", GameMode.SURVIVAL, ItemStack.of(ItemKeys.WATER_BUCKET)));
                     // poured on the bottom of the frame, the way a client does
-                    player.get().connection().mockReceive(new ServerboundUseItemOnPacket(0, Position.block(8, Y, 8), 1,
+                    player.get().connection().mockReceive(new ServerboundUseItemOnPacket(EquipmentSlot.MAIN_HAND, Position.block(8, Y, 8), BlockFace.UP,
                             0.5f, 1.0f, 0.5f, false, 0));
                 })
                 .waitUntil(() -> inside.stream().allMatch(block -> world.blockStateId(block) == pool.networkId()),

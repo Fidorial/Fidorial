@@ -11,6 +11,7 @@ import fr.fidorial.entity.mob.MobBehaviour;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.event.Subscription;
 import fr.fidorial.event.player.PlayerInteractEntityEvent;
+import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.Location;
@@ -85,7 +86,7 @@ public final class EntityInteractionTests {
     }
 
     private static void click(final ServerPlayer player, final AbstractMob target) {
-        player.connection().mockReceive(new ServerboundInteractPacket(target.entityId(), ServerboundInteractPacket.HAND_MAIN,
+        player.connection().mockReceive(new ServerboundInteractPacket(target.entityId(), EquipmentSlot.MAIN_HAND,
                 new PositionData.VelocityVec3D(0.1, 0.5, -0.2), false));
     }
 }

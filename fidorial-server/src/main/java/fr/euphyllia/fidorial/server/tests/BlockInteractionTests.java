@@ -5,6 +5,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.Ser
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.event.Subscription;
 import fr.fidorial.event.player.PlayerInteractBlockEvent;
+import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.inventory.EquipmentSlotGroup;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
@@ -36,8 +37,6 @@ public final class BlockInteractionTests {
     private static final BlockPosition FREE_BUSH = Position.block(10, Y, 8);
     /// The floor a block is placed on, in a guarded spot.
     private static final BlockPosition GUARDED_FLOOR = Position.block(6, Y - 1, 8);
-    private static final int MAIN_HAND = 0;
-    private static final int FACE_UP = 1;
 
     private BlockInteractionTests() {
     }
@@ -98,6 +97,6 @@ public final class BlockInteractionTests {
     }
 
     private static void click(final ServerPlayer player, final BlockPosition position) {
-        player.connection().mockReceive(new ServerboundUseItemOnPacket(MAIN_HAND, position, FACE_UP, 0.5f, 1.0f, 0.5f, false, 0));
+        player.connection().mockReceive(new ServerboundUseItemOnPacket(EquipmentSlot.MAIN_HAND, position, BlockFace.UP, 0.5f, 1.0f, 0.5f, false, 0));
     }
 }

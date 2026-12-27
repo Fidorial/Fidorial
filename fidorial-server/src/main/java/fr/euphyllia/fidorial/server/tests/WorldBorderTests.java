@@ -18,6 +18,7 @@ import fr.euphyllia.fidorial.server.world.storage.Dimension;
 import fr.fidorial.command.CommandRegistry;
 import fr.fidorial.command.CommandSource;
 import fr.fidorial.entity.GameMode;
+import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
@@ -56,8 +57,6 @@ public final class WorldBorderTests {
 
     /// Next to [BlockDropTests#TARGET], inside the borders that leave it out.
     private static final BlockPosition INSIDE = Position.block(11, Y, 8);
-    private static final int MAIN_HAND = 0;
-    private static final int FACE_UP = 1;
 
     private WorldBorderTests() {
     }
@@ -414,12 +413,12 @@ public final class WorldBorderTests {
     }
 
     private static void placeOnTopOf(final ServerPlayer player, final BlockPosition clicked) {
-        player.connection().mockReceive(new ServerboundUseItemOnPacket(MAIN_HAND, clicked, FACE_UP, 0.5f, 1.0f, 0.5f, false, 0));
+        player.connection().mockReceive(new ServerboundUseItemOnPacket(EquipmentSlot.MAIN_HAND, clicked, BlockFace.UP, 0.5f, 1.0f, 0.5f, false, 0));
     }
 
     private static void startBreaking(final ServerPlayer player, final BlockPosition position) {
         player.connection().mockReceive(new ServerboundPlayerActionPacket(
-                ServerboundPlayerActionPacket.START_DESTROY_BLOCK, position, FACE_UP, 0));
+                ServerboundPlayerActionPacket.START_DESTROY_BLOCK, position, BlockFace.UP, 0));
     }
 
     private static <P> List<P> sent(final ServerPlayer player, final Class<P> type) {

@@ -6,6 +6,7 @@ import fr.euphyllia.fidorial.server.network.protocol.packet.serverbound.play.Ser
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.event.Subscription;
 import fr.fidorial.event.block.BlockPlaceEvent;
+import fr.fidorial.inventory.EquipmentSlot;
 import fr.fidorial.item.ItemStack;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Location;
@@ -38,18 +39,13 @@ public final class BlockPlaceTests {
     /// The block of the floor under [BlockDropTests#TARGET], clicked to place a block there.
     private static final BlockPosition FLOOR = TARGET.relative(BlockFace.DOWN);
 
-    /// The network ids of the main hand and of the top face.
-    private static final int MAIN_HAND = 0;
-    private static final int FACE_UP = 1;
-    private static final int FACE_WEST = 4;
-
     private BlockPlaceTests() {
     }
 
     /// Right-clicks the top face of a block with the main hand, the way a client does to place a
     /// block on it.
     private static void placeOnTopOf(final ServerPlayer player, final BlockPosition clicked) {
-        player.connection().mockReceive(new ServerboundUseItemOnPacket(MAIN_HAND, clicked, FACE_UP, 0.5f, 1.0f, 0.5f, false, 0));
+        player.connection().mockReceive(new ServerboundUseItemOnPacket(EquipmentSlot.MAIN_HAND, clicked, BlockFace.UP, 0.5f, 1.0f, 0.5f, false, 0));
     }
 
     private static ItemStack held(final ServerPlayer player) {
@@ -167,7 +163,7 @@ public final class BlockPlaceTests {
                     set(world, clicked, "minecraft:cobblestone");
                     player.set(player(helper, "place_border", GameMode.SURVIVAL, ItemStack.of(ItemKeys.COBBLESTONE, 5)));
                     player.get().connection().mockReceive(
-                            new ServerboundUseItemOnPacket(MAIN_HAND, clicked, FACE_WEST, 0.0f, 0.5f, 0.5f, false, 0));
+                            new ServerboundUseItemOnPacket(EquipmentSlot.MAIN_HAND, clicked, BlockFace.WEST, 0.0f, 0.5f, 0.5f, false, 0));
                 })
                 .waitUntil(() -> {
                     helper.assertBlockAt(beyond, BlockTypeKeys.COBBLESTONE);

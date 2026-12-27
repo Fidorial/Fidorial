@@ -267,7 +267,7 @@ public interface BlockTest {
 
         record BelowHeightmap(Heightmap heightmap) implements Definition {
             static final MapCodec<BelowHeightmap> CODEC = RecordCodec.builder(BelowHeightmap.class)
-                    .required("heightmap", BelowHeightmap::heightmap, Heightmap.CODEC)
+                    .required("heightmap", BelowHeightmap::heightmap, Heightmap.CODEC.data())
                     .buildMap();
 
             @Override

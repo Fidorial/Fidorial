@@ -56,7 +56,7 @@ public sealed interface ProcessorDefinition {
 
     record Gravity(Heightmap heightmap, int offset) implements ProcessorDefinition {
         static final MapCodec<Gravity> CODEC = RecordCodec.builder(Gravity.class)
-                .field("heightmap", Gravity::heightmap, Heightmap.CODEC, Heightmap.WORLD_SURFACE_WG)
+                .field("heightmap", Gravity::heightmap, Heightmap.CODEC.data(), Heightmap.WORLD_SURFACE_WG)
                 .field("offset", Gravity::offset, Codec.INT, 0)
                 .buildMap();
     }
