@@ -1,5 +1,6 @@
 package fr.euphyllia.fidorial.server.world.block.redstone;
 
+import fr.euphyllia.fidorial.server.world.block.redstone.alternatecurrent.WireHandler;
 import fr.fidorial.entity.player.Player;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.registry.TypedKey;
@@ -16,11 +17,7 @@ import fr.fidorial.world.redstone.SignalGetter;
 import fr.fidorial.world.redstone.SupportType;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
-import java.util.function.BiConsumer;
-
-
-/// Redstone dust: it carries a signal that loses one per block, as [DustNetwork] works out.
+/// Redstone dust: it carries a signal that loses one per block, as [WireHandler] works out.
 ///
 /// It points to the dust, the power components, the repeaters and the comparators around it. With one
 /// of them, it runs in a line from it to the other side; with none, it is a cross, which a player using it
@@ -101,21 +98,23 @@ public final class RedstoneDustBlock extends SignalBlock {
     @Override
     public void onPlace(final RedstoneWorld world, final BlockPosition position, final BlockData state, final BlockData previous) {
         if (isPutDown(state, previous)) {
-            DustNetwork.settle(world, position);
-            tellDustAround(world, position);
+            turnDustAround(world, position);
+            WireHandler.onWireAdded(world, position);
         }
     }
 
     @Override
     public void onRemoved(final RedstoneWorld world, final BlockPosition position, final BlockData state) {
-        tellAll(world, position);
-        tellDustAround(world, position);
+        if (state instanceof final RedstoneWire wire) {
+            turnDustAround(world, position);
+            WireHandler.onWireRemoved(world, position, wire);
+        }
     }
 
     @Override
     public void neighborChanged(final RedstoneWorld world, final BlockPosition position, final BlockData state,
                                 final TypedKey<BlockType> source) {
-        DustNetwork.settle(world, position);
+        WireHandler.onWireUpdated(world, position);
     }
 
     @Override
@@ -143,7 +142,29 @@ public final class RedstoneDustBlock extends SignalBlock {
     /// The dust one block higher or lower beside this one connects to it, or no longer does.
     @Override
     public void updateIndirectNeighborShapes(final RedstoneWorld world, final BlockPosition position, final BlockData state) {
-        dustOnSteps(world, position, List.of(BlockFace.DOWN, BlockFace.UP), (other, side) -> world.neighborShapeChanged(other, side.opposite()));
+        turnDustOnSteps(world, position);
+    }
+
+    /// Lets the dust around point to this one, or no longer do, before anything is told what it powers: a block looks
+    /// at its signal only then.
+    private static void turnDustAround(final RedstoneWorld world, final BlockPosition position) {
+        for (final BlockFace side : BlockFace.HORIZONTAL) {
+            turnDust(world, position.relative(side), side.opposite());
+        }
+        turnDustOnSteps(world, position);
+    }
+
+    private static void turnDustOnSteps(final RedstoneWorld world, final BlockPosition position) {
+        for (final BlockFace side : BlockFace.HORIZONTAL) {
+            turnDust(world, position.relative(side).relative(BlockFace.DOWN), side.opposite());
+            turnDust(world, position.relative(side).relative(BlockFace.UP), side.opposite());
+        }
+    }
+
+    private static void turnDust(final RedstoneWorld world, final BlockPosition position, final BlockFace changed) {
+        if (world.blockAt(position) instanceof RedstoneWire) {
+            world.neighborShapeChanged(position, changed);
+        }
     }
 
     /// Tells the neighbours of the dust, then the neighbours of each of them, that it no longer powers what
@@ -155,26 +176,6 @@ public final class RedstoneDustBlock extends SignalBlock {
         }
         world.updateNeighbors(position.relative(BlockFace.DOWN), key());
         world.updateNeighbors(position.relative(BlockFace.UP), key());
-    }
-
-    private void tellDustAround(final RedstoneWorld world, final BlockPosition position) {
-        dustOnSteps(world, position, List.of(BlockFace.UP, BlockFace.DOWN), (other, _) -> world.neighborChanged(other, key()));
-    }
-
-    /// Goes through the dust one block higher or lower beside this one, which no direct update reaches.
-    ///
-    /// @param steps  whether to look up or down first on each side
-    /// @param action given where each one is, and the side it is on
-    private static void dustOnSteps(final RedstoneWorld world, final BlockPosition position, final List<BlockFace> steps,
-                                    final BiConsumer<BlockPosition, BlockFace> action) {
-        for (final BlockFace side : BlockFace.HORIZONTAL) {
-            for (final BlockFace step : steps) {
-                final BlockPosition other = position.relative(side).relative(step);
-                if (world.blockAt(other) instanceof RedstoneWire) {
-                    action.accept(other, side);
-                }
-            }
-        }
     }
 
     /// {@return the dust, pointing to what is around it}

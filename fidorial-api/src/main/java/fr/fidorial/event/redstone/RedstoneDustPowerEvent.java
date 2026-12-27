@@ -7,7 +7,8 @@ import fr.fidorial.event.Cancellable;
 ///
 /// A line of dust settles as a whole, from its most powered dust to its least: each dust goes
 /// straight from the power it carried to the one it ends up with, and fires the event once, unless a
-/// listener raises the power of another dust afterwards and so gives it more.
+/// listener raises the power of another dust afterwards and so gives it more. The blocks around a dust
+/// are told as soon as it changed, before the next one does.
 ///
 /// Changing [the new power][#setNewPower(int)] changes what the dust carries, and so what
 /// it passes on to the dust after it. Cancelling the event keeps the power the dust carries, as if

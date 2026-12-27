@@ -18,6 +18,9 @@
 /// of a piston pushing a block, where it draws dust, what it lets a player place, which instrument it gives a note
 /// block. Whatever neither tells is a choice of Fidorial.
 ///
+/// Redstone dust is apart: how its power spreads, and the order it tells the blocks around in, are those of
+/// [Alternate Current][fr.euphyllia.fidorial.server.world.block.redstone.alternatecurrent], a mod under the MIT licence.
+///
 /// # A game tick
 ///
 /// On every game tick, a region runs, one step after the other for all its sections:

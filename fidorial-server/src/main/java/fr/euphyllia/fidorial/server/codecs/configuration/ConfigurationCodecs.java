@@ -13,6 +13,7 @@ import fr.euphyllia.fidorial.server.configuration.migration.ConfigurationSchemas
 import fr.euphyllia.fidorial.server.inventory.HiddenRows;
 import fr.euphyllia.fidorial.server.network.protocol.proxy.AddressRange;
 import fr.euphyllia.fidorial.server.world.anvil.RegionCompression;
+import fr.euphyllia.fidorial.server.world.block.redstone.alternatecurrent.UpdateOrder;
 import fr.fidorial.entity.GameMode;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -37,6 +38,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -50,33 +52,17 @@ public final class ConfigurationCodecs {
             .map(mode -> mode.name().toLowerCase(Locale.ROOT))
             .collect(Collectors.joining(", "));
 
-    public static final Codec<GameMode> GAME_MODE = Codec.STRING.comapFlatMap(
-            raw -> {
-                final GameMode mode = GameMode.byName(raw.strip());
-                return mode != null
-                        ? DataResult.success(mode)
-                        : DataResult.error(() -> "Unknown game mode '" + raw + "', expected one of: " + GAME_MODES);
-            },
-            mode -> mode.name().toLowerCase(Locale.ROOT));
+    public static final Codec<GameMode> GAME_MODE = named("game mode",
+            raw -> GameMode.byName(raw.strip()), mode -> mode.name().toLowerCase(Locale.ROOT), GAME_MODES);
 
-    public static final Codec<RegionCompression> REGION_COMPRESSION = Codec.STRING.comapFlatMap(
-            raw -> {
-                final RegionCompression compression = RegionCompression.byName(raw);
-                return compression != null
-                        ? DataResult.success(compression)
-                        : DataResult.error(() -> "Unknown region compression '" + raw + "', expected one of: " + RegionCompression.names());
-            },
-            RegionCompression::configName);
+    public static final Codec<RegionCompression> REGION_COMPRESSION = named("region compression",
+            RegionCompression::byName, RegionCompression::configName, RegionCompression.names());
 
-    public static final Codec<HiddenRows> HIDDEN_ROWS = Codec.STRING.comapFlatMap(
-            raw -> {
-                final HiddenRows choice = HiddenRows.byName(raw);
-                return choice != null
-                        ? DataResult.success(choice)
-                        : DataResult.error(() -> "Unknown hidden-rows '" + raw + "', expected one of: " + HiddenRows.names());
-            },
-            HiddenRows::configName);
+    public static final Codec<HiddenRows> HIDDEN_ROWS = named("hidden-rows",
+            HiddenRows::byName, HiddenRows::configName, HiddenRows.names());
 
+    public static final Codec<UpdateOrder> UPDATE_ORDER = named("update-order",
+            UpdateOrder::byName, UpdateOrder::configName, UpdateOrder.names());
 
     public static final Codec<Optional<Long>> SEED = Codec.either(Codec.LONG, Codec.STRING).xmap(
             either -> either.map(Optional::of, ConfigurationCodecs::seedFromText),
@@ -95,6 +81,26 @@ public final class ConfigurationCodecs {
                 }
             },
             uri -> uri.map(URI::toString).orElse(""));
+
+    /**
+     * A setting that is one of a few names.
+     *
+     * @param setting what it is, for the errors
+     * @param byName  finds what a name stands for, {@code null} for an unknown one
+     * @param name    gives the name of a choice
+     * @param names   every name, for the errors
+     */
+    private static <T> Codec<T> named(final String setting, final Function<String, @Nullable T> byName, final Function<T, String> name,
+                                      final String names) {
+        return Codec.STRING.comapFlatMap(
+                raw -> {
+                    final T choice = byName.apply(raw);
+                    return choice != null
+                            ? DataResult.success(choice)
+                            : DataResult.error(() -> "Unknown " + setting + " '" + raw + "', expected one of: " + names);
+                },
+                name);
+    }
 
     /**
      * An IP address or a CIDR block, such as {@code 10.0.0.0/8}: nothing is resolved.

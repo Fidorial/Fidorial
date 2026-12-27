@@ -28,6 +28,7 @@ import fr.fidorial.world.ChunkPos;
 import fr.fidorial.world.block.BlockData;
 import fr.fidorial.world.block.BlockType;
 import fr.fidorial.world.block.Blocks;
+import fr.fidorial.world.redstone.RedstoneBehaviour;
 import fr.fidorial.world.redstone.RedstoneWorld;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -41,6 +42,7 @@ import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.Y;
@@ -129,6 +131,25 @@ final class Circuit {
             }
         }
         return this;
+    }
+
+    /// Gives a type of block of no use to redstone something to do. It does it in every world: each test needs a type of its
+    /// own, as they run side by side.
+    void attach(final String block, final RedstoneBehaviour behaviour) {
+        server().registries().redstone().attachVanilla(key(block), behaviour);
+    }
+
+    /// Has a type of block do something each time a neighbour of it changes in this world.
+    void onUpdate(final String block, final Consumer<BlockPosition> action) {
+        attach(block, new RedstoneBehaviour() {
+            @Override
+            public void neighborChanged(final RedstoneWorld changed, final BlockPosition position, final BlockData state,
+                                        final TypedKey<BlockType> source) {
+                if (changed.world() == world) {
+                    action.accept(position);
+                }
+            }
+        });
     }
 
     /// Lays dust, which takes its shape from what is around it, as a player does.

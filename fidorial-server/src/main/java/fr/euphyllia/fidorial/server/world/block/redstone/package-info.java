@@ -9,8 +9,9 @@
 /// What they have in common is in [RedstoneBlock], then in [SignalBlock] for those that give a signal and in
 /// [PoweredBlock] for those that do something of the one they get as soon as it comes or goes.
 ///
-/// - Wires and logic: [RedstoneDustBlock] with its [DustNetwork], [RepeaterBlock], [ComparatorBlock],
-///   [RedstoneTorchBlock], [ObserverBlock];
+/// - Wires and logic: [RedstoneDustBlock], which gets its power as
+///   [Alternate Current][fr.euphyllia.fidorial.server.world.block.redstone.alternatecurrent] has it, [RepeaterBlock],
+///   [ComparatorBlock], [RedstoneTorchBlock], [ObserverBlock];
 /// - what gives a signal: [LeverBlock], [ButtonBlock], [PressurePlateBlock], [TripwireBlock] and
 ///   [TripwireHookBlock], [TargetBlock], [DaylightDetectorBlock], [LightningRodBlock], [RedstoneSourceBlock],
 ///   [EmittingBlock];

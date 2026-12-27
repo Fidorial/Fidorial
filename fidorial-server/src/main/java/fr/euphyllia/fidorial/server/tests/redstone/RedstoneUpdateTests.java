@@ -15,8 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static fr.euphyllia.fidorial.server.tests.BlockTestSupport.server;
-
 /// The order updates spread in and ticks run in, against what the wiki tells of it, seen by blocks that note
 /// what they are told.
 ///
@@ -27,27 +25,9 @@ public final class RedstoneUpdateTests {
     private RedstoneUpdateTests() {
     }
 
-    /// Gives a block of no use to redstone something to do, in the world of a test alone.
-    private static void attach(final Circuit circuit, final String block, final RedstoneBehaviour behaviour) {
-        server().registries().redstone().attachVanilla(Circuit.key(block), behaviour);
-    }
-
-    /// Has a block do something each time a neighbour of it changes.
-    private static void onUpdate(final Circuit circuit, final String block, final Consumer<BlockPosition> action) {
-        attach(circuit, block, new RedstoneBehaviour() {
-            @Override
-            public void neighborChanged(final RedstoneWorld world, final BlockPosition position, final BlockData state,
-                                        final TypedKey<BlockType> source) {
-                if (world.world() == circuit.world()) {
-                    action.accept(position);
-                }
-            }
-        });
-    }
-
     /// Has a block do something each time it ticks.
     private static void onTick(final Circuit circuit, final String block, final Consumer<BlockPosition> action) {
-        attach(circuit, block, new RedstoneBehaviour() {
+        circuit.attach(block, new RedstoneBehaviour() {
             @Override
             public void tick(final RedstoneWorld world, final BlockPosition position, final BlockData state) {
                 if (world.world() == circuit.world()) {
@@ -100,7 +80,7 @@ public final class RedstoneUpdateTests {
         final Circuit circuit = new Circuit(helper);
         circuit.at(0, () -> {
             final Witness witness = new Witness(circuit);
-            attach(circuit, "sponge", witness);
+            circuit.attach("sponge", witness);
             for (final BlockFace face : BlockFace.values()) {
                 circuit.set(4 + face.dx(), 2 + face.dy(), 4 + face.dz(), "sponge");
             }
@@ -118,9 +98,9 @@ public final class RedstoneUpdateTests {
         final Circuit circuit = new Circuit(helper);
         circuit.at(0, () -> {
             final Witness witness = new Witness(circuit);
-            attach(circuit, "wet_sponge", witness);
+            circuit.attach("wet_sponge", witness);
             // told first, to the west of the change, a lamp turns into something else to tell of it
-            onUpdate(circuit, "lapis_block", position -> circuit.redstone().updateNeighbors(position, Circuit.key("lapis_block")));
+            circuit.onUpdate("lapis_block", position -> circuit.redstone().updateNeighbors(position, Circuit.key("lapis_block")));
             circuit.set(3, 0, 4, "lapis_block").set(2, 0, 4, "wet_sponge").set(3, 0, 5, "wet_sponge");
             circuit.set(5, 0, 4, "wet_sponge").set(4, 1, 4, "wet_sponge");
             witness.told.clear();
@@ -193,7 +173,7 @@ public final class RedstoneUpdateTests {
         final Circuit circuit = new Circuit(helper);
         circuit.at(0, () -> {
             final Witness witness = new Witness(circuit);
-            attach(circuit, "iron_block", witness);
+            circuit.attach("iron_block", witness);
             circuit.dust(4, 0, 4);
             circuit.set(6, 0, 4, "iron_block").set(5, 0, 5, "iron_block").set(4, 2, 4, "iron_block").set(7, 0, 4, "iron_block");
             witness.told.clear();
@@ -208,7 +188,7 @@ public final class RedstoneUpdateTests {
         final Circuit circuit = new Circuit(helper);
         circuit.at(0, () -> {
             final List<Integer> seen = new ArrayList<>();
-            onUpdate(circuit, "emerald_block", position -> seen.add(circuit.redstone().bestNeighborSignal(position)));
+            circuit.onUpdate("emerald_block", position -> seen.add(circuit.redstone().bestNeighborSignal(position)));
             circuit.dustLine(0, 9, 0, 0).set(10, 0, 0, "emerald_block").set(-1, 0, 0, "redstone_block");
             circuit.check(seen.stream().allMatch(power -> power == 0 || power == 6), "Seen as it lights up: " + seen);
             seen.clear();

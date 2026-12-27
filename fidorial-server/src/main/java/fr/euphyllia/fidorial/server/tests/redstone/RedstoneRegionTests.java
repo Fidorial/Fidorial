@@ -37,8 +37,6 @@ public final class RedstoneRegionTests {
     private RedstoneRegionTests() {
     }
 
-    // ---- regions
-
     /// Two clocks ticked apart, each by the thread of its own region, do not miss a beat as what is loaded between them
     /// joins their regions.
     @ScenarioTest(timeoutTicks = 2000)
@@ -112,8 +110,6 @@ public final class RedstoneRegionTests {
         }
     }
 
-    // ---- sections
-
     /// What a piston pushes over the border comes to rest there.
     @ScenarioTest(timeoutTicks = 30)
     public static void aPistonPushesWhereNobodyIs(final ScenarioTestHelper helper) {
@@ -160,8 +156,6 @@ public final class RedstoneRegionTests {
                 && !circuit.world().barrelAt(circuit.pos(-20, 0, 4)).orElseThrow().isEmpty(), "The stick should be in the barrel")).run();
     }
 
-    // ---- chunks
-
     private static void unload(final Circuit circuit, final int chunkX) {
         circuit.world().unloadChunk(chunkX, 0);
         circuit.check(circuit.world().loadedColumn(chunkX, 0) == null, "The chunk " + chunkX + " should be unloaded");
@@ -200,6 +194,24 @@ public final class RedstoneRegionTests {
                     circuit.expect(0, 0, 8, "copper_bulb[lit=true,powered=false]").expect(0, 1, 8, "oak_trapdoor[open=false]");
                     circuit.expect(0, 0, 10, "piston[extended=false]").expectPower(0, 0, 12, 0);
                 }).run();
+    }
+
+    /// Nobody knows what feeds dust from a chunk that went: near it, dust keeps the power it has when it loses another
+    /// source, and the line does not go out. Once the chunk is back, it carries what it gets from there.
+    @ScenarioTest(timeoutTicks = 60)
+    public static void dustNearAMissingChunkKeepsItsPower(final ScenarioTestHelper helper) {
+        final Circuit circuit = new Circuit(helper);
+        circuit.at(0, () -> {
+                    circuit.set(-3, 0, 4, "redstone_block").dustLine(-2, 5, 0, 4).set(6, 0, 4, "redstone_lamp");
+                    circuit.expectPower(0, 0, 4, 13).expectPower(1, 0, 4, 12).expectPower(5, 0, 4, 8);
+                }).at(4, () -> unload(circuit, -1)).at(6, () -> {
+                    circuit.set(3, 0, 5, "redstone_block").expectPower(1, 0, 4, 13).expectPower(5, 0, 4, 13);
+                    circuit.set(3, 0, 5, "air");
+                }).during(6, 20, _ -> circuit.expectPower(0, 0, 4, 13).expectPower(1, 0, 4, 13).expectPower(5, 0, 4, 9)
+                        .expect(6, 0, 4, "redstone_lamp[lit=true]"))
+                .at(20, () -> load(circuit, -1))
+                .at(24, () -> circuit.expectPower(0, 0, 4, 13).expectPower(1, 0, 4, 12).expectPower(5, 0, 4, 8)
+                        .expect(6, 0, 4, "redstone_lamp[lit=true]")).run();
     }
 
     /// A signal that changed while the chunk it goes to was away reaches it as soon as it is back.

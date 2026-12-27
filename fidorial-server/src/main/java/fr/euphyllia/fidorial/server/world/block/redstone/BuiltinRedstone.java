@@ -84,8 +84,8 @@ public final class BuiltinRedstone {
 
     /// {@return the behaviour in effect for a block, that of a plugin if one replaced it, {@code null} if the
     /// block takes no part in redstone}
-    static @Nullable RedstoneBehaviour behaviour(final BlockData state) {
-        return FidorialServer.getInstance().registries().redstone().behaviourOrNull(state.key());
+    public static @Nullable RedstoneBehaviour behaviour(final BlockData state) {
+        return FidorialServer.getInstance().registries().redstone().behaviourOrNull(state);
     }
 
     private static Collection<RedstoneBlock> components() {

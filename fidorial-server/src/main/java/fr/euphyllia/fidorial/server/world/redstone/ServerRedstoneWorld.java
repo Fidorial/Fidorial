@@ -59,7 +59,7 @@ public final class ServerRedstoneWorld implements RedstoneWorld {
             BlockFace.WEST, BlockFace.EAST, BlockFace.DOWN, BlockFace.UP, BlockFace.NORTH, BlockFace.SOUTH);
 
     /// The order the shapes of the neighbours of a block follow in.
-    private static final List<BlockFace> SHAPE_ORDER = List.of(
+    public static final List<BlockFace> SHAPE_ORDER = List.of(
             BlockFace.WEST, BlockFace.EAST, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.DOWN, BlockFace.UP);
 
     /// How far a block reads a signal from, two blocks away through a conductor, one pair of steps along x and z
@@ -539,7 +539,7 @@ public final class ServerRedstoneWorld implements RedstoneWorld {
     }
 
     private @Nullable RedstoneBehaviour behaviourOf(final @Nullable BlockData state) {
-        return state == null ? null : registry.behaviourOrNull(state.key());
+        return state == null ? null : registry.behaviourOrNull(state);
     }
 
     /// Runs a reaction on the thread owning a block, or not at all when its chunk is not loaded.

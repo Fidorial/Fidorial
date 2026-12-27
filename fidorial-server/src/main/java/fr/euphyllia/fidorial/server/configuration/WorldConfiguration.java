@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import fr.euphyllia.fidorial.server.codecs.configuration.ConfigurationCodecs;
 import fr.euphyllia.fidorial.server.inventory.HiddenRows;
 import fr.euphyllia.fidorial.server.world.anvil.RegionCompression;
+import fr.euphyllia.fidorial.server.world.block.redstone.alternatecurrent.UpdateOrder;
 import fr.fidorial.entity.GameMode;
 import fr.fidorial.inventory.BarrelInventory;
 import fr.fidorial.math.Location;
@@ -41,9 +42,9 @@ public record WorldConfiguration(Gameplay gameplay, Storage storage, Mobs mobs, 
                 .build();
     }
 
-    public record Blocks(Barrel barrel, Hopper hopper) {
+    public record Blocks(Barrel barrel, Hopper hopper, RedstoneDust redstoneDust) {
 
-        public static final Blocks DEFAULTS = new Blocks(Barrel.DEFAULTS, Hopper.DEFAULTS);
+        public static final Blocks DEFAULTS = new Blocks(Barrel.DEFAULTS, Hopper.DEFAULTS, RedstoneDust.DEFAULTS);
 
         static Codec<Blocks> codec(final Blocks defaults, final boolean writeDefaults) {
             return configRecord(Blocks.class, defaults, writeDefaults)
@@ -51,6 +52,26 @@ public record WorldConfiguration(Gameplay gameplay, Storage storage, Mobs mobs, 
                             "The size of the barrels"))
                     .field("hopper", Blocks::hopper, commented(Hopper.codec(defaults.hopper(), writeDefaults),
                             "How fast the hoppers move items"))
+                    .field("redstone-dust", Blocks::redstoneDust, commented(RedstoneDust.codec(defaults.redstoneDust(), writeDefaults),
+                            "How redstone dust, which follows the algorithm of Alternate Current, updates the blocks around it"))
+                    .build();
+        }
+    }
+
+    /**
+     * @param updateOrder the order dust tells the blocks around it that its power changed in
+     */
+    public record RedstoneDust(UpdateOrder updateOrder) {
+
+        public static final RedstoneDust DEFAULTS = new RedstoneDust(UpdateOrder.HORIZONTAL_FIRST_OUTWARD);
+
+        static Codec<RedstoneDust> codec(final RedstoneDust defaults, final boolean writeDefaults) {
+            return configRecord(RedstoneDust.class, defaults, writeDefaults)
+                    .field("update-order", RedstoneDust::updateOrder, commented(ConfigurationCodecs.UPDATE_ORDER,
+                            "The order dust tells the blocks around it that its power changed in.\n"
+                                    + "Available options are: " + UpdateOrder.names() + ".\n"
+                                    + "horizontal and vertical tell which blocks come first, those beside the dust or those above and below it;\n"
+                                    + "outward starts with the nearest ones, inward with the furthest, two blocks away"))
                     .build();
         }
     }

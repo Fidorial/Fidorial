@@ -140,7 +140,7 @@ public final class HopperTests {
         final WorldConfiguration configuration = serverWorld.configuration();
         serverWorld.setConfiguration(new WorldConfiguration(configuration.gameplay(), configuration.storage(),
                 configuration.mobs(), new WorldConfiguration.Blocks(configuration.blocks().barrel(),
-                new WorldConfiguration.Hopper(transferCooldown, itemsPerTransfer))));
+                new WorldConfiguration.Hopper(transferCooldown, itemsPerTransfer), configuration.blocks().redstoneDust())));
     }
 
     /// Subscribes a listener seeing only the events of one world.
