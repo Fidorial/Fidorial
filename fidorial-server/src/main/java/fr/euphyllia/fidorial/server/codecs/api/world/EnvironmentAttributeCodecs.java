@@ -17,6 +17,7 @@ import fr.fidorial.world.environment.EnvironmentAttributes;
 import fr.fidorial.world.environment.Modifier;
 import fr.fidorial.world.environment.MoodSound;
 import fr.fidorial.world.environment.MusicTrack;
+import net.kyori.adventure.key.Key;
 
 import java.util.Arrays;
 import java.util.List;
@@ -37,54 +38,51 @@ public final class EnvironmentAttributeCodecs {
                     .orElseGet(() -> DataResult.error(() -> "Unknown bed rule value: " + id)),
             BedRule.AccessCondition::id);
 
-    public static final Codec<BedRule> BED_RULE = RecordCodec.builder(BedRule.class)
-            .keys(RecordCodec.KeyStyle.UNCHECKED)
+    public static final Codec<BedRule> BED_RULE = RecordCodec.builder()
             .required("can_sleep", BedRule::sleepAllowed, SLEEP_ACCESS)
             .required("can_set_spawn", BedRule::spawnAllowed, SLEEP_ACCESS)
-            .field("destroy_on_use", BedRule::destroysOnUse, Codec.BOOL, false)
-            .field("destroy_on_leave", BedRule::destroysOnLeave, Codec.BOOL, false)
+            .optional("destroy_on_use", BedRule::destroysOnUse, Codec.BOOL, false)
+            .optional("destroy_on_leave", BedRule::destroysOnLeave, Codec.BOOL, false)
             .optional("error_message", BedRule::failureMessage, ComponentCodecs.COMPONENT_CODEC)
-            .build();
+            .build(BedRule::new);
 
-    public static final Codec<AmbientParticle> AMBIENT_PARTICLE = RecordCodec.builder(AmbientParticle.class)
-            .keys(RecordCodec.KeyStyle.UNCHECKED)
+    public static final Codec<AmbientParticle> AMBIENT_PARTICLE = RecordCodec.builder()
             .required("particle", AmbientParticle::type, BiomeCodecs.PARTICLE_OPTIONS)
             .required("probability", AmbientParticle::probability, Codec.FLOAT)
-            .build();
+            .build(AmbientParticle::new);
 
-    public static final Codec<MoodSound> MOOD_SOUND = RecordCodec.builder(MoodSound.class)
+    public static final Codec<MoodSound> MOOD_SOUND = RecordCodec.builder()
             .required("sound", MoodSound::sound, CommonCodecs.KEY_CODEC)
             .required("tick_delay", MoodSound::tickDelay, Codec.INT)
             .required("block_search_extent", MoodSound::blockSearchExtent, Codec.INT)
             .required("offset", MoodSound::offset, Codec.DOUBLE)
-            .build();
+            .build(MoodSound::new);
 
-    public static final Codec<AdditionsSound> ADDITIONS_SOUND = RecordCodec.builder(AdditionsSound.class)
+    public static final Codec<AdditionsSound> ADDITIONS_SOUND = RecordCodec.builder()
             .required("sound", AdditionsSound::sound, CommonCodecs.KEY_CODEC)
             .required("tick_chance", AdditionsSound::tickChance, Codec.FLOAT)
-            .build();
+            .build(AdditionsSound::new);
 
-    public static final Codec<AmbientSounds> AMBIENT_SOUNDS = RecordCodec.builder(AmbientSounds.class)
-            .nullable("loop", AmbientSounds::loop, CommonCodecs.KEY_CODEC)
+    public static final Codec<AmbientSounds> AMBIENT_SOUNDS = RecordCodec.builder()
+            .<AmbientSounds, Key>nullable("loop", AmbientSounds::loop, CommonCodecs.KEY_CODEC)
             .nullable("mood", AmbientSounds::mood, MOOD_SOUND)
             .nullable("additions", AmbientSounds::additions, ADDITIONS_SOUND)
-            .build();
+            .build(AmbientSounds::new);
 
-    public static final Codec<MusicTrack> MUSIC_TRACK = RecordCodec.builder(MusicTrack.class)
+    public static final Codec<MusicTrack> MUSIC_TRACK = RecordCodec.builder()
             .required("sound", MusicTrack::sound, CommonCodecs.KEY_CODEC)
             .required("min_delay", MusicTrack::minDelay, Codec.INT)
             .required("max_delay", MusicTrack::maxDelay, Codec.INT)
-            .field("replace_current_music", MusicTrack::replaceCurrentMusic, Codec.BOOL, false)
-            .build();
+            .optional("replace_current_music", MusicTrack::replaceCurrentMusic, Codec.BOOL, false)
+            .build(MusicTrack::new);
 
-    public static final Codec<BackgroundMusic> BACKGROUND_MUSIC = RecordCodec.builder(BackgroundMusic.class)
-            .keys(RecordCodec.KeyStyle.UNCHECKED)
+    public static final Codec<BackgroundMusic> BACKGROUND_MUSIC = RecordCodec.builder()
             .nullable("default", BackgroundMusic::normal, MUSIC_TRACK)
             .nullable("underwater", BackgroundMusic::underwater, MUSIC_TRACK)
             .nullable("creative", BackgroundMusic::creative, MUSIC_TRACK)
-            .build();
+            .build(BackgroundMusic::new);
 
-    public static final Codec<EnvironmentAttributes> ATTRIBUTES = RecordCodec.builder(EnvironmentAttributes.class)
+    public static final Codec<EnvironmentAttributes> ATTRIBUTES = RecordCodec.builder()
             .nullable("visual/fog_color", EnvironmentAttributes::fogColor, modifiable(CommonCodecs.RGB_COLOR))
             .nullable("visual/fog_start_distance", EnvironmentAttributes::fogStartDistance, modifiable(Codec.FLOAT))
             .nullable("visual/fog_end_distance", EnvironmentAttributes::fogEndDistance, modifiable(Codec.FLOAT))
@@ -133,10 +131,10 @@ public final class EnvironmentAttributeCodecs {
             .nullable("gameplay/villager_activity", EnvironmentAttributes::villagerActivity, modifiable(CommonCodecs.KEY_CODEC))
             .nullable("gameplay/baby_villager_activity", EnvironmentAttributes::babyVillagerActivity, modifiable(CommonCodecs.KEY_CODEC))
             .nullable("gameplay/sky_light_level", EnvironmentAttributes::skyLightLevel, modifiable(Codec.FLOAT))
-            .field("visual/ambient_particles", EnvironmentAttributes::ambientParticles, AMBIENT_PARTICLE.listOf(), List.of())
+            .optional("visual/ambient_particles", EnvironmentAttributes::ambientParticles, AMBIENT_PARTICLE.listOf(), List.of())
             .nullable("audio/ambient_sounds", EnvironmentAttributes::ambientSounds, AMBIENT_SOUNDS)
             .nullable("audio/background_music", EnvironmentAttributes::backgroundMusic, BACKGROUND_MUSIC)
-            .build();
+            .build(EnvironmentAttributes.class);
 
     private EnvironmentAttributeCodecs() {
         throw new UnsupportedOperationException("EnvironmentAttributeCodecs cannot be instantiated.");

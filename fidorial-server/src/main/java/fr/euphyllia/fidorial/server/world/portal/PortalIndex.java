@@ -247,12 +247,11 @@ public final class PortalIndex {
                 },
                 position -> IntStream.of(position.blockX(), position.blockY(), position.blockZ()));
 
-        static final Codec<PoiRecord> CODEC = RecordCodec.builder(PoiRecord.class)
-                .writeDefaults()
+        static final Codec<PoiRecord> CODEC = RecordCodec.builder()
                 .required("pos", PoiRecord::pos, POSITION)
                 .required("type", PoiRecord::type, Codec.STRING)
-                .field("free_tickets", PoiRecord::freeTickets, Codec.INT, 0)
-                .build();
+                .optional("free_tickets", PoiRecord::freeTickets, Codec.INT, 0)
+                .build(PoiRecord::new);
 
         /// {@return a record read from a section}, `null` when it is malformed
         static @Nullable PoiRecord read(final BinaryTag tag) {

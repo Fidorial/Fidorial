@@ -127,76 +127,76 @@ final class TreeDecorations {
         }
 
         record LeaveVine(float probability) implements Definition {
-            static final MapCodec<LeaveVine> CODEC = RecordCodec.builder(LeaveVine.class)
+            static final MapCodec<LeaveVine> CODEC = RecordCodec.builder()
                     .required("probability", LeaveVine::probability, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(LeaveVine::new);
         }
 
         record PaleMoss(float leavesProbability, float trunkProbability, float groundProbability) implements Definition {
-            static final MapCodec<PaleMoss> CODEC = RecordCodec.builder(PaleMoss.class)
+            static final MapCodec<PaleMoss> CODEC = RecordCodec.builder()
                     .required("leaves_probability", PaleMoss::leavesProbability, Codec.floatRange(0.0F, 1.0F))
                     .required("trunk_probability", PaleMoss::trunkProbability, Codec.floatRange(0.0F, 1.0F))
                     .required("ground_probability", PaleMoss::groundProbability, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(PaleMoss::new);
         }
 
         record CreakingHeart(float probability) implements Definition {
-            static final MapCodec<CreakingHeart> CODEC = RecordCodec.builder(CreakingHeart.class)
+            static final MapCodec<CreakingHeart> CODEC = RecordCodec.builder()
                     .required("probability", CreakingHeart::probability, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(CreakingHeart::new);
         }
 
         record Cocoa(float probability) implements Definition {
-            static final MapCodec<Cocoa> CODEC = RecordCodec.builder(Cocoa.class)
+            static final MapCodec<Cocoa> CODEC = RecordCodec.builder()
                     .required("probability", Cocoa::probability, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(Cocoa::new);
         }
 
         record ShelfMushroom(float probability) implements Definition {
-            static final MapCodec<ShelfMushroom> CODEC = RecordCodec.builder(ShelfMushroom.class)
+            static final MapCodec<ShelfMushroom> CODEC = RecordCodec.builder()
                     .required("probability", ShelfMushroom::probability, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(ShelfMushroom::new);
         }
 
         record Beehive(float probability) implements Definition {
-            static final MapCodec<Beehive> CODEC = RecordCodec.builder(Beehive.class)
+            static final MapCodec<Beehive> CODEC = RecordCodec.builder()
                     .required("probability", Beehive::probability, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(Beehive::new);
         }
 
         record AlterGround(StateSource.Definition provider) implements Definition {
-            static final MapCodec<AlterGround> CODEC = RecordCodec.builder(AlterGround.class)
+            static final MapCodec<AlterGround> CODEC = RecordCodec.builder()
                     .required("provider", AlterGround::provider, StateSource.Definition.CODEC)
-                    .buildMap();
+                    .buildMap(AlterGround::new);
         }
 
         record AttachedToLeaves(float probability, int exclusionRadiusXz, int exclusionRadiusY, StateSource.Definition blockProvider,
                                 int requiredEmptyBlocks, List<BlockFace> directions) implements Definition {
-            static final MapCodec<AttachedToLeaves> CODEC = RecordCodec.builder(AttachedToLeaves.class)
+            static final MapCodec<AttachedToLeaves> CODEC = RecordCodec.builder()
                     .required("probability", AttachedToLeaves::probability, Codec.floatRange(0.0F, 1.0F))
                     .required("exclusion_radius_xz", AttachedToLeaves::exclusionRadiusXz, Codec.intRange(0, 16))
                     .required("exclusion_radius_y", AttachedToLeaves::exclusionRadiusY, Codec.intRange(0, 16))
                     .required("block_provider", AttachedToLeaves::blockProvider, StateSource.Definition.CODEC)
                     .required("required_empty_blocks", AttachedToLeaves::requiredEmptyBlocks, Codec.intRange(1, 16))
                     .required("directions", AttachedToLeaves::directions, Definition.directionsCodec())
-                    .buildMap();
+                    .buildMap(AttachedToLeaves::new);
         }
 
         record PlaceOnGround(int tries, int radius, int height, StateSource.Definition blockStateProvider) implements Definition {
-            static final MapCodec<PlaceOnGround> CODEC = RecordCodec.builder(PlaceOnGround.class)
-                    .field("tries", PlaceOnGround::tries, CommonCodecs.POSITIVE_INT, 128)
-                    .field("radius", PlaceOnGround::radius, CommonCodecs.NON_NEGATIVE_INT, 2)
-                    .field("height", PlaceOnGround::height, CommonCodecs.NON_NEGATIVE_INT, 1)
+            static final MapCodec<PlaceOnGround> CODEC = RecordCodec.builder()
+                    .optional("tries", PlaceOnGround::tries, CommonCodecs.POSITIVE_INT, 128)
+                    .optional("radius", PlaceOnGround::radius, CommonCodecs.NON_NEGATIVE_INT, 2)
+                    .optional("height", PlaceOnGround::height, CommonCodecs.NON_NEGATIVE_INT, 1)
                     .required("block_state_provider", PlaceOnGround::blockStateProvider, StateSource.Definition.CODEC)
-                    .buildMap();
+                    .buildMap(PlaceOnGround::new);
         }
 
         record AttachedToLogs(float probability, StateSource.Definition blockProvider, List<BlockFace> directions) implements Definition {
-            static final MapCodec<AttachedToLogs> CODEC = RecordCodec.builder(AttachedToLogs.class)
+            static final MapCodec<AttachedToLogs> CODEC = RecordCodec.builder()
                     .required("probability", AttachedToLogs::probability, Codec.floatRange(0.0F, 1.0F))
                     .required("block_provider", AttachedToLogs::blockProvider, StateSource.Definition.CODEC)
                     .required("directions", AttachedToLogs::directions, Definition.directionsCodec())
-                    .buildMap();
+                    .buildMap(AttachedToLogs::new);
         }
     }
 

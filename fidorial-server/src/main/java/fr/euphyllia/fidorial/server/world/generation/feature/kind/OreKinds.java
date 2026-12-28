@@ -35,10 +35,10 @@ final class OreKinds {
 
     /// What an ore replaces and with what, as the data describes it.
     record Replacement(RuleTestDefinition target, BlockData state) {
-        static final Codec<Replacement> CODEC = RecordCodec.builder(Replacement.class)
+        static final Codec<Replacement> CODEC = RecordCodec.builder()
                 .required("target", Replacement::target, RuleTestDefinition.CODEC)
                 .required("state", Replacement::state, BlockStateCodecs.STATE)
-                .build();
+                .build(Replacement::new);
     }
 
     /// An ore feature, as the data describes it, either kind.
@@ -47,12 +47,12 @@ final class OreKinds {
         static final MapCodec<Config> SCATTERED = codec(true);
 
         private static MapCodec<Config> codec(final boolean scattered) {
-            return RecordCodec.builder(Config.class)
+            return RecordCodec.builder()
                     .required("targets", Config::targets, Replacement.CODEC.listOf())
                     .required("size", Config::size, Codec.intRange(0, 64))
                     .required("discard_chance_on_air_exposure", Config::discardChanceOnAirExposure, Codec.floatRange(0.0F, 1.0F))
                     .given(scattered)
-                    .buildMap();
+                    .buildMap(Config::new);
         }
 
         @Override

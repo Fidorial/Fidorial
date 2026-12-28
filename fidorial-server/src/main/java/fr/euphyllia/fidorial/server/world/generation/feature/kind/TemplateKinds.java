@@ -77,25 +77,25 @@ final class TemplateKinds {
             rotation -> rotation.name().toLowerCase(Locale.ROOT), "rotation");
 
     record TemplateEntry(Key id, List<StructureRotation> rotations) {
-        static final Codec<TemplateEntry> CODEC = RecordCodec.builder(TemplateEntry.class)
+        static final Codec<TemplateEntry> CODEC = RecordCodec.builder()
                 .required("id", TemplateEntry::id, CommonCodecs.KEY_CODEC)
-                .field("rotations", TemplateEntry::rotations, ROTATION.listOf(), List.of(ROTATIONS))
-                .build();
+                .optional("rotations", TemplateEntry::rotations, ROTATION.listOf(), List.of(ROTATIONS))
+                .build(TemplateEntry::new);
     }
 
     record WeightedTemplate(TemplateEntry data, int weight) {
-        static final Codec<WeightedTemplate> CODEC = RecordCodec.builder(WeightedTemplate.class)
+        static final Codec<WeightedTemplate> CODEC = RecordCodec.builder()
                 .required("data", WeightedTemplate::data, TemplateEntry.CODEC)
                 .required("weight", WeightedTemplate::weight, CommonCodecs.NON_NEGATIVE_INT)
-                .build();
+                .build(WeightedTemplate::new);
     }
 
     record TemplateConfig(List<WeightedTemplate> templates, @Nullable Either<TypedKey<ProcessorList>, List<ProcessorDefinition>> processors)
             implements Feature.Definition {
-        static final MapCodec<TemplateConfig> CODEC = RecordCodec.builder(TemplateConfig.class)
+        static final MapCodec<TemplateConfig> CODEC = RecordCodec.builder()
                 .required("templates", TemplateConfig::templates, WeightedTemplate.CODEC.listOf())
                 .nullable("processors", TemplateConfig::processors, PROCESSORS)
-                .buildMap();
+                .buildMap(TemplateConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -110,13 +110,13 @@ final class TemplateKinds {
         private static final Codec<List<Key>> STRUCTURES = CommonCodecs.KEY_CODEC.listOf().validate(CommonCodecs.check(
                 ids -> !ids.isEmpty(), _ -> "Expected at least one structure"));
 
-        static final MapCodec<FossilConfig> CODEC = RecordCodec.builder(FossilConfig.class)
+        static final MapCodec<FossilConfig> CODEC = RecordCodec.builder()
                 .required("fossil_structures", FossilConfig::fossilStructures, STRUCTURES)
                 .required("overlay_structures", FossilConfig::overlayStructures, STRUCTURES)
                 .required("fossil_processors", FossilConfig::fossilProcessors, PROCESSORS)
                 .required("overlay_processors", FossilConfig::overlayProcessors, PROCESSORS)
                 .required("max_empty_corners_allowed", FossilConfig::maxEmptyCornersAllowed, Codec.intRange(0, 7))
-                .buildMap();
+                .buildMap(FossilConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

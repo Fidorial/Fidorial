@@ -59,27 +59,27 @@ final class CaveKinds {
                        boolean placementsRequireLayer0Alternate, IntProvider outerWallDistance, IntProvider distributionPoints,
                        IntProvider pointOffset, int minGenOffset, int maxGenOffset, double noiseMultiplier, int invalidBlocksThreshold)
             implements Feature.Definition {
-        static final MapCodec<GeodeConfig> CODEC = RecordCodec.builder(GeodeConfig.class)
+        static final MapCodec<GeodeConfig> CODEC = RecordCodec.builder()
                 .required("blocks", GeodeConfig::blocks, Blocks.CODEC)
                 .required("layers", GeodeConfig::layers, Layers.CODEC)
                 .required("crack", GeodeConfig::crack, Crack.CODEC)
-                .field("use_potential_placements_chance", GeodeConfig::usePotentialPlacementsChance, Codec.doubleRange(0.0, 1.0), 0.35)
-                .field("use_alternate_layer0_chance", GeodeConfig::useAlternateLayer0Chance, Codec.doubleRange(0.0, 1.0), 0.0)
-                .field("placements_require_layer0_alternate", GeodeConfig::placementsRequireLayer0Alternate, Codec.BOOL, true)
-                .field("outer_wall_distance", GeodeConfig::outerWallDistance, IntSource.codec(1, 20), IntProvider.uniform(4, 5))
-                .field("distribution_points", GeodeConfig::distributionPoints, IntSource.codec(1, 20), IntProvider.uniform(3, 4))
-                .field("point_offset", GeodeConfig::pointOffset, IntSource.codec(0, 10), IntProvider.uniform(1, 2))
-                .field("min_gen_offset", GeodeConfig::minGenOffset, Codec.INT, -16)
-                .field("max_gen_offset", GeodeConfig::maxGenOffset, Codec.INT, 16)
-                .field("noise_multiplier", GeodeConfig::noiseMultiplier, Codec.doubleRange(0.0, 1.0), 0.05)
+                .optional("use_potential_placements_chance", GeodeConfig::usePotentialPlacementsChance, Codec.doubleRange(0.0, 1.0), 0.35)
+                .optional("use_alternate_layer0_chance", GeodeConfig::useAlternateLayer0Chance, Codec.doubleRange(0.0, 1.0), 0.0)
+                .optional("placements_require_layer0_alternate", GeodeConfig::placementsRequireLayer0Alternate, Codec.BOOL, true)
+                .optional("outer_wall_distance", GeodeConfig::outerWallDistance, IntSource.codec(1, 20), IntProvider.uniform(4, 5))
+                .optional("distribution_points", GeodeConfig::distributionPoints, IntSource.codec(1, 20), IntProvider.uniform(3, 4))
+                .optional("point_offset", GeodeConfig::pointOffset, IntSource.codec(0, 10), IntProvider.uniform(1, 2))
+                .optional("min_gen_offset", GeodeConfig::minGenOffset, Codec.INT, -16)
+                .optional("max_gen_offset", GeodeConfig::maxGenOffset, Codec.INT, 16)
+                .optional("noise_multiplier", GeodeConfig::noiseMultiplier, Codec.doubleRange(0.0, 1.0), 0.05)
                 .required("invalid_blocks_threshold", GeodeConfig::invalidBlocksThreshold, Codec.INT)
-                .buildMap();
+                .buildMap(GeodeConfig::new);
 
         record Blocks(StateSource.Definition fillingProvider, StateSource.Definition innerLayerProvider,
                       StateSource.Definition alternateInnerLayerProvider, StateSource.Definition middleLayerProvider,
                       StateSource.Definition outerLayerProvider, List<BlockData> innerPlacements, KeySet<BlockType> cannotReplace,
                       KeySet<BlockType> invalidBlocks) {
-            static final Codec<Blocks> CODEC = RecordCodec.builder(Blocks.class)
+            static final Codec<Blocks> CODEC = RecordCodec.builder()
                     .required("filling_provider", Blocks::fillingProvider, StateSource.Definition.CODEC)
                     .required("inner_layer_provider", Blocks::innerLayerProvider, StateSource.Definition.CODEC)
                     .required("alternate_inner_layer_provider", Blocks::alternateInnerLayerProvider, StateSource.Definition.CODEC)
@@ -89,24 +89,24 @@ final class CaveKinds {
                             placements -> !placements.isEmpty(), _ -> "Expected at least one inner placement")))
                     .required("cannot_replace", Blocks::cannotReplace, ReferenceCodecs.keySet(RegistryKey.BLOCK))
                     .required("invalid_blocks", Blocks::invalidBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                    .build();
+                    .build(Blocks::new);
         }
 
         record Layers(double filling, double innerLayer, double middleLayer, double outerLayer) {
-            static final Codec<Layers> CODEC = RecordCodec.builder(Layers.class)
-                    .field("filling", Layers::filling, Codec.doubleRange(0.01, 50.0), 1.7)
-                    .field("inner_layer", Layers::innerLayer, Codec.doubleRange(0.01, 50.0), 2.2)
-                    .field("middle_layer", Layers::middleLayer, Codec.doubleRange(0.01, 50.0), 3.2)
-                    .field("outer_layer", Layers::outerLayer, Codec.doubleRange(0.01, 50.0), 4.2)
-                    .build();
+            static final Codec<Layers> CODEC = RecordCodec.builder()
+                    .optional("filling", Layers::filling, Codec.doubleRange(0.01, 50.0), 1.7)
+                    .optional("inner_layer", Layers::innerLayer, Codec.doubleRange(0.01, 50.0), 2.2)
+                    .optional("middle_layer", Layers::middleLayer, Codec.doubleRange(0.01, 50.0), 3.2)
+                    .optional("outer_layer", Layers::outerLayer, Codec.doubleRange(0.01, 50.0), 4.2)
+                    .build(Layers::new);
         }
 
         record Crack(double generateCrackChance, double baseCrackSize, int crackPointOffset) {
-            static final Codec<Crack> CODEC = RecordCodec.builder(Crack.class)
-                    .field("generate_crack_chance", Crack::generateCrackChance, Codec.doubleRange(0.0, 1.0), 1.0)
-                    .field("base_crack_size", Crack::baseCrackSize, Codec.doubleRange(0.0, 5.0), 2.0)
-                    .field("crack_point_offset", Crack::crackPointOffset, Codec.intRange(0, 10), 2)
-                    .build();
+            static final Codec<Crack> CODEC = RecordCodec.builder()
+                    .optional("generate_crack_chance", Crack::generateCrackChance, Codec.doubleRange(0.0, 1.0), 1.0)
+                    .optional("base_crack_size", Crack::baseCrackSize, Codec.doubleRange(0.0, 5.0), 2.0)
+                    .optional("crack_point_offset", Crack::crackPointOffset, Codec.intRange(0, 10), 2)
+                    .build(Crack::new);
         }
 
         @Override

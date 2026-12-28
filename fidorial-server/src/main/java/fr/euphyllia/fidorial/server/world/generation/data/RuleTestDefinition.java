@@ -35,59 +35,59 @@ public sealed interface RuleTestDefinition {
     }
 
     record BlockMatch(TypedKey<BlockType> block) implements RuleTestDefinition {
-        static final MapCodec<BlockMatch> CODEC = RecordCodec.builder(BlockMatch.class)
+        static final MapCodec<BlockMatch> CODEC = RecordCodec.builder()
                 .required("block", BlockMatch::block, ReferenceCodecs.key(RegistryKey.BLOCK))
-                .buildMap();
+                .buildMap(BlockMatch::new);
     }
 
     record BlockstateMatch(BlockData blockState) implements RuleTestDefinition {
-        static final MapCodec<BlockstateMatch> CODEC = RecordCodec.builder(BlockstateMatch.class)
+        static final MapCodec<BlockstateMatch> CODEC = RecordCodec.builder()
                 .required("block_state", BlockstateMatch::blockState, BlockStateCodecs.STATE)
-                .buildMap();
+                .buildMap(BlockstateMatch::new);
     }
 
     record TagMatch(TagKey<BlockType> tag) implements RuleTestDefinition {
-        static final MapCodec<TagMatch> CODEC = RecordCodec.builder(TagMatch.class)
+        static final MapCodec<TagMatch> CODEC = RecordCodec.builder()
                 .required("tag", TagMatch::tag, ReferenceCodecs.tagId(RegistryKey.BLOCK))
-                .buildMap();
+                .buildMap(TagMatch::new);
     }
 
     record RandomBlockMatch(TypedKey<BlockType> block, float probability) implements RuleTestDefinition {
-        static final MapCodec<RandomBlockMatch> CODEC = RecordCodec.builder(RandomBlockMatch.class)
+        static final MapCodec<RandomBlockMatch> CODEC = RecordCodec.builder()
                 .required("block", RandomBlockMatch::block, ReferenceCodecs.key(RegistryKey.BLOCK))
                 .required("probability", RandomBlockMatch::probability, Codec.FLOAT)
-                .buildMap();
+                .buildMap(RandomBlockMatch::new);
     }
 
     record RandomBlockstateMatch(BlockData blockState, float probability) implements RuleTestDefinition {
-        static final MapCodec<RandomBlockstateMatch> CODEC = RecordCodec.builder(RandomBlockstateMatch.class)
+        static final MapCodec<RandomBlockstateMatch> CODEC = RecordCodec.builder()
                 .required("block_state", RandomBlockstateMatch::blockState, BlockStateCodecs.STATE)
                 .required("probability", RandomBlockstateMatch::probability, Codec.FLOAT)
-                .buildMap();
+                .buildMap(RandomBlockstateMatch::new);
     }
 
     record HeightMatch(int minInclusive, int maxInclusive) implements RuleTestDefinition {
-        static final MapCodec<HeightMatch> CODEC = RecordCodec.builder(HeightMatch.class)
+        static final MapCodec<HeightMatch> CODEC = RecordCodec.builder()
                 .required("min_inclusive", HeightMatch::minInclusive, Codec.INT)
                 .required("max_inclusive", HeightMatch::maxInclusive, Codec.INT)
-                .buildMap();
+                .buildMap(HeightMatch::new);
     }
 
     record AllOf(List<RuleTestDefinition> rules) implements RuleTestDefinition {
-        static final MapCodec<AllOf> CODEC = RecordCodec.builder(AllOf.class)
+        static final MapCodec<AllOf> CODEC = RecordCodec.builder()
                 .required("rules", AllOf::rules, RuleTestDefinition.CODEC.listOf())
-                .buildMap();
+                .buildMap(AllOf::new);
     }
 
     record AnyOf(List<RuleTestDefinition> rules) implements RuleTestDefinition {
-        static final MapCodec<AnyOf> CODEC = RecordCodec.builder(AnyOf.class)
+        static final MapCodec<AnyOf> CODEC = RecordCodec.builder()
                 .required("rules", AnyOf::rules, RuleTestDefinition.CODEC.listOf())
-                .buildMap();
+                .buildMap(AnyOf::new);
     }
 
     record Not(RuleTestDefinition rule) implements RuleTestDefinition {
-        static final MapCodec<Not> CODEC = RecordCodec.builder(Not.class)
+        static final MapCodec<Not> CODEC = RecordCodec.builder()
                 .required("rule", Not::rule, RuleTestDefinition.CODEC)
-                .buildMap();
+                .buildMap(Not::new);
     }
 }

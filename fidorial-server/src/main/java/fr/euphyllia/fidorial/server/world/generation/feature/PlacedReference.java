@@ -13,10 +13,10 @@ import java.util.List;
 public sealed interface PlacedReference {
 
     static Codec<Inline> inlineCodec(final Codec<FeatureReference> feature) {
-        return RecordCodec.builder(Inline.class)
+        return RecordCodec.builder()
                 .required("feature", Inline::feature, feature)
                 .required("placement", Inline::placement, Placement.Definition.CODEC.listOf())
-                .build();
+                .build(Inline::new);
     }
 
     static Codec<PlacedReference> codec(final Codec<FeatureReference> feature) {

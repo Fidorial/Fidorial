@@ -91,10 +91,10 @@ public final class ComponentCodecs {
     private record ScoreData(String name, String objective) {
     }
 
-    private static final Codec<ScoreData> SCORE_DATA_CODEC = RecordCodec.builder(ScoreData.class)
+    private static final Codec<ScoreData> SCORE_DATA_CODEC = RecordCodec.builder()
             .required("name", ScoreData::name, Codec.STRING)
             .required("objective", ScoreData::objective, Codec.STRING)
-            .build();
+            .build(ScoreData::new);
 
     private static final MapCodec<ScoreComponent> SCORE_CODEC = SCORE_DATA_CODEC.fieldOf("score").xmap(
             d -> Component.score(d.name(), d.objective()),

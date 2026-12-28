@@ -33,12 +33,12 @@ final class LogKinds {
     /// A fallen tree, as the data describes it.
     record FallenTreeConfig(StateSource.Definition trunkProvider, IntProvider logLength, List<TreeDecorations.Definition> stumpDecorators,
                             List<TreeDecorations.Definition> logDecorators) implements Feature.Definition {
-        static final MapCodec<FallenTreeConfig> CODEC = RecordCodec.builder(FallenTreeConfig.class)
+        static final MapCodec<FallenTreeConfig> CODEC = RecordCodec.builder()
                 .required("trunk_provider", FallenTreeConfig::trunkProvider, StateSource.Definition.CODEC)
                 .required("log_length", FallenTreeConfig::logLength, IntSource.codec(0, 16))
                 .required("stump_decorators", FallenTreeConfig::stumpDecorators, TreeDecorations.Definition.CODEC.listOf())
                 .required("log_decorators", FallenTreeConfig::logDecorators, TreeDecorations.Definition.CODEC.listOf())
-                .buildMap();
+                .buildMap(FallenTreeConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -53,13 +53,13 @@ final class LogKinds {
         static final MapCodec<MushroomConfig> RED = codec(false);
 
         private static MapCodec<MushroomConfig> codec(final boolean flat) {
-            return RecordCodec.builder(MushroomConfig.class)
+            return RecordCodec.builder()
                     .required("cap_provider", MushroomConfig::capProvider, StateSource.Definition.CODEC)
                     .required("stem_provider", MushroomConfig::stemProvider, StateSource.Definition.CODEC)
-                    .field("foliage_radius", MushroomConfig::foliageRadius, Codec.INT, 2)
+                    .optional("foliage_radius", MushroomConfig::foliageRadius, Codec.INT, 2)
                     .required("can_place_on", MushroomConfig::canPlaceOn, BlockTest.Definition.CODEC)
                     .given(flat)
-                    .buildMap();
+                    .buildMap(MushroomConfig::new);
         }
 
         @Override

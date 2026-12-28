@@ -3,7 +3,11 @@ package fr.euphyllia.fidorial.server.codecs;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapDecoder;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
 import fr.fidorial.math.BlockPosition;
 import fr.fidorial.math.Position;
 import fr.fidorial.world.BlockFace;
@@ -17,10 +21,17 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 public final class CommonCodecs {
+
+    // used for error splitting
+    private static final String ERROR_SEPARATOR = DataResult.appendMessages("", "");
+    private static final Pattern FIELD_PATH = Pattern.compile("[A-Za-z0-9_.:/-]+: ");
 
     private CommonCodecs() {
     }
@@ -124,6 +135,49 @@ public final class CommonCodecs {
 
     public static <T> Function<T, DataResult<T>> check(final Predicate<? super T> test, final Function<? super T, String> message) {
         return value -> test.test(value) ? DataResult.success(value) : DataResult.error(() -> message.apply(value));
+    }
+
+    /// Wraps a codec, giving it a name to use for error messages.
+    public static <A> MapCodec<A> named(final String name, final MapCodec<A> codec) {
+        final UnaryOperator<String> named = message -> splitErrors(message).stream()
+                .map(line -> (FIELD_PATH.matcher(line).lookingAt() ? name + "." : name + ": ") + line + "\n")
+                .collect(Collectors.joining());
+        return codec.mapResult(new MapCodec.ResultFunction<>() {
+            @Override
+            public <T> DataResult<A> apply(final DynamicOps<T> ops, final MapLike<T> input, final DataResult<A> a) {
+                return a.mapError(named);
+            }
+
+            @Override
+            public <T> RecordBuilder<T> coApply(final DynamicOps<T> ops, final A input, final RecordBuilder<T> t) {
+                return t;
+            }
+        });
+    }
+
+    public static List<String> splitErrors(final String message) {
+        return message.lines()
+                .map(line -> line.startsWith(ERROR_SEPARATOR) ? line.substring(ERROR_SEPARATOR.length()) : line)
+                .filter(line -> !line.isBlank())
+                .toList();
+    }
+
+    public static <R> MapCodec<R> constructing(final MapCodec<R> codec) {
+        return MapCodec.of(codec, new MapDecoder.Implementation<>() {
+            @Override
+            public <T> Stream<T> keys(final DynamicOps<T> ops) {
+                return codec.keys(ops);
+            }
+
+            @Override
+            public <T> DataResult<R> decode(final DynamicOps<T> ops, final MapLike<T> input) {
+                try {
+                    return codec.decode(ops, input);
+                } catch (final RuntimeException failure) {
+                    return DataResult.error(() -> "Could not create the record: " + failure.getMessage());
+                }
+            }
+        }, codec::toString);
     }
 
     public static <E extends Enum<E>> Codec<E> byId(final E[] values, final Function<E, String> id, final String what) {

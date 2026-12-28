@@ -56,14 +56,14 @@ final class NetherKinds {
 
     record PillarConfig(StateSource.Definition block, BlockTest.Definition canReplace, BlockFace direction, float chanceToContinue, @Nullable PlacedReference capFeature)
             implements Feature.Definition {
-        static final MapCodec<PillarConfig> CODEC = RecordCodec.builder(PillarConfig.class)
+        static final MapCodec<PillarConfig> CODEC = RecordCodec.builder()
                 .required("block", PillarConfig::block, StateSource.Definition.CODEC)
-                .field("can_replace", PillarConfig::canReplace, BlockTest.Definition.CODEC, new BlockTest.Definition.True())
+                .optional("can_replace", PillarConfig::canReplace, BlockTest.Definition.CODEC, new BlockTest.Definition.True())
                 .required("direction", PillarConfig::direction, CommonCodecs.BLOCK_FACE.validate(CommonCodecs.check(
                         face -> face == BlockFace.UP || face == BlockFace.DOWN, face -> "Expected a vertical direction, got " + face)))
-                .field("chance_to_continue", PillarConfig::chanceToContinue, Codec.floatRange(0.0F, 1.0F), 1.0F)
+                .optional("chance_to_continue", PillarConfig::chanceToContinue, Codec.floatRange(0.0F, 1.0F), 1.0F)
                 .nullable("cap_feature", PillarConfig::capFeature, FeatureKinds.PLACED)
-                .buildMap();
+                .buildMap(PillarConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -73,14 +73,14 @@ final class NetherKinds {
 
     record NeighborSpreadConfig(StateSource.Definition block, KeySet<BlockType> acceptedNeighbors, BlockTest.Definition canReplace, IntProvider attempts, IntProvider xzOffset,
                                 IntProvider yOffset) implements Feature.Definition {
-        static final MapCodec<NeighborSpreadConfig> CODEC = RecordCodec.builder(NeighborSpreadConfig.class)
+        static final MapCodec<NeighborSpreadConfig> CODEC = RecordCodec.builder()
                 .required("block", NeighborSpreadConfig::block, StateSource.Definition.CODEC)
                 .required("accepted_neighbors", NeighborSpreadConfig::acceptedNeighbors, ReferenceCodecs.keySet(RegistryKey.BLOCK))
                 .required("can_replace", NeighborSpreadConfig::canReplace, BlockTest.Definition.CODEC)
                 .required("attempts", NeighborSpreadConfig::attempts, IntSource.codec(1, 3000))
                 .required("xz_offset", NeighborSpreadConfig::xzOffset, IntSource.codec(-16, 16))
                 .required("y_offset", NeighborSpreadConfig::yOffset, IntSource.codec(-16, 16))
-                .buildMap();
+                .buildMap(NeighborSpreadConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -89,12 +89,12 @@ final class NetherKinds {
     }
 
     record PatchySquareConfig(StateSource.Definition block, BlockTest.Definition projectThrough, IntProvider size, int maxProjectionHeight) implements Feature.Definition {
-        static final MapCodec<PatchySquareConfig> CODEC = RecordCodec.builder(PatchySquareConfig.class)
+        static final MapCodec<PatchySquareConfig> CODEC = RecordCodec.builder()
                 .required("block", PatchySquareConfig::block, StateSource.Definition.CODEC)
                 .required("project_through", PatchySquareConfig::projectThrough, BlockTest.Definition.CODEC)
                 .required("size", PatchySquareConfig::size, IntSource.codec(1, 16))
                 .required("max_projection_height", PatchySquareConfig::maxProjectionHeight, CommonCodecs.NON_NEGATIVE_INT)
-                .buildMap();
+                .buildMap(PatchySquareConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -104,7 +104,7 @@ final class NetherKinds {
 
     record ColumnsConfig(StateSource.Definition block, BlockTest.Definition continueThrough, BlockTest.Definition canReplace, KeySet<BlockType> cannotPlaceOn, IntProvider clusterReach,
                          IntProvider columnCount, IntProvider columnReach, IntProvider height) implements Feature.Definition {
-        static final MapCodec<ColumnsConfig> CODEC = RecordCodec.builder(ColumnsConfig.class)
+        static final MapCodec<ColumnsConfig> CODEC = RecordCodec.builder()
                 .required("block", ColumnsConfig::block, StateSource.Definition.CODEC)
                 .required("continue_through", ColumnsConfig::continueThrough, BlockTest.Definition.CODEC)
                 .required("can_replace", ColumnsConfig::canReplace, BlockTest.Definition.CODEC)
@@ -113,7 +113,7 @@ final class NetherKinds {
                 .required("column_count", ColumnsConfig::columnCount, IntSource.codec(1, 150))
                 .required("column_reach", ColumnsConfig::columnReach, IntSource.codec(0, 3))
                 .required("height", ColumnsConfig::height, IntSource.codec(1, 10))
-                .buildMap();
+                .buildMap(ColumnsConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -124,12 +124,12 @@ final class NetherKinds {
     }
 
     record DeltaConfig(BlockData contents, BlockData rim, IntProvider size, IntProvider rimSize) implements Feature.Definition {
-        static final MapCodec<DeltaConfig> CODEC = RecordCodec.builder(DeltaConfig.class)
+        static final MapCodec<DeltaConfig> CODEC = RecordCodec.builder()
                 .required("contents", DeltaConfig::contents, BlockStateCodecs.STATE)
                 .required("rim", DeltaConfig::rim, BlockStateCodecs.STATE)
                 .required("size", DeltaConfig::size, IntSource.codec(0, 16))
                 .required("rim_size", DeltaConfig::rimSize, IntSource.codec(0, 16))
-                .buildMap();
+                .buildMap(DeltaConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -138,11 +138,11 @@ final class NetherKinds {
     }
 
     record ReplaceBlobsConfig(BlockData target, BlockData state, IntProvider radius) implements Feature.Definition {
-        static final MapCodec<ReplaceBlobsConfig> CODEC = RecordCodec.builder(ReplaceBlobsConfig.class)
+        static final MapCodec<ReplaceBlobsConfig> CODEC = RecordCodec.builder()
                 .required("target", ReplaceBlobsConfig::target, BlockStateCodecs.STATE)
                 .required("state", ReplaceBlobsConfig::state, BlockStateCodecs.STATE)
                 .required("radius", ReplaceBlobsConfig::radius, IntSource.codec(0, 12))
-                .buildMap();
+                .buildMap(ReplaceBlobsConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -152,14 +152,14 @@ final class NetherKinds {
 
     record FungusConfig(BlockData validBaseBlock, BlockData stemState, BlockData hatState, BlockData decorState, BlockTest.Definition replaceableBlocks,
                         boolean planted) implements Feature.Definition {
-        static final MapCodec<FungusConfig> CODEC = RecordCodec.builder(FungusConfig.class)
+        static final MapCodec<FungusConfig> CODEC = RecordCodec.builder()
                 .required("valid_base_block", FungusConfig::validBaseBlock, BlockStateCodecs.STATE)
                 .required("stem_state", FungusConfig::stemState, BlockStateCodecs.STATE)
                 .required("hat_state", FungusConfig::hatState, BlockStateCodecs.STATE)
                 .required("decor_state", FungusConfig::decorState, BlockStateCodecs.STATE)
                 .required("replaceable_blocks", FungusConfig::replaceableBlocks, BlockTest.Definition.CODEC)
-                .field("planted", FungusConfig::planted, Codec.BOOL, false)
-                .buildMap();
+                .optional("planted", FungusConfig::planted, Codec.BOOL, false)
+                .buildMap(FungusConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

@@ -37,12 +37,12 @@ public interface PosRuleTest {
         }
 
         record LinearPos(float minChance, float maxChance, int minDist, int maxDist) implements Definition {
-            static final MapCodec<LinearPos> CODEC = RecordCodec.builder(LinearPos.class)
-                    .field("min_chance", LinearPos::minChance, Codec.FLOAT, 0.0F)
-                    .field("max_chance", LinearPos::maxChance, Codec.FLOAT, 0.0F)
-                    .field("min_dist", LinearPos::minDist, Codec.INT, 0)
-                    .field("max_dist", LinearPos::maxDist, Codec.INT, 0)
-                    .buildMap();
+            static final MapCodec<LinearPos> CODEC = RecordCodec.builder()
+                    .optional("min_chance", LinearPos::minChance, Codec.FLOAT, 0.0F)
+                    .optional("max_chance", LinearPos::maxChance, Codec.FLOAT, 0.0F)
+                    .optional("min_dist", LinearPos::minDist, Codec.INT, 0)
+                    .optional("max_dist", LinearPos::maxDist, Codec.INT, 0)
+                    .buildMap(LinearPos::new);
 
             @Override
             public PosRuleTest compile() {
@@ -57,13 +57,13 @@ public interface PosRuleTest {
             private static final Codec<Orientable.Axis> AXIS = CommonCodecs.byId(Orientable.Axis.values(),
                     axis -> axis.name().toLowerCase(Locale.ROOT), "axis");
 
-            static final MapCodec<AxisAlignedLinearPos> CODEC = RecordCodec.builder(AxisAlignedLinearPos.class)
-                    .field("min_chance", AxisAlignedLinearPos::minChance, Codec.FLOAT, 0.0F)
-                    .field("max_chance", AxisAlignedLinearPos::maxChance, Codec.FLOAT, 0.0F)
-                    .field("min_dist", AxisAlignedLinearPos::minDist, Codec.INT, 0)
-                    .field("max_dist", AxisAlignedLinearPos::maxDist, Codec.INT, 0)
-                    .field("axis", AxisAlignedLinearPos::axis, AXIS, Orientable.Axis.Y)
-                    .buildMap();
+            static final MapCodec<AxisAlignedLinearPos> CODEC = RecordCodec.builder()
+                    .optional("min_chance", AxisAlignedLinearPos::minChance, Codec.FLOAT, 0.0F)
+                    .optional("max_chance", AxisAlignedLinearPos::maxChance, Codec.FLOAT, 0.0F)
+                    .optional("min_dist", AxisAlignedLinearPos::minDist, Codec.INT, 0)
+                    .optional("max_dist", AxisAlignedLinearPos::maxDist, Codec.INT, 0)
+                    .optional("axis", AxisAlignedLinearPos::axis, AXIS, Orientable.Axis.Y)
+                    .buildMap(AxisAlignedLinearPos::new);
 
             @Override
             public PosRuleTest compile() {

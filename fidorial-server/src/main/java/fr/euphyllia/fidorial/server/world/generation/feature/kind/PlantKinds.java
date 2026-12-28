@@ -58,7 +58,7 @@ final class PlantKinds {
         static final MapCodec<PatchConfig> WATERLOGGED = codec(true);
 
         private static MapCodec<PatchConfig> codec(final boolean waterlogged) {
-            return RecordCodec.builder(PatchConfig.class)
+            return RecordCodec.builder()
                     .required("replaceable", PatchConfig::replaceable, ReferenceCodecs.keySet(RegistryKey.BLOCK))
                     .required("ground_state", PatchConfig::groundState, StateSource.Definition.CODEC)
                     .required("vegetation_feature", PatchConfig::vegetationFeature, FeatureKinds.PLACED)
@@ -70,7 +70,7 @@ final class PlantKinds {
                     .required("xz_radius", PatchConfig::xzRadius, IntProviderCodecs.INT_PROVIDER)
                     .required("extra_edge_column_chance", PatchConfig::extraEdgeColumnChance, Codec.floatRange(0.0F, 1.0F))
                     .given(waterlogged)
-                    .buildMap();
+                    .buildMap(PatchConfig::new);
         }
 
         @Override
@@ -85,7 +85,7 @@ final class PlantKinds {
                             int rootColumnMaxHeight, int hangingRootRadius, int hangingRootsVerticalSpan, StateSource.Definition hangingRootStateProvider,
                             int hangingRootPlacementAttempts, int allowedVerticalWaterForTree, BlockTest.Definition allowedTreePosition)
             implements Feature.Definition {
-        static final MapCodec<RootSystemConfig> CODEC = RecordCodec.builder(RootSystemConfig.class)
+        static final MapCodec<RootSystemConfig> CODEC = RecordCodec.builder()
                 .required("feature", RootSystemConfig::feature, FeatureKinds.PLACED)
                 .required("required_vertical_space_for_tree", RootSystemConfig::requiredVerticalSpaceForTree, Codec.intRange(1, 64))
                 .required("level_test_distance", RootSystemConfig::levelTestDistance, Codec.intRange(0, 16))
@@ -101,7 +101,7 @@ final class PlantKinds {
                 .required("hanging_root_placement_attempts", RootSystemConfig::hangingRootPlacementAttempts, Codec.intRange(1, 256))
                 .required("allowed_vertical_water_for_tree", RootSystemConfig::allowedVerticalWaterForTree, Codec.intRange(1, 64))
                 .required("allowed_tree_position", RootSystemConfig::allowedTreePosition, BlockTest.Definition.CODEC)
-                .buildMap();
+                .buildMap(RootSystemConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -110,9 +110,9 @@ final class PlantKinds {
     }
 
     record BambooConfig(float probability) implements Feature.Definition {
-        static final MapCodec<BambooConfig> CODEC = RecordCodec.builder(BambooConfig.class)
+        static final MapCodec<BambooConfig> CODEC = RecordCodec.builder()
                 .required("probability", BambooConfig::probability, Codec.floatRange(0.0F, 1.0F))
-                .buildMap();
+                .buildMap(BambooConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -130,15 +130,15 @@ final class PlantKinds {
     /// A multiface growth, as the data describes it.
     record MultifaceConfig(TypedKey<BlockType> block, int searchRange, boolean canPlaceOnFloor, boolean canPlaceOnCeiling,
                            boolean canPlaceOnWall, float chanceOfSpreading, KeySet<BlockType> canBePlacedOn) implements Feature.Definition {
-        static final MapCodec<MultifaceConfig> CODEC = RecordCodec.builder(MultifaceConfig.class)
+        static final MapCodec<MultifaceConfig> CODEC = RecordCodec.builder()
                 .required("block", MultifaceConfig::block, ReferenceCodecs.key(RegistryKey.BLOCK))
-                .field("search_range", MultifaceConfig::searchRange, Codec.intRange(1, 64), 10)
-                .field("can_place_on_floor", MultifaceConfig::canPlaceOnFloor, Codec.BOOL, false)
-                .field("can_place_on_ceiling", MultifaceConfig::canPlaceOnCeiling, Codec.BOOL, false)
-                .field("can_place_on_wall", MultifaceConfig::canPlaceOnWall, Codec.BOOL, false)
-                .field("chance_of_spreading", MultifaceConfig::chanceOfSpreading, Codec.floatRange(0.0F, 1.0F), 0.5F)
+                .optional("search_range", MultifaceConfig::searchRange, Codec.intRange(1, 64), 10)
+                .optional("can_place_on_floor", MultifaceConfig::canPlaceOnFloor, Codec.BOOL, false)
+                .optional("can_place_on_ceiling", MultifaceConfig::canPlaceOnCeiling, Codec.BOOL, false)
+                .optional("can_place_on_wall", MultifaceConfig::canPlaceOnWall, Codec.BOOL, false)
+                .optional("chance_of_spreading", MultifaceConfig::chanceOfSpreading, Codec.floatRange(0.0F, 1.0F), 0.5F)
                 .required("can_be_placed_on", MultifaceConfig::canBePlacedOn, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                .buildMap();
+                .buildMap(MultifaceConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

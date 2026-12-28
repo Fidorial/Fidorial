@@ -79,12 +79,12 @@ final class Trees {
         int sizeAt(int treeHeight, int y);
 
         record TwoLayers(int limit, int lowerSize, int upperSize, @Nullable Integer minClippedHeight) implements RoomNeeded {
-            static final MapCodec<TwoLayers> CODEC = RecordCodec.builder(TwoLayers.class)
-                    .field("limit", TwoLayers::limit, Codec.intRange(0, 81), 1)
-                    .field("lower_size", TwoLayers::lowerSize, Codec.intRange(0, 16), 0)
-                    .field("upper_size", TwoLayers::upperSize, Codec.intRange(0, 16), 1)
+            static final MapCodec<TwoLayers> CODEC = RecordCodec.builder()
+                    .optional("limit", TwoLayers::limit, Codec.intRange(0, 81), 1)
+                    .optional("lower_size", TwoLayers::lowerSize, Codec.intRange(0, 16), 0)
+                    .optional("upper_size", TwoLayers::upperSize, Codec.intRange(0, 16), 1)
                     .nullable("min_clipped_height", TwoLayers::minClippedHeight, Codec.intRange(0, 80))
-                    .buildMap();
+                    .buildMap(TwoLayers::new);
 
             @Override
             public int sizeAt(final int treeHeight, final int y) {
@@ -94,14 +94,14 @@ final class Trees {
 
         record ThreeLayers(int limit, int upperLimit, int lowerSize, int middleSize, int upperSize,
                            @Nullable Integer minClippedHeight) implements RoomNeeded {
-            static final MapCodec<ThreeLayers> CODEC = RecordCodec.builder(ThreeLayers.class)
-                    .field("limit", ThreeLayers::limit, Codec.intRange(0, 80), 1)
-                    .field("upper_limit", ThreeLayers::upperLimit, Codec.intRange(0, 80), 1)
-                    .field("lower_size", ThreeLayers::lowerSize, Codec.intRange(0, 16), 0)
-                    .field("middle_size", ThreeLayers::middleSize, Codec.intRange(0, 16), 1)
-                    .field("upper_size", ThreeLayers::upperSize, Codec.intRange(0, 16), 1)
+            static final MapCodec<ThreeLayers> CODEC = RecordCodec.builder()
+                    .optional("limit", ThreeLayers::limit, Codec.intRange(0, 80), 1)
+                    .optional("upper_limit", ThreeLayers::upperLimit, Codec.intRange(0, 80), 1)
+                    .optional("lower_size", ThreeLayers::lowerSize, Codec.intRange(0, 16), 0)
+                    .optional("middle_size", ThreeLayers::middleSize, Codec.intRange(0, 16), 1)
+                    .optional("upper_size", ThreeLayers::upperSize, Codec.intRange(0, 16), 1)
                     .nullable("min_clipped_height", ThreeLayers::minClippedHeight, Codec.intRange(0, 80))
-                    .buildMap();
+                    .buildMap(ThreeLayers::new);
 
             @Override
             public int sizeAt(final int treeHeight, final int y) {
@@ -120,32 +120,32 @@ final class Trees {
                 DispatchCodecs.Typed.of(RootPlacerTypeKeys.MANGROVE_ROOT_PLACER, Mangrove.class, Mangrove.CODEC))));
 
         record AboveRoot(StateSource.Definition aboveRootProvider, float aboveRootPlacementChance) {
-            static final Codec<AboveRoot> CODEC = RecordCodec.builder(AboveRoot.class)
+            static final Codec<AboveRoot> CODEC = RecordCodec.builder()
                     .required("above_root_provider", AboveRoot::aboveRootProvider, StateSource.Definition.CODEC)
                     .required("above_root_placement_chance", AboveRoot::aboveRootPlacementChance, Codec.floatRange(0.0F, 1.0F))
-                    .build();
+                    .build(AboveRoot::new);
         }
 
         record Spread(KeySet<BlockType> canGrowThrough, KeySet<BlockType> muddyRootsIn, StateSource.Definition muddyRootsProvider,
                       int maxRootWidth, int maxRootLength, float randomSkewChance) {
-            static final Codec<Spread> CODEC = RecordCodec.builder(Spread.class)
+            static final Codec<Spread> CODEC = RecordCodec.builder()
                     .required("can_grow_through", Spread::canGrowThrough, ReferenceCodecs.keySet(RegistryKey.BLOCK))
                     .required("muddy_roots_in", Spread::muddyRootsIn, ReferenceCodecs.keySet(RegistryKey.BLOCK))
                     .required("muddy_roots_provider", Spread::muddyRootsProvider, StateSource.Definition.CODEC)
                     .required("max_root_width", Spread::maxRootWidth, Codec.intRange(1, 12))
                     .required("max_root_length", Spread::maxRootLength, Codec.intRange(1, 64))
                     .required("random_skew_chance", Spread::randomSkewChance, Codec.floatRange(0.0F, 1.0F))
-                    .build();
+                    .build(Spread::new);
         }
 
         record Mangrove(IntProvider trunkOffsetY, StateSource.Definition rootProvider, @Nullable AboveRoot aboveRootPlacement,
                         Spread mangroveRootPlacement) implements Roots {
-            static final MapCodec<Mangrove> CODEC = RecordCodec.builder(Mangrove.class)
+            static final MapCodec<Mangrove> CODEC = RecordCodec.builder()
                     .required("trunk_offset_y", Mangrove::trunkOffsetY, IntProviderCodecs.INT_PROVIDER)
                     .required("root_provider", Mangrove::rootProvider, StateSource.Definition.CODEC)
                     .nullable("above_root_placement", Mangrove::aboveRootPlacement, AboveRoot.CODEC)
                     .required("mangrove_root_placement", Mangrove::mangroveRootPlacement, Spread.CODEC)
-                    .buildMap();
+                    .buildMap(Mangrove::new);
         }
     }
 
@@ -154,7 +154,7 @@ final class Trees {
                   CrownShapes.Definition foliagePlacer, @Nullable Roots rootPlacer, RoomNeeded minimumSize,
                   List<TreeDecorations.Definition> decorators, boolean ignoreVines, StateSource.Definition belowTrunkProvider)
             implements Feature.Definition {
-        static final MapCodec<Config> CODEC = RecordCodec.builder(Config.class)
+        static final MapCodec<Config> CODEC = RecordCodec.builder()
                 .required("trunk_provider", Config::trunkProvider, StateSource.Definition.CODEC)
                 .required("trunk_placer", Config::trunkPlacer, TrunkShapes.Definition.CODEC)
                 .required("foliage_provider", Config::foliageProvider, StateSource.Definition.CODEC)
@@ -162,9 +162,9 @@ final class Trees {
                 .nullable("root_placer", Config::rootPlacer, Roots.CODEC)
                 .required("minimum_size", Config::minimumSize, RoomNeeded.CODEC)
                 .required("decorators", Config::decorators, TreeDecorations.Definition.CODEC.listOf())
-                .field("ignore_vines", Config::ignoreVines, Codec.BOOL, false)
+                .optional("ignore_vines", Config::ignoreVines, Codec.BOOL, false)
                 .required("below_trunk_provider", Config::belowTrunkProvider, StateSource.Definition.CODEC)
-                .buildMap();
+                .buildMap(Config::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

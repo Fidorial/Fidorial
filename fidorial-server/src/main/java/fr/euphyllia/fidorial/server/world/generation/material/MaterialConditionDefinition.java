@@ -46,43 +46,42 @@ public sealed interface MaterialConditionDefinition {
     }
 
     record Biome(KeySet<BiomeDefinition> biomeIs) implements MaterialConditionDefinition {
-        static final MapCodec<Biome> CODEC = RecordCodec.builder(Biome.class)
+        static final MapCodec<Biome> CODEC = RecordCodec.builder()
                 .required("biome_is", Biome::biomeIs, ReferenceCodecs.keySet(RegistryKey.BIOME))
-                .buildMap();
+                .buildMap(Biome::new);
     }
 
     record NoiseThreshold(TypedKey<NoiseDefinition> noise, double minThreshold, double maxThreshold, boolean is3d) implements MaterialConditionDefinition {
-        static final MapCodec<NoiseThreshold> CODEC = RecordCodec.builder(NoiseThreshold.class)
-                .keys(RecordCodec.KeyStyle.UNCHECKED)
+        static final MapCodec<NoiseThreshold> CODEC = RecordCodec.builder()
                 .required("noise", NoiseThreshold::noise, ReferenceCodecs.key(ServerRegistryKey.NOISE))
                 .required("min_threshold", NoiseThreshold::minThreshold, Codec.DOUBLE)
                 .required("max_threshold", NoiseThreshold::maxThreshold, Codec.DOUBLE)
-                .field("is_3d", NoiseThreshold::is3d, Codec.BOOL, false)
-                .buildMap();
+                .optional("is_3d", NoiseThreshold::is3d, Codec.BOOL, false)
+                .buildMap(NoiseThreshold::new);
     }
 
     record VerticalGradient(Key randomName, HeightAnchor trueAtAndBelow, HeightAnchor falseAtAndAbove) implements MaterialConditionDefinition {
-        static final MapCodec<VerticalGradient> CODEC = RecordCodec.builder(VerticalGradient.class)
+        static final MapCodec<VerticalGradient> CODEC = RecordCodec.builder()
                 .required("random_name", VerticalGradient::randomName, CommonCodecs.KEY_CODEC)
                 .required("true_at_and_below", VerticalGradient::trueAtAndBelow, HeightAnchor.CODEC)
                 .required("false_at_and_above", VerticalGradient::falseAtAndAbove, HeightAnchor.CODEC)
-                .buildMap();
+                .buildMap(VerticalGradient::new);
     }
 
     record YAbove(HeightAnchor anchor, int surfaceDepthMultiplier, boolean addStoneDepth) implements MaterialConditionDefinition {
-        static final MapCodec<YAbove> CODEC = RecordCodec.builder(YAbove.class)
+        static final MapCodec<YAbove> CODEC = RecordCodec.builder()
                 .required("anchor", YAbove::anchor, HeightAnchor.CODEC)
                 .required("surface_depth_multiplier", YAbove::surfaceDepthMultiplier, depthMultiplier())
                 .required("add_stone_depth", YAbove::addStoneDepth, Codec.BOOL)
-                .buildMap();
+                .buildMap(YAbove::new);
     }
 
     record Water(int offset, int surfaceDepthMultiplier, boolean addStoneDepth) implements MaterialConditionDefinition {
-        static final MapCodec<Water> CODEC = RecordCodec.builder(Water.class)
+        static final MapCodec<Water> CODEC = RecordCodec.builder()
                 .required("offset", Water::offset, Codec.INT)
                 .required("surface_depth_multiplier", Water::surfaceDepthMultiplier, depthMultiplier())
                 .required("add_stone_depth", Water::addStoneDepth, Codec.BOOL)
-                .buildMap();
+                .buildMap(Water::new);
     }
 
     record Temperature() implements MaterialConditionDefinition {
@@ -92,9 +91,9 @@ public sealed interface MaterialConditionDefinition {
     }
 
     record Not(MaterialConditionDefinition invert) implements MaterialConditionDefinition {
-        static final MapCodec<Not> CODEC = RecordCodec.builder(Not.class)
+        static final MapCodec<Not> CODEC = RecordCodec.builder()
                 .required("invert", Not::invert, MaterialConditionDefinition.CODEC)
-                .buildMap();
+                .buildMap(Not::new);
     }
 
     record Hole() implements MaterialConditionDefinition {
@@ -104,12 +103,12 @@ public sealed interface MaterialConditionDefinition {
     }
 
     record StoneDepth(int offset, boolean addSurfaceDepth, int secondaryDepthRange, SurfaceType surfaceType) implements MaterialConditionDefinition {
-        static final MapCodec<StoneDepth> CODEC = RecordCodec.builder(StoneDepth.class)
+        static final MapCodec<StoneDepth> CODEC = RecordCodec.builder()
                 .required("offset", StoneDepth::offset, Codec.INT)
                 .required("add_surface_depth", StoneDepth::addSurfaceDepth, Codec.BOOL)
                 .required("secondary_depth_range", StoneDepth::secondaryDepthRange, Codec.INT)
                 .required("surface_type", StoneDepth::surfaceType, SurfaceType.CODEC)
-                .buildMap();
+                .buildMap(StoneDepth::new);
 
         public enum SurfaceType {
             FLOOR,

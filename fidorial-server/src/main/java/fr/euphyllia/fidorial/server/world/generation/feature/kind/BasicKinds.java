@@ -44,18 +44,17 @@ final class BasicKinds {
 
     /// A feature drawn with its chance, in order, the default one when none is drawn.
     record Chance(PlacedReference feature, float chance) {
-        static final Codec<Chance> CODEC = RecordCodec.builder(Chance.class)
+        static final Codec<Chance> CODEC = RecordCodec.builder()
                 .required("feature", Chance::feature, FeatureKinds.PLACED)
                 .required("chance", Chance::chance, Codec.floatRange(0.0F, 1.0F))
-                .build();
+                .build(Chance::new);
     }
 
     record RandomSelectorConfig(List<Chance> features, PlacedReference defaultFeature) implements Feature.Definition {
-        static final MapCodec<RandomSelectorConfig> CODEC = RecordCodec.builder(RandomSelectorConfig.class)
-                .keys(RecordCodec.KeyStyle.UNCHECKED)
+        static final MapCodec<RandomSelectorConfig> CODEC = RecordCodec.builder()
                 .required("features", RandomSelectorConfig::features, Chance.CODEC.listOf())
                 .required("default", RandomSelectorConfig::defaultFeature, FeatureKinds.PLACED)
-                .buildMap();
+                .buildMap(RandomSelectorConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -83,10 +82,10 @@ final class BasicKinds {
         }
 
         static MapCodec<SetConfig> codec(final Combination combination) {
-            return RecordCodec.builder(SetConfig.class)
+            return RecordCodec.builder()
                     .required("features", SetConfig::features, FeatureKinds.PLACED_SET)
                     .given(combination)
-                    .buildMap();
+                    .buildMap(SetConfig::new);
         }
 
         @Override
@@ -114,16 +113,16 @@ final class BasicKinds {
     }
 
     record Weighted(PlacedReference data, int weight) {
-        static final Codec<Weighted> CODEC = RecordCodec.builder(Weighted.class)
+        static final Codec<Weighted> CODEC = RecordCodec.builder()
                 .required("data", Weighted::data, FeatureKinds.PLACED)
                 .required("weight", Weighted::weight, CommonCodecs.NON_NEGATIVE_INT)
-                .build();
+                .build(Weighted::new);
     }
 
     record WeightedSelectorConfig(List<Weighted> features) implements Feature.Definition {
-        static final MapCodec<WeightedSelectorConfig> CODEC = RecordCodec.builder(WeightedSelectorConfig.class)
+        static final MapCodec<WeightedSelectorConfig> CODEC = RecordCodec.builder()
                 .required("features", WeightedSelectorConfig::features, Weighted.CODEC.listOf())
-                .buildMap();
+                .buildMap(WeightedSelectorConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -136,10 +135,10 @@ final class BasicKinds {
     }
 
     record BooleanSelectorConfig(PlacedReference featureTrue, PlacedReference featureFalse) implements Feature.Definition {
-        static final MapCodec<BooleanSelectorConfig> CODEC = RecordCodec.builder(BooleanSelectorConfig.class)
+        static final MapCodec<BooleanSelectorConfig> CODEC = RecordCodec.builder()
                 .required("feature_true", BooleanSelectorConfig::featureTrue, FeatureKinds.PLACED)
                 .required("feature_false", BooleanSelectorConfig::featureFalse, FeatureKinds.PLACED)
-                .buildMap();
+                .buildMap(BooleanSelectorConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -150,10 +149,10 @@ final class BasicKinds {
     }
 
     record SimpleBlockConfig(StateSource.Definition toPlace, boolean scheduleTick) implements Feature.Definition {
-        static final MapCodec<SimpleBlockConfig> CODEC = RecordCodec.builder(SimpleBlockConfig.class)
+        static final MapCodec<SimpleBlockConfig> CODEC = RecordCodec.builder()
                 .required("to_place", SimpleBlockConfig::toPlace, StateSource.Definition.CODEC)
-                .field("schedule_tick", SimpleBlockConfig::scheduleTick, Codec.BOOL, false)
-                .buildMap();
+                .optional("schedule_tick", SimpleBlockConfig::scheduleTick, Codec.BOOL, false)
+                .buildMap(SimpleBlockConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -162,20 +161,20 @@ final class BasicKinds {
     }
 
     record Layer(IntProvider height, StateSource.Definition provider) {
-        static final Codec<Layer> CODEC = RecordCodec.builder(Layer.class)
+        static final Codec<Layer> CODEC = RecordCodec.builder()
                 .required("height", Layer::height, IntSource.codec(0, Integer.MAX_VALUE))
                 .required("provider", Layer::provider, StateSource.Definition.CODEC)
-                .build();
+                .build(Layer::new);
     }
 
     record ColumnConfig(List<Layer> layers, BlockFace direction, BlockTest.Definition allowedPlacement, boolean prioritizeTip)
             implements Feature.Definition {
-        static final MapCodec<ColumnConfig> CODEC = RecordCodec.builder(ColumnConfig.class)
+        static final MapCodec<ColumnConfig> CODEC = RecordCodec.builder()
                 .required("layers", ColumnConfig::layers, Layer.CODEC.listOf())
                 .required("direction", ColumnConfig::direction, CommonCodecs.BLOCK_FACE)
                 .required("allowed_placement", ColumnConfig::allowedPlacement, BlockTest.Definition.CODEC)
                 .required("prioritize_tip", ColumnConfig::prioritizeTip, Codec.BOOL)
-                .buildMap();
+                .buildMap(ColumnConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

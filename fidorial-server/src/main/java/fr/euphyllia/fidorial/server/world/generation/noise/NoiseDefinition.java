@@ -55,19 +55,18 @@ public record NoiseDefinition(double baseAmplitude, int baseOctave, int octaveCo
             .xmap(written -> written.map(normalized -> normalized ? Scaling.NORMALIZED : Scaling.NONE, legacy -> legacy),
                     scaling -> scaling == Scaling.LEGACY ? Either.right(scaling) : Either.left(scaling == Scaling.NORMALIZED));
 
-    public static final Codec<NoiseDefinition> CODEC = RecordCodec.builder(NoiseDefinition.class)
-            .keys(RecordCodec.KeyStyle.UNCHECKED)
-            .field("base_amplitude", NoiseDefinition::baseAmplitude, Codec.doubleRange(1.0E-5, 1000000.0), 1.0)
+    public static final Codec<NoiseDefinition> CODEC = RecordCodec.builder()
+            .optional("base_amplitude", NoiseDefinition::baseAmplitude, Codec.doubleRange(1.0E-5, 1000000.0), 1.0)
             .required("base_octave", NoiseDefinition::baseOctave, Codec.intRange(-32, 32))
-            .field("octave_count", NoiseDefinition::octaveCount, Codec.intRange(1, 32), 1)
-            .field("normalize", NoiseDefinition::scaling, SCALING_CODEC, Scaling.NORMALIZED)
-            .field("amplitude_modifiers", NoiseDefinition::modifiers, Codec.doubleRange(0.0, 1000000.0).listOf(0, 32).xmap(
+            .optional("octave_count", NoiseDefinition::octaveCount, Codec.intRange(1, 32), 1)
+            .optional("normalize", NoiseDefinition::scaling, SCALING_CODEC, Scaling.NORMALIZED)
+            .optional("amplitude_modifiers", NoiseDefinition::modifiers, Codec.doubleRange(0.0, 1000000.0).listOf(0, 32).xmap(
                     list -> list.stream().mapToDouble(Double::doubleValue).toArray(),
                     array -> Arrays.stream(array).boxed().toList()), new double[0])
-            .validate(definition -> definition.modifiers().length == 0 || definition.modifiers().length == definition.octaveCount(),
+            .build(NoiseDefinition::new)
+            .validate(CommonCodecs.check(definition -> definition.modifiers().length == 0 || definition.modifiers().length == definition.octaveCount(),
                     definition -> "amplitude_modifiers has " + definition.modifiers().length + " entries for "
-                            + definition.octaveCount() + " octaves")
-            .build();
+                            + definition.octaveCount() + " octaves"));
 
     /// How the sum of the octaves is scaled.
     ///

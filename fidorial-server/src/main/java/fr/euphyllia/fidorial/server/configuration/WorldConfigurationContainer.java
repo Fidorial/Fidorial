@@ -18,7 +18,7 @@ public final class WorldConfigurationContainer {
 
     private static final String DEFAULTS_HEADER = """
             Fidorial world configuration.
-            These settings apply to every world, unless overridden in the fidorial-world.yml file
+            These settings apply to every world, unless overridden in the fidorial-world.yaml file
             inside that world's dimension folder, e.g. world/dimensions/minecraft/overworld/data/fidorial/fidorial-world.yaml.""";
 
     private final WorldConfiguration defaults;

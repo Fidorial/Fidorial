@@ -88,9 +88,9 @@ public interface StateSource {
         }
 
         record Simple(BlockData state) implements Definition {
-            static final MapCodec<Simple> CODEC = RecordCodec.builder(Simple.class)
+            static final MapCodec<Simple> CODEC = RecordCodec.builder()
                     .required("state", Simple::state, BlockStateCodecs.STATE)
-                    .buildMap();
+                    .buildMap(Simple::new);
 
             @Override
             public StateSource compile(final FeatureLibrary library) {
@@ -99,10 +99,10 @@ public interface StateSource {
         }
 
         record Weighted(List<Entry> entries) implements Definition {
-            static final MapCodec<Weighted> CODEC = RecordCodec.builder(Weighted.class)
+            static final MapCodec<Weighted> CODEC = RecordCodec.builder()
                     .required("entries", Weighted::entries, Entry.CODEC.listOf())
-                    .validate(provider -> provider.entries().stream().anyMatch(entry -> entry.weight() > 0), _ -> "Weighted list must have a positive total weight")
-                    .buildMap();
+                    .buildMap(Weighted::new)
+                    .validate(CommonCodecs.check(provider -> provider.entries().stream().anyMatch(entry -> entry.weight() > 0), _ -> "Weighted list must have a positive total weight"));
 
             @Override
             public StateSource compile(final FeatureLibrary library) {
@@ -119,19 +119,19 @@ public interface StateSource {
             }
 
             public record Entry(BlockData data, int weight) {
-                static final Codec<Entry> CODEC = RecordCodec.builder(Entry.class)
+                static final Codec<Entry> CODEC = RecordCodec.builder()
                         .required("data", Entry::data, BlockStateCodecs.STATE)
                         .required("weight", Entry::weight, CommonCodecs.NON_NEGATIVE_INT)
-                        .build();
+                        .build(Entry::new);
             }
         }
 
         record RandomizedInt(Definition source, String property, IntProvider values) implements Definition {
-            static final MapCodec<RandomizedInt> CODEC = RecordCodec.builder(RandomizedInt.class)
+            static final MapCodec<RandomizedInt> CODEC = RecordCodec.builder()
                     .required("source", RandomizedInt::source, Definition.CODEC)
                     .required("property", RandomizedInt::property, Codec.STRING)
                     .required("values", RandomizedInt::values, IntProviderCodecs.INT_PROVIDER)
-                    .buildMap();
+                    .buildMap(RandomizedInt::new);
 
             @Override
             public StateSource compile(final FeatureLibrary library) {
@@ -157,10 +157,10 @@ public interface StateSource {
         }
 
         record Rotated(Definition state, @Nullable BlockFace direction) implements Definition {
-            static final MapCodec<Rotated> CODEC = RecordCodec.builder(Rotated.class)
+            static final MapCodec<Rotated> CODEC = RecordCodec.builder()
                     .required("state", Rotated::state, Definition.CODEC)
                     .nullable("direction", Rotated::direction, CommonCodecs.BLOCK_FACE)
-                    .buildMap();
+                    .buildMap(Rotated::new);
 
             private static final BlockFace[] FACES = {BlockFace.DOWN, BlockFace.UP, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST};
 
@@ -182,9 +182,9 @@ public interface StateSource {
         }
 
         record RandomBlock(KeySet<BlockType> blocks) implements Definition {
-            static final MapCodec<RandomBlock> CODEC = RecordCodec.builder(RandomBlock.class)
+            static final MapCodec<RandomBlock> CODEC = RecordCodec.builder()
                     .required("blocks", RandomBlock::blocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                    .buildMap();
+                    .buildMap(RandomBlock::new);
 
             @Override
             public StateSource compile(final FeatureLibrary library) {
@@ -194,12 +194,12 @@ public interface StateSource {
         }
 
         record Noise(long seed, NoiseDefinition noise, float scale, List<BlockData> states) implements Definition {
-            static final MapCodec<Noise> CODEC = RecordCodec.builder(Noise.class)
+            static final MapCodec<Noise> CODEC = RecordCodec.builder()
                     .required("seed", Noise::seed, Codec.LONG)
                     .required("noise", Noise::noise, NoiseDefinition.CODEC)
                     .required("scale", Noise::scale, positiveScale())
                     .required("states", Noise::states, nonEmptyStates())
-                    .buildMap();
+                    .buildMap(Noise::new);
 
             @Override
             public StateSource compile(final FeatureLibrary library) {
@@ -210,7 +210,7 @@ public interface StateSource {
         }
 
         record DualNoise(long seed, NoiseDefinition noise, float scale, List<BlockData> states, List<Integer> variety, NoiseDefinition slowNoise, float slowScale) implements Definition {
-            static final MapCodec<DualNoise> CODEC = RecordCodec.builder(DualNoise.class)
+            static final MapCodec<DualNoise> CODEC = RecordCodec.builder()
                     .required("seed", DualNoise::seed, Codec.LONG)
                     .required("noise", DualNoise::noise, NoiseDefinition.CODEC)
                     .required("scale", DualNoise::scale, positiveScale())
@@ -218,9 +218,9 @@ public interface StateSource {
                     .required("variety", DualNoise::variety, Codec.intRange(1, 64).listOf(2, 2))
                     .required("slow_noise", DualNoise::slowNoise, NoiseDefinition.CODEC)
                     .required("slow_scale", DualNoise::slowScale, positiveScale())
-                    .validate(provider -> provider.variety().getFirst() <= provider.variety().getLast(),
-                            provider -> "Expected the variety bounds in order, got " + provider.variety())
-                    .buildMap();
+                    .buildMap(DualNoise::new)
+                    .validate(CommonCodecs.check(provider -> provider.variety().getFirst() <= provider.variety().getLast(),
+                            provider -> "Expected the variety bounds in order, got " + provider.variety()));
 
             @Override
             public StateSource compile(final FeatureLibrary library) {
@@ -244,7 +244,7 @@ public interface StateSource {
         }
 
         record NoiseThreshold(long seed, NoiseDefinition noise, float scale, float threshold, float highChance, BlockData defaultState, List<BlockData> lowStates, List<BlockData> highStates) implements Definition {
-            static final MapCodec<NoiseThreshold> CODEC = RecordCodec.builder(NoiseThreshold.class)
+            static final MapCodec<NoiseThreshold> CODEC = RecordCodec.builder()
                     .required("seed", NoiseThreshold::seed, Codec.LONG)
                     .required("noise", NoiseThreshold::noise, NoiseDefinition.CODEC)
                     .required("scale", NoiseThreshold::scale, positiveScale())
@@ -253,7 +253,7 @@ public interface StateSource {
                     .required("default_state", NoiseThreshold::defaultState, BlockStateCodecs.STATE)
                     .required("low_states", NoiseThreshold::lowStates, nonEmptyStates())
                     .required("high_states", NoiseThreshold::highStates, nonEmptyStates())
-                    .buildMap();
+                    .buildMap(NoiseThreshold::new);
 
             @Override
             public StateSource compile(final FeatureLibrary library) {
@@ -272,10 +272,10 @@ public interface StateSource {
         }
 
         record RuleBased(List<Rule> rules, @Nullable Definition fallback) implements Definition {
-            static final MapCodec<RuleBased> CODEC = RecordCodec.builder(RuleBased.class)
+            static final MapCodec<RuleBased> CODEC = RecordCodec.builder()
                     .required("rules", RuleBased::rules, Rule.CODEC.listOf())
                     .nullable("fallback", RuleBased::fallback, Definition.CODEC)
-                    .buildMap();
+                    .buildMap(RuleBased::new);
 
             @Override
             public StateSource compile(final FeatureLibrary library) {
@@ -300,17 +300,17 @@ public interface StateSource {
             }
 
             public record Rule(BlockTest.Definition ifTrue, Definition then) {
-                static final Codec<Rule> CODEC = RecordCodec.builder(Rule.class)
+                static final Codec<Rule> CODEC = RecordCodec.builder()
                         .required("if_true", Rule::ifTrue, BlockTest.Definition.CODEC)
                         .required("then", Rule::then, Definition.CODEC)
-                        .build();
+                        .build(Rule::new);
             }
         }
 
         record CopyProperties(Definition source) implements Definition {
-            static final MapCodec<CopyProperties> CODEC = RecordCodec.builder(CopyProperties.class)
+            static final MapCodec<CopyProperties> CODEC = RecordCodec.builder()
                     .required("source", CopyProperties::source, Definition.CODEC)
-                    .buildMap();
+                    .buildMap(CopyProperties::new);
 
             @Override
             public StateSource compile(final FeatureLibrary library) {

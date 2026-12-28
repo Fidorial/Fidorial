@@ -45,15 +45,15 @@ final class SpeleothemKinds {
     /// A single speleothem, as the data describes it.
     record SingleConfig(BlockData baseBlock, BlockData pointedBlock, KeySet<BlockType> replaceableBlocks, float chanceOfTallerGeneration,
                         float chanceOfDirectionalSpread, float chanceOfSpreadRadius2, float chanceOfSpreadRadius3) implements Feature.Definition {
-        static final MapCodec<SingleConfig> CODEC = RecordCodec.builder(SingleConfig.class)
+        static final MapCodec<SingleConfig> CODEC = RecordCodec.builder()
                 .required("base_block", SingleConfig::baseBlock, BlockStateCodecs.STATE)
                 .required("pointed_block", SingleConfig::pointedBlock, BlockStateCodecs.STATE)
                 .required("replaceable_blocks", SingleConfig::replaceableBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                .field("chance_of_taller_generation", SingleConfig::chanceOfTallerGeneration, Codec.floatRange(0.0F, 1.0F), 0.2F)
-                .field("chance_of_directional_spread", SingleConfig::chanceOfDirectionalSpread, Codec.floatRange(0.0F, 1.0F), 0.7F)
-                .field("chance_of_spread_radius2", SingleConfig::chanceOfSpreadRadius2, Codec.floatRange(0.0F, 1.0F), 0.5F)
-                .field("chance_of_spread_radius3", SingleConfig::chanceOfSpreadRadius3, Codec.floatRange(0.0F, 1.0F), 0.5F)
-                .buildMap();
+                .optional("chance_of_taller_generation", SingleConfig::chanceOfTallerGeneration, Codec.floatRange(0.0F, 1.0F), 0.2F)
+                .optional("chance_of_directional_spread", SingleConfig::chanceOfDirectionalSpread, Codec.floatRange(0.0F, 1.0F), 0.7F)
+                .optional("chance_of_spread_radius2", SingleConfig::chanceOfSpreadRadius2, Codec.floatRange(0.0F, 1.0F), 0.5F)
+                .optional("chance_of_spread_radius3", SingleConfig::chanceOfSpreadRadius3, Codec.floatRange(0.0F, 1.0F), 0.5F)
+                .buildMap(SingleConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -77,11 +77,11 @@ final class SpeleothemKinds {
     record PlacementOptions(PlacementMode placementMode, BaseTransformer baseBlockTransformer, boolean allowWaterPlacement) {
         static final PlacementOptions DEFAULT = new PlacementOptions(PlacementMode.FLOOR_AND_CEILING, BaseTransformer.NONE, true);
 
-        static final Codec<PlacementOptions> CODEC = RecordCodec.builder(PlacementOptions.class)
+        static final Codec<PlacementOptions> CODEC = RecordCodec.builder()
                 .required("placement_mode", PlacementOptions::placementMode, PlacementMode.CODEC)
                 .required("base_block_transformer", PlacementOptions::baseBlockTransformer, BaseTransformer.CODEC)
                 .required("allow_water_placement", PlacementOptions::allowWaterPlacement, Codec.BOOL)
-                .build();
+                .build(PlacementOptions::new);
     }
 
     /// A cluster of speleothems, as the data describes it.
@@ -90,7 +90,7 @@ final class SpeleothemKinds {
                          IntProvider speleothemBlockLayerThickness, FloatSource density, FloatSource wetness,
                          float chanceOfSpeleothemAtMaxDistanceFromCenter, int maxDistanceFromEdgeAffectingChanceOfSpeleothem,
                          int maxDistanceFromCenterAffectingHeightBias, PlacementOptions placementOptions) implements Feature.Definition {
-        static final MapCodec<ClusterConfig> CODEC = RecordCodec.builder(ClusterConfig.class)
+        static final MapCodec<ClusterConfig> CODEC = RecordCodec.builder()
                 .required("base_block", ClusterConfig::baseBlock, BlockStateCodecs.STATE)
                 .required("pointed_block", ClusterConfig::pointedBlock, BlockStateCodecs.STATE)
                 .required("replaceable_blocks", ClusterConfig::replaceableBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
@@ -107,8 +107,8 @@ final class SpeleothemKinds {
                         ClusterConfig::maxDistanceFromEdgeAffectingChanceOfSpeleothem, Codec.intRange(1, 64))
                 .required("max_distance_from_center_affecting_height_bias", ClusterConfig::maxDistanceFromCenterAffectingHeightBias,
                         Codec.intRange(1, 64))
-                .field("placement_options", ClusterConfig::placementOptions, PlacementOptions.CODEC, PlacementOptions.DEFAULT)
-                .buildMap();
+                .optional("placement_options", ClusterConfig::placementOptions, PlacementOptions.CODEC, PlacementOptions.DEFAULT)
+                .buildMap(ClusterConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -121,10 +121,10 @@ final class SpeleothemKinds {
                        FloatSource heightScale, float maxColumnRadiusToCaveHeightRatio, FloatSource stalactiteBluntness,
                        FloatSource stalagmiteBluntness, FloatSource windSpeed, int minRadiusForWind, float minBluntnessForWind)
             implements Feature.Definition {
-        static final MapCodec<LargeConfig> CODEC = RecordCodec.builder(LargeConfig.class)
+        static final MapCodec<LargeConfig> CODEC = RecordCodec.builder()
                 .required("base_block", LargeConfig::baseBlock, BlockStateCodecs.STATE)
                 .required("replaceable_blocks", LargeConfig::replaceableBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                .field("floor_to_ceiling_search_range", LargeConfig::floorToCeilingSearchRange, Codec.intRange(1, 512), 30)
+                .optional("floor_to_ceiling_search_range", LargeConfig::floorToCeilingSearchRange, Codec.intRange(1, 512), 30)
                 .required("column_radius", LargeConfig::columnRadius, IntSource.codec(1, 16))
                 .required("height_scale", LargeConfig::heightScale, FloatSource.CODEC)
                 .required("max_column_radius_to_cave_height_ratio", LargeConfig::maxColumnRadiusToCaveHeightRatio, Codec.floatRange(0.1F, 1.0F))
@@ -133,7 +133,7 @@ final class SpeleothemKinds {
                 .required("wind_speed", LargeConfig::windSpeed, FloatSource.CODEC)
                 .required("min_radius_for_wind", LargeConfig::minRadiusForWind, Codec.intRange(0, 100))
                 .required("min_bluntness_for_wind", LargeConfig::minBluntnessForWind, Codec.floatRange(0.0F, 5.0F))
-                .buildMap();
+                .buildMap(LargeConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

@@ -54,10 +54,10 @@ final class EndKinds {
     }
 
     record GatewayConfig(@Nullable BlockPosition exit, boolean exact) implements Feature.Definition {
-        static final MapCodec<GatewayConfig> CODEC = RecordCodec.builder(GatewayConfig.class)
+        static final MapCodec<GatewayConfig> CODEC = RecordCodec.builder()
                 .nullable("exit", GatewayConfig::exit, CommonCodecs.BLOCK_POSITION)
                 .required("exact", GatewayConfig::exact, Codec.BOOL)
-                .buildMap();
+                .buildMap(GatewayConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -66,9 +66,9 @@ final class EndKinds {
     }
 
     record SpikesConfig(List<Pillars.Pillar> spikes) implements Feature.Definition {
-        static final MapCodec<SpikesConfig> CODEC = RecordCodec.builder(SpikesConfig.class)
+        static final MapCodec<SpikesConfig> CODEC = RecordCodec.builder()
                 .required("spikes", SpikesConfig::spikes, Pillars.Pillar.CODEC.listOf())
-                .buildMap();
+                .buildMap(SpikesConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -180,14 +180,13 @@ final class EndKinds {
         private static final long SIZES_KEY_MASK = 0xFFFFL;
 
         record Pillar(int centerX, int centerZ, int radius, int height, boolean guarded) {
-            static final Codec<Pillar> CODEC = RecordCodec.builder(Pillar.class)
-                    .keys(RecordCodec.KeyStyle.UNCHECKED)
-                    .field("centerX", Pillar::centerX, Codec.INT, 0)
-                    .field("centerZ", Pillar::centerZ, Codec.INT, 0)
-                    .field("radius", Pillar::radius, Codec.INT, 0)
-                    .field("height", Pillar::height, Codec.INT, 0)
-                    .field("guarded", Pillar::guarded, Codec.BOOL, false)
-                    .build();
+            static final Codec<Pillar> CODEC = RecordCodec.builder()
+                    .optional("centerX", Pillar::centerX, Codec.INT, 0)
+                    .optional("centerZ", Pillar::centerZ, Codec.INT, 0)
+                    .optional("radius", Pillar::radius, Codec.INT, 0)
+                    .optional("height", Pillar::height, Codec.INT, 0)
+                    .optional("guarded", Pillar::guarded, Codec.BOOL, false)
+                    .build(Pillar::new);
         }
 
         private final @Nullable List<Pillar> given;

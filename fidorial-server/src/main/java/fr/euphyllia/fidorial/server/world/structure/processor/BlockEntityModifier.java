@@ -56,9 +56,9 @@ public interface BlockEntityModifier {
             private static final Codec<CompoundBinaryTag> COMPOUND = Codec.withAlternative(NbtCodecs.COMPOUND_BINARY_TAG_CODEC,
                     Codec.STRING.comapFlatMap(AppendStatic::parse, AppendStatic::write));
 
-            static final MapCodec<AppendStatic> CODEC = RecordCodec.builder(AppendStatic.class)
+            static final MapCodec<AppendStatic> CODEC = RecordCodec.builder()
                     .required("data", AppendStatic::data, COMPOUND)
-                    .buildMap();
+                    .buildMap(AppendStatic::new);
 
             private static DataResult<CompoundBinaryTag> parse(final String text) {
                 try {
@@ -90,9 +90,9 @@ public interface BlockEntityModifier {
         }
 
         record AppendLoot(TypedKey<LootTable> lootTable) implements Definition {
-            static final MapCodec<AppendLoot> CODEC = RecordCodec.builder(AppendLoot.class)
+            static final MapCodec<AppendLoot> CODEC = RecordCodec.builder()
                     .required("loot_table", AppendLoot::lootTable, ReferenceCodecs.key(ServerRegistryKey.LOOT_TABLE))
-                    .buildMap();
+                    .buildMap(AppendLoot::new);
 
             @Override
             public BlockEntityModifier compile() {

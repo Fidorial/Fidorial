@@ -240,27 +240,27 @@ public record UniformCodec<T extends @Nullable Object>(Codec<T> data, NetworkCod
 
     /// A required field stored under `name`.
     public UniformMapCodec<T> fieldOf(final String name) {
-        return new UniformMapCodec<>(data.fieldOf(name), named(name, network));
+        return new UniformMapCodec<>(CommonCodecs.named(name, data.fieldOf(name)), named(name, network));
     }
 
     /// A field left out of the stored form while it equals `defaultValue`, and always sent.
     public UniformMapCodec<T> optionalFieldOf(final String name, final T defaultValue) {
-        return new UniformMapCodec<>(data.optionalFieldOf(name, defaultValue), named(name, network));
+        return new UniformMapCodec<>(CommonCodecs.named(name, data.optionalFieldOf(name, defaultValue)), named(name, network));
     }
 
     /// A field that may be absent; on the network, a boolean presence flag followed by the value.
     public UniformMapCodec<Optional<T>> optionalFieldOf(final String name) {
-        return new UniformMapCodec<>(data.optionalFieldOf(name), named(name, PrimitiveCodecs.prefixedOptional(network)));
+        return new UniformMapCodec<>(CommonCodecs.named(name, data.optionalFieldOf(name)), named(name, PrimitiveCodecs.prefixedOptional(network)));
     }
 
     /// Like [#optionalFieldOf(String, Object)], but an invalid stored value also falls back to `defaultValue`.
     public UniformMapCodec<T> lenientOptionalFieldOf(final String name, final T defaultValue) {
-        return new UniformMapCodec<>(data.lenientOptionalFieldOf(name, defaultValue), named(name, network));
+        return new UniformMapCodec<>(CommonCodecs.named(name, data.lenientOptionalFieldOf(name, defaultValue)), named(name, network));
     }
 
     /// Like [#optionalFieldOf(String)], but an invalid stored value also reads as empty.
     public UniformMapCodec<Optional<T>> lenientOptionalFieldOf(final String name) {
-        return new UniformMapCodec<>(data.lenientOptionalFieldOf(name), named(name, PrimitiveCodecs.prefixedOptional(network)));
+        return new UniformMapCodec<>(CommonCodecs.named(name, data.lenientOptionalFieldOf(name)), named(name, PrimitiveCodecs.prefixedOptional(network)));
     }
 
     /// Both sides fail on values `test` rejects.

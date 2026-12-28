@@ -42,12 +42,12 @@ final class TerrainKinds {
     }
 
     record DiskConfig(StateSource.Definition stateProvider, BlockTest.Definition target, IntProvider radius, int halfHeight) implements Feature.Definition {
-        static final MapCodec<DiskConfig> CODEC = RecordCodec.builder(DiskConfig.class)
+        static final MapCodec<DiskConfig> CODEC = RecordCodec.builder()
                 .required("state_provider", DiskConfig::stateProvider, StateSource.Definition.CODEC)
                 .required("target", DiskConfig::target, BlockTest.Definition.CODEC)
                 .required("radius", DiskConfig::radius, IntSource.codec(0, 8))
                 .required("half_height", DiskConfig::halfHeight, Codec.intRange(0, 4))
-                .buildMap();
+                .buildMap(DiskConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -57,13 +57,13 @@ final class TerrainKinds {
 
     record LakeConfig(StateSource.Definition fluid, StateSource.Definition barrier, BlockTest.Definition canPlaceFeature, BlockTest.Definition canReplaceWithAirOrFluid, BlockTest.Definition canReplaceWithBarrier)
             implements Feature.Definition {
-        static final MapCodec<LakeConfig> CODEC = RecordCodec.builder(LakeConfig.class)
+        static final MapCodec<LakeConfig> CODEC = RecordCodec.builder()
                 .required("fluid", LakeConfig::fluid, StateSource.Definition.CODEC)
                 .required("barrier", LakeConfig::barrier, StateSource.Definition.CODEC)
                 .required("can_place_feature", LakeConfig::canPlaceFeature, BlockTest.Definition.CODEC)
                 .required("can_replace_with_air_or_fluid", LakeConfig::canReplaceWithAirOrFluid, BlockTest.Definition.CODEC)
                 .required("can_replace_with_barrier", LakeConfig::canReplaceWithBarrier, BlockTest.Definition.CODEC)
-                .buildMap();
+                .buildMap(LakeConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -76,25 +76,23 @@ final class TerrainKinds {
         private static final Codec<TypedKey<Fluid>> KEY = ReferenceCodecs.key(RegistryKey.FLUID);
 
         static final Codec<FluidState> CODEC = Codec.withAlternative(
-                RecordCodec.builder(FluidState.class)
-                        .keys(RecordCodec.KeyStyle.UNCHECKED)
+                RecordCodec.builder()
                         .required("id", FluidState::name, KEY)
-                        .build(),
-                RecordCodec.builder(FluidState.class)
-                        .keys(RecordCodec.KeyStyle.UNCHECKED)
+                        .build(FluidState::new),
+                RecordCodec.builder()
                         .required("Name", FluidState::name, KEY)
-                        .build());
+                        .build(FluidState::new));
     }
 
     record SpringConfig(FluidState state, boolean requiresBlockBelow, int rockCount, int holeCount, KeySet<BlockType> validBlocks)
             implements Feature.Definition {
-        static final MapCodec<SpringConfig> CODEC = RecordCodec.builder(SpringConfig.class)
+        static final MapCodec<SpringConfig> CODEC = RecordCodec.builder()
                 .required("state", SpringConfig::state, FluidState.CODEC)
-                .field("requires_block_below", SpringConfig::requiresBlockBelow, Codec.BOOL, true)
-                .field("rock_count", SpringConfig::rockCount, Codec.INT, 4)
-                .field("hole_count", SpringConfig::holeCount, Codec.INT, 1)
+                .optional("requires_block_below", SpringConfig::requiresBlockBelow, Codec.BOOL, true)
+                .optional("rock_count", SpringConfig::rockCount, Codec.INT, 4)
+                .optional("hole_count", SpringConfig::holeCount, Codec.INT, 1)
                 .required("valid_blocks", SpringConfig::validBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                .buildMap();
+                .buildMap(SpringConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -103,10 +101,10 @@ final class TerrainKinds {
     }
 
     record BlobConfig(BlockData state, BlockTest.Definition canPlaceOn) implements Feature.Definition {
-        static final MapCodec<BlobConfig> CODEC = RecordCodec.builder(BlobConfig.class)
+        static final MapCodec<BlobConfig> CODEC = RecordCodec.builder()
                 .required("state", BlobConfig::state, BlockStateCodecs.STATE)
                 .required("can_place_on", BlobConfig::canPlaceOn, BlockTest.Definition.CODEC)
-                .buildMap();
+                .buildMap(BlobConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -115,11 +113,11 @@ final class TerrainKinds {
     }
 
     record SpikeConfig(BlockData state, BlockTest.Definition canPlaceOn, BlockTest.Definition canReplace) implements Feature.Definition {
-        static final MapCodec<SpikeConfig> CODEC = RecordCodec.builder(SpikeConfig.class)
+        static final MapCodec<SpikeConfig> CODEC = RecordCodec.builder()
                 .required("state", SpikeConfig::state, BlockStateCodecs.STATE)
                 .required("can_place_on", SpikeConfig::canPlaceOn, BlockTest.Definition.CODEC)
                 .required("can_replace", SpikeConfig::canReplace, BlockTest.Definition.CODEC)
-                .buildMap();
+                .buildMap(SpikeConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -129,12 +127,12 @@ final class TerrainKinds {
 
     record MagmaConfig(int floorSearchRange, int placementRadiusAroundFloor, float placementProbabilityPerValidPosition)
             implements Feature.Definition {
-        static final MapCodec<MagmaConfig> CODEC = RecordCodec.builder(MagmaConfig.class)
+        static final MapCodec<MagmaConfig> CODEC = RecordCodec.builder()
                 .required("floor_search_range", MagmaConfig::floorSearchRange, Codec.intRange(0, 512))
                 .required("placement_radius_around_floor", MagmaConfig::placementRadiusAroundFloor, Codec.intRange(0, 64))
                 .required("placement_probability_per_valid_position", MagmaConfig::placementProbabilityPerValidPosition,
                         Codec.floatRange(0.0F, 1.0F))
-                .buildMap();
+                .buildMap(MagmaConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

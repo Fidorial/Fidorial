@@ -27,28 +27,28 @@ public final class BiomeCodecs {
 
     public static final Codec<Key> PARTICLE_OPTIONS = CommonCodecs.KEY_CODEC.fieldOf("type").codec();
 
-    public static final Codec<BiomeEffects> EFFECTS = RecordCodec.builder(BiomeEffects.class)
+    public static final Codec<BiomeEffects> EFFECTS = RecordCodec.builder()
             .required("water_color", BiomeEffects::waterColor, CommonCodecs.RGB_COLOR)
             .nullable("foliage_color", BiomeEffects::foliageColor, CommonCodecs.RGB_COLOR)
             .nullable("grass_color", BiomeEffects::grassColor, CommonCodecs.RGB_COLOR)
             .nullable("dry_foliage_color", BiomeEffects::dryFoliageColor, CommonCodecs.RGB_COLOR)
-            .field("grass_color_modifier", BiomeEffects::grassColorModifier, GRASS_COLOR_MODIFIER, GrassColorModifier.NONE)
-            .build();
+            .optional("grass_color_modifier", BiomeEffects::grassColorModifier, GRASS_COLOR_MODIFIER, GrassColorModifier.NONE)
+            .build(BiomeEffects::new);
 
     private BiomeCodecs() {
         throw new UnsupportedOperationException("BiomeCodecs cannot be instantiated.");
     }
 
     public static Codec<BiomeDefinition> codec(final TypedKey<BiomeDefinition> key) {
-        return RecordCodec.builder(BiomeDefinition.class)
-                .given(key)
+        return RecordCodec.builder()
+                .<BiomeDefinition, TypedKey<BiomeDefinition>>given(key)
                 .required("has_precipitation", BiomeDefinition::hasPrecipitation, Codec.BOOL)
                 .required("temperature", BiomeDefinition::temperature, Codec.FLOAT)
-                .field("temperature_modifier", BiomeDefinition::temperatureModifier, TEMPERATURE_MODIFIER, TemperatureModifier.NONE)
+                .optional("temperature_modifier", BiomeDefinition::temperatureModifier, TEMPERATURE_MODIFIER, TemperatureModifier.NONE)
                 .required("downfall", BiomeDefinition::downfall, Codec.FLOAT)
                 .required("effects", BiomeDefinition::effects, EFFECTS)
-                .field("attributes", BiomeDefinition::attributes, EnvironmentAttributeCodecs.ATTRIBUTES, EnvironmentAttributes.EMPTY)
-                .build();
+                .optional("attributes", BiomeDefinition::attributes, EnvironmentAttributeCodecs.ATTRIBUTES, EnvironmentAttributes.EMPTY)
+                .build(BiomeDefinition::new);
     }
 
     public static CompoundBinaryTag encodeNbt(final BiomeDefinition biome) {

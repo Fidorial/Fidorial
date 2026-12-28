@@ -16,22 +16,22 @@ import static fr.euphyllia.fidorial.server.codecs.adventure.StyleCodecs.STYLE_MA
 
 public final class ChatTypeCodecs {
 
-    private static final Codec<ChatTypeDecoration> DECORATION_CODEC = RecordCodec.builder(ChatTypeDecoration.class)
+    private static final Codec<ChatTypeDecoration> DECORATION_CODEC = RecordCodec.builder()
             .required("translation_key", ChatTypeDecoration::translationKey, Codec.STRING)
             .required("parameters", ChatTypeDecoration::parameters, Codec.STRING.listOf())
             .nullable("style", ChatTypeDecoration::style, STYLE_MAP_CODEC.codec())
-            .build();
+            .build(ChatTypeDecoration::new);
 
     private ChatTypeCodecs() {
         throw new UnsupportedOperationException("ChatTypeCodecs cannot be instantiated.");
     }
 
     public static Codec<ChatTypeDefinition> codec(final TypedKey<ChatTypeDefinition> key) {
-        return RecordCodec.builder(ChatTypeDefinition.class)
-                .given(key)
+        return RecordCodec.builder()
+                .<ChatTypeDefinition, TypedKey<ChatTypeDefinition>>given(key)
                 .required("chat", ChatTypeDefinition::chat, DECORATION_CODEC)
                 .required("narration", ChatTypeDefinition::narration, DECORATION_CODEC)
-                .build();
+                .build(ChatTypeDefinition::new);
     }
 
     public static CompoundBinaryTag encodeNbt(final ChatTypeDefinition chatType) {

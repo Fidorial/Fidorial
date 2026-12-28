@@ -42,54 +42,54 @@ public sealed interface ProcessorDefinition {
 
     /// Leaves out the blocks of some types; the data names them by states, of which only the type counts.
     record BlockIgnore(List<BlockData> blocks) implements ProcessorDefinition {
-        static final MapCodec<BlockIgnore> CODEC = RecordCodec.builder(BlockIgnore.class)
+        static final MapCodec<BlockIgnore> CODEC = RecordCodec.builder()
                 .required("blocks", BlockIgnore::blocks, BlockStateCodecs.STATE.listOf())
-                .buildMap();
+                .buildMap(BlockIgnore::new);
     }
 
     record BlockRot(@Nullable KeySet<BlockType> rottableBlocks, float integrity) implements ProcessorDefinition {
-        static final MapCodec<BlockRot> CODEC = RecordCodec.builder(BlockRot.class)
+        static final MapCodec<BlockRot> CODEC = RecordCodec.builder()
                 .nullable("rottable_blocks", BlockRot::rottableBlocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
                 .required("integrity", BlockRot::integrity, Codec.floatRange(0.0F, 1.0F))
-                .buildMap();
+                .buildMap(BlockRot::new);
     }
 
     record Gravity(Heightmap heightmap, int offset) implements ProcessorDefinition {
-        static final MapCodec<Gravity> CODEC = RecordCodec.builder(Gravity.class)
-                .field("heightmap", Gravity::heightmap, Heightmap.CODEC.data(), Heightmap.WORLD_SURFACE_WG)
-                .field("offset", Gravity::offset, Codec.INT, 0)
-                .buildMap();
+        static final MapCodec<Gravity> CODEC = RecordCodec.builder()
+                .optional("heightmap", Gravity::heightmap, Heightmap.CODEC.data(), Heightmap.WORLD_SURFACE_WG)
+                .optional("offset", Gravity::offset, Codec.INT, 0)
+                .buildMap(Gravity::new);
     }
 
     record JigsawReplacement() implements ProcessorDefinition {
     }
 
     record Rule(List<Replacement> rules) implements ProcessorDefinition {
-        static final MapCodec<Rule> CODEC = RecordCodec.builder(Rule.class)
+        static final MapCodec<Rule> CODEC = RecordCodec.builder()
                 .required("rules", Rule::rules, Replacement.CODEC.listOf())
-                .buildMap();
+                .buildMap(Rule::new);
     }
 
     /// A rule of a rule processor: what it matches, and what it puts instead.
     record Replacement(RuleTestDefinition inputPredicate, RuleTestDefinition locationPredicate, PosRuleTest.Definition positionPredicate,
                        BlockData outputState, BlockEntityModifier.Definition blockEntityModifier) {
-        static final Codec<Replacement> CODEC = RecordCodec.builder(Replacement.class)
+        static final Codec<Replacement> CODEC = RecordCodec.builder()
                 .required("input_predicate", Replacement::inputPredicate, RuleTestDefinition.CODEC)
                 .required("location_predicate", Replacement::locationPredicate, RuleTestDefinition.CODEC)
-                .field("position_predicate", Replacement::positionPredicate, PosRuleTest.Definition.CODEC, new PosRuleTest.Definition.AlwaysTrue())
+                .optional("position_predicate", Replacement::positionPredicate, PosRuleTest.Definition.CODEC, new PosRuleTest.Definition.AlwaysTrue())
                 .required("output_state", Replacement::outputState, BlockStateCodecs.STATE)
-                .field("block_entity_modifier", Replacement::blockEntityModifier, BlockEntityModifier.Definition.CODEC,
+                .optional("block_entity_modifier", Replacement::blockEntityModifier, BlockEntityModifier.Definition.CODEC,
                         new BlockEntityModifier.Definition.Passthrough())
-                .build();
+                .build(Replacement::new);
     }
 
     record Nop() implements ProcessorDefinition {
     }
 
     record BlockAge(float mossiness) implements ProcessorDefinition {
-        static final MapCodec<BlockAge> CODEC = RecordCodec.builder(BlockAge.class)
+        static final MapCodec<BlockAge> CODEC = RecordCodec.builder()
                 .required("mossiness", BlockAge::mossiness, Codec.FLOAT)
-                .buildMap();
+                .buildMap(BlockAge::new);
     }
 
     record BlackstoneReplace() implements ProcessorDefinition {
@@ -99,15 +99,15 @@ public sealed interface ProcessorDefinition {
     }
 
     record ProtectedBlocks(KeySet<BlockType> value) implements ProcessorDefinition {
-        static final MapCodec<ProtectedBlocks> CODEC = RecordCodec.builder(ProtectedBlocks.class)
+        static final MapCodec<ProtectedBlocks> CODEC = RecordCodec.builder()
                 .required("value", ProtectedBlocks::value, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                .buildMap();
+                .buildMap(ProtectedBlocks::new);
     }
 
     record Capped(ProcessorDefinition delegate, IntProvider limit) implements ProcessorDefinition {
-        static final MapCodec<Capped> CODEC = RecordCodec.builder(Capped.class)
+        static final MapCodec<Capped> CODEC = RecordCodec.builder()
                 .required("delegate", Capped::delegate, ProcessorDefinition.CODEC)
                 .required("limit", Capped::limit, IntSource.codec(1, Integer.MAX_VALUE))
-                .buildMap();
+                .buildMap(Capped::new);
     }
 }

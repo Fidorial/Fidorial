@@ -54,6 +54,7 @@ module fr.fidorial.server {
 
     requires static com.github.spotbugs.annotations;
     requires io.netty.common;
+    requires org.geysermc.configurate.yaml;
 
     opens fr.euphyllia.fidorial.server.tests to fr.fidorial;
     opens fr.euphyllia.fidorial.server.tests.lighting to fr.fidorial;
