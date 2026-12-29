@@ -73,19 +73,19 @@ public sealed interface DensityFunctionDefinition {
     }
 
     record Constant(float value) implements DensityFunctionDefinition {
-        static final MapCodec<Constant> CODEC = RecordCodec.builder(Constant.class)
+        static final MapCodec<Constant> CODEC = RecordCodec.builder()
                 .required("value", Constant::value, noiseValue())
-                .buildMap();
+                .buildMap(Constant::new);
     }
 
     record Binary(Operation operation, DensityFunctionDefinition left, DensityFunctionDefinition right) implements DensityFunctionDefinition {
 
         static MapCodec<Binary> codec(final Operation operation) {
-            return RecordCodec.builder(Binary.class)
-                    .given(operation)
+            return RecordCodec.builder()
+                    .<Binary, Operation>given(operation)
                     .required("left", Binary::left, DensityFunctionDefinition.CODEC)
                     .required("right", Binary::right, DensityFunctionDefinition.CODEC)
-                    .buildMap();
+                    .buildMap(Binary::new);
         }
 
         public enum Operation {
@@ -107,10 +107,10 @@ public sealed interface DensityFunctionDefinition {
     record Unary(Operation operation, DensityFunctionDefinition input) implements DensityFunctionDefinition {
 
         static MapCodec<Unary> codec(final Operation operation) {
-            return RecordCodec.builder(Unary.class)
-                    .given(operation)
+            return RecordCodec.builder()
+                    .<Unary, Operation>given(operation)
                     .required("input", Unary::input, DensityFunctionDefinition.CODEC)
-                    .buildMap();
+                    .buildMap(Unary::new);
         }
 
         public enum Operation {
@@ -137,11 +137,11 @@ public sealed interface DensityFunctionDefinition {
     record Round(Operation operation, DensityFunctionDefinition input, DensityFunctionDefinition multiple) implements DensityFunctionDefinition {
 
         static MapCodec<Round> codec(final Operation operation) {
-            return RecordCodec.builder(Round.class)
-                    .given(operation)
+            return RecordCodec.builder()
+                    .<Round, Operation>given(operation)
                     .required("input", Round::input, DensityFunctionDefinition.CODEC)
-                    .field("multiple", Round::multiple, DensityFunctionDefinition.CODEC, new Constant(1.0F))
-                    .buildMap();
+                    .optional("multiple", Round::multiple, DensityFunctionDefinition.CODEC, new Constant(1.0F))
+                    .buildMap(Round::new);
         }
 
         public enum Operation {
@@ -159,57 +159,57 @@ public sealed interface DensityFunctionDefinition {
     }
 
     record Pow(DensityFunctionDefinition base, DensityFunctionDefinition exponent) implements DensityFunctionDefinition {
-        static final MapCodec<Pow> CODEC = RecordCodec.builder(Pow.class)
+        static final MapCodec<Pow> CODEC = RecordCodec.builder()
                 .required("base", Pow::base, DensityFunctionDefinition.CODEC)
                 .required("exponent", Pow::exponent, DensityFunctionDefinition.CODEC)
-                .buildMap();
+                .buildMap(Pow::new);
     }
 
     record Clamp(DensityFunctionDefinition input, float min, float max) implements DensityFunctionDefinition {
-        static final MapCodec<Clamp> CODEC = RecordCodec.builder(Clamp.class)
+        static final MapCodec<Clamp> CODEC = RecordCodec.builder()
                 .required("input", Clamp::input, DensityFunctionDefinition.CODEC)
                 .required("min", Clamp::min, noiseValue())
                 .required("max", Clamp::max, noiseValue())
-                .validate(clamp -> clamp.min() <= clamp.max(), clamp -> "Expected min to be at most max, got " + clamp.min() + " and " + clamp.max())
-                .buildMap();
+                .buildMap(Clamp::new)
+                .validate(CommonCodecs.check(clamp -> clamp.min() <= clamp.max(), clamp -> "Expected min to be at most max, got " + clamp.min() + " and " + clamp.max()));
     }
 
     record Lerp(DensityFunctionDefinition alpha, DensityFunctionDefinition first, DensityFunctionDefinition second) implements DensityFunctionDefinition {
-        static final MapCodec<Lerp> CODEC = RecordCodec.builder(Lerp.class)
+        static final MapCodec<Lerp> CODEC = RecordCodec.builder()
                 .required("alpha", Lerp::alpha, DensityFunctionDefinition.CODEC)
                 .required("first", Lerp::first, DensityFunctionDefinition.CODEC)
                 .required("second", Lerp::second, DensityFunctionDefinition.CODEC)
-                .buildMap();
+                .buildMap(Lerp::new);
     }
 
     record RangeChoice(DensityFunctionDefinition input, float minInclusive, float maxExclusive,
                        DensityFunctionDefinition whenInRange, DensityFunctionDefinition whenOutOfRange) implements DensityFunctionDefinition {
-        static final MapCodec<RangeChoice> CODEC = RecordCodec.builder(RangeChoice.class)
+        static final MapCodec<RangeChoice> CODEC = RecordCodec.builder()
                 .required("input", RangeChoice::input, DensityFunctionDefinition.CODEC)
                 .required("min_inclusive", RangeChoice::minInclusive, noiseValue())
                 .required("max_exclusive", RangeChoice::maxExclusive, noiseValue())
                 .required("when_in_range", RangeChoice::whenInRange, DensityFunctionDefinition.CODEC)
                 .required("when_out_of_range", RangeChoice::whenOutOfRange, DensityFunctionDefinition.CODEC)
-                .buildMap();
+                .buildMap(RangeChoice::new);
     }
 
     record IntervalSelect(DensityFunctionDefinition input, List<Float> thresholds, List<DensityFunctionDefinition> functions) implements DensityFunctionDefinition {
-        static final MapCodec<IntervalSelect> CODEC = RecordCodec.builder(IntervalSelect.class)
+        static final MapCodec<IntervalSelect> CODEC = RecordCodec.builder()
                 .required("input", IntervalSelect::input, DensityFunctionDefinition.CODEC)
                 .required("thresholds", IntervalSelect::thresholds, noiseValue().listOf())
                 .required("functions", IntervalSelect::functions, DensityFunctionDefinition.CODEC.listOf(2, Integer.MAX_VALUE))
-                .validate(select -> select.thresholds().size() == select.functions().size() - 1,
+                .buildMap(IntervalSelect::new)
+                .validate(CommonCodecs.check(select -> select.thresholds().size() == select.functions().size() - 1,
                         select -> "Expected " + (select.functions().size() - 1) + " thresholds for " + select.functions().size()
-                                + " functions, got " + select.thresholds().size())
-                .validate(select -> select.thresholds().equals(select.thresholds().stream().sorted().toList()),
-                        select -> "Expected the thresholds in increasing order, got " + select.thresholds())
-                .buildMap();
+                                + " functions, got " + select.thresholds().size()))
+                .validate(CommonCodecs.check(select -> select.thresholds().equals(select.thresholds().stream().sorted().toList()),
+                        select -> "Expected the thresholds in increasing order, got " + select.thresholds()));
     }
 
     record Spline(Curve spline) implements DensityFunctionDefinition {
-        static final MapCodec<Spline> CODEC = RecordCodec.builder(Spline.class)
+        static final MapCodec<Spline> CODEC = RecordCodec.builder()
                 .required("spline", Spline::spline, Curve.CODEC)
-                .buildMap();
+                .buildMap(Spline::new);
 
         public sealed interface Curve {
 
@@ -225,37 +225,37 @@ public sealed interface DensityFunctionDefinition {
         }
 
         public record Multipoint(DensityFunctionDefinition coordinate, List<Point> points) implements Curve {
-            static final Codec<Multipoint> CODEC = RecordCodec.builder(Multipoint.class)
+            static final Codec<Multipoint> CODEC = RecordCodec.builder()
                     .required("coordinate", Multipoint::coordinate, DensityFunctionDefinition.CODEC)
                     .required("points", Multipoint::points, Point.CODEC.listOf(1, Integer.MAX_VALUE))
-                    .build();
+                    .build(Multipoint::new);
         }
 
         public record Point(float location, Curve value, float derivative) {
-            static final Codec<Point> CODEC = RecordCodec.builder(Point.class)
+            static final Codec<Point> CODEC = RecordCodec.builder()
                     .required("location", Point::location, Codec.FLOAT)
                     .required("value", Point::value, Curve.CODEC)
                     .required("derivative", Point::derivative, Codec.FLOAT)
-                    .build();
+                    .build(Point::new);
         }
     }
 
     record Gradient(Axis axis, Tiling tiling, HeightAnchor fromCoordinate, HeightAnchor toCoordinate, float fromValue, float toValue)
             implements DensityFunctionDefinition {
-        static final MapCodec<Gradient> CODEC = RecordCodec.builder(Gradient.class)
+        static final MapCodec<Gradient> CODEC = RecordCodec.builder()
                 .required("axis", Gradient::axis, Axis.CODEC)
-                .field("tiling", Gradient::tiling, Tiling.CODEC, Tiling.CLAMP_TO_EDGE)
+                .optional("tiling", Gradient::tiling, Tiling.CODEC, Tiling.CLAMP_TO_EDGE)
                 .required("from_coordinate", Gradient::fromCoordinate, HeightAnchor.COORDINATE_CODEC)
                 .required("to_coordinate", Gradient::toCoordinate, HeightAnchor.COORDINATE_CODEC)
                 .required("from_value", Gradient::fromValue, noiseValue())
                 .required("to_value", Gradient::toValue, noiseValue())
-                .validate(gradient -> !gradient.fromCoordinate().equals(gradient.toCoordinate()),
-                        gradient -> "Expected different from and to coordinates, got " + gradient.fromCoordinate() + " twice")
-                .validate(gradient -> gradient.axis() == Axis.Y
+                .buildMap(Gradient::new)
+                .validate(CommonCodecs.check(gradient -> !gradient.fromCoordinate().equals(gradient.toCoordinate()),
+                        gradient -> "Expected different from and to coordinates, got " + gradient.fromCoordinate() + " twice"))
+                .validate(CommonCodecs.check(gradient -> gradient.axis() == Axis.Y
                                 || gradient.fromCoordinate() instanceof HeightAnchor.Absolute && gradient.toCoordinate() instanceof HeightAnchor.Absolute,
                         gradient -> "Expected plain coordinates on the " + gradient.axis() + " axis, got " + gradient.fromCoordinate()
-                                + " and " + gradient.toCoordinate())
-                .buildMap();
+                                + " and " + gradient.toCoordinate()));
 
         public enum Tiling {
             CLAMP_TO_EDGE,
@@ -267,18 +267,18 @@ public sealed interface DensityFunctionDefinition {
     }
 
     record Slice(Axis axis, int coordinate, DensityFunctionDefinition input) implements DensityFunctionDefinition {
-        static final MapCodec<Slice> CODEC = RecordCodec.builder(Slice.class)
+        static final MapCodec<Slice> CODEC = RecordCodec.builder()
                 .required("axis", Slice::axis, Axis.CODEC)
                 .required("coordinate", Slice::coordinate, Codec.INT)
                 .required("input", Slice::input, DensityFunctionDefinition.CODEC)
-                .buildMap();
+                .buildMap(Slice::new);
     }
 
     record DistanceToPoint(BlockPosition point, Metric metric) implements DensityFunctionDefinition {
-        static final MapCodec<DistanceToPoint> CODEC = RecordCodec.builder(DistanceToPoint.class)
+        static final MapCodec<DistanceToPoint> CODEC = RecordCodec.builder()
                 .required("point", DistanceToPoint::point, CommonCodecs.BLOCK_POSITION)
                 .required("metric", DistanceToPoint::metric, Metric.CODEC)
-                .buildMap();
+                .buildMap(DistanceToPoint::new);
 
         public enum Metric {
             EUCLIDEAN,
@@ -292,35 +292,35 @@ public sealed interface DensityFunctionDefinition {
 
     record DomainWarp(DensityFunctionDefinition input, DensityFunctionDefinition offsetX, DensityFunctionDefinition offsetY,
                       DensityFunctionDefinition offsetZ) implements DensityFunctionDefinition {
-        static final MapCodec<DomainWarp> CODEC = RecordCodec.builder(DomainWarp.class)
+        static final MapCodec<DomainWarp> CODEC = RecordCodec.builder()
                 .required("input", DomainWarp::input, DensityFunctionDefinition.CODEC)
-                .field("offset_x", DomainWarp::offsetX, DensityFunctionDefinition.CODEC, ZERO)
-                .field("offset_y", DomainWarp::offsetY, DensityFunctionDefinition.CODEC, ZERO)
-                .field("offset_z", DomainWarp::offsetZ, DensityFunctionDefinition.CODEC, ZERO)
-                .validate(warp -> !(warp.offsetX().equals(ZERO) && warp.offsetY().equals(ZERO) && warp.offsetZ().equals(ZERO)),
-                        _ -> "Expected at least one of offset_x, offset_y and offset_z")
-                .buildMap();
+                .optional("offset_x", DomainWarp::offsetX, DensityFunctionDefinition.CODEC, ZERO)
+                .optional("offset_y", DomainWarp::offsetY, DensityFunctionDefinition.CODEC, ZERO)
+                .optional("offset_z", DomainWarp::offsetZ, DensityFunctionDefinition.CODEC, ZERO)
+                .buildMap(DomainWarp::new)
+                .validate(CommonCodecs.check(warp -> !(warp.offsetX().equals(ZERO) && warp.offsetY().equals(ZERO) && warp.offsetZ().equals(ZERO)),
+                        _ -> "Expected at least one of offset_x, offset_y and offset_z"));
     }
 
     record Noise(TypedKey<NoiseDefinition> noise, double xzScale, double yScale, DensityFunctionDefinition shiftX,
                  DensityFunctionDefinition shiftY, DensityFunctionDefinition shiftZ) implements DensityFunctionDefinition {
-        static final MapCodec<Noise> CODEC = RecordCodec.builder(Noise.class)
+        static final MapCodec<Noise> CODEC = RecordCodec.builder()
                 .required("noise", Noise::noise, ReferenceCodecs.key(ServerRegistryKey.NOISE))
                 .required("xz_scale", Noise::xzScale, Codec.DOUBLE)
                 .required("y_scale", Noise::yScale, Codec.DOUBLE)
-                .field("shift_x", Noise::shiftX, DensityFunctionDefinition.CODEC, ZERO)
-                .field("shift_y", Noise::shiftY, DensityFunctionDefinition.CODEC, ZERO)
-                .field("shift_z", Noise::shiftZ, DensityFunctionDefinition.CODEC, ZERO)
-                .buildMap();
+                .optional("shift_x", Noise::shiftX, DensityFunctionDefinition.CODEC, ZERO)
+                .optional("shift_y", Noise::shiftY, DensityFunctionDefinition.CODEC, ZERO)
+                .optional("shift_z", Noise::shiftZ, DensityFunctionDefinition.CODEC, ZERO)
+                .buildMap(Noise::new);
     }
 
     record Shift(Kind kind, TypedKey<NoiseDefinition> noise) implements DensityFunctionDefinition {
 
         static MapCodec<Shift> codec(final Kind kind) {
-            return RecordCodec.builder(Shift.class)
-                    .given(kind)
+            return RecordCodec.builder()
+                    .<Shift, Kind>given(kind)
                     .required("noise", Shift::noise, ReferenceCodecs.key(ServerRegistryKey.NOISE))
-                    .buildMap();
+                    .buildMap(Shift::new);
         }
 
         public enum Kind {
@@ -338,13 +338,13 @@ public sealed interface DensityFunctionDefinition {
 
     record OldBlendedNoise(double xzScale, double yScale, double xzFactor, double yFactor, double smearScaleMultiplier)
             implements DensityFunctionDefinition {
-        static final MapCodec<OldBlendedNoise> CODEC = RecordCodec.builder(OldBlendedNoise.class)
+        static final MapCodec<OldBlendedNoise> CODEC = RecordCodec.builder()
                 .required("xz_scale", OldBlendedNoise::xzScale, blendedScale())
                 .required("y_scale", OldBlendedNoise::yScale, blendedScale())
                 .required("xz_factor", OldBlendedNoise::xzFactor, blendedScale())
                 .required("y_factor", OldBlendedNoise::yFactor, blendedScale())
                 .required("smear_scale_multiplier", OldBlendedNoise::smearScaleMultiplier, Codec.doubleRange(1.0, 8.0))
-                .buildMap();
+                .buildMap(OldBlendedNoise::new);
 
         private static Codec<Double> blendedScale() {
             return Codec.doubleRange(0.001, 1000.0);
@@ -355,24 +355,24 @@ public sealed interface DensityFunctionDefinition {
     }
 
     record Cache(DensityFunctionDefinition input) implements DensityFunctionDefinition {
-        static final MapCodec<Cache> CODEC = RecordCodec.builder(Cache.class)
+        static final MapCodec<Cache> CODEC = RecordCodec.builder()
                 .required("input", Cache::input, DensityFunctionDefinition.CODEC)
-                .buildMap();
+                .buildMap(Cache::new);
     }
 
     record Upscale(DensityFunctionDefinition input, Grid x, Grid y, Grid z) implements DensityFunctionDefinition {
-        static final MapCodec<Upscale> CODEC = RecordCodec.builder(Upscale.class)
+        static final MapCodec<Upscale> CODEC = RecordCodec.builder()
                 .required("input", Upscale::input, DensityFunctionDefinition.CODEC)
                 .required("x", Upscale::x, Grid.CODEC)
                 .required("y", Upscale::y, Grid.CODEC)
                 .required("z", Upscale::z, Grid.CODEC)
-                .buildMap();
+                .buildMap(Upscale::new);
 
         public record Grid(Mode mode, int cellSize) {
-            static final Codec<Grid> CODEC = RecordCodec.builder(Grid.class)
+            static final Codec<Grid> CODEC = RecordCodec.builder()
                     .required("mode", Grid::mode, Mode.CODEC)
                     .required("cell_size", Grid::cellSize, Codec.intRange(1, 64))
-                    .build();
+                    .build(Grid::new);
         }
 
         public enum Mode {
@@ -388,13 +388,13 @@ public sealed interface DensityFunctionDefinition {
 
     record FindTopSurface(DensityFunctionDefinition density, DensityFunctionDefinition upperBound, int lowerBound, int cellHeight)
             implements DensityFunctionDefinition {
-        static final MapCodec<FindTopSurface> CODEC = RecordCodec.builder(FindTopSurface.class)
+        static final MapCodec<FindTopSurface> CODEC = RecordCodec.builder()
                 .required("density", FindTopSurface::density, DensityFunctionDefinition.CODEC)
                 .required("upper_bound", FindTopSurface::upperBound, DensityFunctionDefinition.CODEC)
                 .required("lower_bound", FindTopSurface::lowerBound,
                         Codec.intRange(DimensionTypeDefinition.LOWEST_Y * 2, DimensionTypeDefinition.HIGHEST_Y * 2))
                 .required("cell_height", FindTopSurface::cellHeight, CommonCodecs.POSITIVE_INT)
-                .buildMap();
+                .buildMap(FindTopSurface::new);
     }
 
     record BlendAlpha() implements DensityFunctionDefinition {
@@ -407,9 +407,9 @@ public sealed interface DensityFunctionDefinition {
     }
 
     record BlendDensity(DensityFunctionDefinition input) implements DensityFunctionDefinition {
-        static final MapCodec<BlendDensity> CODEC = RecordCodec.builder(BlendDensity.class)
+        static final MapCodec<BlendDensity> CODEC = RecordCodec.builder()
                 .required("input", BlendDensity::input, DensityFunctionDefinition.CODEC)
-                .buildMap();
+                .buildMap(BlendDensity::new);
     }
 
     enum Axis {

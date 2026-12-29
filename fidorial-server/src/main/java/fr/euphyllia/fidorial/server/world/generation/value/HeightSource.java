@@ -40,9 +40,9 @@ public sealed interface HeightSource {
     }
 
     record Constant(HeightAnchor value) implements HeightSource {
-        static final MapCodec<Constant> CODEC = RecordCodec.builder(Constant.class)
+        static final MapCodec<Constant> CODEC = RecordCodec.builder()
                 .required("value", Constant::value, HeightAnchor.CODEC)
-                .buildMap();
+                .buildMap(Constant::new);
 
         @Override
         public int sample(final BitRandom random, final HeightContext heights) {
@@ -51,10 +51,10 @@ public sealed interface HeightSource {
     }
 
     record Uniform(HeightAnchor minInclusive, HeightAnchor maxInclusive) implements HeightSource {
-        static final MapCodec<Uniform> CODEC = RecordCodec.builder(Uniform.class)
+        static final MapCodec<Uniform> CODEC = RecordCodec.builder()
                 .required("min_inclusive", Uniform::minInclusive, HeightAnchor.CODEC)
                 .required("max_inclusive", Uniform::maxInclusive, HeightAnchor.CODEC)
-                .buildMap();
+                .buildMap(Uniform::new);
 
         @Override
         public int sample(final BitRandom random, final HeightContext heights) {
@@ -65,11 +65,11 @@ public sealed interface HeightSource {
     }
 
     record Trapezoid(HeightAnchor minInclusive, HeightAnchor maxInclusive, int plateau) implements HeightSource {
-        static final MapCodec<Trapezoid> CODEC = RecordCodec.builder(Trapezoid.class)
+        static final MapCodec<Trapezoid> CODEC = RecordCodec.builder()
                 .required("min_inclusive", Trapezoid::minInclusive, HeightAnchor.CODEC)
                 .required("max_inclusive", Trapezoid::maxInclusive, HeightAnchor.CODEC)
-                .field("plateau", Trapezoid::plateau, Codec.INT, 0)
-                .buildMap();
+                .optional("plateau", Trapezoid::plateau, Codec.INT, 0)
+                .buildMap(Trapezoid::new);
 
         @Override
         public int sample(final BitRandom random, final HeightContext heights) {
@@ -89,11 +89,11 @@ public sealed interface HeightSource {
     }
 
     record BiasedToBottom(HeightAnchor minInclusive, HeightAnchor maxInclusive, int inner) implements HeightSource {
-        static final MapCodec<BiasedToBottom> CODEC = RecordCodec.builder(BiasedToBottom.class)
+        static final MapCodec<BiasedToBottom> CODEC = RecordCodec.builder()
                 .required("min_inclusive", BiasedToBottom::minInclusive, HeightAnchor.CODEC)
                 .required("max_inclusive", BiasedToBottom::maxInclusive, HeightAnchor.CODEC)
-                .field("inner", BiasedToBottom::inner, CommonCodecs.POSITIVE_INT, 1)
-                .buildMap();
+                .optional("inner", BiasedToBottom::inner, CommonCodecs.POSITIVE_INT, 1)
+                .buildMap(BiasedToBottom::new);
 
         @Override
         public int sample(final BitRandom random, final HeightContext heights) {
@@ -108,11 +108,11 @@ public sealed interface HeightSource {
     }
 
     record VeryBiasedToBottom(HeightAnchor minInclusive, HeightAnchor maxInclusive, int inner) implements HeightSource {
-        static final MapCodec<VeryBiasedToBottom> CODEC = RecordCodec.builder(VeryBiasedToBottom.class)
+        static final MapCodec<VeryBiasedToBottom> CODEC = RecordCodec.builder()
                 .required("min_inclusive", VeryBiasedToBottom::minInclusive, HeightAnchor.CODEC)
                 .required("max_inclusive", VeryBiasedToBottom::maxInclusive, HeightAnchor.CODEC)
-                .field("inner", VeryBiasedToBottom::inner, CommonCodecs.POSITIVE_INT, 1)
-                .buildMap();
+                .optional("inner", VeryBiasedToBottom::inner, CommonCodecs.POSITIVE_INT, 1)
+                .buildMap(VeryBiasedToBottom::new);
 
         @Override
         public int sample(final BitRandom random, final HeightContext heights) {
@@ -128,9 +128,9 @@ public sealed interface HeightSource {
     }
 
     record WeightedList(List<Entry> distribution) implements HeightSource {
-        static final MapCodec<WeightedList> CODEC = RecordCodec.builder(WeightedList.class)
+        static final MapCodec<WeightedList> CODEC = RecordCodec.builder()
                 .required("distribution", WeightedList::distribution, Entry.CODEC.listOf())
-                .buildMap();
+                .buildMap(WeightedList::new);
 
         public WeightedList {
             distribution = List.copyOf(distribution);
@@ -155,10 +155,10 @@ public sealed interface HeightSource {
         }
 
         public record Entry(HeightSource data, int weight) {
-            static final Codec<Entry> CODEC = RecordCodec.builder(Entry.class)
+            static final Codec<Entry> CODEC = RecordCodec.builder()
                     .required("data", Entry::data, HeightSource.CODEC)
                     .required("weight", Entry::weight, CommonCodecs.NON_NEGATIVE_INT)
-                    .build();
+                    .build(Entry::new);
 
             public Entry {
                 Preconditions.checkArgument(weight >= 0, "The weight %s must not be negative", weight);

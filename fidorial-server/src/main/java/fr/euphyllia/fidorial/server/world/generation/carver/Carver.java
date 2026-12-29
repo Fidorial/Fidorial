@@ -59,19 +59,19 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
                       FloatSource roomVerticalRadiusMultiplier, FloatSource horizontalRadiusMultiplier,
                       FloatSource verticalRadiusMultiplier, FloatSource startVerticalRadiusMultiplier,
                       FloatSource floorLevel) implements Definition {
-        static final MapCodec<CaveConfig> CODEC = RecordCodec.builder(CaveConfig.class)
+        static final MapCodec<CaveConfig> CODEC = RecordCodec.builder()
                 .required("probability", CaveConfig::probability, Codec.floatRange(0.0F, 1.0F))
                 .required("y", CaveConfig::y, HeightSource.CODEC)
                 .required("count", CaveConfig::count, IntSource.codec(0, Integer.MAX_VALUE))
                 .required("thickness", CaveConfig::thickness, FloatSource.codec(0.0F))
-                .field("weird_thickness_bias", CaveConfig::weirdThicknessBias, Codec.BOOL, false)
+                .optional("weird_thickness_bias", CaveConfig::weirdThicknessBias, Codec.BOOL, false)
                 .required("room_vertical_radius_multiplier", CaveConfig::roomVerticalRadiusMultiplier, FloatSource.CODEC)
                 .required("horizontal_radius_multiplier", CaveConfig::horizontalRadiusMultiplier, FloatSource.CODEC)
                 .required("vertical_radius_multiplier", CaveConfig::verticalRadiusMultiplier, FloatSource.CODEC)
-                .field("start_vertical_radius_multiplier", CaveConfig::startVerticalRadiusMultiplier, FloatSource.CODEC,
+                .optional("start_vertical_radius_multiplier", CaveConfig::startVerticalRadiusMultiplier, FloatSource.CODEC,
                         FloatSource.constant(1.0F))
                 .required("floor_level", CaveConfig::floorLevel, FloatSource.codec(-1.0F, 1.0F))
-                .buildMap();
+                .buildMap(CaveConfig::new);
 
         @Override
         public Carver compile() {
@@ -82,12 +82,12 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
 
     /// Long, deep, narrow ravines, as the data describes them.
     record CanyonConfig(float probability, HeightSource y, FloatSource verticalRotation, Shape shape) implements Definition {
-        static final MapCodec<CanyonConfig> CODEC = RecordCodec.builder(CanyonConfig.class)
+        static final MapCodec<CanyonConfig> CODEC = RecordCodec.builder()
                 .required("probability", CanyonConfig::probability, Codec.floatRange(0.0F, 1.0F))
                 .required("y", CanyonConfig::y, HeightSource.CODEC)
                 .required("vertical_rotation", CanyonConfig::verticalRotation, FloatSource.CODEC)
                 .required("shape", CanyonConfig::shape, Shape.CODEC)
-                .buildMap();
+                .buildMap(CanyonConfig::new);
 
         @Override
         public Carver compile() {
@@ -98,7 +98,7 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
 
         record Shape(FloatSource distanceFactor, FloatSource thickness, int widthSmoothness, FloatSource horizontalRadiusFactor,
                      float verticalRadiusDefaultFactor, float verticalRadiusCenterFactor, FloatSource yScale) {
-            static final Codec<Shape> CODEC = RecordCodec.builder(Shape.class)
+            static final Codec<Shape> CODEC = RecordCodec.builder()
                     .required("distance_factor", Shape::distanceFactor, FloatSource.CODEC)
                     .required("thickness", Shape::thickness, FloatSource.CODEC)
                     .required("width_smoothness", Shape::widthSmoothness, CommonCodecs.POSITIVE_INT)
@@ -106,7 +106,7 @@ public abstract sealed class Carver permits Carver.Cave, Carver.Canyon {
                     .required("vertical_radius_default_factor", Shape::verticalRadiusDefaultFactor, Codec.FLOAT)
                     .required("vertical_radius_center_factor", Shape::verticalRadiusCenterFactor, Codec.FLOAT)
                     .required("y_scale", Shape::yScale, FloatSource.CODEC)
-                    .build();
+                    .build(Shape::new);
         }
     }
 

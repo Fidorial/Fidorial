@@ -41,7 +41,7 @@ final class CrevasseKinds {
                   float twistiness, float tapering, float turnFactor, IntProvider carveDepth, IntProvider fillDepth,
                   StateSource.Definition surfaceBlock, StateSource.Definition fillBlock, BlockTest.Definition carvableBlocks,
                   BlockTest.Definition acceptableBarrier) implements Feature.Definition {
-        static final MapCodec<Config> CODEC = RecordCodec.builder(Config.class)
+        static final MapCodec<Config> CODEC = RecordCodec.builder()
                 .required("max_width", Config::maxWidth, Codec.intRange(2, 8))
                 .required("max_length", Config::maxLength, Codec.intRange(4, 16))
                 .required("min_footprint", Config::minFootprint, Codec.intRange(1, 32))
@@ -56,7 +56,7 @@ final class CrevasseKinds {
                 .required("fill_block", Config::fillBlock, StateSource.Definition.CODEC)
                 .required("carvable_blocks", Config::carvableBlocks, BlockTest.Definition.CODEC)
                 .required("acceptable_barrier", Config::acceptableBarrier, BlockTest.Definition.CODEC)
-                .buildMap();
+                .buildMap(Config::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

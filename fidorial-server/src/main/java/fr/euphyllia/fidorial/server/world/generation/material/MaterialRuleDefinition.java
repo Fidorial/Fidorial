@@ -37,28 +37,28 @@ public sealed interface MaterialRuleDefinition {
     }
 
     record Block(BlockData resultState) implements MaterialRuleDefinition {
-        static final MapCodec<Block> CODEC = RecordCodec.builder(Block.class)
+        static final MapCodec<Block> CODEC = RecordCodec.builder()
                 .required("result_state", Block::resultState, BlockStateCodecs.STATE)
-                .buildMap();
+                .buildMap(Block::new);
     }
 
     record Sequence(List<MaterialRuleDefinition> sequence) implements MaterialRuleDefinition {
-        static final MapCodec<Sequence> CODEC = RecordCodec.builder(Sequence.class)
+        static final MapCodec<Sequence> CODEC = RecordCodec.builder()
                 .required("sequence", Sequence::sequence, MaterialRuleDefinition.CODEC.listOf())
-                .buildMap();
+                .buildMap(Sequence::new);
     }
 
     record Condition(MaterialConditionDefinition ifTrue, MaterialRuleDefinition thenRun) implements MaterialRuleDefinition {
-        static final MapCodec<Condition> CODEC = RecordCodec.builder(Condition.class)
+        static final MapCodec<Condition> CODEC = RecordCodec.builder()
                 .required("if_true", Condition::ifTrue, MaterialConditionDefinition.CODEC)
                 .required("then_run", Condition::thenRun, MaterialRuleDefinition.CODEC)
-                .buildMap();
+                .buildMap(Condition::new);
     }
 
     record OreVein(BlockData oreBlock, BlockData rawOreBlock, BlockData fillerBlock, float rawOreChance,
                    DensityFunctionDefinition density, DensityFunctionDefinition richness, DensityFunctionDefinition fillerGap)
             implements MaterialRuleDefinition {
-        static final MapCodec<OreVein> CODEC = RecordCodec.builder(OreVein.class)
+        static final MapCodec<OreVein> CODEC = RecordCodec.builder()
                 .required("ore_block", OreVein::oreBlock, BlockStateCodecs.STATE)
                 .required("raw_ore_block", OreVein::rawOreBlock, BlockStateCodecs.STATE)
                 .required("filler_block", OreVein::fillerBlock, BlockStateCodecs.STATE)
@@ -66,6 +66,6 @@ public sealed interface MaterialRuleDefinition {
                 .required("density", OreVein::density, DensityFunctionDefinition.CODEC)
                 .required("richness", OreVein::richness, DensityFunctionDefinition.CODEC)
                 .required("filler_gap", OreVein::fillerGap, DensityFunctionDefinition.CODEC)
-                .buildMap();
+                .buildMap(OreVein::new);
     }
 }

@@ -33,16 +33,15 @@ public final class BlockStateCodecs {
     private static final Codec<Map<String, String>> PROPERTIES = Codec.unboundedMap(Codec.STRING, Codec.STRING)
             .orElse((Consumer<String>) error -> warnOnce("properties:" + error, "Ignored malformed block state properties: {}", error), Map.of());
 
-    private static final Codec<Definition> DEFINITION = RecordCodec.builder(Definition.class)
+    private static final Codec<Definition> DEFINITION = RecordCodec.builder()
             .required("id", Definition::id, ReferenceCodecs.key(RegistryKey.BLOCK))
-            .field("properties", Definition::properties, PROPERTIES, Map.of())
-            .build();
+            .optional("properties", Definition::properties, PROPERTIES, Map.of())
+            .build(Definition::new);
 
-    private static final Codec<Definition> NBT_DEFINITION = RecordCodec.builder(Definition.class)
-            .keys(RecordCodec.KeyStyle.UNCHECKED)
+    private static final Codec<Definition> NBT_DEFINITION = RecordCodec.builder()
             .required("Name", Definition::id, ReferenceCodecs.key(RegistryKey.BLOCK))
-            .field("Properties", Definition::properties, PROPERTIES, Map.of())
-            .build();
+            .optional("Properties", Definition::properties, PROPERTIES, Map.of())
+            .build(Definition::new);
 
     /**
      * A state as data files write it: a block id for the default state, or {@code {id, properties}}.

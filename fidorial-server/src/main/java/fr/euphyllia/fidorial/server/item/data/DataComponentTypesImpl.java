@@ -101,12 +101,12 @@ public final class DataComponentTypesImpl {
             UniformCodec.map(reference(RegistryKey.ENCHANTMENT), intRange(1, ItemEnchantments.MAX_LEVEL), Integer.MAX_VALUE, DataComponentTypesImpl::isKnown)
                     .xmap(ItemEnchantments::new, ItemEnchantments::levels);
 
-    private static final Codec<MapItemDecorations.Entry> MAP_DECORATION = RecordCodec.builder(MapItemDecorations.Entry.class)
+    private static final Codec<MapItemDecorations.Entry> MAP_DECORATION = RecordCodec.builder()
             .required("type", MapItemDecorations.Entry::type, ReferenceCodecs.key(RegistryKey.MAP_DECORATION_TYPE))
             .required("x", MapItemDecorations.Entry::x, Codec.DOUBLE)
             .required("z", MapItemDecorations.Entry::z, Codec.DOUBLE)
             .required("rotation", MapItemDecorations.Entry::rotation, Codec.FLOAT)
-            .build();
+            .build(MapItemDecorations.Entry::new);
 
     public static final UniformCodec<Integer> MAX_STACK_SIZE = register(DataComponentTypes.MAX_STACK_SIZE,
             UniformCodec.of(Codec.intRange(1, ItemStack.MAX_COUNT), PrimitiveCodecs.VAR_INT));

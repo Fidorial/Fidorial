@@ -56,78 +56,78 @@ public final class DialogCodecs {
     private static final Codec<DialogAfterAction> AFTER_ACTION_CODEC =
             Codec.STRING.comapFlatMap(DialogCodecs::afterActionById, DialogAfterAction::id);
 
-    private static final Codec<DialogActionButton> BUTTON_CODEC = RecordCodec.builder(DialogActionButton.class)
+    private static final Codec<DialogActionButton> BUTTON_CODEC = RecordCodec.builder()
             .required("label", DialogActionButton::label, COMPONENT_CODEC)
             .nullable("tooltip", DialogActionButton::tooltip, COMPONENT_CODEC)
-            .field("width", DialogActionButton::width, Codec.intRange(1, DialogActionButton.MAX_WIDTH), DialogActionButton.DEFAULT_WIDTH)
+            .optional("width", DialogActionButton::width, Codec.intRange(1, DialogActionButton.MAX_WIDTH), DialogActionButton.DEFAULT_WIDTH)
             .nullable("action", DialogActionButton::action, ACTION_CODEC)
-            .build();
+            .build(DialogActionButton::new);
 
     private DialogCodecs() {
         throw new UnsupportedOperationException("DialogCodecs cannot be instantiated.");
     }
 
-    private static final MapCodec<DialogBody.PlainMessage> PLAIN_MESSAGE_CODEC = RecordCodec.builder(DialogBody.PlainMessage.class)
+    private static final MapCodec<DialogBody.PlainMessage> PLAIN_MESSAGE_CODEC = RecordCodec.builder()
             .required("contents", DialogBody.PlainMessage::contents, COMPONENT_CODEC)
-            .field("width", DialogBody.PlainMessage::width, Codec.intRange(1, DialogBody.MAX_WIDTH), DialogBody.DEFAULT_WIDTH)
-            .buildMap();
+            .optional("width", DialogBody.PlainMessage::width, Codec.intRange(1, DialogBody.MAX_WIDTH), DialogBody.DEFAULT_WIDTH)
+            .buildMap(DialogBody.PlainMessage::new);
 
-    private static final MapCodec<DialogBody.Item> ITEM_BODY_CODEC = RecordCodec.builder(DialogBody.Item.class)
+    private static final MapCodec<DialogBody.Item> ITEM_BODY_CODEC = RecordCodec.builder()
             .required("item", DialogBody.Item::item, DialogItemCodecs.ITEM_STACK_CODEC)
             .nullable("description", DialogBody.Item::description, PLAIN_MESSAGE_CODEC.codec())
-            .field("show_decoration", DialogBody.Item::showDecoration, Codec.BOOL, true)
-            .field("show_tooltip", DialogBody.Item::showTooltip, Codec.BOOL, true)
-            .field("width", DialogBody.Item::width, Codec.intRange(1, DialogBody.Item.MAX_ITEM_SIZE), DialogBody.Item.DEFAULT_ITEM_SIZE)
-            .field("height", DialogBody.Item::height, Codec.intRange(1, DialogBody.Item.MAX_ITEM_SIZE), DialogBody.Item.DEFAULT_ITEM_SIZE)
-            .buildMap();
+            .optional("show_decoration", DialogBody.Item::showDecoration, Codec.BOOL, true)
+            .optional("show_tooltip", DialogBody.Item::showTooltip, Codec.BOOL, true)
+            .optional("width", DialogBody.Item::width, Codec.intRange(1, DialogBody.Item.MAX_ITEM_SIZE), DialogBody.Item.DEFAULT_ITEM_SIZE)
+            .optional("height", DialogBody.Item::height, Codec.intRange(1, DialogBody.Item.MAX_ITEM_SIZE), DialogBody.Item.DEFAULT_ITEM_SIZE)
+            .buildMap(DialogBody.Item::new);
 
-    private static final Codec<DialogInput.Text.Multiline> MULTILINE_CODEC = RecordCodec.builder(DialogInput.Text.Multiline.class)
+    private static final Codec<DialogInput.Text.Multiline> MULTILINE_CODEC = RecordCodec.builder()
             .nullable("max_lines", DialogInput.Text.Multiline::maxLines, Codec.INT)
             .nullable("height", DialogInput.Text.Multiline::height, Codec.intRange(1, DialogInput.Text.Multiline.MAX_HEIGHT))
-            .build();
+            .build(DialogInput.Text.Multiline::new);
 
-    private static final MapCodec<DialogInput.Text> TEXT_INPUT_CODEC = RecordCodec.builder(DialogInput.Text.class)
+    private static final MapCodec<DialogInput.Text> TEXT_INPUT_CODEC = RecordCodec.builder()
             .required("key", DialogInput.Text::key, Codec.STRING)
             .required("label", DialogInput.Text::label, COMPONENT_CODEC)
-            .field("width", DialogInput.Text::width, Codec.intRange(1, DialogInput.MAX_WIDTH), DialogInput.DEFAULT_WIDTH)
-            .field("label_visible", DialogInput.Text::labelVisible, Codec.BOOL, true)
-            .field("initial", DialogInput.Text::initial, Codec.STRING, "")
-            .field("max_length", DialogInput.Text::maxLength, Codec.INT, DialogInput.Text.DEFAULT_MAX_LENGTH)
+            .optional("width", DialogInput.Text::width, Codec.intRange(1, DialogInput.MAX_WIDTH), DialogInput.DEFAULT_WIDTH)
+            .optional("label_visible", DialogInput.Text::labelVisible, Codec.BOOL, true)
+            .optional("initial", DialogInput.Text::initial, Codec.STRING, "")
+            .optional("max_length", DialogInput.Text::maxLength, Codec.INT, DialogInput.Text.DEFAULT_MAX_LENGTH)
             .nullable("multiline", DialogInput.Text::multiline, MULTILINE_CODEC)
-            .buildMap();
+            .buildMap(DialogInput.Text::new);
 
-    private static final MapCodec<DialogInput.Bool> BOOL_INPUT_CODEC = RecordCodec.builder(DialogInput.Bool.class)
+    private static final MapCodec<DialogInput.Bool> BOOL_INPUT_CODEC = RecordCodec.builder()
             .required("key", DialogInput.Bool::key, Codec.STRING)
             .required("label", DialogInput.Bool::label, COMPONENT_CODEC)
-            .field("initial", DialogInput.Bool::initial, Codec.BOOL, false)
-            .field("on_true", DialogInput.Bool::onTrue, Codec.STRING, "true")
-            .field("on_false", DialogInput.Bool::onFalse, Codec.STRING, "false")
-            .buildMap();
+            .optional("initial", DialogInput.Bool::initial, Codec.BOOL, false)
+            .optional("on_true", DialogInput.Bool::onTrue, Codec.STRING, "true")
+            .optional("on_false", DialogInput.Bool::onFalse, Codec.STRING, "false")
+            .buildMap(DialogInput.Bool::new);
 
-    private static final Codec<DialogInput.SingleOption.Entry> OPTION_ENTRY_CODEC = RecordCodec.builder(DialogInput.SingleOption.Entry.class)
+    private static final Codec<DialogInput.SingleOption.Entry> OPTION_ENTRY_CODEC = RecordCodec.builder()
             .required("id", DialogInput.SingleOption.Entry::id, Codec.STRING)
             .nullable("display", DialogInput.SingleOption.Entry::display, COMPONENT_CODEC)
-            .field("initial", DialogInput.SingleOption.Entry::initial, Codec.BOOL, false)
-            .build();
+            .optional("initial", DialogInput.SingleOption.Entry::initial, Codec.BOOL, false)
+            .build(DialogInput.SingleOption.Entry::new);
 
-    private static final MapCodec<DialogInput.SingleOption> SINGLE_OPTION_INPUT_CODEC = RecordCodec.builder(DialogInput.SingleOption.class)
+    private static final MapCodec<DialogInput.SingleOption> SINGLE_OPTION_INPUT_CODEC = RecordCodec.builder()
             .required("key", DialogInput.SingleOption::key, Codec.STRING)
             .required("label", DialogInput.SingleOption::label, COMPONENT_CODEC)
             .required("options", DialogInput.SingleOption::options, OPTION_ENTRY_CODEC.listOf())
-            .field("label_visible", DialogInput.SingleOption::labelVisible, Codec.BOOL, true)
-            .field("width", DialogInput.SingleOption::width, Codec.intRange(1, DialogInput.MAX_WIDTH), DialogInput.DEFAULT_WIDTH)
-            .buildMap();
+            .optional("label_visible", DialogInput.SingleOption::labelVisible, Codec.BOOL, true)
+            .optional("width", DialogInput.SingleOption::width, Codec.intRange(1, DialogInput.MAX_WIDTH), DialogInput.DEFAULT_WIDTH)
+            .buildMap(DialogInput.SingleOption::new);
 
-    private static final MapCodec<DialogInput.NumberRange> NUMBER_RANGE_INPUT_CODEC = RecordCodec.builder(DialogInput.NumberRange.class)
+    private static final MapCodec<DialogInput.NumberRange> NUMBER_RANGE_INPUT_CODEC = RecordCodec.builder()
             .required("key", DialogInput.NumberRange::key, Codec.STRING)
             .required("label", DialogInput.NumberRange::label, COMPONENT_CODEC)
-            .field("label_format", DialogInput.NumberRange::labelFormat, Codec.STRING, DialogInput.NumberRange.DEFAULT_LABEL_FORMAT)
-            .field("width", DialogInput.NumberRange::width, Codec.intRange(1, DialogInput.MAX_WIDTH), DialogInput.DEFAULT_WIDTH)
+            .optional("label_format", DialogInput.NumberRange::labelFormat, Codec.STRING, DialogInput.NumberRange.DEFAULT_LABEL_FORMAT)
+            .optional("width", DialogInput.NumberRange::width, Codec.intRange(1, DialogInput.MAX_WIDTH), DialogInput.DEFAULT_WIDTH)
             .required("start", DialogInput.NumberRange::start, Codec.FLOAT)
             .required("end", DialogInput.NumberRange::end, Codec.FLOAT)
             .nullable("step", DialogInput.NumberRange::step, Codec.FLOAT)
             .nullable("initial", DialogInput.NumberRange::initial, Codec.FLOAT)
-            .buildMap();
+            .buildMap(DialogInput.NumberRange::new);
 
     static {
         BODY_CODEC = DispatchCodecs.<DialogBody>matcher("type", List.of(
@@ -174,60 +174,60 @@ public final class DialogCodecs {
     }
 
     private static MapCodec<DialogBase> baseCodec() {
-        return RecordCodec.builder(DialogBase.class)
+        return RecordCodec.builder()
                 .required("title", DialogBase::title, COMPONENT_CODEC)
                 .nullable("external_title", DialogBase::externalTitle, COMPONENT_CODEC)
-                .field("body", DialogBase::body, bodyListCodec(), List.of())
-                .field("inputs", DialogBase::inputs, INPUT_CODEC.listOf(), List.of())
-                .field("can_close_with_escape", DialogBase::canCloseWithEscape, Codec.BOOL, true)
-                .field("pause", DialogBase::pause, Codec.BOOL, true)
-                .field("after_action", DialogBase::afterAction, AFTER_ACTION_CODEC, DialogAfterAction.CLOSE)
-                .buildMap();
+                .optional("body", DialogBase::body, bodyListCodec(), List.of())
+                .optional("inputs", DialogBase::inputs, INPUT_CODEC.listOf(), List.of())
+                .optional("can_close_with_escape", DialogBase::canCloseWithEscape, Codec.BOOL, true)
+                .optional("pause", DialogBase::pause, Codec.BOOL, true)
+                .optional("after_action", DialogBase::afterAction, AFTER_ACTION_CODEC, DialogAfterAction.CLOSE)
+                .buildMap(DialogBase::new);
     }
 
     private static MapCodec<NoticeDialog> noticeCodec() {
-        return RecordCodec.builder(NoticeDialog.class)
-                .inline(NoticeDialog::base, baseCodec())
-                .field("action", NoticeDialog::action, BUTTON_CODEC, NoticeDialog.DEFAULT_ACTION)
-                .buildMap();
+        return RecordCodec.builder()
+                .field(NoticeDialog::base, baseCodec())
+                .optional("action", NoticeDialog::action, BUTTON_CODEC, NoticeDialog.DEFAULT_ACTION)
+                .buildMap(NoticeDialog::new);
     }
 
     private static MapCodec<ConfirmationDialog> confirmationCodec() {
-        return RecordCodec.builder(ConfirmationDialog.class)
-                .inline(ConfirmationDialog::base, baseCodec())
+        return RecordCodec.builder()
+                .field(ConfirmationDialog::base, baseCodec())
                 .required("yes", ConfirmationDialog::yes, BUTTON_CODEC)
                 .required("no", ConfirmationDialog::no, BUTTON_CODEC)
-                .buildMap();
+                .buildMap(ConfirmationDialog::new);
     }
 
     private static MapCodec<MultiActionDialog> multiActionCodec() {
-        return RecordCodec.builder(MultiActionDialog.class)
-                .inline(MultiActionDialog::base, baseCodec())
+        return RecordCodec.builder()
+                .field(MultiActionDialog::base, baseCodec())
                 .required("actions", MultiActionDialog::actions, BUTTON_CODEC.listOf())
-                .field("columns", MultiActionDialog::columns, Codec.INT, MultiActionDialog.DEFAULT_COLUMNS)
+                .optional("columns", MultiActionDialog::columns, Codec.INT, MultiActionDialog.DEFAULT_COLUMNS)
                 .nullable("exit_action", MultiActionDialog::exitAction, BUTTON_CODEC)
-                .buildMap();
+                .buildMap(MultiActionDialog::new);
     }
 
     private static MapCodec<ServerLinksDialog> serverLinksCodec() {
-        return RecordCodec.builder(ServerLinksDialog.class)
-                .inline(ServerLinksDialog::base, baseCodec())
+        return RecordCodec.builder()
+                .field(ServerLinksDialog::base, baseCodec())
                 .nullable("exit_action", ServerLinksDialog::exitAction, BUTTON_CODEC)
-                .field("columns", ServerLinksDialog::columns, Codec.INT, ServerLinksDialog.DEFAULT_COLUMNS)
-                .field("button_width", ServerLinksDialog::buttonWidth,
+                .optional("columns", ServerLinksDialog::columns, Codec.INT, ServerLinksDialog.DEFAULT_COLUMNS)
+                .optional("button_width", ServerLinksDialog::buttonWidth,
                         Codec.intRange(1, DialogActionButton.MAX_WIDTH), DialogActionButton.DEFAULT_WIDTH)
-                .buildMap();
+                .buildMap(ServerLinksDialog::new);
     }
 
     private static MapCodec<DialogListDialog> dialogListCodec(final Codec<Dialog> nested) {
-        return RecordCodec.builder(DialogListDialog.class)
-                .inline(DialogListDialog::base, baseCodec())
+        return RecordCodec.builder()
+                .field(DialogListDialog::base, baseCodec())
                 .required("dialogs", DialogListDialog::dialogs, nested.listOf())
                 .nullable("exit_action", DialogListDialog::exitAction, BUTTON_CODEC)
-                .field("columns", DialogListDialog::columns, Codec.INT, DialogListDialog.DEFAULT_COLUMNS)
-                .field("button_width", DialogListDialog::buttonWidth,
+                .optional("columns", DialogListDialog::columns, Codec.INT, DialogListDialog.DEFAULT_COLUMNS)
+                .optional("button_width", DialogListDialog::buttonWidth,
                         Codec.intRange(1, DialogActionButton.MAX_WIDTH), DialogActionButton.DEFAULT_WIDTH)
-                .buildMap();
+                .buildMap(DialogListDialog::new);
     }
 
     private static Codec<List<DialogBody>> bodyListCodec() {
@@ -274,22 +274,22 @@ public final class DialogCodecs {
     }
 
     private static MapCodec<DialogAction.ShowDialog> showDialogCodec() {
-        return RecordCodec.builder(DialogAction.ShowDialog.class)
+        return RecordCodec.builder()
                 .required("dialog", DialogAction.ShowDialog::dialog, DIALOG_CODEC)
-                .buildMap();
+                .buildMap(DialogAction.ShowDialog::new);
     }
 
     private static MapCodec<DialogAction.DynamicRunCommand> dynamicRunCommandCodec() {
-        return RecordCodec.builder(DialogAction.DynamicRunCommand.class)
+        return RecordCodec.builder()
                 .required("template", DialogAction.DynamicRunCommand::template, Codec.STRING)
-                .buildMap();
+                .buildMap(DialogAction.DynamicRunCommand::new);
     }
 
     private static MapCodec<DialogAction.DynamicCustom> dynamicCustomCodec() {
-        return RecordCodec.builder(DialogAction.DynamicCustom.class)
+        return RecordCodec.builder()
                 .required("id", DialogAction.DynamicCustom::id, KEY_CODEC)
                 .nullable("additions", DialogAction.DynamicCustom::additions, COMPOUND_BINARY_TAG_CODEC)
-                .buildMap();
+                .buildMap(DialogAction.DynamicCustom::new);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

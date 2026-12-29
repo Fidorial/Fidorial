@@ -73,9 +73,9 @@ public interface BlockTest {
         }
 
         record Unobstructed(BlockPosition offset) implements Definition {
-            static final MapCodec<Unobstructed> CODEC = RecordCodec.builder(Unobstructed.class)
-                    .field("offset", Unobstructed::offset, CommonCodecs.BLOCK_POSITION, Position.block(0, 0, 0))
-                    .buildMap();
+            static final MapCodec<Unobstructed> CODEC = RecordCodec.builder()
+                    .optional("offset", Unobstructed::offset, CommonCodecs.BLOCK_POSITION, Position.block(0, 0, 0))
+                    .buildMap(Unobstructed::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -84,9 +84,9 @@ public interface BlockTest {
         }
 
         record Not(Definition predicate) implements Definition {
-            static final MapCodec<Not> CODEC = RecordCodec.builder(Not.class)
+            static final MapCodec<Not> CODEC = RecordCodec.builder()
                     .required("predicate", Not::predicate, Definition.CODEC)
-                    .buildMap();
+                    .buildMap(Not::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -95,9 +95,9 @@ public interface BlockTest {
         }
 
         record AllOf(List<Definition> predicates) implements Definition {
-            static final MapCodec<AllOf> CODEC = RecordCodec.builder(AllOf.class)
+            static final MapCodec<AllOf> CODEC = RecordCodec.builder()
                     .required("predicates", AllOf::predicates, Definition.CODEC.listOf())
-                    .buildMap();
+                    .buildMap(AllOf::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -114,9 +114,9 @@ public interface BlockTest {
         }
 
         record AnyOf(List<Definition> predicates) implements Definition {
-            static final MapCodec<AnyOf> CODEC = RecordCodec.builder(AnyOf.class)
+            static final MapCodec<AnyOf> CODEC = RecordCodec.builder()
                     .required("predicates", AnyOf::predicates, Definition.CODEC.listOf())
-                    .buildMap();
+                    .buildMap(AnyOf::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -133,10 +133,10 @@ public interface BlockTest {
         }
 
         record MatchingBlocks(BlockPosition offset, KeySet<BlockType> blocks) implements Definition {
-            static final MapCodec<MatchingBlocks> CODEC = RecordCodec.builder(MatchingBlocks.class)
-                    .field("offset", MatchingBlocks::offset, offsetCodec(), Position.block(0, 0, 0))
+            static final MapCodec<MatchingBlocks> CODEC = RecordCodec.builder()
+                    .optional("offset", MatchingBlocks::offset, offsetCodec(), Position.block(0, 0, 0))
                     .required("blocks", MatchingBlocks::blocks, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                    .buildMap();
+                    .buildMap(MatchingBlocks::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -149,10 +149,10 @@ public interface BlockTest {
         }
 
         record MatchingBlockTag(BlockPosition offset, TagKey<BlockType> tag) implements Definition {
-            static final MapCodec<MatchingBlockTag> CODEC = RecordCodec.builder(MatchingBlockTag.class)
-                    .field("offset", MatchingBlockTag::offset, offsetCodec(), Position.block(0, 0, 0))
+            static final MapCodec<MatchingBlockTag> CODEC = RecordCodec.builder()
+                    .optional("offset", MatchingBlockTag::offset, offsetCodec(), Position.block(0, 0, 0))
                     .required("tag", MatchingBlockTag::tag, ReferenceCodecs.tagId(RegistryKey.BLOCK))
-                    .buildMap();
+                    .buildMap(MatchingBlockTag::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -165,11 +165,11 @@ public interface BlockTest {
         }
 
         record MatchingFluids(BlockPosition offset, KeySet<Fluid> fluids, Map<String, String> state) implements Definition {
-            static final MapCodec<MatchingFluids> CODEC = RecordCodec.builder(MatchingFluids.class)
-                    .field("offset", MatchingFluids::offset, offsetCodec(), Position.block(0, 0, 0))
+            static final MapCodec<MatchingFluids> CODEC = RecordCodec.builder()
+                    .optional("offset", MatchingFluids::offset, offsetCodec(), Position.block(0, 0, 0))
                     .required("fluids", MatchingFluids::fluids, ReferenceCodecs.keySet(RegistryKey.FLUID))
-                    .field("state", MatchingFluids::state, Codec.unboundedMap(Codec.STRING, Codec.STRING), Map.of())
-                    .buildMap();
+                    .optional("state", MatchingFluids::state, Codec.unboundedMap(Codec.STRING, Codec.STRING), Map.of())
+                    .buildMap(MatchingFluids::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -194,9 +194,9 @@ public interface BlockTest {
         }
 
         record Replaceable(BlockPosition offset) implements Definition {
-            static final MapCodec<Replaceable> CODEC = RecordCodec.builder(Replaceable.class)
-                    .field("offset", Replaceable::offset, offsetCodec(), Position.block(0, 0, 0))
-                    .buildMap();
+            static final MapCodec<Replaceable> CODEC = RecordCodec.builder()
+                    .optional("offset", Replaceable::offset, offsetCodec(), Position.block(0, 0, 0))
+                    .buildMap(Replaceable::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -208,9 +208,9 @@ public interface BlockTest {
         }
 
         record Solid(BlockPosition offset) implements Definition {
-            static final MapCodec<Solid> CODEC = RecordCodec.builder(Solid.class)
-                    .field("offset", Solid::offset, offsetCodec(), Position.block(0, 0, 0))
-                    .buildMap();
+            static final MapCodec<Solid> CODEC = RecordCodec.builder()
+                    .optional("offset", Solid::offset, offsetCodec(), Position.block(0, 0, 0))
+                    .buildMap(Solid::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -222,9 +222,9 @@ public interface BlockTest {
         }
 
         record InsideWorldBounds(BlockPosition offset) implements Definition {
-            static final MapCodec<InsideWorldBounds> CODEC = RecordCodec.builder(InsideWorldBounds.class)
-                    .field("offset", InsideWorldBounds::offset, offsetCodec(), Position.block(0, 0, 0))
-                    .buildMap();
+            static final MapCodec<InsideWorldBounds> CODEC = RecordCodec.builder()
+                    .optional("offset", InsideWorldBounds::offset, offsetCodec(), Position.block(0, 0, 0))
+                    .buildMap(InsideWorldBounds::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -234,10 +234,10 @@ public interface BlockTest {
         }
 
         record HasSturdyFace(BlockPosition offset, BlockFace direction) implements Definition {
-            static final MapCodec<HasSturdyFace> CODEC = RecordCodec.builder(HasSturdyFace.class)
-                    .field("offset", HasSturdyFace::offset, offsetCodec(), Position.block(0, 0, 0))
+            static final MapCodec<HasSturdyFace> CODEC = RecordCodec.builder()
+                    .optional("offset", HasSturdyFace::offset, offsetCodec(), Position.block(0, 0, 0))
                     .required("direction", HasSturdyFace::direction, CommonCodecs.BLOCK_FACE)
-                    .buildMap();
+                    .buildMap(HasSturdyFace::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -250,10 +250,10 @@ public interface BlockTest {
         }
 
         record WouldSurvive(BlockPosition offset, BlockData state) implements Definition {
-            static final MapCodec<WouldSurvive> CODEC = RecordCodec.builder(WouldSurvive.class)
-                    .field("offset", WouldSurvive::offset, offsetCodec(), Position.block(0, 0, 0))
+            static final MapCodec<WouldSurvive> CODEC = RecordCodec.builder()
+                    .optional("offset", WouldSurvive::offset, offsetCodec(), Position.block(0, 0, 0))
                     .required("state", WouldSurvive::state, BlockStateCodecs.STATE)
-                    .buildMap();
+                    .buildMap(WouldSurvive::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -266,9 +266,9 @@ public interface BlockTest {
         }
 
         record BelowHeightmap(Heightmap heightmap) implements Definition {
-            static final MapCodec<BelowHeightmap> CODEC = RecordCodec.builder(BelowHeightmap.class)
+            static final MapCodec<BelowHeightmap> CODEC = RecordCodec.builder()
                     .required("heightmap", BelowHeightmap::heightmap, Heightmap.CODEC.data())
-                    .buildMap();
+                    .buildMap(BelowHeightmap::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -277,10 +277,10 @@ public interface BlockTest {
         }
 
         record HeightRange(HeightAnchor minInclusive, HeightAnchor maxInclusive) implements Definition {
-            static final MapCodec<HeightRange> CODEC = RecordCodec.builder(HeightRange.class)
+            static final MapCodec<HeightRange> CODEC = RecordCodec.builder()
                     .required("min_inclusive", HeightRange::minInclusive, HeightAnchor.CODEC)
                     .required("max_inclusive", HeightRange::maxInclusive, HeightAnchor.CODEC)
-                    .buildMap();
+                    .buildMap(HeightRange::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -289,9 +289,9 @@ public interface BlockTest {
         }
 
         record MatchingBiomes(KeySet<BiomeDefinition> biomes) implements Definition {
-            static final MapCodec<MatchingBiomes> CODEC = RecordCodec.builder(MatchingBiomes.class)
+            static final MapCodec<MatchingBiomes> CODEC = RecordCodec.builder()
                     .required("biomes", MatchingBiomes::biomes, ReferenceCodecs.keySet(RegistryKey.BIOME))
-                    .buildMap();
+                    .buildMap(MatchingBiomes::new);
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {
@@ -301,14 +301,14 @@ public interface BlockTest {
         }
 
         record VolumeMatch(BlockPosition min, BlockPosition max, Definition match) implements Definition {
-            static final MapCodec<VolumeMatch> CODEC = RecordCodec.builder(VolumeMatch.class)
+            static final MapCodec<VolumeMatch> CODEC = RecordCodec.builder()
                     .required("min", VolumeMatch::min, offsetCodec())
                     .required("max", VolumeMatch::max, offsetCodec())
                     .required("match", VolumeMatch::match, Definition.CODEC)
-                    .validate(volume -> volume.min().blockX() <= volume.max().blockX()
+                    .buildMap(VolumeMatch::new)
+                    .validate(CommonCodecs.check(volume -> volume.min().blockX() <= volume.max().blockX()
                             && volume.min().blockY() <= volume.max().blockY()
-                            && volume.min().blockZ() <= volume.max().blockZ(), volume -> "Expected min to be at most max on every axis, got " + volume.min() + " and " + volume.max())
-                    .buildMap();
+                            && volume.min().blockZ() <= volume.max().blockZ(), volume -> "Expected min to be at most max on every axis, got " + volume.min() + " and " + volume.max()));
 
             @Override
             public BlockTest compile(final FeatureLibrary library) {

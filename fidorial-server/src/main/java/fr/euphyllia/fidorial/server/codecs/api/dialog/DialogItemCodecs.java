@@ -19,11 +19,11 @@ import static fr.euphyllia.fidorial.server.codecs.adventure.ComponentCodecs.COMP
 
 public final class DialogItemCodecs {
 
-    private static final MapCodec<ItemComponents> COMPONENTS_CODEC = RecordCodec.builder(ItemComponents.class)
+    private static final MapCodec<ItemComponents> COMPONENTS_CODEC = RecordCodec.builder()
             .optional("custom_name", ItemComponents::customName, COMPONENT_CODEC)
             .optional("item_name", ItemComponents::itemName, COMPONENT_CODEC)
             .optional("lore", ItemComponents::lore, COMPONENT_CODEC.listOf())
-            .buildMap();
+            .buildMap(ItemComponents::new);
 
     static final Codec<ItemStack> ITEM_STACK_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ReferenceCodecs.key(RegistryKey.ITEM).fieldOf("id").forGetter(ItemStack::id),

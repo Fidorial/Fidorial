@@ -25,9 +25,9 @@ final class WaterKinds {
     }
 
     record IcebergConfig(BlockData state) implements Feature.Definition {
-        static final MapCodec<IcebergConfig> CODEC = RecordCodec.builder(IcebergConfig.class)
+        static final MapCodec<IcebergConfig> CODEC = RecordCodec.builder()
                 .required("state", IcebergConfig::state, BlockStateCodecs.STATE)
-                .buildMap();
+                .buildMap(IcebergConfig::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {
@@ -41,10 +41,10 @@ final class WaterKinds {
         static final MapCodec<CoralConfig> CLAW = codec(true);
 
         private static MapCodec<CoralConfig> codec(final boolean claw) {
-            return RecordCodec.builder(CoralConfig.class)
+            return RecordCodec.builder()
                     .required("feature", CoralConfig::feature, FeatureKinds.PLACED)
                     .given(claw)
-                    .buildMap();
+                    .buildMap(CoralConfig::new);
         }
 
         @Override

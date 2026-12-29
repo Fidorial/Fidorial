@@ -2,6 +2,7 @@ package fr.euphyllia.fidorial.server.world.generation;
 
 import com.mojang.serialization.Codec;
 import fr.euphyllia.fidorial.server.codecs.BlockStateCodecs;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
 import fr.euphyllia.fidorial.server.codecs.RecordCodec;
 import fr.euphyllia.fidorial.server.world.generation.data.WorldgenData;
 import fr.euphyllia.fidorial.server.world.generation.density.DensityFunctionDefinition;
@@ -25,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRouter, MaterialRuleDefinition materialRule, int seaLevel,
                             @Nullable Aquifers aquifers, boolean legacyRandomSource) {
 
-    public static final Codec<NoiseSettings> CODEC = RecordCodec.builder(NoiseSettings.class)
+    public static final Codec<NoiseSettings> CODEC = RecordCodec.builder()
             .required("noise", NoiseSettings::noise, Noise.CODEC)
             .required("default_fluid", NoiseSettings::defaultFluid, BlockStateCodecs.STATE)
             .required("noise_router", NoiseSettings::noiseRouter, Router.CODEC)
@@ -33,7 +34,7 @@ public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRou
             .required("sea_level", NoiseSettings::seaLevel, Codec.INT)
             .nullable("aquifers", NoiseSettings::aquifers, Aquifers.CODEC)
             .required("legacy_random_source", NoiseSettings::legacyRandomSource, Codec.BOOL)
-            .build();
+            .build(NoiseSettings::new);
 
     /// Reads the noise settings of an identifier.
     public static NoiseSettings read(final WorldgenData data, final TypedKey<NoiseSettings> id) {
@@ -43,21 +44,21 @@ public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRou
     /// @param minY   the lowest block of the terrain
     /// @param height how many blocks the terrain is high
     public record Noise(int minY, int height) {
-        static final Codec<Noise> CODEC = RecordCodec.builder(Noise.class)
+        static final Codec<Noise> CODEC = RecordCodec.builder()
                 .required("min_y", Noise::minY, Codec.intRange(DimensionTypeDefinition.LOWEST_Y, DimensionTypeDefinition.HIGHEST_Y))
                 .required("height", Noise::height, Codec.intRange(0, DimensionTypeDefinition.HIGHEST_Y - DimensionTypeDefinition.LOWEST_Y + 1))
-                .validate(noise -> noise.minY() % 16 == 0 && noise.height() % 16 == 0,
-                        noise -> "Expected min_y and height to be multiples of 16, got " + noise.minY() + " and " + noise.height())
-                .validate(noise -> noise.minY() + noise.height() <= DimensionTypeDefinition.HIGHEST_Y + 1,
+                .build(Noise::new)
+                .validate(CommonCodecs.check(noise -> noise.minY() % 16 == 0 && noise.height() % 16 == 0,
+                        noise -> "Expected min_y and height to be multiples of 16, got " + noise.minY() + " and " + noise.height()))
+                .validate(CommonCodecs.check(noise -> noise.minY() + noise.height() <= DimensionTypeDefinition.HIGHEST_Y + 1,
                         noise -> "Expected the terrain to end at most at " + (DimensionTypeDefinition.HIGHEST_Y + 1) + ", got "
-                                + (noise.minY() + noise.height()))
-                .build();
+                                + (noise.minY() + noise.height())));
     }
 
     public record Router(DensityFunctionDefinition temperature, DensityFunctionDefinition vegetation, DensityFunctionDefinition continents,
                          DensityFunctionDefinition erosion, DensityFunctionDefinition depth, DensityFunctionDefinition ridges,
                          DensityFunctionDefinition chunkSurfaceLevel, DensityFunctionDefinition finalDensity) {
-        static final Codec<Router> CODEC = RecordCodec.builder(Router.class)
+        static final Codec<Router> CODEC = RecordCodec.builder()
                 .required("temperature", Router::temperature, DensityFunctionDefinition.CODEC)
                 .required("vegetation", Router::vegetation, DensityFunctionDefinition.CODEC)
                 .required("continents", Router::continents, DensityFunctionDefinition.CODEC)
@@ -66,19 +67,19 @@ public record NoiseSettings(Noise noise, BlockData defaultFluid, Router noiseRou
                 .required("ridges", Router::ridges, DensityFunctionDefinition.CODEC)
                 .required("chunk_surface_level", Router::chunkSurfaceLevel, DensityFunctionDefinition.CODEC)
                 .required("final_density", Router::finalDensity, DensityFunctionDefinition.CODEC)
-                .build();
+                .build(Router::new);
     }
 
     public record Aquifers(DensityFunctionDefinition barrier, DensityFunctionDefinition fluidLevelFloodedness,
                            DensityFunctionDefinition fluidLevelSpread, DensityFunctionDefinition lava, DensityFunctionDefinition exclusion,
                            DensityFunctionDefinition surfaceLevel) {
-        static final Codec<Aquifers> CODEC = RecordCodec.builder(Aquifers.class)
+        static final Codec<Aquifers> CODEC = RecordCodec.builder()
                 .required("barrier", Aquifers::barrier, DensityFunctionDefinition.CODEC)
                 .required("fluid_level_floodedness", Aquifers::fluidLevelFloodedness, DensityFunctionDefinition.CODEC)
                 .required("fluid_level_spread", Aquifers::fluidLevelSpread, DensityFunctionDefinition.CODEC)
                 .required("lava", Aquifers::lava, DensityFunctionDefinition.CODEC)
                 .required("exclusion", Aquifers::exclusion, DensityFunctionDefinition.CODEC)
                 .required("surface_level", Aquifers::surfaceLevel, DensityFunctionDefinition.CODEC)
-                .build();
+                .build(Aquifers::new);
     }
 }

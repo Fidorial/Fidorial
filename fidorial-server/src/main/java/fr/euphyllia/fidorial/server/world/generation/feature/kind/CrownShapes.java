@@ -31,10 +31,10 @@ final class CrownShapes {
 
     /// How wide a crown is, and how far above its point it starts.
     record Size(IntProvider radius, IntProvider offset) {
-        static final MapCodec<Size> CODEC = RecordCodec.builder(Size.class)
+        static final MapCodec<Size> CODEC = RecordCodec.builder()
                 .required("radius", Size::radius, IntSource.codec(0, 16))
                 .required("offset", Size::offset, IntSource.codec(0, 16))
-                .buildMap();
+                .buildMap(Size::new);
     }
 
     /// A crown, as the data describes it.
@@ -57,88 +57,88 @@ final class CrownShapes {
         Size size();
 
         record Blob(Size size, int height) implements Definition {
-            static final MapCodec<Blob> CODEC = RecordCodec.builder(Blob.class)
-                    .inline(Blob::size, Size.CODEC)
+            static final MapCodec<Blob> CODEC = RecordCodec.builder()
+                    .field(Blob::size, Size.CODEC)
                     .required("height", Blob::height, Codec.intRange(0, 16))
-                    .buildMap();
+                    .buildMap(Blob::new);
         }
 
         record Bush(Size size, int height) implements Definition {
-            static final MapCodec<Bush> CODEC = RecordCodec.builder(Bush.class)
-                    .inline(Bush::size, Size.CODEC)
+            static final MapCodec<Bush> CODEC = RecordCodec.builder()
+                    .field(Bush::size, Size.CODEC)
                     .required("height", Bush::height, Codec.intRange(0, 16))
-                    .buildMap();
+                    .buildMap(Bush::new);
         }
 
         record Fancy(Size size, int height) implements Definition {
-            static final MapCodec<Fancy> CODEC = RecordCodec.builder(Fancy.class)
-                    .inline(Fancy::size, Size.CODEC)
+            static final MapCodec<Fancy> CODEC = RecordCodec.builder()
+                    .field(Fancy::size, Size.CODEC)
                     .required("height", Fancy::height, Codec.intRange(0, 16))
-                    .buildMap();
+                    .buildMap(Fancy::new);
         }
 
         record Acacia(Size size) implements Definition {
-            static final MapCodec<Acacia> CODEC = RecordCodec.builder(Acacia.class).inline(Acacia::size, Size.CODEC).buildMap();
+            static final MapCodec<Acacia> CODEC = RecordCodec.builder().field(Acacia::size, Size.CODEC).buildMap(Acacia::new);
         }
 
         record Cherry(Size size, IntProvider height, float wideBottomLayerHoleChance, float cornerHoleChance, float hangingLeavesChance,
                       float hangingLeavesExtensionChance) implements Definition {
-            static final MapCodec<Cherry> CODEC = RecordCodec.builder(Cherry.class)
-                    .inline(Cherry::size, Size.CODEC)
+            static final MapCodec<Cherry> CODEC = RecordCodec.builder()
+                    .field(Cherry::size, Size.CODEC)
                     .required("height", Cherry::height, IntSource.codec(4, 16))
                     .required("wide_bottom_layer_hole_chance", Cherry::wideBottomLayerHoleChance, Codec.floatRange(0.0F, 1.0F))
                     .required("corner_hole_chance", Cherry::cornerHoleChance, Codec.floatRange(0.0F, 1.0F))
                     .required("hanging_leaves_chance", Cherry::hangingLeavesChance, Codec.floatRange(0.0F, 1.0F))
                     .required("hanging_leaves_extension_chance", Cherry::hangingLeavesExtensionChance, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(Cherry::new);
         }
 
         record DarkOak(Size size) implements Definition {
-            static final MapCodec<DarkOak> CODEC = RecordCodec.builder(DarkOak.class).inline(DarkOak::size, Size.CODEC).buildMap();
+            static final MapCodec<DarkOak> CODEC = RecordCodec.builder().field(DarkOak::size, Size.CODEC).buildMap(DarkOak::new);
         }
 
         record Jungle(Size size, int height) implements Definition {
-            static final MapCodec<Jungle> CODEC = RecordCodec.builder(Jungle.class)
-                    .inline(Jungle::size, Size.CODEC)
+            static final MapCodec<Jungle> CODEC = RecordCodec.builder()
+                    .field(Jungle::size, Size.CODEC)
                     .required("height", Jungle::height, Codec.intRange(0, 16))
-                    .buildMap();
+                    .buildMap(Jungle::new);
         }
 
         record MegaPine(Size size, IntProvider crownHeight) implements Definition {
-            static final MapCodec<MegaPine> CODEC = RecordCodec.builder(MegaPine.class)
-                    .inline(MegaPine::size, Size.CODEC)
+            static final MapCodec<MegaPine> CODEC = RecordCodec.builder()
+                    .field(MegaPine::size, Size.CODEC)
                     .required("crown_height", MegaPine::crownHeight, IntSource.codec(0, 24))
-                    .buildMap();
+                    .buildMap(MegaPine::new);
         }
 
         record Pine(Size size, IntProvider height) implements Definition {
-            static final MapCodec<Pine> CODEC = RecordCodec.builder(Pine.class)
-                    .inline(Pine::size, Size.CODEC)
+            static final MapCodec<Pine> CODEC = RecordCodec.builder()
+                    .field(Pine::size, Size.CODEC)
                     .required("height", Pine::height, IntSource.codec(0, 24))
-                    .buildMap();
+                    .buildMap(Pine::new);
         }
 
         record Poplar(Size size, IntProvider height, float sideHoleChance) implements Definition {
-            static final MapCodec<Poplar> CODEC = RecordCodec.builder(Poplar.class)
-                    .inline(Poplar::size, Size.CODEC)
+            static final MapCodec<Poplar> CODEC = RecordCodec.builder()
+                    .field(Poplar::size, Size.CODEC)
                     .required("height", Poplar::height, IntSource.codec(5, 16))
                     .required("side_hole_chance", Poplar::sideHoleChance, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(Poplar::new);
         }
 
         record RandomSpread(Size size, IntProvider foliageHeight, int leafPlacementAttempts) implements Definition {
-            static final MapCodec<RandomSpread> CODEC = RecordCodec.builder(RandomSpread.class)
-                    .inline(RandomSpread::size, Size.CODEC)
+            static final MapCodec<RandomSpread> CODEC = RecordCodec.builder()
+                    .field(RandomSpread::size, Size.CODEC)
                     .required("foliage_height", RandomSpread::foliageHeight, IntSource.codec(1, 512))
                     .required("leaf_placement_attempts", RandomSpread::leafPlacementAttempts, Codec.intRange(0, 256))
-                    .buildMap();
+                    .buildMap(RandomSpread::new);
         }
 
         record Spruce(Size size, IntProvider trunkHeight) implements Definition {
-            static final MapCodec<Spruce> CODEC = RecordCodec.builder(Spruce.class)
-                    .inline(Spruce::size, Size.CODEC)
+            static final MapCodec<Spruce> CODEC = RecordCodec.builder()
+                    .field(Spruce::size, Size.CODEC)
                     .required("trunk_height", Spruce::trunkHeight, IntSource.codec(0, 24))
-                    .buildMap();
+                    .buildMap(Spruce::new);
         }
     }
 

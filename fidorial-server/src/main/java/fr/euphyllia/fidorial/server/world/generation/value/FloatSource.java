@@ -50,9 +50,9 @@ public sealed interface FloatSource {
     }
 
     record Constant(float value) implements FloatSource {
-        static final MapCodec<Constant> CODEC = RecordCodec.builder(Constant.class)
+        static final MapCodec<Constant> CODEC = RecordCodec.builder()
                 .required("value", Constant::value, Codec.FLOAT)
-                .buildMap();
+                .buildMap(Constant::new);
 
         @Override
         public float sample(final BitRandom random) {
@@ -71,10 +71,10 @@ public sealed interface FloatSource {
     }
 
     record Uniform(float minInclusive, float maxExclusive) implements FloatSource {
-        static final MapCodec<Uniform> CODEC = RecordCodec.builder(Uniform.class)
+        static final MapCodec<Uniform> CODEC = RecordCodec.builder()
                 .required("min_inclusive", Uniform::minInclusive, Codec.FLOAT)
                 .required("max_exclusive", Uniform::maxExclusive, Codec.FLOAT)
-                .buildMap();
+                .buildMap(Uniform::new);
 
         public Uniform {
             Preconditions.checkArgument(maxExclusive > minInclusive, "The maximum %s must be above the minimum %s", maxExclusive, minInclusive);
@@ -97,11 +97,11 @@ public sealed interface FloatSource {
     }
 
     record Trapezoid(float min, float max, float plateau) implements FloatSource {
-        static final MapCodec<Trapezoid> CODEC = RecordCodec.builder(Trapezoid.class)
+        static final MapCodec<Trapezoid> CODEC = RecordCodec.builder()
                 .required("min", Trapezoid::min, Codec.FLOAT)
                 .required("max", Trapezoid::max, Codec.FLOAT)
                 .required("plateau", Trapezoid::plateau, Codec.FLOAT)
-                .buildMap();
+                .buildMap(Trapezoid::new);
 
         public Trapezoid {
             Preconditions.checkArgument(max >= min, "The maximum %s must not be below the minimum %s", max, min);
@@ -118,12 +118,12 @@ public sealed interface FloatSource {
     }
 
     record ClampedNormal(float mean, float deviation, float min, float max) implements FloatSource {
-        static final MapCodec<ClampedNormal> CODEC = RecordCodec.builder(ClampedNormal.class)
+        static final MapCodec<ClampedNormal> CODEC = RecordCodec.builder()
                 .required("mean", ClampedNormal::mean, Codec.FLOAT)
                 .required("deviation", ClampedNormal::deviation, Codec.FLOAT)
                 .required("min", ClampedNormal::min, Codec.FLOAT)
                 .required("max", ClampedNormal::max, Codec.FLOAT)
-                .buildMap();
+                .buildMap(ClampedNormal::new);
 
         public ClampedNormal {
             Preconditions.checkArgument(max >= min, "The maximum %s must not be below the minimum %s", max, min);

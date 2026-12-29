@@ -23,19 +23,15 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/**
- * A builder for record {@link NetworkCodec}s, with one {@code required} step per component, in wire order,
- * then {@code build} with the constructor, whose parameters must match the steps.
- * <pre>
- * {@code
- * NetworkRecordCodec.builder()
- *         .required(Entry::priority, PrimitiveCodecs.VAR_INT)
- *         .required(Entry::name, StringLikeCodecs.STRING)
- *         .build(Entry::new);
- * }
- * </pre>
- * A step may take a key, which names the field in read and write errors.
- */
+/// A builder for record [NetworkCodec]s, with one `required` step per component, in wire order, then `build` with
+/// the constructor, whose parameters must match the steps:
+/// ```
+/// NetworkRecordCodec.builder()
+///         .required(Entry::priority, PrimitiveCodecs.VAR_INT)
+///         .required(Entry::name, StringLikeCodecs.STRING)
+///         .build(Entry::new);
+/// ```
+/// A step may take a name, which is put in front of the read and write errors of its field.
 public final class NetworkRecordCodec {
 
     private NetworkRecordCodec() {
@@ -46,10 +42,10 @@ public final class NetworkRecordCodec {
         return new Builder0();
     }
 
-    private static <B, R, A extends @Nullable Object> List<Field<? super B, R, ?>> with(final List<? extends Field<? super B, R, ?>> fields, final @Nullable String key,
+    private static <B, R, A extends @Nullable Object> List<Field<? super B, R, ?>> with(final List<? extends Field<? super B, R, ?>> fields, final @Nullable String name,
                                                                                          final Function<R, A> getter, final NetworkCodec<? super B, A> codec) {
         final List<Field<? super B, R, ?>> next = new ArrayList<>(fields);
-        next.add(new Field<>(key != null ? key : "field " + next.size(), getter, codec));
+        next.add(new Field<>(name != null ? name : "field " + next.size(), getter, codec));
         return List.copyOf(next);
     }
 
@@ -99,8 +95,8 @@ public final class NetworkRecordCodec {
             this.fields = fields;
         }
 
-        final <S extends B, A extends @Nullable Object> List<Field<? super S, R, ?>> with(final @Nullable String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return NetworkRecordCodec.with(fields, key, getter, codec);
+        final <S extends B, A extends @Nullable Object> List<Field<? super S, R, ?>> with(final @Nullable String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return NetworkRecordCodec.with(fields, name, getter, codec);
         }
 
         final <S extends B> NetworkCodec<S, R> codec(final Function<@Nullable Object[], R> constructor) {
@@ -113,12 +109,14 @@ public final class NetworkRecordCodec {
         private Builder0() {
         }
 
+        /// A field, read and written in the order of the steps.
         public <B, R, A extends @Nullable Object> Builder1<B, R, A> required(final Function<R, A> getter, final NetworkCodec<? super B, A> codec) {
             return new Builder1<>(with(List.of(), null, getter, codec));
         }
 
-        public <B, R, A extends @Nullable Object> Builder1<B, R, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super B, A> codec) {
-            return new Builder1<>(with(List.of(), key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <B, R, A extends @Nullable Object> Builder1<B, R, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super B, A> codec) {
+            return new Builder1<>(with(List.of(), name, getter, codec));
         }
     }
 
@@ -128,12 +126,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder2<S, R, A1, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder2<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder2<S, R, A1, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder2<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder2<S, R, A1, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder2<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -148,12 +148,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder3<S, R, A1, A2, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder3<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder3<S, R, A1, A2, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder3<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder3<S, R, A1, A2, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder3<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -168,12 +170,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder4<S, R, A1, A2, A3, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder4<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder4<S, R, A1, A2, A3, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder4<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder4<S, R, A1, A2, A3, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder4<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -188,12 +192,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder5<S, R, A1, A2, A3, A4, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder5<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder5<S, R, A1, A2, A3, A4, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder5<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder5<S, R, A1, A2, A3, A4, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder5<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -208,12 +214,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder6<S, R, A1, A2, A3, A4, A5, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder6<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder6<S, R, A1, A2, A3, A4, A5, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder6<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder6<S, R, A1, A2, A3, A4, A5, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder6<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -228,12 +236,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder7<S, R, A1, A2, A3, A4, A5, A6, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder7<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder7<S, R, A1, A2, A3, A4, A5, A6, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder7<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder7<S, R, A1, A2, A3, A4, A5, A6, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder7<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -248,12 +258,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder8<S, R, A1, A2, A3, A4, A5, A6, A7, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder8<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder8<S, R, A1, A2, A3, A4, A5, A6, A7, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder8<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder8<S, R, A1, A2, A3, A4, A5, A6, A7, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder8<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -268,12 +280,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder9<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder9<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder9<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder9<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder9<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder9<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -288,12 +302,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder10<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder10<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder10<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder10<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder10<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder10<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -308,12 +324,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder11<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder11<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder11<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder11<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder11<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder11<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -328,12 +346,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder12<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder12<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder12<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder12<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder12<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder12<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -348,12 +368,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder13<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder13<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder13<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder13<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder13<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder13<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -368,12 +390,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder14<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder14<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder14<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder14<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder14<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder14<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -388,12 +412,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder15<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder15<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder15<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder15<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder15<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder15<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")
@@ -408,12 +434,14 @@ public final class NetworkRecordCodec {
             super(fields);
         }
 
+        /// A field, read and written in the order of the steps.
         public <S extends B, A extends @Nullable Object> Builder16<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A> required(final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
             return new Builder16<>(with(null, getter, codec));
         }
 
-        public <S extends B, A extends @Nullable Object> Builder16<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A> required(final String key, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
-            return new Builder16<>(with(key, getter, codec));
+        /// Like `required`, with `name` in front of its read and write errors.
+        public <S extends B, A extends @Nullable Object> Builder16<S, R, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A> required(final String name, final Function<R, A> getter, final NetworkCodec<? super S, A> codec) {
+            return new Builder16<>(with(name, getter, codec));
         }
 
         @SuppressWarnings("unchecked")

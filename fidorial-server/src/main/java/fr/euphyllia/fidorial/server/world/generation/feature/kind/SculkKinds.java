@@ -66,13 +66,13 @@ final class SculkKinds {
 
     /// A sculk patch, as the data describes it.
     record Config(int chargeCount, int amountPerCharge, int spreadAttempts, int growthRounds, int spreadRounds) implements Feature.Definition {
-        static final MapCodec<Config> CODEC = RecordCodec.builder(Config.class)
+        static final MapCodec<Config> CODEC = RecordCodec.builder()
                 .required("charge_count", Config::chargeCount, Codec.intRange(1, 32))
                 .required("amount_per_charge", Config::amountPerCharge, Codec.intRange(1, 500))
                 .required("spread_attempts", Config::spreadAttempts, Codec.intRange(1, 64))
                 .required("growth_rounds", Config::growthRounds, Codec.intRange(0, 8))
                 .required("spread_rounds", Config::spreadRounds, Codec.intRange(0, 8))
-                .buildMap();
+                .buildMap(Config::new);
 
         @Override
         public Feature compile(final FeatureLibrary library) {

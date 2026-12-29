@@ -2,7 +2,6 @@ package fr.euphyllia.fidorial.server.codecs.api.status;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
 import fr.euphyllia.fidorial.server.codecs.RecordCodec;
 import fr.fidorial.status.Favicon;
@@ -20,22 +19,21 @@ public final class ServerStatusCodecs {
 
     private static final String FAVICON_PREFIX = "data:image/png;base64,";
 
-    private static final Codec<ServerStatus.Version> VERSION_CODEC = RecordCodec.builder(ServerStatus.Version.class)
-            .keys(RecordCodec.KeyStyle.UNCHECKED)
+    private static final Codec<ServerStatus.Version> VERSION_CODEC = RecordCodec.builder()
             .required("name", ServerStatus.Version::name, Codec.STRING)
             .required("protocol", ServerStatus.Version::protocolVersion, Codec.INT)
-            .build();
+            .build(ServerStatus.Version::new);
 
-    private static final Codec<ServerStatus.SamplePlayer> SAMPLE_PLAYER_CODEC = RecordCodec.builder(ServerStatus.SamplePlayer.class)
+    private static final Codec<ServerStatus.SamplePlayer> SAMPLE_PLAYER_CODEC = RecordCodec.builder()
             .required("name", ServerStatus.SamplePlayer::name, Codec.STRING)
             .required("id", ServerStatus.SamplePlayer::id, CommonCodecs.UUID_STRING_CODEC)
-            .build();
+            .build(ServerStatus.SamplePlayer::new);
 
-    private static final Codec<Players> PLAYERS_CODEC = RecordCodec.builder(Players.class)
+    private static final Codec<Players> PLAYERS_CODEC = RecordCodec.builder()
             .required("max", Players::max, Codec.INT)
             .required("online", Players::online, Codec.INT)
-            .field("sample", Players::sample, SAMPLE_PLAYER_CODEC.listOf(), List.of())
-            .build();
+            .optional("sample", Players::sample, SAMPLE_PLAYER_CODEC.listOf(), List.of())
+            .build(Players::new);
 
     private static final Codec<Favicon> FAVICON_CODEC = Codec.STRING.comapFlatMap(
             data -> {
@@ -51,21 +49,21 @@ public final class ServerStatusCodecs {
             },
             favicon -> FAVICON_PREFIX + Base64.getEncoder().encodeToString(favicon.data()));
 
-    public static final Codec<ServerStatus> SERVER_STATUS_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            VERSION_CODEC.fieldOf("version").forGetter(ServerStatus::version),
-            PLAYERS_CODEC.fieldOf("players").forGetter(status -> new Players(status.maxPlayers(), status.players(), status.samplePlayers())),
-            COMPONENT_CODEC.fieldOf("description").forGetter(ServerStatus::description),
-            FAVICON_CODEC.optionalFieldOf("favicon").forGetter(ServerStatus::favicon),
-            Codec.BOOL.optionalFieldOf("enforcesSecureChat", false).forGetter(ServerStatus::enforceSecureChat)
-    ).apply(instance, (version, players, description, favicon, enforceSecureChat) -> ServerStatus.builder()
-            .version(version)
-            .maxPlayers(players.max())
-            .players(players.online())
-            .samplePlayers(players.sample())
-            .description(description)
-            .favicon(favicon.orElse(null))
-            .enforceSecureChat(enforceSecureChat)
-            .build()));
+    public static final Codec<ServerStatus> SERVER_STATUS_CODEC = RecordCodec.builder()
+            .required("version", ServerStatus::version, VERSION_CODEC)
+            .required("players", status -> new Players(status.maxPlayers(), status.players(), status.samplePlayers()), PLAYERS_CODEC)
+            .required("description", ServerStatus::description, COMPONENT_CODEC)
+            .optional("favicon", ServerStatus::favicon, FAVICON_CODEC)
+            .optional("enforcesSecureChat", ServerStatus::enforceSecureChat, Codec.BOOL, false)
+            .build((version, players, description, favicon, enforceSecureChat) -> ServerStatus.builder()
+                    .version(version)
+                    .maxPlayers(players.max())
+                    .players(players.online())
+                    .samplePlayers(players.sample())
+                    .description(description)
+                    .favicon(favicon.orElse(null))
+                    .enforceSecureChat(enforceSecureChat)
+                    .build());
 
     private ServerStatusCodecs() {
         throw new UnsupportedOperationException("ServerStatusCodecs cannot be instantiated.");

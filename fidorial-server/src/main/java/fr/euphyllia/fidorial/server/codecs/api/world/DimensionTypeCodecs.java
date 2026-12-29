@@ -55,26 +55,26 @@ public final class DimensionTypeCodecs {
     }
 
     public static Codec<DimensionTypeDefinition> codec(final TypedKey<DimensionTypeDefinition> key) {
-        return RecordCodec.builder(DimensionTypeDefinition.class)
-                .given(key)
+        return RecordCodec.builder()
+                .<DimensionTypeDefinition, TypedKey<DimensionTypeDefinition>>given(key)
                 .required("coordinate_scale", DimensionTypeDefinition::coordinateScale, COORDINATE_SCALE)
                 .required("has_skylight", DimensionTypeDefinition::hasSkylight, Codec.BOOL)
                 .required("has_ceiling", DimensionTypeDefinition::hasCeiling, Codec.BOOL)
                 .required("has_ender_dragon_fight", DimensionTypeDefinition::hasEnderDragonFight, Codec.BOOL)
                 .required("ambient_light", DimensionTypeDefinition::ambientLight, Codec.FLOAT)
-                .field("has_fixed_time", DimensionTypeDefinition::hasFixedTime, Codec.BOOL, false)
+                .optional("has_fixed_time", DimensionTypeDefinition::hasFixedTime, Codec.BOOL, false)
                 .required("monster_spawn_block_light_limit", DimensionTypeDefinition::monsterSpawnBlockLightLimit, Codec.intRange(0, 15))
                 .required("monster_spawn_light_level", DimensionTypeDefinition::monsterSpawnLightLevel, IntProviderCodecs.INT_PROVIDER)
                 .required("logical_height", DimensionTypeDefinition::logicalHeight, Codec.INT)
                 .required("min_y", DimensionTypeDefinition::minY, Codec.INT)
                 .required("height", DimensionTypeDefinition::height, Codec.INT)
                 .required("infiniburn", DimensionTypeDefinition::infiniburn, ReferenceCodecs.tag(RegistryKey.BLOCK))
-                .field("skybox", DimensionTypeDefinition::skybox, SKYBOX, Skybox.OVERWORLD)
-                .field("cardinal_light", DimensionTypeDefinition::cardinalLight, CARDINAL_LIGHT, CardinalLight.DEFAULT)
-                .field("attributes", DimensionTypeDefinition::attributes, EnvironmentAttributeCodecs.ATTRIBUTES, EnvironmentAttributes.EMPTY)
+                .optional("skybox", DimensionTypeDefinition::skybox, SKYBOX, Skybox.OVERWORLD)
+                .optional("cardinal_light", DimensionTypeDefinition::cardinalLight, CARDINAL_LIGHT, CardinalLight.DEFAULT)
+                .optional("attributes", DimensionTypeDefinition::attributes, EnvironmentAttributeCodecs.ATTRIBUTES, EnvironmentAttributes.EMPTY)
                 .nullable("default_clock", DimensionTypeDefinition::defaultClock, ReferenceCodecs.key(RegistryKey.WORLD_CLOCK))
-                .field("timelines", DimensionTypeDefinition::timelines, TIMELINES, List.of())
-                .build();
+                .optional("timelines", DimensionTypeDefinition::timelines, TIMELINES, List.of())
+                .build(DimensionTypeDefinition.class);
     }
 
     public static CompoundBinaryTag encodeNbt(final DimensionTypeDefinition dimensionType) {

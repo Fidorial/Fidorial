@@ -4,6 +4,7 @@ import com.mojang.datafixers.kinds.App;
 import com.mojang.datafixers.kinds.Applicative;
 import com.mojang.datafixers.kinds.K1;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fr.euphyllia.fidorial.server.codecs.CommonCodecs;
 import fr.euphyllia.fidorial.server.codecs.networking.NetworkCodec;
 import fr.euphyllia.fidorial.server.network.serialization.CodecAwarePacketBuffer;
 import io.netty.handler.codec.DecoderException;
@@ -35,7 +36,7 @@ final class UniformRecordCodecBuilder<O, F> implements App<UniformRecordCodecBui
     /// A record whose fields are stored among the keys of an enclosing map, as [UniformCodec#dispatch] needs.
     public static <O> UniformMapCodec<O> mapCodec(final Function<Instance<O>, ? extends App<Mu<O>, O>> builder) {
         final UniformRecordCodecBuilder<O, O> record = unbox(builder.apply(instance()));
-        return new UniformMapCodec<>(RecordCodecBuilder.build(record.data), NetworkCodec.of(
+        return new UniformMapCodec<>(CommonCodecs.constructing(RecordCodecBuilder.build(record.data)), NetworkCodec.of(
                 buf -> {
                     try {
                         return record.reader.apply(buf);

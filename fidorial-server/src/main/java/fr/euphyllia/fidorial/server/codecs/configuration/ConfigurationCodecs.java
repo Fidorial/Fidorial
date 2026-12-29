@@ -15,16 +15,18 @@ import fr.euphyllia.fidorial.server.network.protocol.proxy.AddressRange;
 import fr.euphyllia.fidorial.server.world.anvil.RegionCompression;
 import fr.euphyllia.fidorial.server.world.block.redstone.alternatecurrent.UpdateOrder;
 import fr.fidorial.entity.GameMode;
+import fr.fidorial.network.ServerNetwork;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.geysermc.configurate.yaml.BlankLineStyle;
+import org.geysermc.configurate.yaml.NodeStyle;
+import org.geysermc.configurate.yaml.YamlConfigurationLoader;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.extra.dfu.v7.ConfigurateOps;
 import org.spongepowered.configurate.loader.HeaderMode;
-import org.spongepowered.configurate.yaml.NodeStyle;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.io.IOException;
 import java.net.URI;
@@ -63,6 +65,17 @@ public final class ConfigurationCodecs {
 
     public static final Codec<UpdateOrder> UPDATE_ORDER = named("update-order",
             UpdateOrder::byName, UpdateOrder::configName, UpdateOrder.names());
+
+    private static final String PROXY_MODES = Arrays.stream(ServerNetwork.ProxyMode.values())
+            .map(mode -> mode.name().toLowerCase(Locale.ROOT))
+            .collect(Collectors.joining(", "));
+
+    public static final Codec<ServerNetwork.ProxyMode> PROXY_MODE = named("mode",
+            raw -> Arrays.stream(ServerNetwork.ProxyMode.values())
+                    .filter(mode -> mode.name().equalsIgnoreCase(raw.strip()))
+                    .findFirst()
+                    .orElse(null),
+            mode -> mode.name().toLowerCase(Locale.ROOT), PROXY_MODES);
 
     public static final Codec<Optional<Long>> SEED = Codec.either(Codec.LONG, Codec.STRING).xmap(
             either -> either.map(Optional::of, ConfigurationCodecs::seedFromText),
@@ -150,8 +163,8 @@ public final class ConfigurationCodecs {
     /**
      * A {@link RecordCodec} builder for a configuration record, writing every setting.
      */
-    public static <R extends Record> RecordCodec.Builder<R> configRecord(final Class<R> type, final R defaults) {
-        return configRecord(type, defaults, true);
+    public static RecordCodec.Builder0 configRecord(final Record defaults) {
+        return configRecord(defaults, true);
     }
 
     /**
@@ -160,11 +173,8 @@ public final class ConfigurationCodecs {
      * @param writeDefaults whether settings equal to their default are written;
      * when {@code false}, only the settings that differ from {@code defaults} are encoded
      */
-    public static <R extends Record> RecordCodec.Builder<R> configRecord(final Class<R> type, final R defaults, final boolean writeDefaults) {
-        final RecordCodec.Builder<R> builder = RecordCodec.builder(type)
-                .keys(RecordCodec.KeyStyle.KEBAB_CASE)
-                .defaults(defaults);
-        return writeDefaults ? builder.writeDefaults() : builder;
+    public static RecordCodec.Builder0 configRecord(final Record defaults, final boolean writeDefaults) {
+        return RecordCodec.builder(defaults, writeDefaults);
     }
 
     /**
@@ -213,7 +223,8 @@ public final class ConfigurationCodecs {
         return YamlConfigurationLoader.builder()
                 .indent(2)
                 .nodeStyle(NodeStyle.BLOCK)
-                .commentsEnabled(true);
+                .commentsEnabled(true)
+                .blankLineStyle(BlankLineStyle.AFTER_NESTED);
     }
 
     /**
@@ -282,7 +293,7 @@ public final class ConfigurationCodecs {
             return switch (codec.parse(ops(root), root)) {
                 case final DataResult.Success<T> success -> success.value();
                 case final DataResult.Error<T> error ->
-                        throw new InvalidConfigurationException(path, error.message().lines().toList());
+                        throw new InvalidConfigurationException(path, CommonCodecs.splitErrors(error.message()));
             };
         }
 

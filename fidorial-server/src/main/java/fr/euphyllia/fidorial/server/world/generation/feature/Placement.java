@@ -79,9 +79,9 @@ public interface Placement {
         }
 
         record BlockPredicateFilter(BlockTest.Definition predicate) implements Definition {
-            static final MapCodec<BlockPredicateFilter> CODEC = RecordCodec.builder(BlockPredicateFilter.class)
+            static final MapCodec<BlockPredicateFilter> CODEC = RecordCodec.builder()
                     .required("predicate", BlockPredicateFilter::predicate, BlockTest.Definition.CODEC)
-                    .buildMap();
+                    .buildMap(BlockPredicateFilter::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -95,9 +95,9 @@ public interface Placement {
         }
 
         record Count(IntProvider count) implements Definition {
-            static final MapCodec<Count> CODEC = RecordCodec.builder(Count.class)
+            static final MapCodec<Count> CODEC = RecordCodec.builder()
                     .required("count", Count::count, IntSource.codec(0, 4096))
-                    .buildMap();
+                    .buildMap(Count::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -115,9 +115,9 @@ public interface Placement {
         /// positions in the chunk and keeps those whose column has a floor of that layer, counting down from the top;
         /// the rounds stop at the first one that finds no floor. The count is drawn again before every attempt.
         record CountOnEveryLayer(IntProvider count) implements Definition {
-            static final MapCodec<CountOnEveryLayer> CODEC = RecordCodec.builder(CountOnEveryLayer.class)
+            static final MapCodec<CountOnEveryLayer> CODEC = RecordCodec.builder()
                     .required("count", CountOnEveryLayer::count, IntSource.codec(0, 256))
-                    .buildMap();
+                    .buildMap(CountOnEveryLayer::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -144,12 +144,12 @@ public interface Placement {
         }
 
         record Cuboid(IntProvider xzSize, IntProvider ySize, boolean includeEdges, boolean includeInterior) implements Definition {
-            static final MapCodec<Cuboid> CODEC = RecordCodec.builder(Cuboid.class)
+            static final MapCodec<Cuboid> CODEC = RecordCodec.builder()
                     .required("xz_size", Cuboid::xzSize, IntSource.codec(1, 16))
                     .required("y_size", Cuboid::ySize, IntSource.codec(1, 16))
-                    .field("include_edges", Cuboid::includeEdges, Codec.BOOL, true)
-                    .field("include_interior", Cuboid::includeInterior, Codec.BOOL, true)
-                    .buildMap();
+                    .optional("include_edges", Cuboid::includeEdges, Codec.BOOL, true)
+                    .optional("include_interior", Cuboid::includeInterior, Codec.BOOL, true)
+                    .buildMap(Cuboid::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -179,14 +179,14 @@ public interface Placement {
         }
 
         record EnvironmentScan(BlockFace directionOfSearch, BlockTest.Definition targetCondition, BlockTest.Definition allowedSearchCondition, int maxSteps) implements Definition {
-            static final MapCodec<EnvironmentScan> CODEC = RecordCodec.builder(EnvironmentScan.class)
+            static final MapCodec<EnvironmentScan> CODEC = RecordCodec.builder()
                     .required("direction_of_search", EnvironmentScan::directionOfSearch, CommonCodecs.BLOCK_FACE.validate(CommonCodecs.check(
                             face -> face == BlockFace.UP || face == BlockFace.DOWN, face -> "Expected a vertical direction, got " + face)))
                     .required("target_condition", EnvironmentScan::targetCondition, BlockTest.Definition.CODEC)
-                    .field("allowed_search_condition", EnvironmentScan::allowedSearchCondition, BlockTest.Definition.CODEC,
+                    .optional("allowed_search_condition", EnvironmentScan::allowedSearchCondition, BlockTest.Definition.CODEC,
                             new BlockTest.Definition.True())
                     .required("max_steps", EnvironmentScan::maxSteps, Codec.intRange(1, 32))
-                    .buildMap();
+                    .buildMap(EnvironmentScan::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -226,9 +226,9 @@ public interface Placement {
         }
 
         record FixedPlacement(List<BlockPosition> positions) implements Definition {
-            static final MapCodec<FixedPlacement> CODEC = RecordCodec.builder(FixedPlacement.class)
+            static final MapCodec<FixedPlacement> CODEC = RecordCodec.builder()
                     .required("positions", FixedPlacement::positions, CommonCodecs.BLOCK_POSITION.listOf(1, Integer.MAX_VALUE))
-                    .buildMap();
+                    .buildMap(FixedPlacement::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -243,9 +243,9 @@ public interface Placement {
         }
 
         record HeightRange(HeightSource height) implements Definition {
-            static final MapCodec<HeightRange> CODEC = RecordCodec.builder(HeightRange.class)
+            static final MapCodec<HeightRange> CODEC = RecordCodec.builder()
                     .required("height", HeightRange::height, HeightSource.CODEC)
-                    .buildMap();
+                    .buildMap(HeightRange::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -254,9 +254,9 @@ public interface Placement {
         }
 
         record OnHeightmap(Heightmap heightmap) implements Definition {
-            static final MapCodec<OnHeightmap> CODEC = RecordCodec.builder(OnHeightmap.class)
+            static final MapCodec<OnHeightmap> CODEC = RecordCodec.builder()
                     .required("heightmap", OnHeightmap::heightmap, Heightmap.CODEC.data())
-                    .buildMap();
+                    .buildMap(OnHeightmap::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -281,11 +281,11 @@ public interface Placement {
         }
 
         record NoiseBasedCount(int noiseToCountRatio, double noiseFactor, double noiseOffset) implements Definition {
-            static final MapCodec<NoiseBasedCount> CODEC = RecordCodec.builder(NoiseBasedCount.class)
+            static final MapCodec<NoiseBasedCount> CODEC = RecordCodec.builder()
                     .required("noise_to_count_ratio", NoiseBasedCount::noiseToCountRatio, Codec.INT)
                     .required("noise_factor", NoiseBasedCount::noiseFactor, Codec.DOUBLE)
-                    .field("noise_offset", NoiseBasedCount::noiseOffset, Codec.DOUBLE, 0.0)
-                    .buildMap();
+                    .optional("noise_offset", NoiseBasedCount::noiseOffset, Codec.DOUBLE, 0.0)
+                    .buildMap(NoiseBasedCount::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -300,11 +300,11 @@ public interface Placement {
         }
 
         record NoiseThresholdCount(double noiseLevel, int belowNoise, int aboveNoise) implements Definition {
-            static final MapCodec<NoiseThresholdCount> CODEC = RecordCodec.builder(NoiseThresholdCount.class)
+            static final MapCodec<NoiseThresholdCount> CODEC = RecordCodec.builder()
                     .required("noise_level", NoiseThresholdCount::noiseLevel, Codec.DOUBLE)
                     .required("below_noise", NoiseThresholdCount::belowNoise, Codec.INT)
                     .required("above_noise", NoiseThresholdCount::aboveNoise, Codec.INT)
-                    .buildMap();
+                    .buildMap(NoiseThresholdCount::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -319,11 +319,11 @@ public interface Placement {
         }
 
         record Offset(IntProvider x, IntProvider y, IntProvider z) implements Definition {
-            static final MapCodec<Offset> CODEC = RecordCodec.builder(Offset.class)
+            static final MapCodec<Offset> CODEC = RecordCodec.builder()
                     .required("x", Offset::x, IntSource.codec(-16, 16))
                     .required("y", Offset::y, IntSource.codec(-16, 16))
                     .required("z", Offset::z, IntSource.codec(-16, 16))
-                    .buildMap();
+                    .buildMap(Offset::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -340,9 +340,9 @@ public interface Placement {
         }
 
         record RandomChance(float chance) implements Definition {
-            static final MapCodec<RandomChance> CODEC = RecordCodec.builder(RandomChance.class)
+            static final MapCodec<RandomChance> CODEC = RecordCodec.builder()
                     .required("chance", RandomChance::chance, Codec.floatRange(0.0F, 1.0F))
-                    .buildMap();
+                    .buildMap(RandomChance::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -355,9 +355,9 @@ public interface Placement {
         }
 
         record RandomlySelected(List<Definition> placements) implements Definition {
-            static final MapCodec<RandomlySelected> CODEC = RecordCodec.builder(RandomlySelected.class)
+            static final MapCodec<RandomlySelected> CODEC = RecordCodec.builder()
                     .required("placements", RandomlySelected::placements, Definition.CODEC.listOf(1, Integer.MAX_VALUE))
-                    .buildMap();
+                    .buildMap(RandomlySelected::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -370,9 +370,9 @@ public interface Placement {
         }
 
         record RarityFilter(int chance) implements Definition {
-            static final MapCodec<RarityFilter> CODEC = RecordCodec.builder(RarityFilter.class)
+            static final MapCodec<RarityFilter> CODEC = RecordCodec.builder()
                     .required("chance", RarityFilter::chance, CommonCodecs.POSITIVE_INT)
-                    .buildMap();
+                    .buildMap(RarityFilter::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -386,11 +386,11 @@ public interface Placement {
         }
 
         record SurfaceRelativeThresholdFilter(Heightmap heightmap, int minInclusive, int maxInclusive) implements Definition {
-            static final MapCodec<SurfaceRelativeThresholdFilter> CODEC = RecordCodec.builder(SurfaceRelativeThresholdFilter.class)
+            static final MapCodec<SurfaceRelativeThresholdFilter> CODEC = RecordCodec.builder()
                     .required("heightmap", SurfaceRelativeThresholdFilter::heightmap, Heightmap.CODEC.data())
-                    .field("min_inclusive", SurfaceRelativeThresholdFilter::minInclusive, Codec.INT, Integer.MIN_VALUE)
-                    .field("max_inclusive", SurfaceRelativeThresholdFilter::maxInclusive, Codec.INT, Integer.MAX_VALUE)
-                    .buildMap();
+                    .optional("min_inclusive", SurfaceRelativeThresholdFilter::minInclusive, Codec.INT, Integer.MIN_VALUE)
+                    .optional("max_inclusive", SurfaceRelativeThresholdFilter::maxInclusive, Codec.INT, Integer.MAX_VALUE)
+                    .buildMap(SurfaceRelativeThresholdFilter::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {
@@ -404,9 +404,9 @@ public interface Placement {
         }
 
         record SurfaceWaterDepthFilter(int maxWaterDepth) implements Definition {
-            static final MapCodec<SurfaceWaterDepthFilter> CODEC = RecordCodec.builder(SurfaceWaterDepthFilter.class)
+            static final MapCodec<SurfaceWaterDepthFilter> CODEC = RecordCodec.builder()
                     .required("max_water_depth", SurfaceWaterDepthFilter::maxWaterDepth, Codec.INT)
-                    .buildMap();
+                    .buildMap(SurfaceWaterDepthFilter::new);
 
             @Override
             public Placement compile(final FeatureLibrary library) {

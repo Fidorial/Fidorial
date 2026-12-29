@@ -32,11 +32,11 @@ final class TrunkShapes {
 
     /// How tall a trunk grows: a base height plus two random parts.
     record Height(int baseHeight, int heightRandA, int heightRandB) {
-        static final MapCodec<Height> CODEC = RecordCodec.builder(Height.class)
+        static final MapCodec<Height> CODEC = RecordCodec.builder()
                 .required("base_height", Height::baseHeight, Codec.intRange(0, 32))
                 .required("height_rand_a", Height::heightRandA, Codec.intRange(0, 24))
                 .required("height_rand_b", Height::heightRandB, Codec.intRange(0, 24))
-                .buildMap();
+                .buildMap(Height::new);
 
         int sample(final BitRandom random) {
             return baseHeight + random.nextInt(heightRandA + 1) + random.nextInt(heightRandB + 1);
@@ -61,49 +61,49 @@ final class TrunkShapes {
         Height height();
 
         record Straight(Height height, IntProvider trunkWidth) implements Definition {
-            static final MapCodec<Straight> CODEC = RecordCodec.builder(Straight.class)
-                    .inline(Straight::height, Height.CODEC)
-                    .field("trunk_width", Straight::trunkWidth, IntSource.codec(1, Integer.MAX_VALUE), new IntProvider.Constant(1))
-                    .buildMap();
+            static final MapCodec<Straight> CODEC = RecordCodec.builder()
+                    .field(Straight::height, Height.CODEC)
+                    .optional("trunk_width", Straight::trunkWidth, IntSource.codec(1, Integer.MAX_VALUE), new IntProvider.Constant(1))
+                    .buildMap(Straight::new);
         }
 
         record Forking(Height height) implements Definition {
-            static final MapCodec<Forking> CODEC = RecordCodec.builder(Forking.class).inline(Forking::height, Height.CODEC).buildMap();
+            static final MapCodec<Forking> CODEC = RecordCodec.builder().field(Forking::height, Height.CODEC).buildMap(Forking::new);
         }
 
         record Giant(Height height) implements Definition {
-            static final MapCodec<Giant> CODEC = RecordCodec.builder(Giant.class).inline(Giant::height, Height.CODEC).buildMap();
+            static final MapCodec<Giant> CODEC = RecordCodec.builder().field(Giant::height, Height.CODEC).buildMap(Giant::new);
         }
 
         record MegaJungle(Height height) implements Definition {
-            static final MapCodec<MegaJungle> CODEC = RecordCodec.builder(MegaJungle.class).inline(MegaJungle::height, Height.CODEC).buildMap();
+            static final MapCodec<MegaJungle> CODEC = RecordCodec.builder().field(MegaJungle::height, Height.CODEC).buildMap(MegaJungle::new);
         }
 
         record DarkOak(Height height) implements Definition {
-            static final MapCodec<DarkOak> CODEC = RecordCodec.builder(DarkOak.class).inline(DarkOak::height, Height.CODEC).buildMap();
+            static final MapCodec<DarkOak> CODEC = RecordCodec.builder().field(DarkOak::height, Height.CODEC).buildMap(DarkOak::new);
         }
 
         record Fancy(Height height) implements Definition {
-            static final MapCodec<Fancy> CODEC = RecordCodec.builder(Fancy.class).inline(Fancy::height, Height.CODEC).buildMap();
+            static final MapCodec<Fancy> CODEC = RecordCodec.builder().field(Fancy::height, Height.CODEC).buildMap(Fancy::new);
         }
 
         record Bending(Height height, int minHeightForLeaves, IntProvider bendLength) implements Definition {
-            static final MapCodec<Bending> CODEC = RecordCodec.builder(Bending.class)
-                    .inline(Bending::height, Height.CODEC)
-                    .field("min_height_for_leaves", Bending::minHeightForLeaves, CommonCodecs.POSITIVE_INT, 1)
+            static final MapCodec<Bending> CODEC = RecordCodec.builder()
+                    .field(Bending::height, Height.CODEC)
+                    .optional("min_height_for_leaves", Bending::minHeightForLeaves, CommonCodecs.POSITIVE_INT, 1)
                     .required("bend_length", Bending::bendLength, IntSource.codec(1, 64))
-                    .buildMap();
+                    .buildMap(Bending::new);
         }
 
         record UpwardsBranching(Height height, IntProvider extraBranchSteps, float placeBranchPerLogProbability,
                                 IntProvider extraBranchLength, KeySet<BlockType> canGrowThrough) implements Definition {
-            static final MapCodec<UpwardsBranching> CODEC = RecordCodec.builder(UpwardsBranching.class)
-                    .inline(UpwardsBranching::height, Height.CODEC)
+            static final MapCodec<UpwardsBranching> CODEC = RecordCodec.builder()
+                    .field(UpwardsBranching::height, Height.CODEC)
                     .required("extra_branch_steps", UpwardsBranching::extraBranchSteps, IntSource.codec(1, Integer.MAX_VALUE))
                     .required("place_branch_per_log_probability", UpwardsBranching::placeBranchPerLogProbability, Codec.floatRange(0.0F, 1.0F))
                     .required("extra_branch_length", UpwardsBranching::extraBranchLength, IntSource.codec(0, Integer.MAX_VALUE))
                     .required("can_grow_through", UpwardsBranching::canGrowThrough, ReferenceCodecs.keySet(RegistryKey.BLOCK))
-                    .buildMap();
+                    .buildMap(UpwardsBranching::new);
         }
 
         record Cherry(Height height, IntProvider branchCount, IntProvider branchHorizontalLength, IntProvider.Uniform branchStartOffsetFromTop,
@@ -112,21 +112,21 @@ final class TrunkShapes {
                     start -> start.minInclusive() >= -16 && start.maxInclusive() <= 0 && start.maxInclusive() > start.minInclusive(),
                     start -> "Expected a range of at least 2 values within [-16, 0], got " + start));
 
-            static final MapCodec<Cherry> CODEC = RecordCodec.builder(Cherry.class)
-                    .inline(Cherry::height, Height.CODEC)
+            static final MapCodec<Cherry> CODEC = RecordCodec.builder()
+                    .field(Cherry::height, Height.CODEC)
                     .required("branch_count", Cherry::branchCount, IntSource.codec(1, 3))
                     .required("branch_horizontal_length", Cherry::branchHorizontalLength, IntSource.codec(2, 16))
                     .required("branch_start_offset_from_top", Cherry::branchStartOffsetFromTop, BRANCH_START)
                     .required("branch_end_offset_from_top", Cherry::branchEndOffsetFromTop, IntSource.codec(-16, 16))
-                    .buildMap();
+                    .buildMap(Cherry::new);
         }
 
         record Poplar(Height height, IntProvider trunkHeightAboveBranches, IntProvider branchAmount) implements Definition {
-            static final MapCodec<Poplar> CODEC = RecordCodec.builder(Poplar.class)
-                    .inline(Poplar::height, Height.CODEC)
+            static final MapCodec<Poplar> CODEC = RecordCodec.builder()
+                    .field(Poplar::height, Height.CODEC)
                     .required("trunk_height_above_branches", Poplar::trunkHeightAboveBranches, IntSource.codec(0, 8))
                     .required("branch_amount", Poplar::branchAmount, IntSource.codec(1, 4))
-                    .buildMap();
+                    .buildMap(Poplar::new);
         }
     }
 
