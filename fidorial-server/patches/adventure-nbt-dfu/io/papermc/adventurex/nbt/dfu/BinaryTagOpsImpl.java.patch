@@ -1,0 +1,298 @@
+--- a/io/papermc/adventurex/nbt/dfu/BinaryTagOpsImpl.java
++++ b/io/papermc/adventurex/nbt/dfu/BinaryTagOpsImpl.java
+@@ -29,14 +_,17 @@
+ import com.mojang.serialization.MapLike;
+ import com.mojang.serialization.RecordBuilder;
+ import java.nio.ByteBuffer;
++import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.function.Function;
+ import java.util.stream.IntStream;
+ import java.util.stream.LongStream;
+ import java.util.stream.Stream;
++import net.kyori.adventure.nbt.ArrayBinaryTag;
+ import net.kyori.adventure.nbt.BinaryTag;
+ import net.kyori.adventure.nbt.BinaryTagType;
++import net.kyori.adventure.nbt.BinaryTagTypes;
+ import net.kyori.adventure.nbt.ByteArrayBinaryTag;
+ import net.kyori.adventure.nbt.ByteBinaryTag;
+ import net.kyori.adventure.nbt.CompoundBinaryTag;
+@@ -70,6 +_,20 @@
+       return DataResult.error(() -> "Expected a string, got " + tag.type());
+     }
+   }
++  // Fidorial start - port PaperMC/adventurex#9
++  static ListBinaryTag list(final List<? extends BinaryTag> values) {
++    if (values.isEmpty()) {
++      return ListBinaryTag.empty();
++    }
++    final BinaryTagType<? extends BinaryTag> type = values.getFirst().type();
++    for (final BinaryTag value : values) {
++      if (value.type() != type) {
++        return ListBinaryTag.heterogeneousListBinaryTag(values.size()).add(values).build();
++      }
++    }
++    return ListBinaryTag.listBinaryTag(type, List.copyOf(values));
++  }
++  // Fidorial end - port PaperMC/adventurex#9
+ 
+   @Override
+   public BinaryTag empty() {
+@@ -119,8 +_,10 @@
+ 
+   @Override
+   public DataResult<Boolean> getBooleanValue(final BinaryTag input) {
+-    if (input instanceof final ByteBinaryTag byteBinaryTag) {
+-      return DataResult.success(byteBinaryTag.byteValue() != 0);
++    // Fidorial start - port PaperMC/adventurex#9
++    if (input instanceof final NumberBinaryTag numberBinaryTag) {
++      return DataResult.success(numberBinaryTag.doubleValue() != 0);
++      // Fidorial end - port PaperMC/adventurex#9
+     } else {
+       return DataResult.error(() -> "Expected a boolean, got " + input.type());
+     }
+@@ -147,71 +_,63 @@
+ 
+   @Override
+   public DataResult<BinaryTag> mergeToList(final BinaryTag list, final BinaryTag value) {
+-    if (list instanceof final ListBinaryTag listBinaryTag) {
+-      return DataResult.success(listBinaryTag.add(value));
+-    } else if (list.equals(this.empty())) {
+-      return DataResult.success(ListBinaryTag.listBinaryTag(value.type(), List.of(value)));
+-    } else {
+-      return DataResult.error(() -> "Expected a list, got " + list.type());
+-    }
++    return this.mergeToList(list, List.of(value)); // Fidorial - port PaperMC/adventurex#9
+   }
+ 
+   @Override
+   public DataResult<BinaryTag> mergeToList(final BinaryTag list, final List<BinaryTag> values) {
+-    if (list instanceof final ListBinaryTag listBinaryTag) {
+-      return DataResult.success(listBinaryTag.add(values));
+-    } else if (list.equals(this.empty())) {
+-      BinaryTagType<? extends BinaryTag> singleType = null;
+-      for (final BinaryTag tag : values) {
+-        final BinaryTagType<?> thisType = tag.type();
+-        if (singleType == null) {
+-          singleType = thisType;
+-        } else if (singleType != thisType) {
+-          singleType = null;
+-          break;
+-        }
+-      }
+-      if (singleType != null) {
+-        return DataResult.success(ListBinaryTag.listBinaryTag(singleType, values));
+-      } else {
+-        return DataResult.success(ListBinaryTag.heterogeneousListBinaryTag(values.size()).add(values).build());
+-      }
+-    } else {
+-      return DataResult.error(() -> "Expected a list, got " + list.type());
++    // Fidorial start - port PaperMC/adventurex#9
++    if (list.equals(this.empty())) {
++      return DataResult.success(list(values));
+     }
++    return this.getStream(list).map(elements -> {
++      final ListBinaryTag merged = list(Stream.concat(elements, values.stream()).toList());
++      if (!(list instanceof ArrayBinaryTag) || merged.size() == values.size()) {
++        return merged;
++      } else if (merged.elementType() == BinaryTagTypes.BYTE) {
++        return this.createByteList(this.getByteBuffer(merged).getOrThrow());
++      } else if (merged.elementType() == BinaryTagTypes.INT) {
++        return this.createIntList(this.getIntStream(merged).getOrThrow());
++      } else if (merged.elementType() == BinaryTagTypes.LONG) {
++        return this.createLongList(this.getLongStream(merged).getOrThrow());
++      } else {
++        return merged;
++      }
++    }).setPartial(list);
++    // Fidorial end - port PaperMC/adventurex#9
+   }
+ 
+   @Override
+   public DataResult<BinaryTag> mergeToMap(final BinaryTag map, final BinaryTag key, final BinaryTag value) {
+     if (map.equals(this.empty())) {
+-      return unwrapStringResult(key).map(keyString -> CompoundBinaryTag.from(Map.of(keyString, value)));
++      return unwrapStringResult(key).<BinaryTag>map(keyString -> CompoundBinaryTag.from(Map.of(keyString, value))).setPartial(map); // Fidorial - port PaperMC/adventurex#9
+     } else if (!(map instanceof final CompoundBinaryTag compoundBinaryTag)) {
+-      return DataResult.error(() -> "Expected a compound, got " + map.type());
++      return DataResult.error(() -> "Expected a compound, got " + map.type(), map); // Fidorial - port PaperMC/adventurex#9
+     } else {
+-      return unwrapStringResult(key).map(keyString -> compoundBinaryTag.put(keyString, value));
++      return unwrapStringResult(key).<BinaryTag>map(keyString -> compoundBinaryTag.put(keyString, value)).setPartial(map); // Fidorial - port PaperMC/adventurex#9
+     }
+   }
+ 
+-  @Override
+-  public DataResult<BinaryTag> mergeToMap(final BinaryTag map, final Map<BinaryTag, BinaryTag> values) {
+-    if (map.equals(this.empty())) {
+-      return DataResult.success(values.entrySet().stream().collect(CompoundBinaryTag.toCompoundTag(entry -> unwrapString(entry.getKey()), Map.Entry::getValue)));
+-    } else if (!(map instanceof final CompoundBinaryTag compoundBinaryTag)) {
+-      return DataResult.error(() -> "Expected a compound, got " + map.type());
+-    } else {
+-      return DataResult.success(compoundBinaryTag.put(values.entrySet().stream().map(entry -> Pair.of(unwrapString(entry.getKey()), entry.getValue())).collect(Pair.toMap())));
+-    }
+-  }
++  // Fidorial - port PaperMC/adventurex#9
+ 
+   @Override
+   public DataResult<BinaryTag> mergeToMap(final BinaryTag map, final MapLike<BinaryTag> values) {
+-    if (map.equals(this.empty())) {
+-      return DataResult.success(values.entries().collect(CompoundBinaryTag.toCompoundTag(entry -> unwrapString(entry.getFirst()), Pair::getSecond)));
+-    } else if (!(map instanceof final CompoundBinaryTag compoundBinaryTag)) {
+-      return DataResult.error(() -> "Expected a compound, got " + map.type());
+-    } else {
+-      return DataResult.success(compoundBinaryTag.put(values.entries().map(entry -> entry.mapFirst(BinaryTagOpsImpl::unwrapString)).collect(Pair.toMap())));
++    // Fidorial start - port PaperMC/adventurex#9
++    if (!(map instanceof final CompoundBinaryTag compoundBinaryTag)) {
++      return DataResult.error(() -> "Expected a compound, got " + map.type(), map);
+     }
++    final CompoundBinaryTag.Builder builder = CompoundBinaryTag.builder().put(compoundBinaryTag);
++    final List<BinaryTag> missed = new ArrayList<>();
++    values.entries().forEach(entry -> {
++      if (entry.getFirst() instanceof final StringBinaryTag key) {
++        builder.put(key.value(), entry.getSecond());
++      } else {
++        missed.add(entry.getFirst());
++      }
++    });
++    final CompoundBinaryTag merged = builder.build();
++    return missed.isEmpty() ? DataResult.success(merged) : DataResult.error(() -> "Expected string keys, got " + missed, merged);
++    // Fidorial end - port PaperMC/adventurex#9
+   }
+ 
+   @Override
+@@ -242,18 +_,23 @@
+ 
+   @Override
+   public DataResult<Stream<BinaryTag>> getStream(final BinaryTag input) {
+-    if (input instanceof final ListBinaryTag listBinaryTag) {
+-      return DataResult.success(listBinaryTag.stream());
+-    } else {
+-      return DataResult.error(() -> "Expected a list, got " + input.type());
+-    }
++    // Fidorial start - port PaperMC/adventurex#9
++    return switch (input) {
++      case final ListBinaryTag listBinaryTag -> DataResult.success(listBinaryTag.unwrapHeterogeneity().stream());
++      case final ByteArrayBinaryTag byteArrayBinaryTag -> {
++        final byte[] bytes = byteArrayBinaryTag.value();
++        yield DataResult.success(IntStream.range(0, bytes.length).mapToObj(i -> ByteBinaryTag.byteBinaryTag(bytes[i])));
++      }
++      case final IntArrayBinaryTag intArrayBinaryTag -> DataResult.success(intArrayBinaryTag.stream().mapToObj(IntBinaryTag::intBinaryTag));
++      case final LongArrayBinaryTag longArrayBinaryTag -> DataResult.success(longArrayBinaryTag.stream().mapToObj(LongBinaryTag::longBinaryTag));
++      default -> DataResult.error(() -> "Expected a list, got " + input.type());
++    };
++    // Fidorial end - port PaperMC/adventurex#9
+   }
+ 
+   @Override
+   public BinaryTag createList(final Stream<BinaryTag> input) {
+-    final ListBinaryTag.Builder<BinaryTag> builder = ListBinaryTag.builder();
+-    input.forEach(builder::add);
+-    return builder.build();
++    return list(input.toList()); // Fidorial - port PaperMC/adventurex#9
+   }
+ 
+   @Override
+@@ -261,20 +_,18 @@
+     if (input instanceof final ByteArrayBinaryTag byteArrayBinaryTag) {
+       return DataResult.success(ByteBuffer.wrap(byteArrayBinaryTag.value()));
+     } else {
+-      return DataResult.error(() -> "Expected a byte array, got " + input.type());
++      return BinaryTagOps.super.getByteBuffer(input); // Fidorial - port PaperMC/adventurex#9
+     }
+   }
+ 
+-  @SuppressWarnings("ByteBufferBackingArray")
++  // Fidorial - port PaperMC/adventurex#9
+   @Override
+   public BinaryTag createByteList(final ByteBuffer input) {
+-    if (input.hasArray()) {
+-      return ByteArrayBinaryTag.byteArrayBinaryTag(input.array());
+-    } else {
+-      final byte[] bytes = new byte[input.remaining()];
+-      input.get(bytes);
+-      return ByteArrayBinaryTag.byteArrayBinaryTag(bytes);
+-    }
++    // Fidorial start - port PaperMC/adventurex#9
++    final byte[] bytes = new byte[input.capacity()];
++    input.duplicate().clear().get(0, bytes);
++    return ByteArrayBinaryTag.byteArrayBinaryTag(bytes);
++    // Fidorial end - port PaperMC/adventurex#9
+   }
+ 
+   @Override
+@@ -282,7 +_,7 @@
+     if (input instanceof final IntArrayBinaryTag intArrayBinaryTag) {
+       return DataResult.success(intArrayBinaryTag.stream());
+     } else {
+-      return DataResult.error(() -> "Expected an int array, got " + input.type());
++      return BinaryTagOps.super.getIntStream(input); // Fidorial - port PaperMC/adventurex#9
+     }
+   }
+ 
+@@ -296,7 +_,7 @@
+     if (input instanceof final LongArrayBinaryTag longArrayBinaryTag) {
+       return DataResult.success(longArrayBinaryTag.stream());
+     } else {
+-      return DataResult.error(() -> "Expected a long array, got " + input.type());
++      return BinaryTagOps.super.getLongStream(input); // Fidorial - port PaperMC/adventurex#9
+     }
+   }
+ 
+@@ -348,15 +_,7 @@
+     return input;
+   }
+ 
+-  @Override
+-  public BinaryTag updateGeneric(final BinaryTag input, final BinaryTag key, final Function<BinaryTag, BinaryTag> function) {
+-    return this.update(input, unwrapString(key), function);
+-  }
+-
+-  @Override
+-  public com.mojang.serialization.ListBuilder<BinaryTag> listBuilder() {
+-    return new BinaryTagListBuilder(this);
+-  }
++  // Fidorial - port PaperMC/adventurex#9
+ 
+   @Override
+   public RecordBuilder<BinaryTag> mapBuilder() {
+@@ -366,36 +_,13 @@
+   @Override
+   public BinaryTag remove(final BinaryTag input, final String key) {
+     if (input instanceof final CompoundBinaryTag compoundBinaryTag) {
+-      compoundBinaryTag.remove(key);
+-      return compoundBinaryTag;
++      return compoundBinaryTag.remove(key); // Fidorial - port PaperMC/adventurex#9
+     } else {
+       return input;
+     }
+   }
+ 
+-  @Override
+-  public <U> U convertList(final DynamicOps<U> outOps, final BinaryTag input) {
+-    if (!(input instanceof ListBinaryTag listBinaryTag)) {
+-      throw new IllegalStateException("Expected a list, got " + input.type());
+-    }
+-    final com.mojang.serialization.ListBuilder<U> builder = outOps.listBuilder();
+-    for (final BinaryTag item : listBinaryTag) {
+-      builder.add(this.convertTo(outOps, item));
+-    }
+-    return builder.build(outOps.empty()).result().orElseThrow(() -> new IllegalArgumentException("Unable to convert tag"));
+-  }
+-
+-  @Override
+-  public <U> U convertMap(final DynamicOps<U> outOps, final BinaryTag input) {
+-    if (!(input instanceof CompoundBinaryTag compoundBinaryTag)) {
+-      throw new IllegalStateException("Expected a compound, got " + input.type());
+-    }
+-    final RecordBuilder<U> builder = outOps.mapBuilder();
+-    for (final Map.Entry<String, ? extends BinaryTag> item : compoundBinaryTag) {
+-      builder.add(item.getKey(), this.convertTo(outOps, item.getValue()));
+-    }
+-    return builder.build(outOps.empty()).result().orElseThrow(() -> new IllegalArgumentException("Unable to convert tag"));
+-  }
++  // Fidorial - port PaperMC/adventurex#9
+ 
+   @Override
+   public BinaryTag emptyMap() {

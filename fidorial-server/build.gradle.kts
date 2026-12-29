@@ -13,7 +13,7 @@ plugins {
     alias(libs.plugins.blossom)
     id("fidorial-spotless")
     id("fidorial-build-conventions")
-    id("fr.fidorial.dependency-patcher") version "1.3.0"
+    id("fr.fidorial.dependency-patcher") version "1.3.1"
     id("fr.fidorial.registry-generator")
     id("com.github.spotbugs") version "6.5.13"
 }
@@ -62,7 +62,6 @@ dependencies {
     implementation(libs.classgraph)
     implementation(projects.fidorialAuth)
     implementation(libs.dfu)
-    implementation(libs.adventure.nbt.dfu)
     implementation(libs.lz4.java)
     implementation(libs.zstd.jni)
     implementation(libs.crumple)
@@ -489,6 +488,15 @@ dependencyPatcher {
             compileOnly(libs.adventure.key)
             compileOnly(libs.jspecify)
             compileOnly(libs.jetbrains.annotations)
+        }
+    }
+
+    patchSet("adventure-nbt-dfu") {
+        library.set(libs.adventure.nbt.dfu)
+        autoRebuild = true
+        dependencies {
+            compileOnly(libs.dfu)
+            compileOnly(libs.adventure.nbt.asProvider())
         }
     }
 }
