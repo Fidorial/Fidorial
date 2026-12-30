@@ -12,6 +12,7 @@ module fr.fidorial.server {
     requires com.google.common;
     requires com.google.errorprone.annotations;
     requires com.google.gson;
+    requires com.google.guice;
     requires dev.faststats.config;
     requires dev.faststats;
     requires fr.fidorial.auth;

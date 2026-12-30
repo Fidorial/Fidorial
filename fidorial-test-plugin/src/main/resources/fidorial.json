@@ -7,6 +7,10 @@
     "Euphyllia"
   ],
   "depends": [],
+  "components": [
+    "fr.euphyllia.fidorial.testplugin.injection.GreetingRepository",
+    "fr.euphyllia.fidorial.testplugin.injection.GreetingService"
+  ],
   "repositories": [
     "https://jitpack.io/"
   ],
