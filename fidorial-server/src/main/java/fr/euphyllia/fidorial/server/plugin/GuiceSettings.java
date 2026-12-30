@@ -3,9 +3,7 @@ package fr.euphyllia.fidorial.server.plugin;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * The process-wide settings Guice needs on the Java version of the server.
- */
+/// The process-wide settings Guice needs on the Java version of the server.
 final class GuiceSettings {
 
     private static final String BYTECODE_GEN_PROPERTY = "guice_bytecode_gen_option";

@@ -13,12 +13,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * The components of one plugin, in the order they were constructed.
- *
- * <p>Load and enable follow that order and stop at the first failure; disable follows the reverse
- * order and never throws.</p>
- */
+/// The components of one plugin, in the order they were constructed.
+///
+/// Load and enable follow that order and stop at the first failure; disable follows the reverse
+/// order and never throws.
 final class ComponentLifecycle implements ProvisionListener {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger(ComponentLifecycle.class);

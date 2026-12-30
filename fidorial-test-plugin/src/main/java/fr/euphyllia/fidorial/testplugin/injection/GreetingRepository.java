@@ -5,9 +5,7 @@ import fr.fidorial.plugin.OnDisable;
 import fr.fidorial.plugin.OnLoad;
 import fr.fidorial.plugin.PluginContext;
 
-/**
- * A component injecting the plugin context.
- */
+/// A component injecting the plugin context.
 public final class GreetingRepository {
 
     private final PluginContext context;

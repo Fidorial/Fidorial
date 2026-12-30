@@ -2,10 +2,8 @@ package fr.euphyllia.fidorial.server.plugin;
 
 import java.io.Serial;
 
-/**
- * Thrown when the {@code components} of a plugin are not declared properly. The message is shown
- * to the plugin developer.
- */
+/// Thrown when the `components` of a plugin are not declared properly. The message is shown
+/// to the plugin developer.
 final class ComponentDeclarationException extends RuntimeException {
 
     @Serial

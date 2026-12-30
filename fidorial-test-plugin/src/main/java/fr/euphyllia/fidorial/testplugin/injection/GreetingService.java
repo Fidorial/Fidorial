@@ -4,9 +4,7 @@ import com.google.inject.Inject;
 import fr.fidorial.plugin.OnEnable;
 import fr.fidorial.plugin.PluginContext;
 
-/**
- * A component injecting another one.
- */
+/// A component injecting another one.
 public final class GreetingService {
 
     private final PluginContext context;

@@ -4,15 +4,13 @@ import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Method;
 
-/**
- * A class listed under {@code components} in the {@code fidorial.json} of a plugin, with the
- * lifecycle methods {@link ComponentValidator} found on it.
- *
- * @param type      the component class
- * @param onLoad    the method carrying {@link fr.fidorial.plugin.OnLoad}, if any
- * @param onEnable  the method carrying {@link fr.fidorial.plugin.OnEnable}, if any
- * @param onDisable the method carrying {@link fr.fidorial.plugin.OnDisable}, if any
- */
+/// A class listed under `components` in the `fidorial.json` of a plugin, with the
+/// lifecycle methods [ComponentValidator] found on it.
+///
+/// @param type      the component class
+/// @param onLoad    the method carrying [fr.fidorial.plugin.OnLoad], if any
+/// @param onEnable  the method carrying [fr.fidorial.plugin.OnEnable], if any
+/// @param onDisable the method carrying [fr.fidorial.plugin.OnDisable], if any
 record ComponentType(
         Class<?> type,
         @Nullable Method onLoad,

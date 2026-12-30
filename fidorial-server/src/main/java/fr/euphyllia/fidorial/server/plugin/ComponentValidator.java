@@ -30,14 +30,12 @@ final class ComponentValidator {
     private ComponentValidator() {
     }
 
-    /**
-     * Resolves and checks the components declared in {@code meta}.
-     *
-     * @param meta   the descriptor
-     * @param loader the class loader
-     * @return the components in declared order, empty if the plugin declares none
-     * @throws ComponentDeclarationException if a declaration is not acceptable
-     */
+    /// Resolves and checks the components declared in `meta`.
+    ///
+    /// @param meta   the descriptor
+    /// @param loader the class loader
+    /// @return the components in declared order, empty if the plugin declares none
+    /// @throws ComponentDeclarationException if a declaration is not acceptable
     static List<ComponentType> validate(final PluginMeta meta, final ClassLoader loader) {
         if (meta.components().isEmpty()) {
             return List.of();
@@ -83,10 +81,8 @@ final class ComponentValidator {
         }
     }
 
-    /**
-     * Collects the lifecycle methods of a component, superclasses included. A method overriding an
-     * annotated one keeps its role.
-     */
+    /// Collects the lifecycle methods of a component, superclasses included. A method overriding an
+    /// annotated one keeps its role.
     private static ComponentType inspect(final Class<?> type) {
         final Map<Signature, Method> overridable = new HashMap<>();
         final Map<Class<? extends Annotation>, Set<Method>> annotated = new LinkedHashMap<>();
@@ -121,9 +117,7 @@ final class ComponentValidator {
         );
     }
 
-    /**
-     * {@return the method overriding {@code method} in a subclass, or {@code method} itself}
-     */
+    /// {@return the method overriding `method` in a subclass, or `method` itself}
     private static Method effectiveDeclaration(final Method method, final Map<Signature, Method> overridable) {
         final int modifiers = method.getModifiers();
         if (Modifier.isPrivate(modifiers) || Modifier.isStatic(modifiers)) {
